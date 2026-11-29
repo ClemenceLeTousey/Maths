@@ -3,7 +3,8 @@
    Le traîneau file sur la neige : on saute par-dessus les sapins et les bonshommes de neige ;
    plus loin arrivent des chouettes, à sauter si elles volent bas, à laisser passer si elles volent haut.
    Plus on appuie longtemps, plus on saute haut ; flèche du bas = redescendre plus vite. Tout accélère peu à peu.
-   Record gardé sur l'appareil. */
+   Record gardé sur l'appareil. Élève connecté à l'espace élève : top 3 du lycée sous le jeu, et en fin de partie
+   un bouton pour inscrire son score s'il bat son record (base : maj-traineau.sql, table traineau_records). */
 (function () {
     'use strict';
     if (window.jeuTraineau) return;
@@ -14,6 +15,64 @@
     var CLE_RECORD = 'site-maths-record-traineau';
     var fond = null, canvas, ctx, anim, dernier, retourFocus, ancienOverflow;
     var etat, distance, vitesse, record, obstacles, prochain, flocons, collines, joueur, appui, bas, finDepuis, eclat, temps;
+    var duree = 0, scoreFin = 0, classement = null, inscrit = false, panneau = null, messageClassement = '';
+
+    /* ---------- Classement des élèves connectés (mêmes accès que la cloche de site.js) ---------- */
+    var BASE_SB = 'https://cxpupcwsafrfxdlgytwh.supabase.co', CLE_SB = 'sb_publishable_ryT5LKm_TWnjc9u1fxqShA_s-jmtT34';
+    function sessionEleve() {
+        try { var x = JSON.parse(localStorage.getItem('interactif-session')); return x && x.jeton ? x : null; } catch (e) { return null; }
+    }
+    function rpc(nom, args) {
+        return fetch(BASE_SB + '/rest/v1/rpc/' + nom, {
+            method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_SB }, body: JSON.stringify(args)
+        }).then(function (r) {
+            return r.text().then(function (t) {
+                var d = t ? JSON.parse(t) : null;
+                if (!r.ok) throw new Error((d && d.message) || 'Erreur du serveur');
+                return d;
+            });
+        }, function () { throw new Error('Pas de connexion internet ?'); });
+    }
+    function chargerClassement() {
+        var s = sessionEleve();
+        if (!s) { rendreClassement(); return; }
+        rpc('traineau_classement', { p_jeton: s.jeton }).then(function (d) { classement = d; rendreClassement(); },
+            function (e) { messageClassement = 'Classement indisponible (' + e.message + ')'; rendreClassement(); });
+    }
+    function inscrire() {
+        var s = sessionEleve();
+        if (!s || inscrit) return;
+        inscrit = true;
+        messageClassement = 'Inscription…';
+        rendreClassement();
+        rpc('traineau_inscrire', { p_jeton: s.jeton, p_score: scoreFin, p_duree: Math.round(duree * 10) / 10 }).then(function (d) {
+            classement = d; messageClassement = '✓ Score inscrit !'; rendreClassement();
+        }, function (e) { inscrit = false; messageClassement = 'Échec : ' + e.message; rendreClassement(); });
+    }
+    function echapper(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function rendreClassement() {
+        if (!panneau) return;
+        var s = sessionEleve(), h = '';
+        if (!s) {
+            h = '<p class="tc-info">Connecte-toi à l’espace élève pour entrer dans le classement du lycée !</p>';
+        } else {
+            var top = classement ? classement.top : null, moi = classement ? classement.moi : null;
+            var medailles = ['🥇', '🥈', '🥉'];
+            h = '<div class="tc-top"><strong>Top 3 du lycée</strong>' +
+                (top ? (top.length ? top.map(function (l, i) {
+                    return '<span' + (l.code === s.code ? ' class="tc-moi"' : '') + '>' + medailles[i] + ' ' + echapper(l.code) + ' · ' + l.score + '</span>';
+                }).join('') : '<span>personne pour l’instant : à toi de jouer !</span>') : '<span>chargement…</span>') +
+                '</div><p class="tc-info">Ton record au classement : ' + (moi != null ? moi : '—') + '</p>';
+            if (etat === 'fin' && scoreFin > 0 && classement && (moi == null || scoreFin > moi) && !inscrit) {
+                h += '<p class="tc-choix">Inscrire ton score de <strong>' + scoreFin + '</strong> au classement (sous ton code ' + echapper(s.code) + ') ? ' +
+                     '<button type="button" class="tc-oui">Oui, inscrire</button></p>';
+            }
+            if (messageClassement) h += '<p class="tc-info">' + echapper(messageClassement) + '</p>';
+        }
+        panneau.innerHTML = h;
+        var b = panneau.querySelector('.tc-oui');
+        if (b) b.onclick = inscrire;
+    }
 
     function hasard(a, b) { return a + Math.random() * (b - a); }
     function choix(t) { return t[Math.floor(Math.random() * t.length)]; }
@@ -181,6 +240,8 @@
         distance = 0; vitesse = 340; obstacles = []; prochain = 1.2; eclat = 0;
         joueur = { y: SOL, v: 0, sol: true };
         etat = 'jeu';
+        duree = 0; inscrit = false; messageClassement = '';
+        rendreClassement();
     }
 
     function sauter() {
@@ -197,6 +258,7 @@
         });
         if (eclat > 0) eclat -= dt;
         if (etat !== 'jeu') return;
+        duree += dt;
 
         var avant = Math.floor(distance / 1000);
         distance += vitesse * dt;
@@ -232,6 +294,8 @@
         finDepuis = performance.now();
         var s = Math.floor(distance / 10);
         if (s > record) { record = s; try { localStorage.setItem(CLE_RECORD, String(record)); } catch (e) {} }
+        scoreFin = s;
+        rendreClassement();
     }
 
     function cinqChiffres(n) { return ('00000' + n).slice(-5); }
@@ -365,6 +429,13 @@
             '.traineau-fermer{font:600 14px Lexend,system-ui,sans-serif;color:#eef4ff;background:#16304f;border:1px solid #26425f;border-radius:999px;padding:4px 12px;cursor:pointer}',
             '.traineau-fermer:focus-visible{outline:2px solid #ffd45a;outline-offset:2px}',
             '.traineau-boite canvas{display:block;border-radius:8px;outline:none;cursor:pointer;-webkit-user-select:none;user-select:none}',
+            '.traineau-classement{width:100%;font:13.5px/1.45 Lexend,system-ui,sans-serif;color:#eef4ff;text-align:center}',
+            '.traineau-classement p{margin:4px 0}',
+            '.tc-top{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}',
+            '.tc-top strong{color:#ffd45a}',
+            '.tc-moi{color:#8ff0b0;font-weight:700}',
+            '.tc-info{color:#a9bdd8}',
+            '.tc-choix button{font:600 13px Lexend,system-ui,sans-serif;margin-left:6px;padding:4px 12px;border:0;border-radius:999px;background:#1f8f55;color:#fff;cursor:pointer}',
             '.traineau-aide{margin:0;max-width:44em;font:13px/1.4 Lexend,system-ui,sans-serif;color:#a9bdd8;text-align:center}'
         ].join('');
         document.head.appendChild(st);
@@ -383,10 +454,12 @@
         fond.setAttribute('aria-label', 'La course du traîneau');
         fond.innerHTML = '<div class="traineau-boite"><div class="traineau-haut"><p class="traineau-titre">La course du traîneau</p>' +
             '<button type="button" class="traineau-fermer">Fermer ✕</button></div><canvas tabindex="0"></canvas>' +
+            '<div class="traineau-classement" aria-live="polite"></div>' +
             '<p class="traineau-aide">Espace, flèche du haut ou clic (sur téléphone : touche l’écran) pour sauter. Flèche du bas : redescendre plus vite. P : pause. Échap : fermer.</p></div>';
         document.body.appendChild(fond);
         canvas = fond.querySelector('canvas');
         ctx = canvas.getContext('2d');
+        panneau = fond.querySelector('.traineau-classement');
         fond.querySelector('.traineau-fermer').addEventListener('click', fermer);
         canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); presser(); });
         window.addEventListener('pointerup', relacher);
@@ -407,6 +480,8 @@
         distance = 0; vitesse = 340; obstacles = []; eclat = 0;
         joueur = { y: SOL, v: 0, sol: true };
         etat = 'intro';
+        classement = null; messageClassement = ''; inscrit = false; scoreFin = 0;
+        chargerClassement();
         dimensionner();
         canvas.focus();
         dernier = performance.now();
@@ -424,6 +499,7 @@
         document.removeEventListener('visibilitychange', cache);
         fond.remove();
         fond = null;
+        panneau = null;
         document.body.style.overflow = ancienOverflow;
         if (retourFocus && retourFocus.focus) retourFocus.focus();
     }

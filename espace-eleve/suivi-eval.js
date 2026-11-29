@@ -195,8 +195,9 @@
             GRILLES[grille].ex.forEach(function (e) {
                 e.qs.forEach(function (q, k) {
                     var cle = e.n + '.' + (k + 1), brut = col[cle] != null ? r[col[cle]] || '' : '';
-                    var v = nombre(brut), nf = /NF/.test(brut);
-                    if (v != null || nf) { c.notes[cle] = { v: v, nf: nf }; if (v != null) notees++; }
+                    var v = nombre(brut), nf = /NF/.test(brut), abs = /^\s*Abs\s*$/i.test(brut);   // « Abs » : absent, non noté sur la question
+                    if (abs) c.notes[cle] = { v: null, nf: false, abs: true };
+                    else if (v != null || nf) { c.notes[cle] = { v: v, nf: nf }; if (v != null) notees++; }
                 });
             });
             c.total = notees ? nombre(r[col.total]) : null;
@@ -343,7 +344,7 @@
                 var cle = e.n + '.' + (k + 1), n = c.notes[cle], err = c.erreurs.filter(function (x) { return x.q === cle; }).map(function (x) { return x.texte; });
                 var r = n && n.v != null ? n.v / q[1] : null;
                 h += '<li value="' + (k + 1) + '"><b>' + cle + '</b> ' + esc(q[0]) + ' : <span class="rep ' + (r == null ? '' : r >= 1 ? 'ok' : r > 0 ? '' : 'ko') + '">' +
-                     (n && n.v != null ? fmt(n.v) : '—') + '/' + fmt(q[1]) + (n && n.nf ? ' NF' : '') + '</span>' +
+                     (n && n.abs ? 'absent' : (n && n.v != null ? fmt(n.v) : '—') + '/' + fmt(q[1])) + (n && n.nf ? ' NF' : '') + '</span>' +
                      (err.length ? ' <span class="aide">· ' + esc(err.join(' ; ')) + '</span>' : '') + '</li>';
             });
         });
@@ -399,6 +400,7 @@
             var qs = e.qs.map(function (q, k) {
                 var cle = e.n + '.' + (k + 1), n = c.notes[cle] || {};
                 var r = { l: q[0], max: q[1], v: n.v == null ? null : n.v, nf: !!n.nf, bonus: !!q[2] };
+                if (n.abs) r.abs = true;
                 if (q[3]) r.enonce = q[3];   // énoncé, pour comprendre l'erreur sans la copie
                 if (q[4]) r.fig = q[4];
                 if (c.lus && c.lus[cle]) r.lu = c.lus[cle];   // réponse lue sur la copie (colonne « 1.k lue »)

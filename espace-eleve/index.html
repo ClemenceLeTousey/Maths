@@ -14,6 +14,7 @@
     <script src="config.js"></script>
     <script src="moteur.js?v=20261114c"></script>
     <script src="soutien.js"></script>
+    <script src="cartes.js?v=20261129"></script>
     <script src="sondage.js?v=20261118d"></script>
     <script src="strikes.js?v=20261122b"></script>
     <style>
@@ -125,6 +126,40 @@
         .code-tp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .code-tp input { width: 9em; font-family: var(--f-mono); font-variant-ligatures: none; }
         .code-tp .erreur { color: var(--ko); font-weight: 600; }
+        /* onglet Cartes (cartes.js) : cartes mémoire recto / verso */
+        .cartes-tete h2 { margin-bottom: 4px; }
+        .cartes-filtres { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+        .interactif button.cartes-filtre { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 0.9rem; }
+        .interactif button.cartes-filtre[aria-pressed="true"] { background: var(--c-seconde); border-color: var(--c-seconde); color: #fff; }
+        .cartes-progres { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .cartes-barre { flex: 0 1 220px; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+        .cartes-barre span { display: block; height: 100%; background: var(--ok); transition: width .3s; }
+        .cartes-compteur { margin: 0 0 6px; }
+        .carte { perspective: 1400px; max-width: 640px; cursor: pointer; border-radius: 16px; }
+        .carte:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 4px; }
+        .carte-interieur { display: grid; transition: transform .5s; transform-style: preserve-3d; }
+        .carte.retournee .carte-interieur { transform: rotateY(180deg); }
+        .carte-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; min-height: 260px; box-sizing: border-box; padding: 22px 26px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 4px 14px rgba(20, 33, 61, .08); }
+        .carte-recto { display: flex; flex-direction: column; border-top: 6px solid var(--c-seconde); }
+        .carte-verso { transform: rotateY(180deg); border-top: 6px solid var(--ok); }
+        .carte-theme { align-self: flex-start; font-size: 0.8rem; font-weight: 600; color: var(--c-seconde); background: var(--bleu-doux); border-radius: 999px; padding: 2px 10px; }
+        .carte-titre { font-size: 1.6rem; margin: 14px 0 10px; line-height: 1.25; }
+        .carte-titre.petit { font-size: 1.15rem; margin-top: 0; color: var(--muted); }
+        .carte-sous { margin: 6px 0 4px; font-size: 0.85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+        .carte-exemples { margin: 0 0 12px; padding-left: 1.2em; font-style: italic; }
+        .carte-exemples li, .carte-puces li { margin: 4px 0; }
+        .carte-verso p { margin: 0 0 10px; line-height: 1.5; }
+        .carte-puces { margin: 0 0 10px; padding-left: 1.2em; line-height: 1.5; }
+        .carte-memo { margin-top: 12px; padding: 10px 14px; border-left: 4px solid var(--attention); background: var(--bleu-doux); border-radius: 6px; line-height: 1.5; }
+        .carte-indice { margin: auto 0 0; padding-top: 10px; font-size: 0.85rem; color: var(--muted); }
+        .cartes-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; max-width: 640px; }
+        .interactif button.carte-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+        .interactif button.carte-ko { background: var(--surface); border-color: var(--attention); color: var(--attention); }
+        .cartes-statut { margin-left: auto; }
+        .cartes-vide { max-width: 640px; padding: 20px; border: 1px dashed var(--line); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .cartes-vide p { flex-basis: 100%; margin: 0 0 6px; font-weight: 600; }
+        @media (prefers-reduced-motion: reduce) { .carte-interieur { transition: none; } }
+        @media (max-width: 520px) { .carte-face { padding: 16px; min-height: 220px; } .carte-titre { font-size: 1.3rem; } }
 </style>
 </head>
 <body>
@@ -148,6 +183,7 @@
             <button type="button" role="tab" id="onglet-tp" aria-controls="panneau-tp" data-onglet="tp" data-niveau="seconde premiere" hidden>Python</button>
             <button type="button" role="tab" id="onglet-evaluations" aria-controls="panneau-evaluations" data-onglet="evaluations" data-niveau="seconde" hidden>Évaluations</button>
             <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien" data-niveau="seconde" hidden>Soutien</button>
+            <button type="button" role="tab" id="onglet-cartes" aria-controls="panneau-cartes" data-onglet="cartes" data-niveau="seconde" hidden>Cartes</button>
             <button type="button" role="tab" id="onglet-appreciations" aria-controls="panneau-appreciations" data-onglet="appreciations" data-niveau="terminale" hidden>Appréciations</button>
             <button type="button" role="tab" id="onglet-echange" aria-controls="panneau-echange" data-onglet="echange">Messages</button>
             <button type="button" role="tab" id="onglet-remediation" aria-controls="panneau-remediation" data-onglet="remediation" data-niveau="seconde" hidden>Remédiation</button>
@@ -276,6 +312,10 @@
             <h2>Mes messages</h2>
             <div id="mes-messages"></div>
         </section>
+        </div>
+
+        <div class="panneau" role="tabpanel" id="panneau-cartes" aria-labelledby="onglet-cartes" hidden>
+            <section id="cartes-zone"></section>
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-soutien" aria-labelledby="onglet-soutien" hidden>
@@ -796,7 +836,7 @@
                             var ue = el('ul', 'err-q'); q.err.forEach(function (x) { ue.appendChild(el('li', null, x)); }); tq.appendChild(ue);
                         }
                         r.appendChild(tq);
-                        var c = el('td', q.v == null ? '' : classeNote(q.v / q.max), (q.v == null ? '—' : fmtN(q.v)) + (q.nf ? ' (non fait)' : ''));
+                        var c = el('td', q.v == null ? '' : classeNote(q.v / q.max), (q.abs ? 'absent(e)' : q.v == null ? '—' : fmtN(q.v)) + (q.nf ? ' (non fait)' : ''));
                         r.appendChild(c); r.appendChild(el('td', null, fmtN(q.max)));
                         t.appendChild(r);
                     });
@@ -814,7 +854,7 @@
                 }
                 defile.appendChild(t); zone.appendChild(defile);
                 var somme = d.ex.reduce(function (s, e) { return s + e.qs.reduce(function (a, q) { return a + (q.v || 0); }, 0); }, 0) - retire;
-                if (d.noteSur) zone.appendChild(el('p', 'aide legende', 'Absent(e) lors de certaines notions : copie notée sur ' + fmtN(d.noteSur) + ' points, note ramenée sur 20 au prorata (arrondie au quart de point supérieur).'));
+                if (d.noteSur) zone.appendChild(el('p', 'aide legende', 'Absent(e) lors de certaines notions : copie notée sur ' + fmtN(d.noteSur) + ' points, note ramenée sur ' + fmtN(n.sur) + ' au prorata (arrondie au quart de point supérieur).'));
                 else if (n.total != null && somme > n.total + 0.001) zone.appendChild(el('p', 'aide legende', 'Total de tes points : ' + fmtN(somme) + ', note plafonnée à ' + fmtN(n.sur) + '.'));
             }
             if (d.bonusLus && d.bonusLus.length) {   // automatismes : questions ★★ / ★★★ tentées, réponse lue et étoiles
@@ -1099,6 +1139,7 @@
             if (s) ouvrirOnglet(location.hash.slice(1));   // déconnecté : on garde #evaluations… pour après la connexion
             afficher(null);
             soutien(s);
+            if (window.CARTES) CARTES.eleve(s);   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)
             mesMessages(s);
@@ -1110,7 +1151,7 @@
             });
         }
 
-        /* ---------- Onglets : Automatismes par défaut ; #tp, #evaluations, #echange ou #soutien dans l'adresse ouvre l'onglet voulu ---------- */
+        /* ---------- Onglets : Automatismes par défaut ; #tp, #evaluations, #echange, #soutien ou #cartes dans l'adresse ouvre l'onglet voulu ---------- */
         var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglets [role="tab"]'));
         function ouvrirOnglet(nom, focus) {
             if (!onglets.some(function (o) { return o.dataset.onglet === nom && !o.hidden; })) nom = 'automatismes';
