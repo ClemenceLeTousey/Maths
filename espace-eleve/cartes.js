@@ -11,6 +11,7 @@
      exemples : exemples d'énoncés (recto)
      verso    : paragraphes du dos ; une ligne commençant par « • » devient une puce
      memo     : (facultatif) encadré « Pour retenir »
+     analogie : (facultatif) encadré « Pour comprendre », sous « Pour retenir »
    Maths entre $…$ (KaTeX), gras entre **…**.
    Plus tard : cartes ajoutées depuis l'espace professeure (table Supabase), fusionnées via CARTES.ajouter(liste). */
 window.CARTES = (function () {
@@ -103,11 +104,14 @@ window.CARTES = (function () {
             titre: 'Calculer une image',
             exemples: ['Calculer l\'image de $-3$ par la fonction $f$ définie par $f(x)=2x^2-1$.', 'Calculer $f(-3)$.'],
             verso: [
-                'Calculer l\'image de $-3$, c\'est calculer $f(-3)$ : on **remplace $x$ par $-3$** dans l\'expression de $f(x)$.',
-                'On met le nombre **entre parenthèses** et on respecte les priorités opératoires.',
-                '$f(-3)=2\\times(-3)^2-1=2\\times 9-1=17$. L\'image de $-3$ par $f$ est $17$.'
+                'Calculer l\'image de $\\textcolor{#2f6fdf}{-3}$, c\'est calculer $f(\\textcolor{#2f6fdf}{-3})$ : on **fait rentrer $\\textcolor{#2f6fdf}{-3}$ dans la machine $f$** et on regarde ce qui sort.',
+                '@figure',
+                'Dans l\'expression $f(\\textcolor{#2f6fdf}{x})=2\\textcolor{#2f6fdf}{x}^2-1$, on **remplace $\\textcolor{#2f6fdf}{x}$ par $\\textcolor{#2f6fdf}{-3}$**, mis **entre parenthèses**, et on respecte les priorités opératoires.',
+                '$f(\\textcolor{#2f6fdf}{-3})=2\\times(\\textcolor{#2f6fdf}{-3})^2-1=2\\times 9-1=17$. L\'image de $\\textcolor{#2f6fdf}{-3}$ par $f$ est $17$.'
             ],
-            memo: '**L\'**image : elle est unique. On entre l\'antécédent dans la machine, il en sort l\'image.'
+            figure: 'machine',
+            memo: '**L\'**image : elle est unique. On entre l\'antécédent dans la machine, il en sort l\'image.',
+            analogie: 'Une machine à café : je mets une capsule (l\'antécédent), il sort **un seul** café (l\'image), toujours le même pour cette capsule. Jamais un café **et** un pain à la fois ! En revanche, deux capsules différentes peuvent donner le même café : une image peut avoir **plusieurs** antécédents.'
         },
         {
             id: 'lire-image-antecedent', niveau: 'seconde', theme: 'Fonctions',
@@ -200,7 +204,7 @@ window.CARTES = (function () {
     }
     function sol(x1, x2, y) { return '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke-width="2" style="stroke:currentColor"/>'; }
     function separateur(x, y1, y2) { return '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + y2 + '" stroke-dasharray="4 5" style="stroke:var(--line)" stroke-width="1.5"/>'; }
-    function svg(h, label, s) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 ' + h + '" role="img" aria-label="' + label + '" font-family="inherit">' + s + '</svg>'; }
+    function svg(h, label, s, w) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (w || 600) + ' ' + h + '" role="img" aria-label="' + label + '" font-family="inherit">' + s + '</svg>'; }
 
     var FIGURES = {
         // Règle 3 : tout le monde monte sur une table (+ k) ou descend d'une marche (− k)
@@ -228,14 +232,21 @@ window.CARTES = (function () {
         regle4: function () {
             var b = 205, hx = 42, hy = 64, s = '';
             function paire(c, f) { return bonhomme(c - 25, b, hx * f, X, 'x', hx * f / 70) + bonhomme(c + 25, b, hy * f, Y, 'y', hy * f / 70); }
+            function pile(cx, h, coul, nom) { return bonhomme(cx, b, h, coul, nom, h / 70) + bonhomme(cx, b - h, h, coul, nom, h / 70); }   // deux personnages l'un sur l'autre
+            function repere(x1, x2, y) { return '<line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '" stroke-dasharray="3 4" stroke-width="1.2" style="stroke:' + T + '"/>'; }
             s += titre(100, 20, 'Au départ') + sol(20, 180, b) + paire(100, 1);
             s += ineg(100, 245, 'x &lt; y');
-            s += titre(300, 20, 'Tous agrandis (× 2)') + sol(220, 380, b) + paire(300, 2);
-            s += ineg(300, 245, '2x &lt; 2y');
-            s += titre(500, 20, 'Tous rétrécis (÷ 2)') + sol(420, 580, b) + paire(500, 0.5);
-            s += ineg(500, 245, 'x ÷ 2 &lt; y ÷ 2');
-            s += separateur(200, 34, 225) + separateur(400, 34, 225);
-            return svg(260, 'Deux personnages x et y, y plus grand que x. Agrandis tous les deux deux fois : 2x reste plus petit que 2y. Rétrécis tous les deux de moitié : x divisé par 2 reste plus petit que y divisé par 2. L\'ordre est conservé.', s);
+            // case du milieu (plus large) : 2x = deux x empilés, 2y = deux y empilés
+            var c = 330;
+            s += titre(c, 20, 'Tous agrandis (× 2)') + sol(c - 120, c + 120, b);
+            s += pile(c - 95, hx, X, 'x') + bonhomme(c - 35, b, 2 * hx, X, '2x', 2 * hx / 70);
+            s += bonhomme(c + 35, b, 2 * hy, Y, '2y', 2 * hy / 70) + pile(c + 95, hy, Y, 'y');
+            s += repere(c - 105, c - 45, b - 2 * hx) + repere(c + 45, c + 105, b - 2 * hy);
+            s += ineg(c, 245, '2x &lt; 2y');
+            s += titre(560, 20, 'Tous rétrécis (÷ 2)') + sol(480, 640, b) + paire(560, 0.5);
+            s += ineg(560, 245, 'x ÷ 2 &lt; y ÷ 2');
+            s += separateur(200, 34, 225) + separateur(460, 34, 225);
+            return svg(260, 'Deux personnages x et y, y plus grand que x. Agrandis tous les deux deux fois : 2x, aussi grand que deux x empilés, reste plus petit que 2y, aussi grand que deux y empilés. Rétrécis tous les deux de moitié : x divisé par 2 reste plus petit que y divisé par 2. L\'ordre est conservé.', s, 660);
         },
         // Règle 5 : multiplier par −1, c'est passer au reflet dans l'eau : le plus grand a le reflet le plus profond
         regle5: function () {
@@ -296,14 +307,71 @@ window.CARTES = (function () {
         s += separateur(300, 34, 220) + legende(245);
         return svg(255, 'Balance en équilibre : trois carrés x et deux ronds valant 1 à gauche, huit ronds à droite, soit 3x plus 2 égale 8. On enlève deux ronds dans chaque plateau : la balance reste en équilibre, avec trois carrés à gauche et six ronds à droite, soit 3x égale 6.', s);
     };
+    // Règle 2 : chaque plateau est partagé en parts égales alignées (un bloc x d'un côté = une colonne de deux ronds de l'autre)
+    function balanceParts(c, P, parts, garde) {
+        var s = '', i, H = 40, W = 28;
+        function x0(cote, i) { return c + (cote ? 25 : -125) + 5 + i * 31; }
+        function croix(x, y) { return '<path d="M' + (x - 2) + ' ' + (y - 2) + ' L' + (x + W + 2) + ' ' + (y + H + 2) + ' M' + (x - 2) + ' ' + (y + H + 2) + ' L' + (x + W + 2) + ' ' + (y - 2) + '" stroke="#e03131" stroke-width="3" stroke-linecap="round"/>'; }
+        s += '<rect x="' + (c - 125) + '" y="' + P + '" width="100" height="5" fill="#c2255c"/><rect x="' + (c + 25) + '" y="' + P + '" width="100" height="5" fill="#c2255c"/>' +
+            '<path d="M' + (c - 75) + ' ' + (P + 5) + ' V' + (P + 20) + ' H' + (c + 75) + ' V' + (P + 5) + '" fill="none" stroke-width="2" style="stroke:currentColor"/>' +
+            '<path d="M' + c + ' ' + (P + 20) + ' V' + (P - 8) + ' M' + (c - 4) + ' ' + (P - 2) + ' L' + c + ' ' + (P - 9) + ' L' + (c + 4) + ' ' + (P - 2) + '" fill="none" stroke-width="1.5" style="stroke:currentColor"/>' +
+            '<path d="M' + (c - 11) + ' ' + (P + 40) + ' H' + (c + 11) + ' L' + c + ' ' + (P + 20) + ' Z" fill="none" stroke-width="1.5" style="stroke:currentColor"/>';
+        for (i = 0; i < parts; i++) {
+            var y = P - H - 1, a = x0(0, i), b = x0(1, i);
+            s += '<rect x="' + a + '" y="' + y + '" width="' + W + '" height="' + H + '" fill="#fcc419" stroke="#5c4400" stroke-width="1.2"/>' +
+                 '<text x="' + (a + W / 2) + '" y="' + (y + H / 2 + 6) + '" text-anchor="middle" ' + POLICE_MATH + ' font-size="19" fill="#5c4400">x</text>';
+            s += '<rect x="' + b + '" y="' + y + '" width="' + W + '" height="' + H + '" rx="3" fill="none" stroke-dasharray="3 3" stroke-width="1.2" style="stroke:' + T + '"/>';
+            [y + 10.5, y + 29.5].forEach(function (cy) {
+                s += '<circle cx="' + (b + W / 2) + '" cy="' + cy + '" r="8.5" fill="#51cf66" stroke="#1b5e20" stroke-width="1.2"/><text x="' + (b + W / 2) + '" y="' + (cy + 3.5) + '" text-anchor="middle" font-size="10" fill="#0b3d17">1</text>';
+            });
+            if (i >= garde) s += croix(a, y) + croix(b, y);
+        }
+        return s;
+    }
     FIGURES.regle2 = function () {
         var P = 140, s = '';
-        s += titre(150, 20, 'Un tiers de chaque plateau (÷ 3)') + balance(150, P, [3, 0], [0, 6], [2, 4]);
+        s += titre(150, 20, 'Un tiers de chaque plateau (÷ 3)') + balanceParts(150, P, 3, 1);
         s += ineg(150, 210, '3x = 6');
-        s += titre(450, 20, 'La balance reste en équilibre') + balance(450, P, [1, 0], [0, 2]);
+        s += titre(450, 20, 'La balance reste en équilibre') + balanceParts(450, P, 1, 1);
         s += ineg(450, 210, 'x = 2');
         s += separateur(300, 34, 220) + legende(245);
-        return svg(255, 'Balance en équilibre : trois carrés x à gauche, six ronds valant 1 à droite, soit 3x égale 6. On partage chaque plateau en trois et on garde une part : un carré à gauche, deux ronds à droite. La balance reste en équilibre : x égale 2.', s);
+        return svg(255, 'Balance en équilibre : trois blocs x à gauche, six ronds valant 1 à droite rangés en trois colonnes de deux, soit 3x égale 6. On partage chaque plateau en trois parts égales et on garde une part : un bloc x à gauche, deux ronds à droite. La balance reste en équilibre : x égale 2.', s);
+    };
+
+    /* Calculer une image : la machine du cours (Séquence 6) ; on entre −3, l'écran affiche le calcul, 17 sort. */
+    var IMG = (function () { var sc = typeof document !== 'undefined' && document.currentScript; return sc && sc.src ? sc.src.replace(/espace-eleve\/cartes\.js.*$/, 'img/') : '../img/'; })();
+    FIGURES.machine = function () {
+        var s = '', W = 340, H = 217, x0 = 95, y0 = 40;
+        function c(t) { return '<tspan style="fill:' + X + '" font-weight="700">' + t + '</tspan>'; }   // en couleur
+        function f() { return '<tspan ' + POLICE_MATH + '>f</tspan>'; }
+        function xm() { return '<tspan ' + POLICE_MATH + ' style="fill:' + X + '" font-weight="700">x</tspan>'; }
+        function bulle(cx, cy, t, legende) {
+            return '<rect x="' + (cx - 30) + '" y="' + (cy - 20) + '" width="60" height="34" rx="17" style="fill:var(--surface);stroke:' + X + '" stroke-width="2.5"/>' +
+                '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" font-size="20" font-weight="700" ' + POLICE_SERIF + ' style="fill:' + X + '">' + t + '</text>' +
+                '<text x="' + cx + '" y="' + (cy + 34) + '" text-anchor="middle" font-size="13" font-weight="700" style="fill:currentColor">' + legende + '</text>';
+        }
+        // la machine du cours, avec seulement « Machine f » sur l'écran
+        s += '<rect x="' + (x0 - 6) + '" y="' + (y0 - 4) + '" width="' + (W + 12) + '" height="' + (H + 8) + '" rx="14" fill="#fff"/>';
+        s += '<image href="' + IMG + 'machine-fonction.png" x="' + x0 + '" y="' + y0 + '" width="' + W + '" height="' + H + '"/>';
+        s += '<text x="' + (x0 + 0.46 * W) + '" y="' + (y0 + 0.6 * H) + '" text-anchor="middle" font-size="15" fill="#14213d" ' + POLICE_SERIF + '>Machine ' + f() + '</text>';
+        // entrée et sortie
+        s += bulle(45, 50, '−3', 'antécédent');
+        s += '<path d="M77 42 Q120 14 ' + (x0 + 0.12 * W) + ' ' + (y0 + 0.17 * H) + '" fill="none" stroke-width="2.5" style="stroke:' + X + '" marker-end="url(#fleche-machine)"/>';
+        s += bulle(545, 262, '17', 'image');
+        s += '<path d="M' + (x0 + 0.86 * W) + ' ' + (y0 + 0.92 * H) + ' Q' + (x0 + 0.95 * W) + ' 272 512 264" fill="none" stroke-width="2.5" style="stroke:' + X + '" marker-end="url(#fleche-machine)"/>';
+        s += '<defs><marker id="fleche-machine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:' + X + '"/></marker></defs>';
+        // le calcul, à droite de la machine
+        var bx = 455, by = 30, L = 'font-size="16" ' + POLICE_SERIF + ' style="fill:currentColor"';
+        s += '<rect x="' + bx + '" y="' + by + '" width="235" height="150" rx="10" style="fill:var(--bleu-doux);stroke:var(--line)" stroke-width="1.5"/>';
+        s += '<text x="' + (bx + 14) + '" y="' + (by + 24) + '" font-size="13" font-weight="700" style="fill:currentColor">Le calcul</text>';
+        s += '<text x="' + (bx + 14) + '" y="' + (by + 54) + '" ' + L + '>' + f() + '(' + xm() + ') = 2' + xm() + '² − 1</text>';
+        s += '<text x="' + (bx + 14) + '" y="' + (by + 82) + '" ' + L + '>' + f() + '(' + c('−3') + ') = 2 × (' + c('−3') + ')² − 1</text>';
+        s += '<text x="' + (bx + 66) + '" y="' + (by + 108) + '" ' + L + '>= 2 × 9 − 1</text>';
+        s += '<text x="' + (bx + 66) + '" y="' + (by + 134) + '" ' + L + '>= 17</text>';
+        // en bas à gauche : f : −3 ↦ 17, que l'on écrit souvent f(−3) = 17
+        s += '<text x="20" y="300" font-size="19" ' + POLICE_SERIF + ' style="fill:currentColor">' + f() + '\u00a0:\u00a0' + c('−3') + '\u00a0\u00a0⟼\u00a0\u00a017' +
+             '<tspan font-size="15" font-family="inherit">, que l\'on écrit souvent\u00a0\u00a0</tspan>' + f() + '(' + c('−3') + ')\u00a0=\u00a017</text>';
+        return svg(312, 'On fait entrer le nombre moins 3 (l\'antécédent) dans la machine f du cours ; il en sort 17 (l\'image). Le calcul : f de x égale 2 x au carré moins 1, donc f de moins 3 égale 2 fois moins 3 au carré moins 1, égale 2 fois 9 moins 1, égale 17.', s, 700);
     };
 
     /* ---------- Mémoire de l'élève (sur l'appareil) : { id: 'sait' | 'revoir' } ---------- */
@@ -324,25 +392,41 @@ window.CARTES = (function () {
     }
     function el(tag, cls, parent) { var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e; }
 
-    /* ---------- Paquet en cours ---------- */
-    var zone, cartesNiveau = [], filtre = 'tout', paquet = [], pos = 0, retournee = false;
+    /* ---------- Menu des cartes et paquet en cours ---------- */
+    var zone, cartesNiveau = [], filtre = 'tout', vue = 'menu', paquet = [], pos = 0, retournee = false;
+    var COULEURS = ['#2f6fdf', '#1f8f55', '#8e2bb0', '#e8740c', '#c4202b', '#0b7285'];
 
     function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
     function themes() { var t = []; cartesNiveau.forEach(function (c) { if (t.indexOf(c.theme) < 0) t.push(c.theme); }); return t; }
+    function couleur(theme) { return COULEURS[Math.max(0, themes().indexOf(theme)) % COULEURS.length]; }
     function choisies() {
         return cartesNiveau.filter(function (c) {
             return filtre === 'tout' || (filtre === 'revoir' ? etat[c.id] !== 'sait' : c.theme === filtre);
         });
     }
-    function nouveauPaquet() { paquet = melanger(choisies().slice()); pos = 0; retournee = false; dessiner(); }
+    function menu() { vue = 'menu'; dessiner(); var n = zone.querySelector('.carte-porte'); if (n) n.focus(); }
+    function ouvrir(liste, i) { paquet = liste; pos = i; retournee = false; vue = 'cartes'; dessiner(); var n = zone.querySelector('.carte'); if (n) n.focus(); }
+    function reviser() { ouvrir(melanger(choisies().slice()), 0); }
+
+    function entete() {
+        var tete = el('div', 'cartes-tete', zone);
+        texte(el('h2', '', tete), 'Cartes mémoire · Consignes');
+        var sues = cartesNiveau.filter(function (c) { return etat[c.id] === 'sait'; }).length;
+        var prog = el('div', 'cartes-progres', zone);
+        var barre = el('div', 'cartes-barre', prog); barre.setAttribute('aria-hidden', 'true');
+        el('span', '', barre).style.width = (cartesNiveau.length ? 100 * sues / cartesNiveau.length : 0) + '%';
+        el('span', 'aide', prog).textContent = 'Je sais ' + sues + ' carte' + (sues > 1 ? 's' : '') + ' sur ' + cartesNiveau.length;
+    }
 
     function dessiner() {
         zone.textContent = '';
-        var tete = el('div', 'cartes-tete', zone);
-        texte(el('h2', '', tete), 'Cartes mémoire · Consignes');
-        texte(el('p', 'aide', tete), 'Lis la consigne et demande-toi **ce qu\'on attend de toi** et **quel outil utiliser**. Puis retourne la carte pour vérifier.');
+        entete();
+        if (vue === 'menu') return dessinerMenu();
+        dessinerCarte();
+    }
 
-        // filtres
+    function dessinerMenu() {
+        texte(el('p', 'aide', zone), 'Choisis une carte, ou révise-les toutes dans le désordre. Sur chaque carte, demande-toi **ce qu\'on attend de toi** et **quel outil utiliser**, puis retourne-la pour vérifier.');
         var filtres = el('div', 'cartes-filtres', zone);
         filtres.setAttribute('role', 'group'); filtres.setAttribute('aria-label', 'Choisir les cartes');
         var nbRevoir = cartesNiveau.filter(function (c) { return etat[c.id] !== 'sait'; }).length;
@@ -350,37 +434,56 @@ window.CARTES = (function () {
             var b = el('button', 'cartes-filtre', filtres);
             b.type = 'button'; b.textContent = f[1];
             b.setAttribute('aria-pressed', filtre === f[0] ? 'true' : 'false');
-            b.onclick = function () { filtre = f[0]; nouveauPaquet(); };
+            b.onclick = function () { filtre = f[0]; dessiner(); };
         });
-
-        // progression
-        var sues = cartesNiveau.filter(function (c) { return etat[c.id] === 'sait'; }).length;
-        var prog = el('div', 'cartes-progres', zone);
-        var barre = el('div', 'cartes-barre', prog); barre.setAttribute('aria-hidden', 'true');
-        el('span', '', barre).style.width = (cartesNiveau.length ? 100 * sues / cartesNiveau.length : 0) + '%';
-        el('span', 'aide', prog).textContent = 'Je sais ' + sues + ' carte' + (sues > 1 ? 's' : '') + ' sur ' + cartesNiveau.length;
-
-        if (!paquet.length) {
+        var liste = choisies();
+        if (!liste.length) {
             el('p', 'cartes-vide', zone).textContent = filtre === 'revoir' ? 'Bravo, tu sais toutes les cartes ! 🎉' : 'Aucune carte pour l\'instant.';
             return;
         }
+        var act = el('div', 'cartes-actions', zone);
+        var rev = el('button', '', act); rev.type = 'button';
+        rev.textContent = '🔀 Réviser ces ' + liste.length + ' cartes dans le désordre';
+        rev.onclick = reviser;
+
+        var grille = el('div', 'cartes-portes', zone);
+        liste.forEach(function (c, i) {
+            var b = el('button', 'carte-porte', grille);
+            b.type = 'button';
+            b.style.setProperty('--fond', couleur(c.theme));
+            el('span', 'porte-theme', b).textContent = c.theme;
+            texte(el('span', 'porte-titre', b), c.titre);
+            if (etat[c.id]) {
+                var st = el('span', 'porte-etat ' + etat[c.id], b);
+                st.textContent = etat[c.id] === 'sait' ? '✓' : '↺';
+                st.title = etat[c.id] === 'sait' ? 'Je savais' : 'À revoir';
+            }
+            b.setAttribute('aria-label', c.theme + ' : ' + c.titre + (etat[c.id] === 'sait' ? ' (sue)' : etat[c.id] === 'revoir' ? ' (à revoir)' : ''));
+            b.onclick = function () { ouvrir(liste.slice(), i); };
+        });
+    }
+
+    function dessinerCarte() {
+        var haut = el('div', 'cartes-actions cartes-haut', zone);
+        var retour = el('button', 'secondaire', haut); retour.type = 'button'; retour.textContent = '← Toutes les cartes';
+        retour.onclick = menu;
+
         if (pos >= paquet.length) {
+            var nbRevoir = cartesNiveau.filter(function (c) { return etat[c.id] !== 'sait'; }).length;
             var fin = el('div', 'cartes-vide', zone);
             el('p', '', fin).textContent = 'Paquet terminé ! ' + (nbRevoir ? 'Il te reste ' + nbRevoir + ' carte' + (nbRevoir > 1 ? 's' : '') + ' à revoir.' : 'Tu sais toutes les cartes. 🎉');
             var re = el('button', '', fin); re.type = 'button'; re.textContent = 'Recommencer (cartes mélangées)';
-            re.onclick = nouveauPaquet;
-            if (nbRevoir && filtre !== 'revoir') {
-                var rv = el('button', 'secondaire', fin); rv.type = 'button'; rv.textContent = 'Revoir les cartes pas encore sues';
-                rv.onclick = function () { filtre = 'revoir'; nouveauPaquet(); };
-            }
+            re.onclick = reviser;
+            var m = el('button', 'secondaire', fin); m.type = 'button'; m.textContent = 'Retour à toutes les cartes';
+            m.onclick = menu;
             re.focus();
             return;
         }
+        el('span', 'aide', haut).textContent = 'Carte ' + (pos + 1) + ' / ' + paquet.length;
 
         var c = paquet[pos];
-        el('p', 'cartes-compteur aide', zone).textContent = 'Carte ' + (pos + 1) + ' / ' + paquet.length;
-
         var carte = el('div', 'carte' + (retournee ? ' retournee' : ''), zone);
+        carte.style.setProperty('--fond', couleur(c.theme));
         carte.tabIndex = 0;
         carte.setAttribute('role', 'button');
         carte.setAttribute('aria-label', retournee ? 'Dos de la carte : ' + c.titre + '. Appuie pour revoir la consigne.' : 'Consigne : ' + c.titre + '. Appuie pour retourner la carte.');
@@ -406,13 +509,13 @@ window.CARTES = (function () {
             if (/^•\s*/.test(p)) { if (!puces) puces = el('ul', 'carte-puces', verso); texte(el('li', '', puces), p.replace(/^•\s*/, '')); }
             else { puces = null; texte(el('p', '', verso), p); }
         });
-        if (c.memo) { var m = el('div', 'carte-memo', verso); el('strong', '', m).textContent = 'Pour retenir · '; texte(m, c.memo); }
+        if (c.memo) { var mm = el('div', 'carte-memo', verso); el('strong', '', mm).textContent = 'Pour retenir · '; texte(mm, c.memo); }
+        if (c.analogie) { var an = el('div', 'carte-analogie', verso); el('strong', '', an).textContent = '☕ Pour comprendre · '; texte(an, c.analogie); }
 
         function retourner() { retournee = !retournee; dessiner(); var n = zone.querySelector('.carte'); if (n) n.focus(); }
         carte.onclick = function (e) { if (!e.target.closest('a')) retourner(); };
         carte.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); retourner(); } };
 
-        // actions
         var act = el('div', 'cartes-actions', zone);
         if (pos > 0) {
             var prec = el('button', 'secondaire', act); prec.type = 'button'; prec.textContent = '← Précédente';
@@ -421,16 +524,20 @@ window.CARTES = (function () {
         if (!retournee) {
             var ret = el('button', '', act); ret.type = 'button'; ret.textContent = 'Retourner la carte ↻';
             ret.onclick = retourner;
+            if (pos < paquet.length - 1) {
+                var suiv = el('button', 'secondaire', act); suiv.type = 'button'; suiv.textContent = 'Suivante →';
+                suiv.onclick = function () { pos++; retournee = false; dessiner(); };
+            }
         } else {
             var ko = el('button', 'carte-ko', act); ko.type = 'button'; ko.textContent = '↺ À revoir';
             var ok = el('button', 'carte-ok', act); ok.type = 'button'; ok.textContent = '✓ Je savais';
-            function noter(v) {
+            var noter = function (v) {
                 etat[c.id] = v; ecrire();
                 // une carte à revoir revient un peu plus loin dans le paquet
                 if (v === 'revoir' && paquet.indexOf(c, pos + 1) < 0) paquet.splice(Math.min(pos + 3, paquet.length), 0, c);
                 pos++; retournee = false; dessiner();
                 var n = zone.querySelector('.carte') || zone.querySelector('.cartes-vide button'); if (n) n.focus();
-            }
+            };
             ko.onclick = function () { noter('revoir'); };
             ok.onclick = function () { noter('sait'); };
         }
@@ -439,6 +546,9 @@ window.CARTES = (function () {
 
     return {
         cartes: CARTES,
+        // « comptes » : seuls ces comptes voient l'onglet Cartes (en préparation) ; null = tous les élèves des niveaux concernés
+        comptes: ['PROF-2NDE'],
+        visible: function (s) { var l = this.comptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
         // plus tard : cartes venues de l'espace professeure
         ajouter: function (liste) { (liste || []).forEach(function (c) { if (c && c.id && !CARTES.some(function (x) { return x.id === c.id; })) CARTES.push(c); }); },
         // s : session élève (ou null). Niveau absent (compte TEST) : toutes les cartes.
@@ -450,7 +560,7 @@ window.CARTES = (function () {
             var niv = window.Interactif && Interactif.niveauClasse ? Interactif.niveauClasse(s.classe) : '';
             cartesNiveau = CARTES.filter(function (c) { return !niv || !c.niveau || c.niveau === niv; });
             filtre = 'tout';
-            nouveauPaquet();
+            menu();
         }
     };
 })();
