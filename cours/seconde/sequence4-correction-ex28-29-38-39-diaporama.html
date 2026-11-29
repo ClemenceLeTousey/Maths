@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../../manifest.json">
+<title>Coefficient multiplicateur – Corrigé ex 28, 29, 38, 39</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
+<style>
+/* Diaporama de correction (vidéoprojection) : contenu repris des pages « Séquence 4 - Exercices manuel - corrigés.tex » (ex 28, 29, 38, 39, objectif 6). Thème clair fixe. */
+:root {
+  color-scheme: light;
+  --bg: #F5F7FA; --paper: #FFFFFF; --ink: #1D2733; --muted: #5B6878; --line: #DCE3EB;
+  --calc: #1C7ED6; --calc-soft: #EAF3FC; --sky: #339AF0; --green: #2F9E44;
+  --star-green: #40C057; --star-blue: #228BE6; --star-red: #FA5252;
+  --f-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  --f-cursive: "Playwrite FR Moderne", "Segoe Script", "Apple Chancery", cursive;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: clamp(17px, 1.6vw, 30px); line-height: 1.4; display: flex; flex-direction: column; }
+b, strong { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.stage { flex: 1; min-height: 0; width: 100%; max-width: 1400px; margin: 0 auto; padding: 14px 20px 6px; display: flex; flex-direction: column; }
+.slide { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .6em; cursor: pointer; }
+
+.exo-h { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.pill { background: var(--sky); color: #fff; border-radius: 6px; padding: .05em .55em; font-weight: 600; font-size: 1.1em; }
+.pill.maison { background: #E8A200; color: #1D2733; }
+.stars { letter-spacing: 1px; }
+.temps { font-size: .75em; color: var(--muted); white-space: nowrap; }
+.comp { margin-left: auto; font-family: var(--f-cursive); color: var(--sky); font-size: .8em; }
+.objn { font-family: var(--f-body); font-size: .95em; font-weight: 600; color: var(--calc); }
+
+.consigne { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: .6em 1em; }
+.consigne ol, .consigne ul { margin: .2em 0; padding-left: 1.4em; }
+.consigne li { margin: .1em 0; }
+
+.corr-b { padding: 0; }
+.avec { display: flex; gap: 1.2em; align-items: flex-start; flex-wrap: wrap; }
+.avec > div:first-child { flex: 1 1 18em; min-width: 0; }
+.figs { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.fig svg { display: block; width: 11em; height: auto; }
+.figs.c { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4em 1.2em; margin-top: .3em; }
+.figs.c .fig svg { width: auto; height: 7em; }
+.blk { border-radius: 0 10px 10px 0; padding: .25em .8em; margin: .3em 0; border-left: 4px solid; overflow-x: auto; }
+.blk-t { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .1em; }
+.blk-c ul, .blk-c ol { margin: .1em 0; padding-left: 1.3em; }
+.blk.rep { background: #FFF4E6; border-color: #F76707; } .blk.rep .blk-t { color: #D9480F; }
+.blk.form { background: #F3F0FF; border-color: #7048E8; } .blk.form .blk-t { color: #6741D9; }
+.blk.calc { background: #fff; border-color: #ADB5BD; } .blk.calc .blk-t { color: #495057; }
+.blk.conc { background: #EBFBEE; border-color: #2F9E44; } .blk.conc .blk-t { color: #2B8A3E; }
+.blk.pg { background: #FFF5F5; border-color: #E03131; } .blk.pg .blk-t { color: #C92A2A; }
+.qq { border: 1px solid var(--line); border-radius: 10px; padding: .3em .8em; margin: .4em 0; background: #fff; }
+.qq-n { font-weight: 600; color: var(--calc); margin-bottom: .1em; }
+
+/* Étapes : place réservée (pas de saut de mise en page), apparition douce. */
+.stp { animation: appear .35s ease; }
+.stp.hid { visibility: hidden; animation: none; }
+.stp:not(.hid) { visibility: visible; }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.controls { display: flex; align-items: center; gap: 10px; padding: 6px 0 2px; font-size: 16px; }
+.controls button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: .45em 1em; cursor: pointer; white-space: nowrap; }
+.controls button:hover { border-color: var(--sky); }
+.controls button:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+.controls button:disabled { opacity: .45; cursor: default; }
+.controls button.primary { background: var(--sky); border-color: var(--sky); color: #fff; }
+.dots { display: flex; gap: 6px; margin-inline: auto; flex-wrap: wrap; justify-content: center; }
+.dots button { font-size: 14px; padding: .25em .8em; border-radius: 999px; }
+.dots button[aria-current="true"] { background: #E8A200; border-color: #E8A200; color: #1D2733; }
+.progress { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.blk-c li { margin: .55em 0; line-height: 1.6; }
+.cols2 { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 3em; padding-left: 1.3em; }
+.cols2 li { margin: .35em 0; }
+.schema100 { flex: 0 1 15em; text-align: center; }
+.schema100 .cap { font-size: .8em; color: var(--muted); }
+svg.barre { display: block; width: 100%; max-width: 15em; height: auto; margin: .2em auto 0; }
+@media (max-width: 900px) { .cols2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="stage">
+<section class="slide" id="ex28" hidden>
+<div class="exo-h"><span class="pill maison">Ex 28 p 259</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 5 min</span><span class="comp"><span class="objn">Objectif 6</span> · Calculer</span></div>
+<div class="consigne">Pour chacun des taux d'évolution suivants, déterminer le coefficient multiplicateur associé.
+<ol><li> <i>Augmentation</i>&nbsp;: de \(25\,\%\)&nbsp;; de \(74{,}5\,\%\)&nbsp;; de \(6\,\%\)&nbsp;; de \(0{,}04\,\%\)&nbsp;; de \(100\,\%\)&nbsp;; de \(350\,\%\).
+</li><li> <i>Diminution</i>&nbsp;: de \(45\,\%\)&nbsp;; de \(10{,}6\,\%\)&nbsp;; de \(3\,\%\)&nbsp;; de \(0{,}008\,\%\)&nbsp;; de \(87{,}01\,\%\).
+</li></ol></div>
+<div class="corr-b">
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">Hausse de \(p\,\%\)&nbsp;: \(\text{CM}=1+\dfrac{p}{100}\). &emsp; Baisse de \(p\,\%\)&nbsp;: \(\text{CM}=1-\dfrac{p}{100}\).</div></div>
+<div class="qq"><div class="qq-n">Question 1 · Augmentations</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><div class="avec"><div><ul class="cols2">
+<li> \(\text{CM}=1+\dfrac{25}{100}=1+0{,}25=1{,}25\)</li>
+<li> \(\text{CM}=1+\dfrac{74{,}5}{100}=1+0{,}745=1{,}745\)</li>
+<li> \(\text{CM}=1+\dfrac{6}{100}=1+0{,}06=1{,}06\)</li>
+<li> \(\text{CM}=1+\dfrac{0{,}04}{100}=1+0{,}0004=1{,}0004\)</li>
+<li> \(\text{CM}=1+\dfrac{100}{100}=1+1=2\)&emsp;</li>
+<li> \(\text{CM}=1+\dfrac{350}{100}=1+3{,}5=4{,}5\)</li></ul></div><div class="schema100"><div class="cap">Hausse de \(100\,\%\)&nbsp;: la valeur double, \(\text{CM}=2\).</div><svg class="barre" viewBox="0 0 640 215" font-family="Source Sans 3, sans-serif" role="img" aria-label="Schéma en barre : 100 % plus 100 % égale 200 %, donc CM = 2"><rect x="20" y="70" width="300" height="56" fill="#e3f6f5" stroke="#00807f" stroke-width="2.5"/><rect x="320" y="70" width="300" height="56" fill="#dcf5e8" stroke="#0a9a5c" stroke-width="2.5"/><text x="170" y="108.5" text-anchor="middle" font-size="30" fill="#1D2733">100 %</text><path d="M320 64 Q320 56.0 334 56.0 L456.0 56.0 Q470.0 56.0 470.0 48 Q470.0 56.0 484.0 56.0 L606 56.0 Q620 56.0 620 64" fill="none" stroke="#1D2733" stroke-width="2" stroke-linejoin="round"/><text x="470.0" y="40" text-anchor="middle" font-size="30" fill="#1D2733">+100 %</text><path d="M20 132 Q20 141.0 34 141.0 L306.0 141.0 Q320.0 141.0 320.0 150 Q320.0 141.0 334.0 141.0 L606 141.0 Q620 141.0 620 132" fill="none" stroke="#1D2733" stroke-width="2" stroke-linejoin="round"/><text x="320.0" y="184" text-anchor="middle" font-size="30" fill="#1D2733">100 % + 100 % = <tspan fill="#1C7ED6" font-weight="600">200 %</tspan></text></svg></div></div></div></div></div>
+<div class="qq"><div class="qq-n">Question 2 · Diminutions</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><ul class="cols2">
+<li> \(\text{CM}=1-\dfrac{45}{100}=1-0{,}45=0{,}55\)</li>
+<li> \(\text{CM}=1-\dfrac{10{,}6}{100}=1-0{,}106=0{,}894\)</li>
+<li> \(\text{CM}=1-\dfrac{3}{100}=1-0{,}03=0{,}97\)</li>
+<li> \(\text{CM}=1-\dfrac{0{,}008}{100}=1-0{,}00008=0{,}99992\)</li>
+<li> \(\text{CM}=1-\dfrac{87{,}01}{100}=1-0{,}8701=0{,}1299\)</li></ul></div></div></div>
+<div class="blk pg"><div class="blk-t">Pièges</div><div class="blk-c">\(+0{,}04\,\%\) donne \(1{,}0004\) (et non \(1{,}04\))&nbsp;; \(+350\,\%\) donne \(4{,}5\) (et non \(3{,}5\)). Une hausse donne toujours un CM plus grand que \(1\), une baisse un CM entre \(0\) et \(1\).</div></div>
+</div>
+</section>
+<section class="slide" id="ex29" hidden>
+<div class="exo-h"><span class="pill">Ex 29 p 259</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 5 min</span><span class="comp"><span class="objn">Objectif 6</span> · Calculer</span></div>
+<div class="consigne">Pour chacun des coefficients multiplicateurs suivants, déterminer le taux d'évolution associé.<br>
+① \(\text{CM}=1{,}63\) &ensp; ② \(\text{CM}=1{,}4759\) &ensp; ③ \(\text{CM}=1{,}092\) &ensp; ④ \(\text{CM}=1{,}005\) &ensp; ⑤ \(\text{CM}=2{,}45\)<br>
+⑥ \(\text{CM}=0{,}36\) &ensp; ⑦ \(\text{CM}=0{,}453\) &ensp; ⑧ \(\text{CM}=0{,}9832\) &ensp; ⑨ \(\text{CM}=0{,}07\)</div>
+<div class="corr-b">
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">\(p=(\text{CM}-1)\times100\)&emsp;: si \(\text{CM}>1\), c'est une hausse&nbsp;; si \(\text{CM}<1\), c'est une baisse.</div></div>
+<div class="qq"><div class="qq-n">① à ⑤ · \(\text{CM}>1\)&nbsp;: hausses</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><ul>
+<li> ① \((1{,}63-1)\times100=63\)&nbsp;: hausse de \(63\,\%\).</li>
+<li> ② \((1{,}4759-1)\times100=47{,}59\)&nbsp;: hausse de \(47{,}59\,\%\).</li>
+<li> ③ \((1{,}092-1)\times100=9{,}2\)&nbsp;: hausse de \(9{,}2\,\%\).</li>
+<li> ④ \((1{,}005-1)\times100=0{,}5\)&nbsp;: hausse de \(0{,}5\,\%\).</li>
+<li> ⑤ \((2{,}45-1)\times100=145\)&nbsp;: hausse de \(145\,\%\).</li></ul></div></div></div>
+<div class="qq"><div class="qq-n">⑥ à ⑨ · \(\text{CM}<1\)&nbsp;: baisses</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><ul>
+<li> ⑥ \((0{,}36-1)\times100=-64\)&nbsp;: baisse de \(64\,\%\).</li>
+<li> ⑦ \((0{,}453-1)\times100=-54{,}7\)&nbsp;: baisse de \(54{,}7\,\%\).</li>
+<li> ⑧ \((0{,}9832-1)\times100=-1{,}68\)&nbsp;: baisse de \(1{,}68\,\%\).</li>
+<li> ⑨ \((0{,}07-1)\times100=-93\)&nbsp;: baisse de \(93\,\%\).</li></ul></div></div></div>
+<div class="blk pg"><div class="blk-t">Piège</div><div class="blk-c">\(\text{CM}=2{,}45\) n'est pas une hausse de \(245\,\%\)&nbsp;: on enlève d'abord \(1\). De même, \(\text{CM}=0{,}07\) est une baisse de \(93\,\%\), pas de \(7\,\%\).</div></div>
+</div>
+</section>
+<section class="slide" id="ex38" hidden>
+<div class="exo-h"><span class="pill">Ex 38 p 260</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 2 min</span><span class="comp"><span class="objn">Objectif 6</span> · Calculer</span></div>
+<div class="consigne"><b>Flash.</b> Compléter directement le schéma&nbsp;: on part de \(200\), taux d'évolution \(+15\,\%\).</div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li> Valeur initiale&nbsp;: \(v_1=200\).</li><li> Hausse de \(15\,\%\)&nbsp;; valeur finale \(v_2\) inconnue.</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">\(\text{CM}=1+\dfrac{15}{100}=1+0{,}15=1{,}15\)&emsp;et&emsp;\(v_2=v_1\times\text{CM}\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(v_2=200\times1{,}15=230\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">On écrit \(\times1{,}15\) sur la flèche et \(230\) dans le cercle d'arrivée.</div></div></div>
+<div class="figs"><span class="fig"><svg viewBox="0 0 400 170" width="400" height="170" font-family="Source Sans 3, sans-serif" role="img" aria-label="Schéma complété : 200, flèche ×1,15, 230">
+<text x="200" y="22" text-anchor="middle" font-size="18" fill="#1D2733">Taux d'évolution +15 %</text>
+<circle cx="70" cy="120" r="38" fill="none" stroke="#40C057" stroke-width="3"/><circle cx="330" cy="120" r="38" fill="none" stroke="#40C057" stroke-width="3"/>
+<text x="70" y="127" text-anchor="middle" font-size="20" fill="#1D2733">200</text><text x="330" y="127" text-anchor="middle" font-size="22" fill="#1C7ED6" font-weight="600">230</text>
+<path d="M 100 92 Q 200 20 300 92" fill="none" stroke="#40C057" stroke-width="3"/><path d="M 287 78 L 302 94 L 281 94" fill="none" stroke="#40C057" stroke-width="3" stroke-linejoin="round"/>
+<text x="200" y="84" text-anchor="middle" font-size="20" fill="#1C7ED6" font-weight="600">× 1,15</text></svg></span></div></div></div>
+</section>
+<section class="slide" id="ex39" hidden>
+<div class="exo-h"><span class="pill">Ex 39 p 260</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 2 min</span><span class="comp"><span class="objn">Objectif 6</span> · Calculer</span></div>
+<div class="consigne"><b>Flash.</b> Compléter directement le schéma&nbsp;: taux d'évolution \(-75\,\%\), on arrive à \(100\).</div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li> Valeur finale&nbsp;: \(v_2=100\).</li><li> Baisse de \(75\,\%\)&nbsp;; valeur initiale \(v_1\) inconnue.</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">\(\text{CM}=1-\dfrac{75}{100}=1-0{,}75=0{,}25\)&emsp;et&emsp;\(v_1\times\text{CM}=v_2\), donc \(v_1=\dfrac{v_2}{\text{CM}}\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(v_1=\dfrac{100}{0{,}25}=400\).&emsp;Vérification&nbsp;: \(400\times0{,}25=100\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">On écrit \(\times0{,}25\) sur la flèche et \(400\) dans le cercle de départ.</div></div>
+<div class="blk pg"><div class="blk-t">Piège</div><div class="blk-c">On connaît l'arrivée, pas le départ&nbsp;: on divise par \(0{,}25\). Calculer \(100\times0{,}25=25\) serait faux.</div></div></div>
+<div class="figs"><span class="fig"><svg viewBox="0 0 400 200" width="400" height="200" font-family="Source Sans 3, sans-serif" role="img" aria-label="Schéma complété : 400, flèche ×0,25, 100 ; retour ÷0,25">
+<text x="200" y="22" text-anchor="middle" font-size="18" fill="#1D2733">Taux d'évolution −75 %</text>
+<circle cx="70" cy="120" r="38" fill="none" stroke="#339AF0" stroke-width="3"/><circle cx="330" cy="120" r="38" fill="none" stroke="#339AF0" stroke-width="3"/>
+<text x="70" y="127" text-anchor="middle" font-size="22" fill="#1C7ED6" font-weight="600">400</text><text x="330" y="127" text-anchor="middle" font-size="20" fill="#1D2733">100</text>
+<path d="M 100 92 Q 200 20 300 92" fill="none" stroke="#339AF0" stroke-width="3"/><path d="M 287 78 L 302 94 L 281 94" fill="none" stroke="#339AF0" stroke-width="3" stroke-linejoin="round"/>
+<text x="200" y="84" text-anchor="middle" font-size="20" fill="#1C7ED6" font-weight="600">× 0,25</text>
+<path d="M 300 150 Q 200 205 100 150" fill="none" stroke="#E03131" stroke-width="2" stroke-dasharray="6 4"/><path d="M 113 163 L 99 149 L 119 148" fill="none" stroke="#E03131" stroke-width="2" stroke-linejoin="round"/>
+<text x="200" y="168" text-anchor="middle" font-size="17" fill="#C92A2A">÷ 0,25</text></svg></span></div></div></div>
+</section>
+  <div class="controls">
+    <button id="prev" aria-label="Étape précédente">←</button>
+    <span class="progress" id="progress"></span>
+    <div class="dots" id="dots"></div>
+    <button id="fs">Plein écran</button>
+    <button id="next" class="primary">Suivant →</button>
+  </div>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  // Étapes de chaque diapo : chaque bloc (On repère, Formule, Calculs, Conclusion) et chaque question sans blocs.
+  // La figure (triangle) apparaît avec la formule ; l'en-tête « Question n » avec son premier bloc.
+  var data = slides.map(function (sl) {
+    var steps = Array.prototype.slice.call(sl.querySelectorAll('.corr-b .blk, .corr-b .qq')).filter(function (e) {
+      return !(e.classList.contains('qq') && e.querySelector('.blk'));
+    });
+    steps.forEach(function (e) { e.classList.add('stp'); });
+    var figs = sl.querySelector('.corr-b .figs'), form = sl.querySelector('.corr-b .blk.form');
+    if (figs) figs.classList.add('stp');
+    var qqs = Array.prototype.slice.call(sl.querySelectorAll('.corr-b .qq')).filter(function (q) { return q.querySelector('.blk'); });
+    qqs.forEach(function (q) { q.classList.add('stp'); });
+    return { steps: steps, figs: figs, form: form, qqs: qqs };
+  });
+
+  var cur = 0, step = 0;
+  var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'),
+      dotsEl = document.getElementById('dots'), progEl = document.getElementById('progress');
+
+  slides.forEach(function (sl, i) {
+    var b = document.createElement('button');
+    b.textContent = sl.querySelector('.pill').textContent.replace(/^Ex /, 'Ex ').replace(/ p (\d+)/, ' p. $1');
+    b.addEventListener('click', function (e) { e.stopPropagation(); cur = i; step = 0; render(); });
+    dotsEl.appendChild(b);
+  });
+
+  function render() {
+    slides.forEach(function (sl, i) { sl.hidden = (i !== cur); });
+    var d = data[cur];
+    d.steps.forEach(function (e, k) { e.classList.toggle('hid', k >= step); });
+    if (d.figs) d.figs.classList.toggle('hid', !d.form || d.form.classList.contains('hid'));
+    d.qqs.forEach(function (q) { q.classList.toggle('hid', q.querySelector('.blk').classList.contains('hid')); });
+    var last = d.steps[step - 1];
+    if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' });
+    else slides[cur].scrollTop = 0;
+    Array.prototype.forEach.call(dotsEl.children, function (b, i) { b.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+    progEl.textContent = 'étape ' + step + ' / ' + d.steps.length;
+    prevBtn.disabled = (cur === 0 && step === 0);
+    nextBtn.disabled = (cur === slides.length - 1 && step === d.steps.length);
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (err) {}
+  }
+  function next() {
+    if (step < data[cur].steps.length) step++;
+    else if (cur < slides.length - 1) { cur++; step = 0; }
+    render();
+  }
+  function prev() {
+    if (step > 0) step--;
+    else if (cur > 0) { cur--; step = data[cur].steps.length; }
+    render();
+  }
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+  slides.forEach(function (sl) { sl.addEventListener('click', next); });
+  document.getElementById('fs').addEventListener('click', function () {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
+  });
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { e.preventDefault(); cur = 0; step = 0; render(); }
+  });
+  // « …diaporama.html#3 » ouvre directement la 3e diapositive.
+  var start = parseInt(location.hash.slice(1), 10);
+  if (start >= 1 && start <= slides.length) cur = start - 1;
+  render();
+})();
+</script>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], packages: { '[+]': ['color'] } }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js"></script>
+</body>
+</html>
