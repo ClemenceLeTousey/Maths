@@ -8,15 +8,15 @@
     <link rel="manifest" href="../../manifest.json">
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../../style.css">
-    <link rel="stylesheet" href="../interactif.css?v=20261114c">
+    <link rel="stylesheet" href="../interactif.css?v=20261129">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
     <script src="../../site.js"></script>
     <script src="../config.js"></script>
     <script src="../expr.js?v=20261026"></script>
-    <script src="../moteur.js?v=20261114c"></script>
-    <script src="automatismes.js?v=20261114c"></script>
-    <script src="traduction.js?v=20261114b"></script>
+    <script src="../moteur.js?v=20261129"></script>
+    <script src="automatismes.js?v=20261129"></script>
+    <script src="traduction.js?v=20261129"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -34,7 +34,7 @@
 
     <main class="interactif">
         <div id="bandeau"></div>
-        <p class="aide"><strong>Seule la <span class="q-niveau n1">série verte</span> est obligatoire.</strong> Les séries <span class="q-niveau n2">bleue</span> et <span class="q-niveau n3">rouge</span> sont pour aller plus loin.<br>Pour chaque couleur, c'est ton meilleur essai qui compte.</p>
+        <p class="aide">Pour chaque couleur, c'est ton meilleur essai qui compte.</p>
         <div id="exercice"></div>
     </main>
 
@@ -45,9 +45,9 @@
     <script>
     (function () {
         var JOURS = {
-            1: [Auto.droite, Auto.probaSimple, Auto.medianeFinal],
-            2: [Auto.trigo, Auto.milieuSimple, Auto.inequationFinal],
-            3: [Auto.evolutionCM, Auto.proportionPourcentSimple, Auto.pythagoreFinal]
+            1: [Auto.droite, Auto.probaSimple, Auto.medianeFinal, Auto.boucleRange],
+            2: [Auto.trigo, Auto.milieuSimple, Auto.inequationFinal, Auto.boucleAccu],
+            3: [Auto.evolutionCM, Auto.proportionPourcentSimple, Auto.pythagoreFinal, Auto.boucleFonction]
         };
         var j = Number(new URLSearchParams(location.search).get('j')) || 1;
         if (!JOURS[j]) j = 1;
@@ -61,11 +61,11 @@
         Interactif.exercice({
             id: 'seconde/serie12-j' + j,
             traduction: true,    // boutons English / Nederlands (traduction.js)
-            nb: 9,
+            nb: 12,              // 4 types par jour (dont 1 question Python, préparation du DS) x 3 couleurs
             parNiveau: true,
-            niveau: function (i) { return Math.floor(i / 3) + 1; },
-            // d'abord les 3 questions niveau 1, puis niveau 2, puis niveau 3
-            generer: function (i) { return types[i % 3](Math.floor(i / 3) + 1); }
+            niveau: function (i) { return Math.floor(i / 4) + 1; },
+            // d'abord les 4 questions niveau 1, puis niveau 2, puis niveau 3
+            generer: function (i) { return types[i % 4](Math.floor(i / 4) + 1); }
         });
     })();
     </script>

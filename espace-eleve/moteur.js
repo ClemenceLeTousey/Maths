@@ -625,6 +625,15 @@
                     indices[n].push(i);
                 }
                 var meilleurs = {};             // meilleur essai de chaque couleur
+                // seule la verte est obligatoire (règle des strikes) : bandeau en haut de la page, « facultative » sur les autres
+                var FAC = function (n) { return n > 1 && indices[1] ? ' (facultative)' : ''; };
+                if (indices[1] && ordre.length > 1) {
+                    var oblig = el('p', 'obligatoire');
+                    oblig.innerHTML = '✅ <strong>Seule la <span class="q-niveau n1">série verte</span> est obligatoire.</strong> ' +
+                        'Les séries <span class="q-niveau n2">bleue</span> et <span class="q-niveau n3">rouge</span> sont <strong>facultatives</strong> : elles sont là pour aller plus loin.';
+                    var aideHaut = zone.parentNode.querySelector(':scope > .aide');
+                    zone.parentNode.insertBefore(oblig, aideHaut || zone);
+                }
                 liste.remove();
                 conv = convecteur(def.nb);
                 zone.insertBefore(conv.bloc, bilan);
@@ -635,7 +644,7 @@
                     var bloc = el('section', 'palier p' + n);
                     var titre = el('h2', 'palier-titre');
                     titre.appendChild(el('span', 'q-niveau n' + n, '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n)));
-                    titre.appendChild(document.createTextNode(' ' + (NOMS[n] || 'Niveau ' + n) + (essai > 1 ? ' · essai ' + essai : '')));
+                    titre.appendChild(document.createTextNode(' ' + (NOMS[n] || 'Niveau ' + n) + FAC(n) + (essai > 1 ? ' · essai ' + essai : '')));
                     bloc.appendChild(titre);
                     var ol = el('ol', 'questions');
                     var lis = indices[n].map(function (i) { var li = question(def.generer(i), i, essai); ol.appendChild(li); return li; });
@@ -678,7 +687,9 @@
                         actions.appendChild(refaire);
                         if (ordre[k + 1]) {
                             var m = ordre[k + 1];
-                            var suite = el('button', 'suite n' + m, (NOMS[m] || 'Niveau ' + m) + ' →'); suite.type = 'button';
+                            var suite = el('button', 'suite n' + m, (NOMS[m] || 'Niveau ' + m) + FAC(m) + ' →'); suite.type = 'button';
+                            if (n === 1 && FAC(m)) msg.appendChild(el('span', 'palier-fait',
+                                ' Ta série obligatoire est faite et enregistrée : tu peux t\'arrêter là, ou continuer avec la série bleue, facultative, pour aller plus loin.'));
                             suite.onclick = function () { actions.remove(); ouvrir(k + 1, 1); };
                             actions.appendChild(suite);
                         }

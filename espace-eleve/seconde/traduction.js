@@ -191,6 +191,18 @@
             'After $1 tests, Léa has an average of $2. What mark does she need on the next test to have an average of $3 over the $4 tests?',
             'Na $1 toetsen heeft Léa een gemiddelde van $2. Welk cijfer moet ze op de volgende toets halen om een gemiddelde van $3 te hebben over de $4 toetsen?'],
 
+        /* ----- Python : boucle for (Série 12, préparation du DS) ----- */
+        ['Qu\'affiche ce script ? (un nombre par case)', 'What does this script display? (one number per box)', 'Wat toont dit script? (één getal per vakje)'],
+        ['Quelles valeurs prend @ dans @ ?', 'What values does $1 take in $2?', 'Welke waarden neemt $1 aan in $2?'],
+        ['Combien de lignes ce script affiche-t-il ?', 'How many lines does this script display?', 'Hoeveel regels toont dit script?'],
+        ['On veut que ce script affiche <b>exactement</b> @ fois @. Par quel nombre faut-il remplacer les pointillés ?',
+            'We want this script to display $2 <b>exactly</b> $1 times. Which number should replace the dots?',
+            'We willen dat dit script <b>precies</b> $1 keer $2 toont. Door welk getal moet je de puntjes vervangen?'],
+        ['On a défini la fonction ci-dessous. Quel est le plus petit entier @ pour lequel @ renvoie un nombre <b>strictement supérieur</b> à @ ?',
+            'The function below has been defined. What is the smallest whole number $1 for which $2 returns a number <b>strictly greater</b> than $3?',
+            'De functie hieronder is gedefinieerd. Wat is het kleinste gehele getal $1 waarvoor $2 een getal <b>strikt groter</b> dan $3 teruggeeft?'],
+        ['On a défini la fonction ci-dessous. Que renvoie @ ?', 'The function below has been defined. What does $1 return?', 'De functie hieronder is gedefinieerd. Wat geeft $1 terug?'],
+
         /* ----- Python ----- */
         ['Qu\'affiche ce script ?', 'What does this script display?', 'Wat toont dit script?'],
         ['Qu\'affiche ce programme ?', 'What does this program display?', 'Wat toont dit programma?'],
@@ -428,6 +440,12 @@
             scriptSiSinon: 'With <code>if</code> … <code>else</code>, the condition is tested with the <b>current</b> values of the variables: if it is true, only the block under <code>if</code> is executed; otherwise, only the block under <code>else</code>.<br>' +
                 'Example: <code>a = 4</code>, <code>b = 10</code>, <code>if a &gt; b:</code> <code>a = a - b</code> <code>else:</code> <code>b = b - a</code>. Since $4>10$ is false, only <code>b</code> changes: it becomes $6$. <code>print(a, b)</code> displays ' + CONSOLE_4_6 + '.',
             scriptSiSinonSimple: E.script,
+            boucleRange: '<code>range(n)</code> gives the whole numbers from $0$ to $n-1$ ($n$ values); <code>range(a, b)</code> gives the whole numbers from $a$ to $b-1$: it stops <b>before</b> $b$.<br>' +
+                'Example: <code>range(4)</code> gives $0$, $1$, $2$, $3$ and <code>range(2, 5)</code> gives $2$, $3$, $4$.',
+            boucleAccu: 'The <b>indented</b> lines under <code>for</code> are repeated at each turn; a line that is not indented is executed only once, after the loop.<br>' +
+                'Example: <code>s = 1</code>, then <code>for i in range(3):</code> <code>s = s + 2</code>, then <code>print(s)</code> not indented: <code>s</code> takes the values $3$, $5$, $7$ and the script only displays <span class="q-console">7</span>.',
+            boucleFonction: '<code>f(4)</code> runs the function with <code>n = 4</code>: the loop <code>for i in range(n)</code> makes $4$ turns. <code>return</code> gives back the value of the variable <b>at the end</b>.<br>' +
+                'Example: <code>def f(n):</code> <code>p = 1</code> <code>for i in range(n):</code> <code>p = p + 10</code> <code>return p</code>. <code>f(2)</code>: <code>p</code> takes the values $11$, then $21$; <code>f(2)</code> returns $21$.',
             scriptFinal: E.script,
             arithmetique: 'A <b>prime</b> number has exactly two divisors: $1$ and itself ($2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$, $23$…).<br>' +
                 'To check, see whether it is divisible by $2$, $3$, $5$, $7$, $11$… Tip for $3$: the sum of the digits is a multiple of $3$.<br>' +
@@ -523,6 +541,12 @@
             scriptSiSinon: 'Bij <code>if</code> … <code>else</code> wordt de voorwaarde getest met de <b>huidige</b> waarden van de variabelen: als die waar is, wordt alleen het blok onder <code>if</code> uitgevoerd; anders alleen het blok onder <code>else</code>.<br>' +
                 'Voorbeeld: <code>a = 4</code>, <code>b = 10</code>, <code>if a &gt; b:</code> <code>a = a - b</code> <code>else:</code> <code>b = b - a</code>. Omdat $4>10$ niet waar is, verandert alleen <code>b</code>: die wordt $6$. <code>print(a, b)</code> toont ' + CONSOLE_4_6 + '.',
             scriptSiSinonSimple: N.script,
+            boucleRange: '<code>range(n)</code> geeft de gehele getallen van $0$ tot en met $n-1$ ($n$ waarden); <code>range(a, b)</code> geeft de gehele getallen van $a$ tot en met $b-1$: je stopt <b>vóór</b> $b$.<br>' +
+                'Voorbeeld: <code>range(4)</code> geeft $0$, $1$, $2$, $3$ en <code>range(2, 5)</code> geeft $2$, $3$, $4$.',
+            boucleAccu: 'De regels die onder <code>for</code> <b>inspringen</b>, worden bij elke ronde herhaald; een regel die niet inspringt, wordt maar één keer uitgevoerd, na de lus.<br>' +
+                'Voorbeeld: <code>s = 1</code>, dan <code>for i in range(3):</code> <code>s = s + 2</code>, dan <code>print(s)</code> zonder inspringing: <code>s</code> wordt $3$, $5$, $7$ en het script toont alleen <span class="q-console">7</span>.',
+            boucleFonction: '<code>f(4)</code> voert de functie uit met <code>n = 4</code>: de lus <code>for i in range(n)</code> doet $4$ rondes. <code>return</code> geeft de waarde van de variabele <b>aan het eind</b> terug.<br>' +
+                'Voorbeeld: <code>def f(n):</code> <code>p = 1</code> <code>for i in range(n):</code> <code>p = p + 10</code> <code>return p</code>. <code>f(2)</code>: <code>p</code> wordt $11$, dan $21$; <code>f(2)</code> geeft $21$ terug.',
             scriptFinal: N.script,
             arithmetique: 'Een <b>priemgetal</b> heeft precies twee delers: $1$ en zichzelf ($2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$, $23$…).<br>' +
                 'Controleer of het deelbaar is door $2$, $3$, $5$, $7$, $11$… Tip voor $3$: de som van de cijfers is een veelvoud van $3$.<br>' +

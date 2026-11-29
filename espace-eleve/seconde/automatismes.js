@@ -3327,6 +3327,144 @@
     };
 
     /* =====================================================================
+       Série 12 · Algo · Boucle for (préparation du QCM Python du DS 3, exercice 4).
+       Vert = QCM, une seule bonne réponse ; bleu et rouge = réponse tapée.
+       ===================================================================== */
+    function listeTex(t) { return t.map(function (v) { return '$' + v + '$'; }).join(', '); }
+    function suite(t) { return t.map(function (v) { return '$' + v + '$'; }).join(', puis '); }
+    function entre(a, b) { var t = []; for (var k = a; k < b; k++) t.push(k); return t; }
+    function optionsDistinctes(opts) {
+        return opts.every(function (o, k) { return opts.every(function (p, j) { return j >= k || p.t !== o.t; }); });
+    }
+
+    /* ===== J1 · Valeurs prises par i, nombre de lignes affichées ===== */
+    Auto.boucleRange = function (niveau) {
+        var q = { niveau: niveau, objectif: 'Algo · Boucle for', qcmLignes: true };
+        if (niveau === 1) {
+            var a, b, deb, t, opts;
+            if (Math.random() < 0.5) {               // range(n)
+                b = A.entier(3, 6); deb = 'range(' + b + ')'; t = entre(0, b);
+                opts = [{ t: listeTex(t), ok: true }, { t: listeTex(entre(1, b + 1)), ok: false },
+                        { t: listeTex(entre(0, b + 1)), ok: false }, { t: listeTex(entre(1, b)), ok: false }];
+                q.explication = '<code>range(' + b + ')</code> commence à $0$ et s\'arrête <b>avant</b> $' + b + '$ : <code>i</code> prend les valeurs ' + listeTex(t) + ' (soit $' + b + '$ valeurs).';
+            } else {                                  // range(a, b)
+                a = A.entier(1, 5); b = a + A.entier(3, 5); deb = 'range(' + a + ', ' + b + ')'; t = entre(a, b);
+                opts = [{ t: listeTex(t), ok: true }, { t: listeTex(entre(a, b + 1)), ok: false },
+                        { t: listeTex(entre(0, b)), ok: false }, { t: listeTex(entre(a + 1, b + 1)), ok: false }];
+                q.explication = '<code>range(' + a + ', ' + b + ')</code> commence à $' + a + '$ et s\'arrête <b>avant</b> $' + b + '$ : <code>i</code> prend les valeurs ' + listeTex(t) + '.<br>Piège : $' + b + '$ est exclu.';
+            }
+            q.texte = 'Quelles valeurs prend <code>i</code> dans <code>for i in ' + deb + ':</code> ?';
+            return qcm(q, opts);
+        }
+        q.type = 'champs';
+        if (niveau === 2) {
+            var n = A.entier(3, 5), avant = Math.random() < 0.5;
+            var mots = melanger(['Bonjour', 'Salut', 'Coucou', 'Hello']);
+            var lignes = (avant ? ['print("Début")'] : []).concat(['for k in range(' + n + '):', '    print("' + mots[0] + '")', '    print("' + mots[1] + '")', 'print("Fin")']);
+            var total = 2 * n + 1 + (avant ? 1 : 0);
+            q.texte = 'Combien de lignes ce script affiche-t-il ?' + code(lignes);
+            q.gabarit = 'Le script affiche [] lignes.';
+            q.attendus = [total];
+            q.explication = 'Les deux lignes décalées sont répétées $' + n + '$ fois : $2\\times' + n + '=' + (2 * n) + '$ lignes. ' +
+                '<code>print("Fin")</code> n\'est pas décalée : elle est exécutée une seule fois, après la boucle' + (avant ? ', et <code>print("Début")</code> une fois, avant' : '') + '.<br>' +
+                'Total : $' + (2 * n) + '+' + (avant ? '1+1' : '1') + '=' + total + '$ lignes.';
+            return q;
+        }
+        var d = A.entier(2, 6), k = A.entier(4, 9);
+        q.texte = 'On veut que ce script affiche <b>exactement</b> $' + k + '$ fois <code>Bravo</code>. Par quel nombre faut-il remplacer les pointillés ?' +
+            code(['for i in range(' + d + ', ...):', '    print("Bravo")']);
+        q.gabarit = '<code>for i in range(' + d + ', </code>[]<code>):</code>';
+        q.attendus = [d + k];
+        q.explication = '<code>range(' + d + ', b)</code> donne les entiers de $' + d + '$ à $b-1$, soit $b-' + d + '$ valeurs. Il en faut $' + k + '$ : $b-' + d + '=' + k + '$, donc $b=' + (d + k) + '$.<br>' +
+            'Vérification : $' + d + '$, $' + (d + 1) + '$, …, $' + (d + k - 1) + '$, cela fait bien $' + k + '$ tours.';
+        return q;
+    };
+
+    /* ===== J2 · Accumulateur : print après la boucle ou dans la boucle ===== */
+    Auto.boucleAccu = function (niveau) {
+        var q = { niveau: niveau, objectif: 'Algo · Boucle for', qcmLignes: true };
+        if (niveau === 1) {
+            var s0, n, b, t, opts;
+            do {
+                s0 = A.entier(1, 6); n = A.entier(3, 5); b = A.entier(2, 9);
+                t = []; for (var k = 1; k <= n; k++) t.push(s0 + k * b);
+                opts = [{ t: '$' + (s0 + n * b) + '$', ok: true }, { t: '$' + (n * b) + '$', ok: false },
+                        { t: '$' + (s0 + b) + '$', ok: false }, { t: suite(t), ok: false }];
+            } while (!optionsDistinctes(opts));
+            q.texte = 'Qu\'affiche ce script ?' + code(['s = ' + s0, 'for i in range(' + n + '):', '    s = s + ' + b, 'print(s)']);
+            q.explication = 'La boucle fait $' + n + '$ tours ; à chaque tour, <code>s</code> augmente de $' + b + '$ : <code>s</code> vaut ' + suite(t) + '.<br>' +
+                '<code>print(s)</code> n\'est pas décalée : elle est exécutée une seule fois, <b>après</b> la boucle. Le script affiche ' + console2(s0 + n * b) + '.';
+            return qcm(q, opts);
+        }
+        q.type = 'champs';
+        if (niveau === 2) {
+            var a0 = A.entier(1, 3), m = A.entier(2, 3), n2 = m === 3 ? 3 : 4, v = a0, vals = [];
+            for (var j = 0; j < n2; j++) { v *= m; vals.push(v); }
+            q.texte = 'Qu\'affiche ce script ? (un nombre par case)' + code(['a = ' + a0, 'for i in range(' + n2 + '):', '    a = a * ' + m, '    print(a)']);
+            q.gabarit = 'La console affiche : ' + vals.map(function () { return '[]'; }).join(' ');
+            q.attendus = vals;
+            q.explication = '<code>print(a)</code> est décalée : elle est dans la boucle, donc exécutée à <b>chaque tour</b>, juste après le calcul.<br>' +
+                '<code>a</code> vaut $' + a0 + '$, puis ' + suite(vals) + ' : le script affiche $' + n2 + '$ nombres.';
+            return q;
+        }
+        var deb = Math.random() < 0.5 ? 0 : 1, fin = A.entier(4, 7), somme = 0, termes = [];
+        for (var i = deb; i < fin; i++) { somme += i; termes.push(i); }
+        var r = deb === 0 ? 'range(' + fin + ')' : 'range(1, ' + fin + ')';
+        q.texte = 'Qu\'affiche ce script ?' + code(['s = 0', 'for i in ' + r + ':', '    s = s + i', 'print(s)']);
+        q.gabarit = 'La console affiche : []';
+        q.attendus = [somme];
+        q.explication = 'À chaque tour, on ajoute à <code>s</code> la valeur <b>actuelle</b> de <code>i</code>, qui prend les valeurs ' + listeTex(termes) + '.<br>' +
+            '$s=' + termes.join('+') + '=' + somme + '$. Le script affiche ' + console2(somme) + '.';
+        return q;
+    };
+
+    /* ===== J3 · Fonction avec une boucle et return ===== */
+    var NOMS_FONCTION = [['prix', 'p'], ['taille', 't'], ['score', 's'], ['stock', 'q']];
+    Auto.boucleFonction = function (niveau) {
+        var q = { niveau: niveau, objectif: 'Algo · Boucle for', qcmLignes: true }, nm = A.choix(NOMS_FONCTION), f = nm[0], x = nm[1];
+        if (niveau === 1) {
+            var p0, d, k, t, opts;
+            do {
+                p0 = A.entier(2, 15); d = A.entier(2, 6); k = A.entier(3, 5);
+                t = []; for (var j = 1; j <= k; j++) t.push(p0 + j * d);
+                opts = [{ t: '$' + (p0 + k * d) + '$', ok: true }, { t: '$' + (k * d) + '$', ok: false },
+                        { t: '$' + (p0 + d) + '$', ok: false }, { t: suite(t), ok: false }];
+            } while (!optionsDistinctes(opts));
+            q.texte = 'On a défini la fonction ci-dessous. Que renvoie <code>' + f + '(' + k + ')</code> ?' +
+                code(['def ' + f + '(n):', '    ' + x + ' = ' + p0, '    for i in range(n):', '        ' + x + ' = ' + x + ' + ' + d, '    return ' + x]);
+            q.explication = '<code>n</code> vaut $' + k + '$, donc la boucle fait $' + k + '$ tours : <code>' + x + '</code> vaut ' + suite(t) + '.<br>' +
+                '<code>return ' + x + '</code> est après la boucle : la fonction renvoie la valeur finale, $' + (p0 + k * d) + '$.';
+            return qcm(q, opts);
+        }
+        q.type = 'champs';
+        if (niveau === 2) {
+            // évolution répétée : c = c * coef (résultats entiers)
+            var cas = A.choix([[1.5, 'une hausse de $50\\,\\%$', [8, 16, 24, 40]], [2, 'un doublement', [5, 10, 15, 25, 30]],
+                               [0.5, 'une baisse de $50\\,\\%$', [80, 160, 240, 400]], [1.2, 'une hausse de $20\\,\\%$', [125, 250, 375, 500, 625]]]);
+            var coef = cas[0], c0 = A.choix(cas[2]), n2 = 3, v = c0, vals = [];
+            for (var i = 0; i < n2; i++) { v = arrondi(v * coef); vals.push(v); }
+            q.texte = 'On a défini la fonction ci-dessous. Que renvoie <code>valeur(' + n2 + ')</code> ?' +
+                code(['def valeur(n):', '    c = ' + c0, '    for i in range(n):', '        c = c * ' + String(coef), '    return c']);
+            q.gabarit = '<code>valeur(' + n2 + ')</code> renvoie []';
+            q.attendus = [vals[n2 - 1]];
+            q.explication = 'Multiplier par $' + fr(coef) + '$, c\'est ' + cas[1] + '. La boucle fait $' + n2 + '$ tours : <code>c</code> vaut ' + suite(vals.map(fr)) + '.<br>' +
+                'Autrement dit, $' + fr(c0) + '\\times' + fr(coef) + '^{' + n2 + '}=' + fr(vals[n2 - 1]) + '$.';
+            return q;
+        }
+        var p, dd, seuil, sol;
+        p = A.entier(3, 15); dd = A.entier(2, 5); seuil = p + dd * A.entier(8, 20) + A.entier(0, dd - 1);
+        sol = Math.floor((seuil - p) / dd) + 1;          // plus petit n tel que p + dd n > seuil
+        q.texte = 'On a défini la fonction ci-dessous. Quel est le plus petit entier <code>n</code> pour lequel <code>' + f + '(n)</code> renvoie un nombre <b>strictement supérieur</b> à $' + seuil + '$ ?' +
+            code(['def ' + f + '(n):', '    ' + x + ' = ' + p, '    for i in range(n):', '        ' + x + ' = ' + x + ' + ' + dd, '    return ' + x]);
+        q.gabarit = '$n=$ []';
+        q.attendus = [sol];
+        q.explication = 'Chaque tour ajoute $' + dd + '$ : <code>' + f + '(n)</code> renvoie $' + p + '+' + dd + 'n$.<br>' +
+            'On résout $' + p + '+' + dd + 'n>' + seuil + '$ : $' + dd + 'n>' + (seuil - p) + '$, soit $n>' + ((seuil - p) % dd === 0 ? String((seuil - p) / dd) : frac(seuil - p, dd) + '\\approx' + fr(Math.round((seuil - p) / dd * 10) / 10)) + '$. ' +
+            'Le plus petit entier est $' + sol + '$ (vérification : <code>' + f + '(' + sol + ')</code> renvoie $' + (p + dd * sol) + '$ et <code>' + f + '(' + (sol - 1) + ')</code> renvoie $' + (p + dd * (sol - 1)) + '$).';
+        return q;
+    };
+
+    /* =====================================================================
        Rappels des questions vertes (bouton « Je ne sais pas, j'ai besoin d'un rappel ») :
        la méthode et un exemple différent de la question. Texte mixte HTML + $maths$.
        ===================================================================== */
@@ -3566,7 +3704,13 @@
         equationNbSolutionsSimple: '1. On développe et on réduit chaque membre.<br>' +
             '2. Les termes en $x$ s\'éliminent : il reste une égalité entre nombres qui contient $k$.<br>' +
             '3. Pour avoir une <b>infinité</b> de solutions, cette égalité doit être <b>toujours vraie</b> : on résout cette petite équation d\'inconnue $k$.<br>' +
-            'Exemple : $3(x+1)+k=3x+10$ donne $3x+3+k=3x+10$, il reste $3+k=10$, donc $k=7$.'
+            'Exemple : $3(x+1)+k=3x+10$ donne $3x+3+k=3x+10$, il reste $3+k=10$, donc $k=7$.',
+        boucleRange: '<code>range(n)</code> donne les entiers de $0$ à $n-1$ ($n$ valeurs) ; <code>range(a, b)</code> donne les entiers de $a$ à $b-1$ : on s\'arrête <b>avant</b> $b$.<br>' +
+            'Exemple : <code>range(4)</code> donne $0$, $1$, $2$, $3$ et <code>range(2, 5)</code> donne $2$, $3$, $4$.',
+        boucleAccu: 'Les lignes <b>décalées</b> sous <code>for</code> sont répétées à chaque tour ; une ligne non décalée est exécutée une seule fois, après la boucle.<br>' +
+            'Exemple : <code>s = 1</code>, puis <code>for i in range(3):</code> <code>s = s + 2</code>, puis <code>print(s)</code> non décalée : <code>s</code> vaut $3$, $5$, $7$ et le script affiche seulement ' + console2(7) + '.',
+        boucleFonction: '<code>f(4)</code> exécute la fonction avec <code>n = 4</code> : la boucle <code>for i in range(n)</code> fait $4$ tours. <code>return</code> renvoie la valeur de la variable <b>à la fin</b>.<br>' +
+            'Exemple : <code>def f(n):</code> <code>p = 1</code> <code>for i in range(n):</code> <code>p = p + 10</code> <code>return p</code>. <code>f(2)</code> : <code>p</code> vaut $11$, puis $21$ ; <code>f(2)</code> renvoie $21$.'
     };
     // titre de l'encadré quand ce n'est pas un « Rappel » (moteur.js : q.rappelTitre)
     var RAPPEL_TITRES = { equationNbSolutionsSimple: 'Méthode' };
