@@ -313,6 +313,11 @@
                 '• Dividing by $10$, $100$, $1\\,000$: the decimal point moves $1$, $2$, $3$ places to the left: $\\dfrac{237}{100}=2{,}37$.<br>' +
                 '• Fractions to know: $\\dfrac{1}{2}=0{,}5$ ; $\\dfrac{1}{4}=0{,}25$ ; $\\dfrac{3}{4}=0{,}75$ ; $\\dfrac{1}{5}=0{,}2$. For example $\\dfrac{9}{4}=2+\\dfrac{1}{4}=2{,}25$.<br>' +
                 '• $\\times10^{-1}$ means dividing by $10$: $23\\times10^{-1}=2{,}3$.<br>Answer with the letters, from smallest to largest.',
+            isoler: 'To isolate a letter, do <b>the same operation on both sides</b> of the equation, to “undo” one by one the calculations around it:<br>' +
+                '• a $+$ is undone by a $-$, and a $-$ by a $+$;<br>' +
+                '• a multiplication is undone by a division, and a division by a multiplication.<br>' +
+                'Example 1: isolate $x$ in $y=2x-7$. Add $7$: $y+7=2x$. Divide by $2$: $x=\\dfrac{y+7}{2}$.<br>' +
+                'Example 2: isolate $a$ in $c=\\dfrac{a}{b}$. Multiply by $b$: $a=c\\times b$.',
             triangle: 'The <b>magic triangle</b> for $v=\\dfrac{d}{t}$: cover the letter you are looking for; what remains gives the formula.<br>{SVG}' +
                 '• Cover $d$: $v$ is next to $t$, so $d=v\\times t$.<br>' +
                 '• Cover $t$: $d$ is above $v$, so $t=\\dfrac{d}{v}$.<br>' +
@@ -364,6 +369,11 @@
                 '• Delen door $10$, $100$, $1\\,000$: de komma schuift $1$, $2$, $3$ plaatsen naar links: $\\dfrac{237}{100}=2{,}37$.<br>' +
                 '• Breuken die je moet kennen: $\\dfrac{1}{2}=0{,}5$ ; $\\dfrac{1}{4}=0{,}25$ ; $\\dfrac{3}{4}=0{,}75$ ; $\\dfrac{1}{5}=0{,}2$. Bijvoorbeeld $\\dfrac{9}{4}=2+\\dfrac{1}{4}=2{,}25$.<br>' +
                 '• $\\times10^{-1}$ betekent delen door $10$: $23\\times10^{-1}=2{,}3$.<br>Antwoord met de letters, van het kleinste naar het grootste getal.',
+            isoler: 'Om een letter vrij te maken, doe je <b>dezelfde bewerking in beide leden</b> van de gelijkheid, om de berekeningen eromheen één voor één “ongedaan te maken”:<br>' +
+                '• een $+$ maak je ongedaan met een $-$, en een $-$ met een $+$;<br>' +
+                '• een vermenigvuldiging maak je ongedaan met een deling, en een deling met een vermenigvuldiging.<br>' +
+                'Voorbeeld 1: maak $x$ vrij in $y=2x-7$. Tel $7$ op: $y+7=2x$. Deel door $2$: $x=\\dfrac{y+7}{2}$.<br>' +
+                'Voorbeeld 2: maak $a$ vrij in $c=\\dfrac{a}{b}$. Vermenigvuldig met $b$: $a=c\\times b$.',
             triangle: 'De <b>magische driehoek</b> van $v=\\dfrac{d}{t}$: bedek de letter die je zoekt; wat overblijft, geeft de formule.<br>{SVG}' +
                 '• Bedek $d$: $v$ staat naast $t$, dus $d=v\\times t$.<br>' +
                 '• Bedek $t$: $d$ staat boven $v$, dus $t=\\dfrac{d}{v}$.<br>' +
@@ -452,7 +462,7 @@
                 'Example: $57$: $5+7=12$, so $57=3\\times19$ is not prime.',
             arithmetiqueSimple: E.diviseur('$87$: $8+7=15$, so $87=3\\times29$; the smallest divisor is $3$.'),
             arithmetiqueFinal: E.diviseur('$91$ is not divisible by $2$, $3$ or $5$, but $91=7\\times13$.'),
-            isolerVariable: E.triangle, isolerSimple: E.triangle, isolerFinal: E.triangle,
+            isolerVariable: E.triangle, isolerSimple: E.isoler, isolerFinal: E.isoler,
             produitNul: E.produit('(x-2)(x+7)=0', 'x-2', 'x+7', '2', '-7'),
             produitNulSimple: E.produit('(x+3)(x-8)=0', 'x+3', 'x-8', '-3', '8'),
             produitNulFinal: E.produit('(x-5)(x+1)=0', 'x-5', 'x+1', '5', '-1'),
@@ -553,7 +563,7 @@
                 'Voorbeeld: $57$: $5+7=12$, dus $57=3\\times19$ is geen priemgetal.',
             arithmetiqueSimple: N.diviseur('$87$: $8+7=15$, dus $87=3\\times29$; de kleinste deler is $3$.'),
             arithmetiqueFinal: N.diviseur('$91$ is niet deelbaar door $2$, $3$ of $5$, maar $91=7\\times13$.'),
-            isolerVariable: N.triangle, isolerSimple: N.triangle, isolerFinal: N.triangle,
+            isolerVariable: N.triangle, isolerSimple: N.isoler, isolerFinal: N.isoler,
             produitNul: N.produit('(x-2)(x+7)=0', 'x-2', 'x+7', '2', '-7'),
             produitNulSimple: N.produit('(x+3)(x-8)=0', 'x+3', 'x-8', '-3', '8'),
             produitNulFinal: N.produit('(x-5)(x+1)=0', 'x-5', 'x+1', '5', '-1'),

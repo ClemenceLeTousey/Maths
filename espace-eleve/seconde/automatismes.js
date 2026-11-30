@@ -3494,6 +3494,11 @@
             '• On cache $t$ : il reste $d$ au-dessus de $v$, donc $t=' + frac('d', 'v') + '$.<br>' +
             '• On cache $v$ : il reste $d$ au-dessus de $t$, donc $v=' + frac('d', 't') + '$.<br>' +
             'Exemple : une voiture roule à $v=60$ km/h pendant $t=2$ h. On cherche $d$ : $d=v\\times t=60\\times2=120$ km.';
+    var RAPPEL_ISOLER = 'Pour isoler une lettre, on fait <b>la même opération sur les deux membres</b> de l\'égalité, pour « défaire » un à un les calculs qui l\'entourent :<br>' +
+        '• un $+$ se défait par un $-$, et un $-$ par un $+$ ;<br>' +
+        '• une multiplication se défait par une division, et une division par une multiplication.<br>' +
+        'Exemple 1 : isoler $x$ dans $y=2x-7$. On ajoute $7$ : $y+7=2x$. On divise par $2$ : $x=' + frac('y+7', 2) + '$.<br>' +
+        'Exemple 2 : isoler $a$ dans $c=' + frac('a', 'b') + '$. On multiplie par $b$ : $a=c\\times b$.';
     var RAPPELS = {
         plusGrand: RAPPEL_ECRITURES,
         pourcentage: RAPPEL_POURCENTAGE,
@@ -3634,7 +3639,7 @@
             'Exemple : $(x+3)^2=x^2+2\\times x\\times3+3^2=x^2+6x+9$.',
         inequation: 'On résout une inéquation comme une équation, avec une règle en plus : quand on multiplie ou divise par un nombre <b>négatif</b>, on <b>change le sens</b> de l\'inégalité.<br>' +
             'Exemple : $2x+1<7$ ; $2x<6$ ; $x<3$ (division par $2>0$). Mais $-2x<6$ donne $x>-3$ (division par $-2<0$).',
-        isolerSimple: RAPPELS_TRIANGLE,
+        isolerSimple: RAPPEL_ISOLER,
         chaslesFinal: 'Relation de Chasles : $\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}$. On change l\'ordre des termes pour mettre les vecteurs bout à bout.<br>' +
             'Exemple : $\\overrightarrow{BC}+\\overrightarrow{AB}=\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}$ : on répond <b>AC</b>.',
         pythagoreQCM: 'Dans un triangle rectangle, le carré de l\'<b>hypoténuse</b> (côté opposé à l\'angle droit) est égal à la somme des carrés des deux autres côtés.<br>' +
@@ -3653,7 +3658,7 @@
             'Exemple : $A(1\\ ;\\ 4)$ et $B(5\\ ;\\ -2)$ : $M\\left(' + frac('1+5', 2) + '\\ ;\\ ' + frac('4+(-2)', 2) + '\\right)=M(3\\ ;\\ 1)$.',
         inequationSimple: 'On résout une inéquation comme une équation ; quand on divise par un nombre <b>positif</b>, le sens de l\'inégalité ne change pas.<br>' +
             'Exemple : $3x-4\\geqslant8$ ; $3x\\geqslant12$ ; $x\\geqslant4$.',
-        isolerFinal: RAPPELS_TRIANGLE,
+        isolerFinal: RAPPEL_ISOLER,
         proportionPourcent: 'Pour une proportion de proportion, on <b>multiplie</b> les deux proportions.<br>' +
             'Exemple : $50\\,\\%$ des élèves sont des filles et, parmi elles, $40\\,\\%$ font du sport : $0{,}5\\times0{,}4=0{,}2$, soit $20\\,\\%$ des élèves.',
         pythagoreSimple: 'Dans un triangle rectangle, le carré de l\'<b>hypoténuse</b> (côté opposé à l\'angle droit) est égal à la somme des carrés des deux autres côtés.<br>' +
