@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" sizes="32x32" href="../../img/favicon-32.png">
+<link rel="manifest" href="../../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Feuille 7 – Coups de pouce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
+<style>
+/* Coups de pouce de la Feuille d'exercices 7 (Séquence 4) : même habillage que les corrigés interactifs. */
+:root {
+  color-scheme: light;
+  --bg: #F5F7FA;
+  --paper: #FFFFFF;
+  --ink: #1D2733;
+  --muted: #5B6878;
+  --line: #DCE3EB;
+  --calc: #1C7ED6;
+  --calc-soft: #EAF3FC;
+  --sky: #339AF0;
+  --obj: #1C7ED6;
+  --amber: #E8A200;
+  --amber-soft: #FFF8E6;
+  --grey: #868E96;
+  --grey-soft: #F1F3F5;
+  --star-green: #40C057;
+  --star-blue: #228BE6;
+  --star-red: #FA5252;
+  --f-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  --f-cursive: "Playwrite FR Moderne", "Segoe Script", "Apple Chancery", cursive;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 17px; line-height: 1.5; }
+.wrap { max-width: 860px; margin: 0 auto; padding-inline: 16px; }
+main.wrap { padding-bottom: 64px; }
+b, strong { font-weight: 500; }
+h1, h2, h3 { font-weight: 500; text-wrap: balance; margin: 0; }
+button { font: inherit; }
+a { color: var(--calc); }
+:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+
+.top { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.top .wrap { display: grid; gap: 8px; padding-block: 10px; }
+.brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
+.brand b { color: var(--ink); font-size: 17px; }
+.brand a { margin-left: auto; font-size: 14px; text-decoration: none; }
+.exnav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.exnav a { flex: none; border: 1px solid var(--c); color: var(--c); background: var(--paper); border-radius: 6px; padding: 3px 11px; text-decoration: none; font-weight: 500; font-size: 15px; }
+.exnav a:hover { background: var(--calc-soft); }
+
+.intro { margin: 18px 0 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: grid; gap: 6px; }
+.intro p { margin: 0; }
+.intro .muted { color: var(--muted); font-size: 15px; }
+
+.obj { margin: 26px 0 8px; color: var(--obj); font-size: 18px; }
+.obj span { display: block; color: var(--ink); font-size: 16px; }
+.exo { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; scroll-margin-top: 110px; margin-top: 10px; }
+.exo-h { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pill { background: var(--sky); color: #fff; border-radius: 4px; padding: 1px 10px; font-weight: 500; }
+.pill.red { background: var(--star-red); }
+.stars { letter-spacing: 1px; }
+.stars i { font-style: normal; color: #CED4DA; }
+.comp { margin-left: auto; font-family: var(--f-cursive); color: var(--sky); font-size: 15px; }
+.exo-b { padding: 10px 16px 16px; display: grid; gap: 12px; }
+.sujet { margin: 0; color: var(--muted); font-size: 15px; }
+
+.q { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.q-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.num { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--calc); color: var(--calc); display: inline-grid; place-items: center; font-size: 14px; font-weight: 500; transform: translateY(-1px); }
+.q-t { flex: 1 1 260px; min-width: 0; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--amber); background: var(--paper); color: #9C6B00; border-radius: 6px; padding: 4px 13px; cursor: pointer; font-size: 15px; font-weight: 500; }
+.btn:hover { background: var(--amber-soft); }
+.btn:disabled { border-color: var(--line); color: var(--muted); background: var(--paper); cursor: default; }
+.btn.ex { border-color: var(--grey); color: #495057; }
+.btn.ex:hover { background: var(--grey-soft); }
+ol.cp { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+ol.cp li { background: var(--amber-soft); border-left: 3px solid var(--amber); border-radius: 0 6px 6px 0; padding: 6px 12px; overflow-x: auto; }
+ol.cp li::before { content: "Coup de pouce " attr(data-n) " · "; color: #9C6B00; font-size: 14px; font-weight: 500; }
+
+/* Fenêtre « exemple du cours » */
+dialog { border: none; border-radius: 12px; padding: 0; max-width: min(720px, 94vw); width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,.25); color: var(--ink); }
+dialog::backdrop { background: rgba(29,39,51,.45); }
+.dlg-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--grey-soft); }
+.dlg-h h2 { font-size: 17px; }
+.dlg-h small { color: var(--muted); font-size: 14px; }
+.dlg-h button { margin-left: auto; border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 2px 12px; cursor: pointer; }
+.dlg-b { padding: 12px 18px 18px; overflow-x: auto; max-height: 75vh; }
+.dlg-b p { margin: 0 0 8px; }
+.dlg-b ol { margin: 4px 0; padding-left: 22px; }
+.dlg-b li { margin: 0 0 10px; }
+.sol { display: block; color: #2B6CB0; margin-top: 2px; }
+.methode { background: var(--calc-soft); border-left: 3px solid var(--calc); padding: 6px 12px; border-radius: 0 6px 6px 0; margin: 8px 0; font-size: 15px; }
+table.t { border-collapse: collapse; margin: 6px 0; font-size: 15px; }
+table.t td, table.t th { border: 1px solid var(--line); padding: 4px 10px; text-align: center; font-weight: 400; }
+table.t th { background: var(--grey-soft); }
+table.t td.r { color: #2B6CB0; }
+.tw { overflow-x: auto; }
+template { display: none; }
+@media (max-width: 560px) { body { font-size: 16px; } .comp { margin-left: 0; } }
+</style>
+<script src="../../barre.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>Séquence 4 — Feuille d'exercices 7 — Coups de pouce</b><span>Information chiffrée : révisions</span><a href="../../seconde/">Page des Secondes</a></div>
+    <nav class="exnav" aria-label="Exercices">
+      <a href="#ex1" style="--c:var(--star-green)">Ex 1</a><a href="#ex2" style="--c:var(--star-green)">Ex 2</a><a href="#ex3" style="--c:var(--star-blue)">Ex 3</a><a href="#ex4" style="--c:var(--star-blue)">Ex 4</a><a href="#ex5" style="--c:var(--star-green)">Ex 5</a><a href="#ex6" style="--c:var(--star-blue)">Ex 6</a><a href="#ex7" style="--c:var(--star-green)">Ex 7</a><a href="#ex8" style="--c:var(--star-blue)">Ex 8</a><a href="#ex9" style="--c:var(--star-blue)">Ex 9</a><a href="#ex10" style="--c:var(--star-blue)">Ex 10</a><a href="#ex11" style="--c:var(--star-red)">Ex 11</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<div class="intro">
+  <p>Tu bloques au démarrage d'une question ? Clique sur <b>Un coup de pouce</b> : les aides arrivent une par une, de la plus légère à la plus précise. N'en prends que ce qu'il te faut, puis essaie seul.</p>
+  <p>Le bouton gris <b>Exemple N du cours</b> te montre l'exemple corrigé du cours qui ressemble à la question (le numéro et la page sont ceux de ton cours).</p>
+  <p class="muted">Ici, pas de réponse : les corrigés seront donnés en classe.</p>
+</div>
+
+<!-- ==================== Objectif 1 ==================== -->
+<h2 class="obj">Objectif 1 :<span>Calculer une proportion et l'exprimer sous différentes formes</span></h2>
+<article class="exo" id="ex1">
+  <div class="exo-h"><span class="pill">Exercice 1</span><span class="stars" style="color:var(--star-green)">★<i>★★</i></span><span class="comp">Représenter</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="2">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Compléter le tableau fraction / décimal / pourcentage.</span></div>
+      <ol class="cp">
+        <li>Un pourcentage, c'est un nombre de centièmes : \(35\,\%=\dfrac{35}{100}=0{,}35\).</li>
+        <li>Fraction \(\to\) décimal : on divise le numérateur par le dénominateur (\(3\div4\)). Décimal \(\to\) pourcentage : on multiplie par \(100\).</li>
+        <li>Décimal \(\to\) fraction : on écrit le nombre sur \(10\), \(100\) ou \(1\,000\), puis on simplifie. Par exemple \(0{,}125=\dfrac{125}{1\,000}\) : on peut tout diviser par \(125\).</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="def2">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Proportion d'élèves de Seconde dans le lycée.</span></div>
+      <ol class="cp">
+        <li>Quel est le tout (la population) ? Quelle est la partie (la sous-population) ?</li>
+        <li>Le tout : les \(1\,250\) élèves du lycée, \(N=1\,250\). La partie : les élèves de Seconde, \(n=375\). On cherche la proportion : \(p=\dfrac{n}{N}\).</li>
+        <li>Pour simplifier \(\dfrac{375}{1\,250}\), divise le numérateur et le dénominateur par \(125\). Puis passe en décimal et en pourcentage comme dans la question 1.</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Objectif 2 ==================== -->
+<h2 class="obj">Objectif 2 :<span>Calculer une partie connaissant le tout, ou le tout connaissant une partie</span></h2>
+<article class="exo" id="ex2">
+  <div class="exo-h"><span class="pill">Exercice 2</span><span class="stars" style="color:var(--star-green)">★<i>★★</i></span><span class="comp">Calculer</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="3">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Go utilisés par Léa.</span></div>
+      <ol class="cp">
+        <li>Pose-toi les trois questions de la méthode : quel est le tout ? quelle est la partie ? que connaît-on, que cherche-t-on ?</li>
+        <li>Le tout : le forfait, \(N=80\) Go. La proportion : \(p=35\,\%=0{,}35\). On cherche la partie \(n\).</li>
+        <li>Avec le triangle magique, on cache \(n\) : il reste \(p\) et \(N\) côte à côte, donc \(n=p\times N\).</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="4">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Nombre d'habitants de la commune.</span></div>
+      <ol class="cp">
+        <li>Les \(1\,350\) personnes, est-ce le tout ou une partie ?</li>
+        <li>C'est la partie : \(n=1\,350\), avec \(p=0{,}18\). On cherche le tout \(N\).</li>
+        <li>On cache \(N\) dans le triangle magique : il reste \(n\) au-dessus de \(p\), donc \(N=\dfrac{n}{p}\). Vérifie ensuite que la partie est plus petite que le tout.</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="4">
+      <div class="q-h"><span class="num">3</span><span class="q-t">\(42\,\%\) d'un nombre est égal à \(63\).</span></div>
+      <ol class="cp">
+        <li>Le « nombre » cherché, c'est le tout. Et \(63\), c'est quoi ?</li>
+        <li>\(63\) est la partie et \(p=0{,}42\) : c'est la même situation que la question 2.</li>
+        <li>Vérifie ton résultat en calculant \(0{,}42\times\) (ton nombre) : tu dois retrouver \(63\).</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<article class="exo" id="ex3">
+  <div class="exo-h"><span class="pill">Exercice 3</span><span class="stars" style="color:var(--star-blue)">★★<i>★</i></span><span class="comp">Raisonner</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="4">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Pourquoi le résultat de Noé est-il impossible ?</span></div>
+      <ol class="cp">
+        <li>Les \(240\) jeux vendus en décembre : est-ce une partie ou le tout des ventes de l'année ?</li>
+        <li>Compare le résultat de Noé (environ \(77\) jeux dans l'année) aux \(240\) jeux de décembre. Une partie peut-elle être plus grande que le tout ?</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="4">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Nombre de jeux vidéo vendus dans l'année.</span></div>
+      <ol class="cp">
+        <li>On connaît la partie \(n=240\) et la proportion \(p=0{,}32\). On cherche le tout \(N\).</li>
+        <li>Triangle magique : on cache \(N\), donc \(N=\dfrac{n}{p}\). Ne pas multiplier comme Noé !</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Objectif 3 ==================== -->
+<h2 class="obj">Objectif 3 :<span>Calculer une proportion de proportion</span></h2>
+<article class="exo" id="ex4">
+  <div class="exo-h"><span class="pill">Exercice 4</span><span class="stars" style="color:var(--star-blue)">★★<i>★</i></span><span class="comp">Modéliser</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="5">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Proportion de filles inscrites à l'AS parmi les élèves.</span></div>
+      <ol class="cp">
+        <li>Il y a trois ensembles emboîtés : les élèves du lycée, puis les filles, puis les filles inscrites à l'AS. Fais un petit schéma.</li>
+        <li>\(p_1\) = proportion de filles parmi les élèves, \(p_2\) = proportion d'inscrites à l'AS parmi les filles. Écris-les en décimal.</li>
+        <li>Pour une proportion de proportion, on <b>multiplie</b> : \(p=p_1\times p_2\).</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="3">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Nombre de filles inscrites à l'AS.</span></div>
+      <ol class="cp">
+        <li>Utilise la proportion trouvée à la question 1 : par rapport à quel tout est-elle calculée ?</li>
+        <li>Le tout, ce sont les \(1\,200\) élèves du lycée. On cherche la partie : \(n=p\times N\).</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="5">
+      <div class="q-h"><span class="num">3</span><span class="q-t">Proportion des élèves du lycée inscrits à l'AS.</span></div>
+      <ol class="cp">
+        <li>Quelle est la proportion de garçons parmi les élèves du lycée ? (Il n'y a que des filles et des garçons.)</li>
+        <li>Calcule la proportion de garçons inscrits à l'AS parmi les élèves du lycée, comme à la question 1.</li>
+        <li>Les filles inscrites et les garçons inscrits sont deux proportions des <b>élèves du lycée</b> (même population) et personne n'est dans les deux groupes : on peut les additionner. Attention, on n'additionne pas \(40\,\%\) et \(50\,\%\) : ils ne portent pas sur la même population (voir l'encadré « Attention » page 4 du cours).</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Objectif 4 ==================== -->
+<h2 class="obj">Objectif 4 :<span>Calculer une variation absolue et un taux d'évolution</span></h2>
+<article class="exo" id="ex5">
+  <div class="exo-h"><span class="pill">Exercice 5</span><span class="stars" style="color:var(--star-green)">★<i>★★</i></span><span class="comp">Calculer</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="6">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Compléter le tableau des variations absolues et des taux d'évolution.</span></div>
+      <ol class="cp">
+        <li>Repère sur chaque ligne la valeur initiale \(v_1\) et la valeur finale \(v_2\).</li>
+        <li>Variation absolue : \(v_2-v_1\) (avec l'unité). Elle est négative si la quantité baisse.</li>
+        <li>Taux d'évolution : \(t=\dfrac{v_2-v_1}{v_1}\). On divise toujours par la valeur <b>initiale</b>, puis on écrit le résultat en pourcentage.</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Objectif 5 ==================== -->
+<h2 class="obj">Objectif 5 :<span>Distinguer proportion et évolution</span></h2>
+<article class="exo" id="ex6">
+  <div class="exo-h"><span class="pill">Exercice 6</span><span class="stars" style="color:var(--star-blue)">★★<i>★</i></span><span class="comp">Raisonner</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="7">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Proportion ou évolution ?</span></div>
+      <ol class="cp">
+        <li>Pour chaque phrase, demande-toi : « pourcentage <b>de quoi</b> ? »</li>
+        <li>Puis : « y a-t-il <b>deux moments</b> (avant / après) ? » Si oui, c'est une évolution. Si le pourcentage décrit une partie d'un tout à un seul moment, c'est une proportion.</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="6">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Le chômage a-t-il baissé de \(0{,}3\,\%\) ?</span></div>
+      <ol class="cp">
+        <li>Ici, c'est une proportion (le taux de chômage) qui évolue entre deux moments : \(v_1=7{,}5\) et \(v_2=7{,}2\).</li>
+        <li>Calcule la variation absolue \(v_2-v_1\), puis le taux d'évolution \(t=\dfrac{v_2-v_1}{v_1}\).</li>
+        <li>Le \(0{,}3\) du journaliste, est-ce la variation absolue ou le taux d'évolution ?</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Objectif 6 ==================== -->
+<h2 class="obj">Objectif 6 :<span>Utiliser le coefficient multiplicateur</span></h2>
+<article class="exo" id="ex7">
+  <div class="exo-h"><span class="pill">Exercice 7</span><span class="stars" style="color:var(--star-green)">★<i>★★</i></span><span class="comp">Calculer</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="8">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Compléter le tableau évolution / coefficient multiplicateur.</span></div>
+      <ol class="cp">
+        <li>Hausse de \(t\,\%\) : \(\text{CM}=1+\dfrac{t}{100}\). Baisse de \(t\,\%\) : \(\text{CM}=1-\dfrac{t}{100}\).</li>
+        <li>Dans l'autre sens (on connaît le CM) : on calcule \((\text{CM}-1)\times100\). Si le résultat est positif, c'est une hausse ; s'il est négatif, c'est une baisse.</li>
+        <li>Repère : \(\text{CM}>1\) pour une hausse, \(\text{CM}<1\) pour une baisse. Une hausse de \(120\,\%\) donne un CM plus grand que \(2\).</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<article class="exo" id="ex8">
+  <div class="exo-h"><span class="pill">Exercice 8</span><span class="stars" style="color:var(--star-blue)">★★<i>★</i></span><span class="comp">Calculer</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="9" data-q="1">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Nouveau prix du vélo électrique.</span></div>
+      <ol class="cp">
+        <li>Fais le schéma \(v_1 \xrightarrow{\ \times\,\text{CM}\ } v_2\). Que cherche-t-on : \(v_1\), \(\text{CM}\) ou \(v_2\) ?</li>
+        <li>On cherche la valeur finale. Une baisse de \(12\,\%\) : \(\text{CM}=1-\dfrac{12}{100}\).</li>
+        <li>Valeur finale : on <b>multiplie</b> \(v_1\) par le CM.</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="9" data-q="3">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Prix de l'abonnement avant la hausse.</span></div>
+      <ol class="cp">
+        <li>\(37{,}80\) €, c'est le prix avant ou après la hausse ? Place-le sur le schéma \(v_1 \xrightarrow{\ \times\,\text{CM}\ } v_2\).</li>
+        <li>On cherche la valeur initiale \(v_1\) : \(v_1\times1{,}08=37{,}80\).</li>
+        <li>Pour retrouver \(v_1\), on <b>divise</b> par le CM. Piège : on ne fait pas une baisse de \(8\,\%\) !</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="9" data-q="2">
+      <div class="q-h"><span class="num">3</span><span class="q-t">Coefficient multiplicateur et taux d'évolution du loyer.</span></div>
+      <ol class="cp">
+        <li>On connaît \(v_1\) et \(v_2\) : on cherche le CM.</li>
+        <li>\(\text{CM}=\dfrac{v_2}{v_1}\), puis \((\text{CM}-1)\times100\) donne le taux en pourcentage.</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Objectif 7 ==================== -->
+<h2 class="obj">Objectif 7 :<span>Calculer le taux d'évolution global d'évolutions successives</span></h2>
+<article class="exo" id="ex9">
+  <div class="exo-h"><span class="pill">Exercice 9</span><span class="stars" style="color:var(--star-blue)">★★<i>★</i></span><span class="comp">Raisonner</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="10" data-q="1">
+      <div class="q-h"><span class="num">1</span><span class="q-t">CM global et évolution globale du prix de la console.</span></div>
+      <ol class="cp">
+        <li>Écris le CM de chaque évolution : \(\text{CM}_1\) pour la hausse de \(15\,\%\), \(\text{CM}_2\) pour la baisse de \(20\,\%\).</li>
+        <li>Le CM global est le <b>produit</b> : \(\text{CM}_g=\text{CM}_1\times\text{CM}_2\).</li>
+        <li>Puis \((\text{CM}_g-1)\times100\) donne l'évolution globale. Ce n'est pas \(+15-20=-5\,\%\) : les taux ne s'additionnent pas.</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="9" data-q="1">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Prix de la console après les deux évolutions.</span></div>
+      <ol class="cp">
+        <li>Tu peux faire les deux évolutions l'une après l'autre, ou en une seule fois avec \(\text{CM}_g\).</li>
+        <li>Prix final \(=400\times\text{CM}_g\).</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="10" data-q="1">
+      <div class="q-h"><span class="num">3</span><span class="q-t">Et si la baisse a lieu avant la hausse ?</span></div>
+      <ol class="cp">
+        <li>Écris le nouveau CM global : \(\text{CM}_2\times\text{CM}_1\). Compare-le à celui de la question 1.</li>
+        <li>Dans une multiplication, l'ordre des facteurs change-t-il le résultat ?</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="10" data-q="3">
+      <div class="q-h"><span class="num">4</span><span class="q-t">Trois hausses de \(5\,\%\) : est-ce \(15\,\%\) ?</span></div>
+      <ol class="cp">
+        <li>Une hausse de \(5\,\%\) : \(\text{CM}=1{,}05\). Elle a lieu trois fois de suite.</li>
+        <li>\(\text{CM}_g=1{,}05\times1{,}05\times1{,}05=1{,}05^3\).</li>
+        <li>Calcule \((\text{CM}_g-1)\times100\) et arrondis au centième : compare à \(15\).</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Objectif 8 ==================== -->
+<h2 class="obj">Objectif 8 :<span>Calculer un taux d'évolution réciproque</span></h2>
+<article class="exo" id="ex10">
+  <div class="exo-h"><span class="pill">Exercice 10</span><span class="stars" style="color:var(--star-blue)">★★<i>★</i></span><span class="comp">Calculer</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="11" data-q="1">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Revenir au prix initial après une hausse de \(25\,\%\).</span></div>
+      <ol class="cp">
+        <li>Écris le CM de la hausse de \(25\,\%\).</li>
+        <li>Pour revenir au départ, on multiplie par le CM réciproque : \(\text{CM}_{\text{rec}}=\dfrac{1}{\text{CM}}\).</li>
+        <li>Puis \((\text{CM}_{\text{rec}}-1)\times100\) : ce n'est pas une baisse de \(25\,\%\) !</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="11" data-q="2">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Retrouver le prix initial du manteau soldé à \(-40\,\%\).</span></div>
+      <ol class="cp">
+        <li>Une remise de \(40\,\%\), c'est une baisse : \(\text{CM}=1-\dfrac{40}{100}\).</li>
+        <li>\(\text{CM}_{\text{rec}}=\dfrac{1}{\text{CM}}\) : il sera plus grand que \(1\), c'est donc une hausse.</li>
+        <li>Calcule \((\text{CM}_{\text{rec}}-1)\times100\) et arrondis au centième.</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="11">
+      <div class="q-h"><span class="num">3</span><span class="q-t">Tom a-t-il raison ?</span></div>
+      <ol class="cp">
+        <li>Teste avec un prix de \(100\) € : baisse de \(10\,\%\), puis hausse de \(10\,\%\). Revient-on à \(100\) € ?</li>
+        <li>Avec les CM : calcule \(0{,}9\times1{,}1\). Pour revenir au départ, il faudrait obtenir \(1\).</li>
+        <li>Pour trouver la bonne hausse, calcule \(\text{CM}_{\text{rec}}=\dfrac{1}{0{,}9}\).</li>
+      </ol>
+    </div>
+  </div>
+</article>
+
+<!-- ==================== Bilan ==================== -->
+<h2 class="obj">Objectifs 1 à 8 :<span>Bilan</span></h2>
+<article class="exo" id="ex11">
+  <div class="exo-h"><span class="pill red">Exercice 11</span><span class="stars" style="color:var(--star-red)">★★★</span><span class="comp">Chercher</span></div>
+  <div class="exo-b">
+    <div class="q" data-ex="3">
+      <div class="q-h"><span class="num">1</span><span class="q-t">Adhérents de moins de \(18\) ans en 2025, puis en 2026.</span></div>
+      <ol class="cp">
+        <li>2025 : on connaît le tout (\(400\) adhérents) et la proportion (\(35\,\%\)). On cherche la partie : \(n=p\times N\).</li>
+        <li>2026 : le nombre de moins de \(18\) ans <b>augmente de \(20\,\%\)</b>. C'est une évolution : utilise le CM d'une hausse de \(20\,\%\) (voir l'Exemple 9 du cours).</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="9" data-q="1">
+      <div class="q-h"><span class="num">2</span><span class="q-t">Nombre d'adhérents en 2026.</span></div>
+      <ol class="cp">
+        <li>Le nombre total d'adhérents augmente de \(10\,\%\) : quel est le CM ?</li>
+        <li>Valeur finale \(=400\times\text{CM}\).</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="def2">
+      <div class="q-h"><span class="num">3</span><span class="q-t">Proportion de moins de \(18\) ans en 2026.</span></div>
+      <ol class="cp">
+        <li>En 2026, quelle est la partie ? quel est le tout ? (Utilise tes réponses aux questions 1 et 2.)</li>
+        <li>\(p=\dfrac{n}{N}\), puis écris-la en pourcentage arrondi au centième.</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="9" data-q="2">
+      <div class="q-h"><span class="num">4</span><span class="q-t">La proportion a été multipliée par \(\dfrac{1{,}2}{1{,}1}\).</span></div>
+      <ol class="cp">
+        <li>N'utilise pas le résultat arrondi : écris la proportion de 2026 sous la forme \(\dfrac{140\times1{,}2}{400\times1{,}1}\).</li>
+        <li>Une fraction de produits peut se couper en deux : \(\dfrac{a\times b}{c\times d}=\dfrac{a}{c}\times\dfrac{b}{d}\). Que vaut \(\dfrac{140}{400}\) ?</li>
+        <li>\(\dfrac{1{,}2}{1{,}1}\) est un coefficient multiplicateur : calcule \((\text{CM}-1)\times100\). Ce n'est pas \(20\,\%-10\,\%\) !</li>
+      </ol>
+    </div>
+    <div class="q" data-ex="11">
+      <div class="q-h"><span class="num">5</span><span class="q-t">Évolution qui ramènerait le club à \(400\) adhérents.</span></div>
+      <ol class="cp">
+        <li>On veut revenir à la valeur de départ : c'est une évolution réciproque.</li>
+        <li>Le CM de 2025 à 2026 est \(1{,}1\) : calcule \(\text{CM}_{\text{rec}}=\dfrac{1}{1{,}1}\), puis \((\text{CM}_{\text{rec}}-1)\times100\).</li>
+      </ol>
+    </div>
+  </div>
+</article>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dlg-h"><h2 id="dlg-t"></h2><small id="dlg-p"></small><button type="button" id="dlg-x">Fermer</button></div>
+  <div class="dlg-b" id="dlg-b"></div>
+</dialog>
+
+<!-- ==================== Exemples du cours (version complétée) ==================== -->
+<template id="exemple-2" data-page="2" data-titre="compléter le tableau">
+  <div class="tw"><table class="t">
+    <tr><th>Fraction</th><td>\(\frac14\)</td><td class="r">\(\frac25\)</td><td class="r">\(\frac18\)</td><td>\(\frac35\)</td><td class="r">\(\frac{7}{100}\)</td></tr>
+    <tr><th>Décimal</th><td class="r">\(0{,}25\)</td><td>\(0{,}4\)</td><td class="r">\(0{,}125\)</td><td class="r">\(0{,}6\)</td><td>\(0{,}07\)</td></tr>
+    <tr><th>Pourcentage</th><td class="r">\(25\,\%\)</td><td class="r">\(40\,\%\)</td><td>\(12{,}5\,\%\)</td><td class="r">\(60\,\%\)</td><td class="r">\(7\,\%\)</td></tr>
+  </table></div>
+  <div class="methode">Définition 2 : \(p=\dfrac{n}{N}=\dfrac{\text{partie}}{\text{tout}}\), avec toujours \(0\leq p\leq1\). Une proportion s'écrit en fraction, en décimal ou en pourcentage.</div>
+</template>
+
+<template id="exemple-def2" data-page="1-2" data-nom="Situation et Définition 2" data-bouton="Situation p. 1 et Définition 2 du cours" data-titre="calculer une proportion">
+  <p>Dans une classe de \(30\) élèves, \(12\) sont externes.<br>Dans une autre classe de \(25\) élèves, \(11\) sont externes.<br>Dans quelle classe les externes sont-ils, en proportion, les plus nombreux ?</p>
+  <p><span class="sol">Classe 1 : \(\dfrac{12}{30}=0{,}4=40\,\%\).</span><span class="sol">Classe 2 : \(\dfrac{11}{25}=0{,}44=44\,\%\).</span><span class="sol">Les externes « pèsent » plus dans la classe 2, même s'ils y sont moins nombreux : comparer des proportions, c'est comparer des parts.</span></p>
+  <div class="methode">Définition 2 (page 2) : une population a \(N\) individus et une sous-population en a \(n\). La proportion d'individus de la sous-population est \(p=\dfrac{n}{N}=\dfrac{\text{partie}}{\text{tout}}\).<br>On a toujours \(0\leq p\leq1\), et on peut l'écrire en fraction, en décimal ou en pourcentage : \(\dfrac{12}{30}=0{,}4=\dfrac{40}{100}=40\,\%\).</div>
+</template>
+
+<template id="exemple-3"data-page="3" data-titre="trouver la partie">
+  <p>Un lycée compte \(1\,200\) élèves dont \(35\,\%\) sont demi-pensionnaires. Combien y a-t-il de demi-pensionnaires ?</p>
+  <ol>
+    <li>La population (le tout) : <span class="sol">les élèves du lycée, d'effectif \(N=1\,200\).</span>La sous-population (la partie) : <span class="sol">les demi-pensionnaires, d'effectif \(n\).</span></li>
+    <li>On connaît <span class="sol">l'effectif du tout \(N=1\,200\) et la proportion \(p=0{,}35\).</span>On cherche <span class="sol">l'effectif \(n\) de la partie.</span></li>
+    <li><span class="sol">\(n=p\times N=0{,}35\times1\,200=420\) demi-pensionnaires.</span>Vérification : <span class="sol">\(420<1\,200\) : la partie est plus petite que le tout, cohérent.</span></li>
+  </ol>
+  <div class="methode">Triangle magique : \(n\) en haut, \(p\) et \(N\) en bas. On cache ce qu'on cherche : \(n=p\times N\), \(p=\dfrac{n}{N}\), \(N=\dfrac{n}{p}\).</div>
+</template>
+
+<template id="exemple-4" data-page="3" data-titre="trouver le tout">
+  <p>Une veste est vendue avec une remise de \(30\,\%\), ce qui fait économiser \(36\) €. Quel était son prix ?</p>
+  <ol>
+    <li>La population (le tout) : <span class="sol">le prix de la veste, de valeur \(N\).</span>La sous-population (la partie) : <span class="sol">la remise, de valeur \(n=36\) €.</span></li>
+    <li>On connaît <span class="sol">la valeur de la partie \(n=36\) € et la proportion \(p=0{,}30\).</span>On cherche <span class="sol">la valeur \(N\) du tout.</span></li>
+    <li><span class="sol">\(N=\dfrac{n}{p}=\dfrac{36}{0{,}30}=120\) €.</span>Vérification : <span class="sol">\(36<120\) : la partie est plus petite que le tout, cohérent.</span></li>
+  </ol>
+</template>
+
+<template id="exemple-5" data-page="4" data-titre="proportion de proportion">
+  <p>Dans une entreprise, \(52\,\%\) des salariés sont des femmes et \(25\,\%\) d'entre elles sont cadres. Quelle est la proportion de femmes cadres parmi les salariés ?</p>
+  <p class="sol">Proportion de femmes parmi les salariés : \(p_1=0{,}52\). Proportion de cadres parmi les femmes : \(p_2=0{,}25\).<br>Donc \(p=p_1\times p_2=0{,}52\times0{,}25=0{,}13\) : \(13\,\%\) des salariés sont des femmes cadres.</p>
+  <div class="methode">Attention (page 4) : des pourcentages ne s'additionnent que s'ils portent sur la <b>même population</b> et sur des sous-populations <b>sans individu commun</b>.</div>
+</template>
+
+<template id="exemple-6" data-page="5" data-titre="variation absolue et taux d'évolution">
+  <ol>
+    <li>Le prix d'un smartphone passe de \(560\) € à \(590\) €.<br>Variation absolue : <span class="sol">\(590-560=30\) €.</span>Taux d'évolution : <span class="sol">\(t=\dfrac{30}{560}\approx0{,}054\), soit une hausse d'environ \(5{,}4\,\%\).</span></li>
+    <li>La population d'une ville passe de \(25\,000\) à \(23\,500\) habitants.<br>Variation absolue : <span class="sol">\(23\,500-25\,000=-1\,500\) habitants.</span>Taux d'évolution : <span class="sol">\(t=\dfrac{-1\,500}{25\,000}=-0{,}06\), soit une baisse de \(6\,\%\).</span></li>
+  </ol>
+  <div class="methode">\(t=\dfrac{v_2-v_1}{v_1}=\dfrac{\text{finale}-\text{initiale}}{\text{initiale}}\) : on divise par la valeur <b>initiale</b>.</div>
+</template>
+
+<template id="exemple-7" data-page="5" data-titre="proportion ou évolution ?">
+  <p>Se demander : « pourcentage <b>de quoi</b> ? » et « entre <b>deux moments</b> ? »</p>
+  <div class="tw"><table class="t">
+    <tr><td style="text-align:left">« \(40\,\%\) des élèves de la classe sont externes. »</td><td class="r">proportion</td></tr>
+    <tr><td style="text-align:left">« Le prix du ticket de bus a augmenté de \(3\,\%\). »</td><td class="r">évolution (hausse)</td></tr>
+    <tr><td style="text-align:left">« Soldes : \(-30\,\%\) sur tous les manteaux. »</td><td class="r">évolution (baisse)</td></tr>
+    <tr><td style="text-align:left">« \(31\,\%\) de la surface de la France est boisée. »</td><td class="r">proportion</td></tr>
+    <tr><td style="text-align:left">« Les ventes ont baissé de \(12\,\%\) en un an. »</td><td class="r">évolution (baisse)</td></tr>
+    <tr><td style="text-align:left">« \(52\,\%\) des votants ont choisi la candidate A. »</td><td class="r">proportion</td></tr>
+  </table></div>
+</template>
+
+<template id="exemple-8" data-page="6" data-titre="coefficient multiplicateur">
+  <div class="tw"><table class="t">
+    <tr><th>Évolution</th><td>\(+5\,\%\)</td><td>\(-5\,\%\)</td><td>\(+150\,\%\)</td><td>\(-30\,\%\)</td><td class="r">\(+12\,\%\)</td><td class="r">\(-20\,\%\)</td><td class="r">\(+200\,\%\)</td></tr>
+    <tr><th>\(\text{CM}\)</th><td class="r">\(1{,}05\)</td><td class="r">\(0{,}95\)</td><td class="r">\(2{,}5\)</td><td class="r">\(0{,}7\)</td><td>\(1{,}12\)</td><td>\(0{,}8\)</td><td>\(3\)</td></tr>
+  </table></div>
+  <div class="methode">Augmenter de \(t\,\%\), c'est multiplier par \(1+\dfrac{t}{100}\) ; diminuer de \(t\,\%\), c'est multiplier par \(1-\dfrac{t}{100}\).<br>\(\text{CM}>1\) : hausse ; \(\text{CM}<1\) : baisse.</div>
+</template>
+
+<template id="exemple-9" data-page="6" data-titre="les trois questions types">
+  <div class="methode">On écrit toujours \(v_2=v_1\times\text{CM}\) et on repère l'inconnue.</div>
+  <ol>
+    <li data-q="1">Un article coûte \(400\) €. Son prix baisse de \(6\,\%\). Quel est le nouveau prix ?<span class="sol">On cherche la valeur finale \(v_2\), on utilise donc la relation \(v_2=v_1\times\text{CM}\).</span><span class="sol">\(\text{CM}=1-\dfrac{6}{100}=0{,}94\), donc \(v_2=v_1\times\text{CM}=400\times0{,}94=376\) €.</span></li>
+    <li data-q="2">Un loyer passe de \(80\) € à \(92\) € par semaine. Quel est le pourcentage d'évolution ?<span class="sol">On cherche le taux \(t\), on utilise donc la relation \(\text{CM}=\dfrac{v_2}{v_1}\), puis \(t=\text{CM}-1\).</span><span class="sol">\(\text{CM}=\dfrac{92}{80}=1{,}15\), donc \(t=\text{CM}-1=0{,}15\) : c'est une hausse de \(15\,\%\).</span></li>
+    <li data-q="3">Après une hausse de \(8\,\%\), un livre coûte \(54\) €. Quel était son prix avant la hausse ?<span class="sol">On cherche la valeur initiale \(v_1\), on utilise donc la relation \(v_2=v_1\times\text{CM}\).</span><span class="sol">\(v_1\times1{,}08=54\), donc \(v_1=\dfrac{54}{1{,}08}=50\) €. (Et non \(54\times0{,}92\) !)</span></li>
+  </ol>
+</template>
+
+<template id="exemple-10" data-page="7" data-titre="évolutions successives">
+  <ol>
+    <li data-q="1">Un prix augmente de \(20\,\%\) puis baisse de \(10\,\%\). Quelle est l'évolution globale ?<span class="sol">\(\text{CM}_g=1{,}2\times0{,}9=1{,}08=1+0{,}08\) : hausse globale de \(8\,\%\) (et non de \(10\,\%\)).</span></li>
+    <li data-q="2">Un prix augmente deux fois de suite de \(10\,\%\). Quelle est l'évolution globale ?<span class="sol">\(\text{CM}_g=1{,}1\times1{,}1=1{,}21\) : hausse globale de \(21\,\%\) (et non de \(20\,\%\)).</span></li>
+    <li data-q="3">Une action baisse de \(5\,\%\) trois jours de suite. Quelle est l'évolution globale ?<span class="sol">\(\text{CM}_g=0{,}95^3=0{,}857\,375\approx1-0{,}143\) : baisse globale d'environ \(14{,}3\,\%\).</span></li>
+  </ol>
+  <div class="methode">Les taux d'évolution successifs <b>ne s'additionnent pas</b> : ce sont les coefficients multiplicateurs qui se <b>multiplient</b>.</div>
+</template>
+
+<template id="exemple-11" data-page="8" data-titre="évolution réciproque">
+  <ol>
+    <li data-q="1">Le prix d'un article augmente de \(10\,\%\). Quelle évolution le ramène à son prix initial ?<span class="sol">Hausse de \(10\,\%\) : \(\text{CM}=1+\dfrac{10}{100}=1{,}1\).</span><span class="sol">\(\text{CM}_{\text{rec}}=\dfrac{1}{1{,}1}\approx0{,}909\,1\approx1-0{,}090\,9\) : il faut une baisse d'environ \(9{,}09\,\%\).</span></li>
+    <li data-q="2">Un abonnement baisse de \(20\,\%\). Quelle évolution le ramène à son prix initial ?<span class="sol">Baisse de \(20\,\%\) : \(\text{CM}=1-\dfrac{20}{100}=0{,}8\).</span><span class="sol">\(\text{CM}_{\text{rec}}=\dfrac{1}{0{,}8}=1{,}25=1+0{,}25\) : il faut une hausse de \(25\,\%\).</span></li>
+  </ol>
+  <div class="methode">\(\text{CM}_{\text{rec}}=\dfrac{1}{\text{CM}}\). Le taux réciproque d'un taux \(t\) n'est <b>pas</b> \(-t\).</div>
+</template>
+
+<script>
+(function () {
+  var dlg = document.getElementById('dlg');
+  var dlgT = document.getElementById('dlg-t');
+  var dlgP = document.getElementById('dlg-p');
+  var dlgB = document.getElementById('dlg-b');
+
+  function typeset(el) {
+    if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(function () {});
+  }
+
+  function ouvrirExemple(n, q) {
+    var tpl = document.getElementById('exemple-' + n);
+    if (!tpl) return;
+    dlgT.textContent = (tpl.dataset.nom || 'Exemple ' + n) + ' du cours : ' + tpl.dataset.titre;
+    dlgP.textContent = (tpl.dataset.page.indexOf('-') > 0 ? 'pages ' : 'page ') + tpl.dataset.page + ' du cours';
+    dlgB.innerHTML = '';
+    dlgB.appendChild(tpl.content.cloneNode(true));
+    if (q) {
+      var li = dlgB.querySelector('li[data-q="' + q + '"]');
+      if (li) li.style.background = '#FFF8E6';
+    }
+    dlg.showModal();
+    dlgB.scrollTop = 0;
+    typeset(dlgB);
+  }
+
+  document.getElementById('dlg-x').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+
+  document.querySelectorAll('.q').forEach(function (q) {
+    var items = q.querySelectorAll('ol.cp li');
+    var acts = document.createElement('div');
+    acts.className = 'acts';
+
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn';
+    b.textContent = 'Un coup de pouce';
+    var shown = 0;
+    items.forEach(function (li, i) { li.dataset.n = i + 1; li.hidden = true; });
+    b.addEventListener('click', function () {
+      if (shown < items.length) { items[shown].hidden = false; shown++; }
+      if (shown >= items.length) { b.disabled = true; b.textContent = 'Plus d’aide ici : à toi de jouer !'; }
+      else b.textContent = 'Encore un coup de pouce';
+    });
+    acts.appendChild(b);
+
+    var n = q.dataset.ex;
+    if (n) {
+      var tpl = document.getElementById('exemple-' + n);
+      var e = document.createElement('button');
+      e.type = 'button';
+      e.className = 'btn ex';
+      e.textContent = tpl.dataset.bouton || ('Exemple ' + n + (q.dataset.q ? ' (question ' + q.dataset.q + ')' : '') + ' du cours · p. ' + tpl.dataset.page);
+      e.addEventListener('click', function () { ouvrirExemple(n, q.dataset.q); });
+      acts.appendChild(e);
+    }
+    q.querySelector('.q-h').after(acts);
+  });
+})();
+</script>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js"></script>
+</body>
+</html>
