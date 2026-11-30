@@ -12,6 +12,7 @@
      verso    : paragraphes du dos ; une ligne commençant par « • » devient une puce
      memo     : (facultatif) encadré « Pour retenir »
      analogie : (facultatif) encadré « Pour comprendre », sous « Pour retenir »
+     icone    : (facultatif) emoji devant « Pour comprendre » (☕ par défaut)
    Maths entre $…$ (KaTeX), gras entre **…**.
    Plus tard : cartes ajoutées depuis l'espace professeure (table Supabase), fusionnées via CARTES.ajouter(liste). */
 window.CARTES = (function () {
@@ -167,6 +168,213 @@ window.CARTES = (function () {
                 '$\\overrightarrow{AB}$ et $\\overrightarrow{CD}$ colinéaires si et seulement si $(AB)$ et $(CD)$ sont **parallèles** (ou confondues).'
             ],
             memo: 'Colinéaires = même direction (le sens et la norme peuvent changer). Le vecteur nul est colinéaire à tous les vecteurs.'
+        },
+
+        /* ---------- Proportions (Séquence 4 - Information chiffrée) ----------
+           Notations du cours : N effectif de la population (le tout), n de la sous-population (la partie), p = n/N. */
+        {
+            id: 'prop-calculer', niveau: 'seconde', theme: 'Proportions',
+            titre: 'Calculer une proportion',
+            exemples: ['Dans une classe de ${30}$ élèves, ${12}$ sont externes. Quelle est la proportion d\'externes ?', 'Quel pourcentage des élèves de la classe sont externes ?'],
+            verso: [
+                'On repère la **population** (le tout, effectif $N$) et la **sous-population** (la partie, effectif $n$), puis :',
+                '${p=\\dfrac{n}{N}=\\dfrac{\\text{partie}}{\\text{tout}}}$',
+                'Exemple : ${p=\\dfrac{12}{30}=0{,}4=40\\,\\%}$ : ${40\\,\\%}$ des élèves sont externes.'
+            ],
+            memo: 'Toujours ${0\\leqslant p\\leqslant 1}$ : une partie est plus petite que le tout. Si je trouve plus de ${100\\,\\%}$, j\'ai inversé partie et tout !'
+        },
+        {
+            id: 'prop-formes', niveau: 'seconde', theme: 'Proportions',
+            titre: 'Écrire une proportion sous forme de fraction, de décimal, de pourcentage',
+            exemples: ['Écrire ${\\dfrac{3}{8}}$ sous forme de pourcentage.', 'Écrire ${7\\,\\%}$ sous forme décimale puis sous forme de fraction.'],
+            verso: [
+                'Un pourcentage, c\'est une fraction de dénominateur ${100}$ : ${t\\,\\%=\\dfrac{t}{100}}$.',
+                '• Fraction → décimal : on divise. ${\\dfrac{3}{8}=3\\div8=0{,}375}$.',
+                '• Décimal → pourcentage : on multiplie par ${100}$. ${0{,}375=37{,}5\\,\\%}$.',
+                '• Pourcentage → décimal → fraction : ${7\\,\\%=\\dfrac{7}{100}=0{,}07}$.'
+            ],
+            memo: 'À connaître par cœur : ${\\dfrac{1}{2}=50\\,\\%}$, ${\\dfrac{1}{4}=25\\,\\%}$, ${\\dfrac{3}{4}=75\\,\\%}$, ${\\dfrac{1}{5}=20\\,\\%}$, ${\\dfrac{1}{10}=10\\,\\%}$.'
+        },
+        {
+            id: 'prop-partie', niveau: 'seconde', theme: 'Proportions',
+            titre: 'Calculer une partie (prendre un pourcentage d\'une quantité)',
+            exemples: ['Un lycée compte ${1\\,200}$ élèves dont ${35\\,\\%}$ sont demi-pensionnaires. Combien y a-t-il de demi-pensionnaires ?', 'Calculer ${15\\,\\%}$ de ${80}$ €.'],
+            verso: [
+                'On connaît le **tout** $N$ et la **proportion** $p$ ; on cherche la **partie** : on **multiplie**.',
+                '${n=p\\times N}$',
+                '@figure',
+                '• ${n=0{,}35\\times1\\,200=420}$ demi-pensionnaires.',
+                '• ${15\\,\\%}$ de ${80}$ € : ${0{,}15\\times80=12}$ €.'
+            ],
+            figure: 'triangleProportion',
+            memo: 'Prendre ${t\\,\\%}$ d\'une quantité, c\'est la multiplier par ${\\dfrac{t}{100}}$. « de » se traduit par « × ».'
+        },
+        {
+            id: 'prop-tout', niveau: 'seconde', theme: 'Proportions',
+            titre: 'Retrouver le tout connaissant une partie',
+            exemples: ['Une remise de ${30\\,\\%}$ fait économiser ${36}$ €. Quel était le prix de la veste ?', '${42}$ élèves, soit ${12\\,\\%}$ des élèves du lycée, font du théâtre. Combien le lycée compte-t-il d\'élèves ?'],
+            verso: [
+                'On connaît la **partie** $n$ et la **proportion** $p$ ; on cherche le **tout** : on **divise**.',
+                '${N=\\dfrac{n}{p}}$',
+                '@figure',
+                '• ${N=\\dfrac{36}{0{,}30}=120}$ €.',
+                '• ${N=\\dfrac{42}{0{,}12}=350}$ élèves.'
+            ],
+            figure: 'triangleProportion',
+            memo: 'Je vérifie : la partie doit être plus petite que le tout, ${36<120}$ ✓ ; et ${0{,}30\\times120=36}$ ✓.'
+        },
+        {
+            id: 'prop-de-prop', niveau: 'seconde', theme: 'Proportions',
+            titre: 'Calculer une proportion de proportion (pourcentage de pourcentage)',
+            exemples: ['Dans une entreprise, ${52\\,\\%}$ des salariés sont des femmes et ${25\\,\\%}$ d\'entre elles sont cadres. Quelle est la proportion de femmes cadres parmi les salariés ?'],
+            verso: [
+                'Une sous-population $C$ d\'une sous-population $B$ d\'une population $A$ : on **multiplie** les proportions.',
+                '${p=p_1\\times p_2}$',
+                '${p=0{,}52\\times0{,}25=0{,}13}$ : ${13\\,\\%}$ des salariés sont des femmes cadres.'
+            ],
+            memo: '« ${25\\,\\%}$ **d\'entre elles** » : ce pourcentage porte sur les femmes, pas sur tous les salariés. On multiplie, on n\'additionne pas.',
+            icone: '💡',
+            analogie: '${60\\,\\%}$ des élèves font du sport et ${40\\,\\%}$ des sportifs sont des garçons. Sur ${1\\,000}$ élèves : ${600}$ sportifs, puis ${0{,}40\\times600=240}$ garçons sportifs, soit ${0{,}60\\times0{,}40=0{,}24=24\\,\\%}$ du lycée.'
+        },
+        {
+            id: 'prop-additionner', niveau: 'seconde', theme: 'Proportions',
+            titre: 'Peut-on additionner ces pourcentages ?',
+            exemples: ['${30\\,\\%}$ des élèves sont en Seconde et ${25\\,\\%}$ en Première. Quel pourcentage des élèves est en Seconde ou en Première ?', '${60\\,\\%}$ des élèves font du sport et ${40\\,\\%}$ des sportifs sont des garçons. Peut-on dire que ${100\\,\\%}$… ?'],
+            verso: [
+                'On n\'additionne des pourcentages que si :',
+                '• ils portent sur la **même population** (le même tout) ;',
+                '• les sous-populations n\'ont **aucun individu commun**.',
+                'Seconde et Première : même population (le lycée), aucun élève dans les deux : ${30\\,\\%+25\\,\\%=55\\,\\%}$ ✓.',
+                'Sport et garçons sportifs : l\'un porte sur le lycée, l\'autre sur les sportifs : on **ne peut pas** additionner ✗.'
+            ],
+            memo: 'Avant d\'additionner, je me demande : « pourcentage **de quoi** ? » Si ce n\'est pas le même tout, on n\'additionne pas.'
+        },
+
+        /* ---------- Évolutions (Séquence 4 - Information chiffrée) ----------
+           Notations du cours : v_1 initiale, v_2 finale, CM en sans-serif, taux t ; CM = 1 ± t/100 et t = (CM − 1) × 100. */
+        {
+            id: 'evol-proportion-ou-evolution', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Proportion ou évolution ?',
+            exemples: ['« ${40\\,\\%}$ des élèves de la classe sont externes. »', '« Le prix du ticket de bus a augmenté de ${3\\,\\%}$. »', 'Ce pourcentage décrit-il une proportion ou une évolution ?'],
+            verso: [
+                'On se demande : « pourcentage **de quoi** ? » et « entre **deux moments** ? »',
+                '• **Proportion** : une **partie d\'un tout**, à un même moment : ${p=\\dfrac{n}{N}=\\dfrac{\\text{partie}}{\\text{tout}}}$. Ex. : ${40\\,\\%}$ des élèves sont externes.',
+                '• **Évolution** : un **changement entre deux moments** : la quantité passe d\'une valeur **initiale** ${v_1}$ à une valeur **finale** ${v_2}$. Ex. : le ticket a augmenté de ${3\\,\\%}$.'
+            ],
+            memo: 'Mots qui annoncent une évolution : augmente, baisse, hausse, diminue, remise, soldes, « passe de … à … ».'
+        },
+        {
+            id: 'evol-variation-absolue', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Calculer une variation absolue',
+            exemples: ['Le prix d\'un smartphone passe de ${560}$ € à ${590}$ €. Calculer la variation absolue.', 'La population d\'une ville passe de ${25\\,000}$ à ${23\\,500}$ habitants. De combien a-t-elle varié ?'],
+            verso: [
+                'La variation absolue, c\'est **de combien** la quantité a changé : on calcule **finale − initiale**.',
+                '${v_2-v_1}$',
+                '• ${590-560=30}$ € : le prix a augmenté de ${30}$ €.',
+                '• ${23\\,500-25\\,000=-1\\,500}$ habitants : la population a baissé de ${1\\,500}$ habitants.',
+                'Elle a **la même unité** que la quantité étudiée (€, habitants…). Positive : hausse ; négative : baisse.'
+            ],
+            memo: 'Toujours **finale − initiale**, dans cet ordre, et on garde l\'unité.'
+        },
+        {
+            id: 'evol-taux', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Calculer une variation relative (un taux d\'évolution)',
+            exemples: ['Calculer le taux d\'évolution du prix du smartphone, passé de ${560}$ € à ${590}$ €.', 'Calculer la variation relative de la population.', 'Quel est le pourcentage d\'évolution ?'],
+            verso: [
+                '**Variation relative** et **taux d\'évolution**, c\'est **la même chose** : deux noms pour le même nombre (on dit aussi « pourcentage d\'évolution »).',
+                'On **rapporte** la variation absolue à la valeur **initiale** :',
+                '${t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{\\text{finale}-\\text{initiale}}{\\text{initiale}}}$',
+                '• ${\\dfrac{590-560}{560}=\\dfrac{30}{560}\\approx0{,}054}$, soit une **hausse** d\'environ ${5{,}4\\,\\%}$.',
+                '• ${\\dfrac{23\\,500-25\\,000}{25\\,000}=\\dfrac{-1\\,500}{25\\,000}=-0{,}06}$, soit une **baisse** de ${6\\,\\%}$.',
+                'Autre méthode : ${\\textsf{CM}=\\dfrac{v_2}{v_1}}$, puis ${t=(\\textsf{CM}-1)\\times100}$. Ex. : ${80}$ € → ${92}$ € : ${\\textsf{CM}=\\dfrac{92}{80}=1{,}15}$, ${t=(1{,}15-1)\\times100=15}$ : hausse de ${15\\,\\%}$.'
+            ],
+            memo: 'On divise toujours par la valeur **initiale** (celle du départ). Pas d\'unité ; souvent écrit en pourcentage. Positif : hausse ; négatif : baisse.',
+            icone: '💡',
+            analogie: 'Un jean passe de ${50}$ € à ${60}$ €, une voiture de ${15\\,000}$ € à ${15\\,010}$ € : même variation **absolue** (${+10}$ €), mais ${+20\\,\\%}$ pour le jean et à peine ${+0{,}07\\,\\%}$ pour la voiture. La variation **relative** dit si le changement est gros ou petit **par rapport au départ**.'
+        },
+        {
+            id: 'evol-cm', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Déterminer le coefficient multiplicateur associé à une évolution',
+            exemples: ['Quel est le coefficient multiplicateur associé à une hausse de ${12\\,\\%}$ ?', 'Par quel nombre multiplie-t-on un prix qui baisse de ${30\\,\\%}$ ?'],
+            verso: [
+                'Le **coefficient multiplicateur** ${\\textsf{CM}}$ est le nombre par lequel on **multiplie** la valeur initiale pour obtenir la valeur finale : ${\\textsf{CM}=\\dfrac{v_2}{v_1}}$.',
+                '@figure',
+                '• Hausse de ${t\\,\\%}$ : ${\\textsf{CM}=1+\\dfrac{t}{100}}$. Ex. : ${+12\\,\\%}$ : ${\\textsf{CM}=1+\\dfrac{12}{100}=1{,}12}$.',
+                '• Baisse de ${t\\,\\%}$ : ${\\textsf{CM}=1-\\dfrac{t}{100}}$. Ex. : ${-30\\,\\%}$ : ${\\textsf{CM}=1-\\dfrac{30}{100}=0{,}7}$.'
+            ],
+            figure: 'evolCM',
+            memo: 'Hausse : on garde ${100\\,\\%}$ et on ajoute ${t\\,\\%}$. Baisse : il reste ${100\\,\\%-t\\,\\%}$. Attention : ${-30\\,\\%}$ donne ${0{,}7}$, pas ${0{,}3}$ !'
+        },
+        {
+            id: 'evol-interpreter-cm', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Interpréter un coefficient multiplicateur',
+            exemples: ['Un prix est multiplié par ${0{,}85}$. Quelle est l\'évolution en pourcentage ?', 'Multiplier par ${1{,}4}$ : est-ce une hausse ou une baisse ? De combien ?'],
+            verso: [
+                '• ${\\textsf{CM}>1}$ : la quantité **augmente** ; ${\\textsf{CM}<1}$ : elle **diminue** ; ${\\textsf{CM}=1}$ : rien ne change.',
+                'On retrouve le taux avec ${t=(\\textsf{CM}-1)\\times100}$ :',
+                '• ${t=(0{,}85-1)\\times100=-15}$ : **baisse** de ${15\\,\\%}$.',
+                '• ${t=(1{,}4-1)\\times100=40}$ : **hausse** de ${40\\,\\%}$.',
+                '• ${\\textsf{CM}=3}$ : ${t=(3-1)\\times100=200}$ : **hausse** de ${200\\,\\%}$ (et non de ${300\\,\\%}$).'
+            ],
+            memo: 'On compare ${\\textsf{CM}}$ à ${1}$, pas à ${0}$ : ${0{,}85}$ est positif, mais c\'est une baisse !'
+        },
+        {
+            id: 'evol-valeur-finale', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Appliquer une évolution (calculer la valeur finale)',
+            exemples: ['Un article coûte ${400}$ €. Son prix baisse de ${6\\,\\%}$. Quel est le nouveau prix ?', 'Un loyer de ${600}$ € augmente de ${2\\,\\%}$. Calculer le nouveau loyer.'],
+            verso: [
+                'On cherche la valeur **finale** : on **multiplie** la valeur initiale par le coefficient multiplicateur.',
+                '${v_2=v_1\\times\\textsf{CM}}$',
+                '• ${\\textsf{CM}=1-\\dfrac{6}{100}=0{,}94}$, donc ${v_2=400\\times0{,}94=376}$ €.',
+                '• ${\\textsf{CM}=1+\\dfrac{2}{100}=1{,}02}$, donc ${v_2=600\\times1{,}02=612}$ €.'
+            ],
+            memo: 'Un seul calcul ! Pas besoin de calculer la remise puis de la soustraire.'
+        },
+        {
+            id: 'evol-valeur-initiale', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Retrouver la valeur initiale (avant l\'évolution)',
+            exemples: ['Après une hausse de ${8\\,\\%}$, un livre coûte ${54}$ €. Quel était son prix avant la hausse ?', 'Soldé à ${-30\\,\\%}$, un manteau coûte ${84}$ €. Quel était son prix avant les soldes ?'],
+            verso: [
+                'On connaît la valeur **finale**, on cherche la valeur **initiale** : on **divise** par le coefficient multiplicateur.',
+                '${v_1\\times\\textsf{CM}=v_2}$, donc ${v_1=\\dfrac{v_2}{\\textsf{CM}}}$',
+                '@figure',
+                '• ${\\textsf{CM}=1{,}08}$, donc ${v_1=\\dfrac{54}{1{,}08}=50}$ €. Vérification : ${50\\times1{,}08=54}$ ✓',
+                '• ${\\textsf{CM}=0{,}7}$, donc ${v_1=\\dfrac{84}{0{,}7}=120}$ €.'
+            ],
+            figure: 'evolInitiale',
+            memo: 'On ne fait **pas** ${54\\times0{,}92}$ : les ${8\\,\\%}$ portaient sur l\'ancien prix, pas sur ${54}$ €.'
+        },
+        {
+            id: 'evol-successives', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Calculer l\'évolution globale (évolutions successives)',
+            exemples: ['Un prix augmente de ${20\\,\\%}$ puis baisse de ${10\\,\\%}$. Quelle est l\'évolution globale ?', 'Une action baisse de ${5\\,\\%}$ trois jours de suite. Quel est le taux d\'évolution global ?'],
+            verso: [
+                'On **multiplie** les coefficients multiplicateurs successifs :',
+                '${\\textsf{CM}_g=\\textsf{CM}_1\\times\\textsf{CM}_2}$, puis ${t=(\\textsf{CM}_g-1)\\times100}$.',
+                '@figure',
+                '• ${\\textsf{CM}_g=1{,}2\\times0{,}9=1{,}08}$, ${t=(1{,}08-1)\\times100=8}$ : **hausse globale de ${8\\,\\%}$** (et non de ${10\\,\\%}$).',
+                '• ${\\textsf{CM}_g=0{,}95\\times0{,}95\\times0{,}95=0{,}95^3\\approx0{,}857}$ : **baisse globale** d\'environ ${14{,}3\\,\\%}$.'
+            ],
+            figure: 'evolSuccessives',
+            memo: 'Les taux **ne s\'additionnent pas** : ce sont les coefficients multiplicateurs qui se **multiplient**.',
+            icone: '🏷️',
+            analogie: 'Une veste à ${100}$ € est soldée à ${-20\\,\\%}$, puis ${-10\\,\\%}$ en caisse : ${100\\times0{,}8=80}$ €, puis ${80\\times0{,}9=72}$ €. On paie ${28\\,\\%}$ de moins, pas ${30\\,\\%}$ : les ${10\\,\\%}$ portent sur ${80}$ €, pas sur ${100}$ €.'
+        },
+        {
+            id: 'evol-reciproque', niveau: 'seconde', theme: 'Évolutions',
+            titre: 'Calculer le taux réciproque (revenir à la valeur initiale)',
+            exemples: ['Un prix a augmenté de ${25\\,\\%}$. Quelle baisse le ramènerait à sa valeur initiale ?', 'Quel est le taux d\'évolution réciproque d\'une baisse de ${20\\,\\%}$ ?'],
+            verso: [
+                'On cherche l\'évolution qui **annule** la première : elle part de la valeur finale ${v_2}$ et revient à la valeur initiale ${v_1}$.',
+                '${\\textsf{CM}_{\\text{rec}}=\\dfrac{1}{\\textsf{CM}}}$',
+                '@figure',
+                '• Hausse de ${25\\,\\%}$ : ${\\textsf{CM}=1{,}25}$, ${\\textsf{CM}_{\\text{rec}}=\\dfrac{1}{1{,}25}=0{,}8}$, ${t=(0{,}8-1)\\times100=-20}$ : **baisse de ${20\\,\\%}$**.',
+                '• Baisse de ${20\\,\\%}$ : ${\\textsf{CM}=0{,}8}$, ${\\textsf{CM}_{\\text{rec}}=\\dfrac{1}{0{,}8}=1{,}25}$ : **hausse de ${25\\,\\%}$**.'
+            ],
+            figure: 'evolReciproque',
+            memo: 'Le taux réciproque de ${+25\\,\\%}$ n\'est **pas** ${-25\\,\\%}$ ! Aller-retour : ${\\textsf{CM}\\times\\textsf{CM}_{\\text{rec}}=1}$.',
+            icone: '💡',
+            analogie: '${80}$ € → ${100}$ € : ${+20}$ € sur ${80}$ €, c\'est ${+25\\,\\%}$. Retour ${100}$ € → ${80}$ € : ${-20}$ € sur ${100}$ €, c\'est ${-20\\,\\%}$. Même variation absolue, mais on ne la rapporte pas à la même valeur de départ.'
         }
     ];
 
@@ -374,6 +582,81 @@ window.CARTES = (function () {
         return svg(312, 'On fait entrer le nombre moins 3 (l\'antécédent) dans la machine f du cours ; il en sort 17 (l\'image). Le calcul : f de x égale 2 x au carré moins 1, donc f de moins 3 égale 2 fois moins 3 au carré moins 1, égale 2 fois 9 moins 1, égale 17.', s, 700);
     };
 
+    /* ---------- Évolutions : schémas « v_1 —× CM→ v_2 » comme dans le cours (Séquence 4) ---------- */
+    var SANS = 'font-family="system-ui, -apple-system, \'Segoe UI\', sans-serif"';
+    function cmS(ind) {   // « CM » en sans-serif, avec un indice éventuel (1, 2, g, rec)
+        return '<tspan ' + SANS + '>CM</tspan>' + (ind ? '<tspan ' + SANS + ' font-size="0.65em" dy="5">' + ind + '</tspan><tspan dy="-5"> </tspan>' : '');
+    }
+    function vS(i) { return '<tspan ' + POLICE_MATH + '>v</tspan><tspan font-size="0.65em" dy="5">' + i + '</tspan>'; }
+    function evBoite(cx, cy, contenu, coul) {
+        return '<rect x="' + (cx - 46) + '" y="' + (cy - 22) + '" width="92" height="44" rx="10" style="fill:var(--surface);stroke:' + (coul || X) + '" stroke-width="2.5"/>' +
+            '<text x="' + cx + '" y="' + (cy + 7) + '" text-anchor="middle" font-size="20" ' + POLICE_SERIF + ' style="fill:currentColor">' + contenu + '</text>';
+    }
+    function evTexte(x, y, s, taille, coul, gras) {
+        return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (taille || 17) + '"' + (gras ? ' font-weight="700"' : '') + ' ' + POLICE_SERIF + ' style="fill:' + (coul || 'currentColor') + '">' + s + '</text>';
+    }
+    function evFleche(d, coul) {
+        return '<path d="' + d + '" fill="none" stroke-width="2.5" style="stroke:' + (coul || X) + '" marker-end="url(#fleche-evol-' + (coul ? 'b' : 'a') + ')"/>';
+    }
+    function evDefs() {
+        return '<defs>' + [['a', X], ['b', Y]].map(function (m) {
+            return '<marker id="fleche-evol-' + m[0] + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:' + m[1] + '"/></marker>';
+        }).join('') + '</defs>';
+    }
+    FIGURES.evolCM = function () {
+        var s = evDefs();
+        s += evBoite(150, 50, vS(1)) + evBoite(450, 50, vS(2));
+        s += evFleche('M198 50 H400') + evTexte(300, 38, '× ' + cmS(), 20, X, true);
+        s += evTexte(150, 94, 'valeur initiale', 14) + evTexte(450, 94, 'valeur finale', 14);
+        s += '<line x1="60" y1="114" x2="540" y2="114" stroke-dasharray="4 5" style="stroke:var(--line)" stroke-width="1.5"/>';   // en dessous : un exemple
+        s += evBoite(150, 160, '400 €') + evBoite(450, 160, '376 €');
+        s += evFleche('M198 160 H400') + evTexte(300, 148, '× 0,94', 20, X, true) + evTexte(300, 186, 'baisse de 6 %', 14);
+        return svg(200, 'Schéma : la valeur initiale v 1, multipliée par le coefficient multiplicateur CM, donne la valeur finale v 2. Exemple : 400 euros multipliés par 0,94 donnent 376 euros, c\'est une baisse de 6 pour cent.', s);
+    };
+    FIGURES.evolInitiale = function () {
+        var s = evDefs();
+        s += evBoite(150, 60, '?') + evBoite(450, 60, '54 €');
+        s += evFleche('M190 42 Q300 12 410 42') + evTexte(300, 16, '× 1,08', 19, X, true);
+        s += evFleche('M410 78 Q300 108 190 78', Y) + evTexte(300, 122, '÷ 1,08', 19, Y, true);
+        s += evTexte(150, 106, 'prix avant', 14) + evTexte(450, 106, 'prix après', 14);
+        return svg(140, 'Schéma : le prix avant, inconnu, multiplié par 1,08 donne 54 euros. Pour revenir en arrière, on divise 54 par 1,08.', s);
+    };
+    FIGURES.evolSuccessives = function () {
+        var s = evDefs();
+        s += evBoite(100, 50, vS(1)) + evBoite(300, 50, vS(2)) + evBoite(500, 50, vS(3));
+        s += evFleche('M148 50 H250') + evTexte(200, 36, '× ' + cmS('1'), 18, X, true);
+        s += evFleche('M348 50 H450') + evTexte(400, 36, '× ' + cmS('2'), 18, X, true);
+        s += evFleche('M100 74 Q300 175 495 76', Y) + evTexte(300, 152, '× ' + cmS('g') + ' = ' + cmS('1') + ' × ' + cmS('2'), 18, Y, true);
+        return svg(165, 'Schéma : v 1 multipliée par CM 1 donne v 2, puis v 2 multipliée par CM 2 donne v 3. Directement, v 1 multipliée par le coefficient global CM g donne v 3, avec CM g égal à CM 1 fois CM 2.', s);
+    };
+    FIGURES.evolReciproque = function () {
+        var s = evDefs();
+        s += evBoite(150, 70, vS(1)) + evBoite(450, 70, vS(2));
+        s += evFleche('M190 52 Q300 22 410 52') + evTexte(300, 26, '× ' + cmS(), 19, X, true);
+        s += evFleche('M410 88 Q300 118 190 88', Y) + evTexte(300, 136, '× ' + cmS('rec') + ' = 1 ÷ ' + cmS(), 19, Y, true);
+        return svg(155, 'Schéma : v 1 multipliée par CM donne v 2 ; pour revenir de v 2 à v 1, on multiplie par le coefficient réciproque CM rec, égal à 1 divisé par CM.', s);
+    };
+
+    /* Proportions : le triangle magique du cours (n en haut, p × N en bas) ; on cache ce qu'on cherche. */
+    FIGURES.triangleProportion = function () {
+        var s = '', M = 'font-size="26" ' + POLICE_MATH + ' style="fill:currentColor"';
+        function m(l) { return '<tspan ' + POLICE_MATH + ' font-weight="400" font-size="1.15em">' + l + '</tspan>'; }
+        function tri(cx, cache) {   // cache : 'n', 'N' ou '' ; la lettre cachée est remplacée par un rond coloré
+            var t = '<path d="M' + (cx - 80) + ' 150 H' + (cx + 80) + ' L' + cx + ' 25 Z" fill="none" stroke-width="2.5" style="stroke:' + X + '"/>' +
+                '<line x1="' + (cx - 51) + '" y1="105" x2="' + (cx + 51) + '" y2="105" stroke-width="2" style="stroke:' + X + '"/>';
+            t += cache === 'n' ? '<circle cx="' + cx + '" cy="78" r="15" style="fill:' + Y + '"/>' : '<text x="' + cx + '" y="88" text-anchor="middle" ' + M + '>n</text>';
+            t += '<text x="' + (cx - 32) + '" y="138" text-anchor="middle" ' + M + '>p</text>';
+            t += '<text x="' + cx + '" y="137" text-anchor="middle" font-size="22" style="fill:currentColor">×</text>';
+            t += cache === 'N' ? '<circle cx="' + (cx + 32) + '" cy="129" r="13" style="fill:' + Y + '"/>' : '<text x="' + (cx + 32) + '" y="138" text-anchor="middle" ' + M + '>N</text>';
+            return t;
+        }
+        s += tri(100, '') + evTexte(100, 182, 'le triangle magique', 14);
+        s += tri(300, 'n') + evTexte(300, 182, 'on cache ' + m('n') + ' :  ' + m('n') + ' = ' + m('p') + ' × ' + m('N'), 15, Y, true);
+        s += tri(500, 'N') + evTexte(500, 182, 'on cache ' + m('N') + ' :  ' + m('N') + ' = ' + m('n') + ' ÷ ' + m('p'), 15, Y, true);
+        s += separateur(200, 20, 165) + separateur(400, 20, 165);
+        return svg(195, 'Le triangle magique : n en haut, p fois N en bas. On cache ce qu\'on cherche : si on cache n, il reste p fois N, donc n égale p fois N. Si on cache N, il reste n sur p, donc N égale n divisé par p.', s);
+    };
+
     /* ---------- Mémoire de l'élève (sur l'appareil) : { id: 'sait' | 'revoir' } ---------- */
     var code = '', etat = {};
     function cle() { return 'cartes-consignes-' + (code || 'anonyme'); }
@@ -510,7 +793,7 @@ window.CARTES = (function () {
             else { puces = null; texte(el('p', '', verso), p); }
         });
         if (c.memo) { var mm = el('div', 'carte-memo', verso); el('strong', '', mm).textContent = 'Pour retenir · '; texte(mm, c.memo); }
-        if (c.analogie) { var an = el('div', 'carte-analogie', verso); el('strong', '', an).textContent = '☕ Pour comprendre · '; texte(an, c.analogie); }
+        if (c.analogie) { var an = el('div', 'carte-analogie', verso); el('strong', '', an).textContent = (c.icone || '☕') + ' Pour comprendre · '; texte(an, c.analogie); }
 
         function retourner() { retournee = !retournee; dessiner(); var n = zone.querySelector('.carte'); if (n) n.focus(); }
         carte.onclick = function (e) { if (!e.target.closest('a')) retourner(); };
