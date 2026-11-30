@@ -1,6 +1,6 @@
-"""Génère les corrigés interactifs (HTML) des Feuilles d'exercices 7 et 8 et des
+"""Génère les corrigés interactifs (HTML) des Feuilles d'exercices 8 et 9 et des
 exercices du manuel de la Séquence 5 (Ensembles de nombres) à partir des sources
-LaTeX : énoncés et corrigés courts (« Feuille d'exercices 7/8 - commun.tex »,
+LaTeX : énoncés et corrigés courts (« Feuille d'exercices 8/9 - commun.tex »,
 « Exercices manuel - commun.tex » et « Exercices manuel - corrigés.tex »), corrigés détaillés
 (« Séquence 5 - Corrigés interactifs - détails.tex »), objectifs (fichiers des
 feuilles) et rubriques en classe / maison / approfondissement (plan de travail).
@@ -12,9 +12,11 @@ SEQ = "/Users/clem/Nextcloud/2026 2027 LEBRUN/2NDE 2026-2027/Séquence 5 - Ensem
 SITE = "/Users/clem/Nextcloud/2026 2027 LEBRUN/Maths/cours/seconde"
 IMG_DIR = "img-sequence5"
 MODELE = os.path.join(SITE, "sequence3-correction-feuille4.html")
+# Pages web : les noms de fichiers (feuille7/feuille8) sont gardés pour ne pas casser
+# les liens déjà publiés, même si les feuilles s'appellent désormais 8 et 9.
 FEUILLES = {
-    "7": ("Ensembles de nombres et intervalles", "Séquence 5 - Feuille d'exercices 7 - Ensembles de nombres et intervalles.tex", "sequence5-correction-feuille7.html"),
-    "8": ("Intersection, réunion, valeur absolue et encadrements", "Séquence 5 - Feuille d'exercices 8 - Intersection, réunion, valeur absolue et encadrements.tex", "sequence5-correction-feuille8.html"),
+    "8": ("Ensembles de nombres et intervalles", "Séquence 5 - Feuille d'exercices 8 - Ensembles de nombres et intervalles.tex", "sequence5-correction-feuille7.html"),
+    "9": ("Intersection, réunion, valeur absolue et encadrements", "Séquence 5 - Feuille d'exercices 9 - Intersection, réunion, valeur absolue et encadrements.tex", "sequence5-correction-feuille8.html"),
     "manuel": ("Ensembles de nombres (p. 16 et 18)", "Séquence 5 - Exercices manuel.tex", "sequence5-correction-exercices-manuel.html"),
 }
 
@@ -62,7 +64,7 @@ def sans_commentaires(s):
     return re.sub(r"(?<!\\)%[^\n]*", "", s)
 
 # ---------------------------------------------------------------- données
-COMMUN = (lire("Séquence 5 - Feuille d'exercices 7 - commun.tex") + lire("Séquence 5 - Feuille d'exercices 8 - commun.tex")
+COMMUN = (lire("Séquence 5 - Feuille d'exercices 8 - commun.tex") + lire("Séquence 5 - Feuille d'exercices 9 - commun.tex")
           + sans_commentaires(lire("Séquence 5 - Exercices manuel - commun.tex"))
           + sans_commentaires(lire("Séquence 5 - Exercices manuel - corrigés.tex")))
 EXOS, CORRS = {}, {}
@@ -503,8 +505,8 @@ def compiler_figures():
     doc = ("\\documentclass[10pt,a4paper]{article}\n"
            "\\input{Séquence 5 - Exercices manuel - commun.tex}\n"
            "\\input{Séquence 5 - Exercices manuel - corrigés.tex}\n"
-           "\\input{Séquence 5 - Feuille d'exercices 7 - commun.tex}\n"
            "\\input{Séquence 5 - Feuille d'exercices 8 - commun.tex}\n"
+           "\\input{Séquence 5 - Feuille d'exercices 9 - commun.tex}\n"
            "\\usepackage[active,tightpage]{preview}\\setlength{\\PreviewBorder}{2pt}\n"
            "\\pagestyle{empty}\\begin{document}\n" + corps + "\n\\end{document}\n")
     tmp = os.path.join(SEQ, "zz-figures-web.tex")
