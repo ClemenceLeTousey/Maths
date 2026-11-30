@@ -15,6 +15,7 @@
     <script src="moteur.js?v=20261129"></script>
     <script src="soutien.js"></script>
     <script src="cartes.js?v=20261130b"></script>
+    <script src="logique.js?v=20261129e"></script>
     <script src="sondage.js?v=20261118d"></script>
     <script src="strikes.js?v=20261122b"></script>
     <style>
@@ -178,6 +179,61 @@
         .cartes-vide p { flex-basis: 100%; margin: 0 0 6px; font-weight: 600; }
         @media (prefers-reduced-motion: reduce) { .carte-interieur { transition: none; } }
         @media (max-width: 520px) { .carte-face { padding: 16px; min-height: 220px; } .carte-titre { font-size: 1.3rem; } }
+        /* onglet Logique (logique.js) : mondes, niveaux, questions */
+        .logique-tete { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+        .logique-tete h2 { margin-bottom: 4px; }
+        .logique-score { margin: 0; font-weight: 700; color: var(--attention); }
+        .logique-prof { margin: 6px 0 14px; }
+        .logique-monde { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); max-width: 760px; }
+        .logique-monde.ferme { opacity: .6; }
+        .logique-monde h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+        .logique-icone { font-size: 1.5rem; }
+        .logique-chemin { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .interactif button.logique-niveau { width: 100%; min-height: 104px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px 12px; text-align: left; font-weight: 400; color: #fff; border: 0; border-radius: 12px;
+            background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 55%), var(--c-seconde); box-shadow: 0 5px 14px rgba(20,33,61,.18), inset 0 -4px 0 rgba(0,0,0,.15); transition: transform .15s; }
+        .interactif button.logique-niveau:hover:not(:disabled) { transform: translateY(-3px); }
+        .interactif button.logique-niveau.fait { background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 55%), var(--ok); }
+        .interactif button.logique-niveau.ferme { background: var(--line); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+        .logique-num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.25); font-weight: 700; font-size: .9rem; }
+        .logique-nom { font-weight: 700; line-height: 1.25; }
+        .logique-etoiles { margin-top: auto; letter-spacing: 2px; color: #ffd43b; text-shadow: 0 1px 1px rgba(0,0,0,.3); }
+        .logique-niveau.ferme .logique-etoiles { color: var(--muted); text-shadow: none; }
+        .logique-carte { margin-top: 14px; padding: 12px 16px; border-radius: 12px; border: 2px solid var(--attention); background: var(--bleu-doux); line-height: 1.5; }
+        .logique-carte p { margin: 6px 0 0; }
+        .logique-carte-badge { display: block; font-size: .8rem; font-weight: 700; color: var(--attention); text-transform: uppercase; letter-spacing: .04em; }
+        .logique-carte-titre { font-size: 1.1rem; }
+        .logique-carte.nouvelle { text-align: left; max-width: 520px; margin: 16px auto; }
+        .logique-haut { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 8px; }
+        .logique-barre { max-width: 680px; height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 14px; }
+        .logique-barre span { display: block; height: 100%; background: var(--c-seconde); transition: width .3s; }
+        .logique-intro { max-width: 680px; padding: 10px 14px; border-left: 4px solid var(--c-seconde); background: var(--bleu-doux); border-radius: 6px; line-height: 1.5; }
+        .logique-question { max-width: 680px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 4px 14px rgba(20,33,61,.08); }
+        .logique-contexte { padding: 10px 14px; margin-bottom: 12px; border-radius: 10px; background: var(--bleu-doux); border: 1px dashed var(--c-seconde); line-height: 1.6; }
+        .logique-enonce { font-size: 1.15rem; line-height: 1.5; margin: 0 0 14px; }
+        .logique-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+        .interactif button.logique-rep { background: var(--surface); color: var(--text); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; font-weight: 600; min-height: 48px; }
+        .interactif button.logique-rep:hover:not(:disabled) { border-color: var(--c-seconde); }
+        .interactif button.logique-rep:disabled { cursor: default; opacity: .65; }
+        .interactif button.logique-rep.juste { border-color: var(--ok); background: var(--ok-fond); opacity: 1; }
+        .interactif button.logique-rep.faux { border-color: var(--ko); background: var(--ko-fond); opacity: 1; }
+        .logique-retour { margin-top: 14px; padding: 10px 14px; border-radius: 10px; line-height: 1.5; }
+        .logique-retour.ok { background: var(--ok-fond); border-left: 4px solid var(--ok); }
+        .logique-retour.ko { background: var(--ko-fond); border-left: 4px solid var(--ko); }
+        .logique-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; justify-content: center; }
+        .logique-question .logique-actions { justify-content: flex-end; }
+        .logique-ordre { min-height: 44px; margin: 8px 0; padding: 8px 8px 8px 2.2em; border: 2px dashed var(--line); border-radius: 10px; }
+        .logique-ordre li { margin: 4px 0; padding: 6px 10px; border-radius: 8px; background: var(--bleu-doux); cursor: pointer; line-height: 1.45; }
+        .logique-ordre li.juste { background: var(--ok-fond); outline: 2px solid var(--ok); cursor: default; }
+        .logique-ordre li.faux { background: var(--ko-fond); outline: 2px solid var(--ko); cursor: default; }
+        .logique-reserve { display: flex; flex-direction: column; gap: 6px; }
+        .interactif button.logique-etape { text-align: left; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font-weight: 400; line-height: 1.45; }
+        .interactif button.logique-etape:hover { border-color: var(--c-seconde); }
+        .logique-solution { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--bleu-doux); line-height: 1.5; }
+        .logique-solution ol { margin: 6px 0 0; }
+        .logique-bilan { max-width: 680px; text-align: center; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+        .logique-grandes-etoiles { font-size: 3rem; letter-spacing: 8px; color: #fab005; }
+        .logique-bilan h3 { margin: 6px 0; font-size: 1.5rem; }
+        @media (prefers-reduced-motion: reduce) { .interactif button.logique-niveau { transition: none; } }
 </style>
 </head>
 <body>
@@ -202,6 +258,7 @@
             <button type="button" role="tab" id="onglet-evaluations" aria-controls="panneau-evaluations" data-onglet="evaluations" data-niveau="seconde" hidden>Évaluations</button>
             <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien" data-niveau="seconde" hidden>Soutien</button>
             <button type="button" role="tab" id="onglet-cartes" aria-controls="panneau-cartes" data-onglet="cartes" data-niveau="seconde" hidden>Cartes</button>
+            <button type="button" role="tab" id="onglet-logique" aria-controls="panneau-logique" data-onglet="logique" data-niveau="seconde" hidden>Logique</button>
             <button type="button" role="tab" id="onglet-appreciations" aria-controls="panneau-appreciations" data-onglet="appreciations" data-niveau="terminale" hidden>Appréciations</button>
             <button type="button" role="tab" id="onglet-echange" aria-controls="panneau-echange" data-onglet="echange">Messages</button>
             <button type="button" role="tab" id="onglet-remediation" aria-controls="panneau-remediation" data-onglet="remediation" data-niveau="seconde" hidden>Remédiation</button>
@@ -334,6 +391,10 @@
 
         <div class="panneau" role="tabpanel" id="panneau-cartes" aria-labelledby="onglet-cartes" hidden>
             <section id="cartes-zone"></section>
+        </div>
+
+        <div class="panneau" role="tabpanel" id="panneau-logique" aria-labelledby="onglet-logique" hidden>
+            <section id="logique-zone"></section>
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-soutien" aria-labelledby="onglet-soutien" hidden>
@@ -1153,12 +1214,14 @@
             function pourNiveau(e) { return e.dataset.niveau.split(' ').indexOf(niv) >= 0; }
             onglets.forEach(function (o) { if (o.dataset.niveau) o.hidden = !s || (!!niv && !pourNiveau(o)); });
             document.querySelectorAll('.panneau [data-niveau]').forEach(function (e) { e.hidden = !!niv && !pourNiveau(e); });
-            if (!window.CARTES || !CARTES.visible(s)) document.getElementById('onglet-cartes').hidden = true;   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
+            if (!window.CARTES || !CARTES.visible(s)) document.getElementById('onglet-cartes').hidden = true;
+            if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : comptes de LOGIQUE.comptes seulement (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
             document.getElementById('onglet-tp').firstChild.textContent = niv === 'premiere' ? 'Activités' : 'Python';
             if (s) ouvrirOnglet(location.hash.slice(1));   // déconnecté : on garde #evaluations… pour après la connexion
             afficher(null);
             soutien(s);
-            if (window.CARTES) CARTES.eleve(CARTES.visible(s) ? s : null);   // cartes mémoire « Consignes » (cartes.js)
+            if (window.CARTES) CARTES.eleve(CARTES.visible(s) ? s : null);
+            if (window.LOGIQUE) LOGIQUE.eleve(LOGIQUE.visible(s) ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)
             mesMessages(s);
