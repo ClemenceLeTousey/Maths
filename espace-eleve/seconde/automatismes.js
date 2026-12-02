@@ -2944,6 +2944,50 @@
         return q;
     };
 
+    /* ===== A7 · Conversions d'unités (remplace A17 en Série 12, à sa demande : droites pas encore vues) ===== */
+    // aires : [unité de départ, unité d'arrivée, facteur]
+    var CONV_AIRES = [['m^2', 'cm^2', 10000], ['m^2', 'dm^2', 100], ['dm^2', 'cm^2', 100], ['cm^2', 'm^2', 0.0001], ['cm^2', 'dm^2', 0.01]];
+    var EXPLI_AIRES = '$1\\text{ m}^2=100\\text{ dm}^2=10\\,000\\text{ cm}^2$ : un carré de $1$ m de côté mesure $100$ cm sur $100$ cm. ' +
+        'Pour les aires, on multiplie (ou divise) par $100$ à chaque changement d\'unité, pas par $10$.';
+    // volumes, contenances : [unité de départ, unité d'arrivée, facteur]
+    var CONV_VOLUMES = [['m^3', 'L', 1000], ['L', 'cm^3', 1000], ['dm^3', 'L', 1], ['cm^3', 'mL', 1], ['mL', 'L', 0.001], ['cm^3', 'L', 0.001]];
+    function unite(u) { return '\\text{ ' + u.replace(/\^(\d)/, '}^$1\\text{') + '}'; }
+    Auto.conversion = function (niveau) {
+        var q = { niveau: niveau, objectif: 'A7 · Conversions d\'unités' };
+        if (niveau === 1) {                 // heures décimales -> h min (piège : 0,5 h = 50 min)
+            var h = A.entier(1, 4), f = A.choix([0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.75, 0.8, 0.9]), m = arrondi(f * 60);
+            q.texte = 'Une durée de $' + fr(h + f) + '$ h correspond à :';
+            q.explication = '$' + fr(f) + '$ h $=' + fr(f) + '\\times60$ min $=' + m + '$ min, donc $' + fr(h + f) + '$ h $=' + h + '$ h $' + m + '$ min.<br>' +
+                'Piège : une heure compte $60$ minutes, pas $100$ : $' + fr(h + f) + '$ h ne fait pas $' + h + '$ h $' + Math.round(f * 100) + '$ min.';
+            var vus = {}, opts = [];
+            [[h + ' h ' + m + ' min', true], [h + ' h ' + Math.round(f * 100) + ' min'], [Math.round((h + f) * 100) + ' min'],
+             [h + ' h ' + (60 - m) + ' min'], [h + ' h ' + Math.round(f * 10) + ' min']].forEach(function (o) {
+                var t = '$' + o[0].replace(/ (h|min)/g, '\\text{ $1}').replace(/ (\d)/g, '\\ $1') + '$';
+                if (!vus[t] && opts.length < 4) { vus[t] = 1; opts.push({ t: t, ok: !!o[1] }); }
+            });
+            return qcm(q, opts);
+        }
+        q.type = 'nombre';
+        if (niveau === 2) {                 // aires
+            var c = A.choix(CONV_AIRES), a = c[2] < 1 ? A.choix([250, 800, 1500, 3000, 4500, 12000, 25000, 60000]) : A.choix([0.3, 0.45, 1.2, 2.5, 3.07, 4, 0.08, 1.5]);
+            if (c[2] === 0.01) a = A.choix([150, 320, 45, 700, 1250, 2500]);
+            q.texte = 'Convertir $' + fr(a) + unite(c[0]) + '$ en $' + unite(c[1]).replace('\\text{ ', '\\text{') + '$.';
+            q.prefixe = fr(a) + unite(c[0]) + '=';
+            q.attendu = arrondi(a * c[2]);
+            q.explication = EXPLI_AIRES + '<br>$' + fr(a) + unite(c[0]) + '=' + fr(a) + (c[2] < 1 ? '\\div' + fr(1 / c[2]) : '\\times' + fr(c[2])) + '=' + fr(q.attendu) + unite(c[1]) + '$.';
+            return q;
+        }
+        // niveau 3 : vitesses km/h <-> m/s
+        var versMs = Math.random() < 0.5, v = versMs ? 18 * A.entier(1, 7) : 5 * A.entier(1, 8);
+        q.texte = 'Convertir $' + v + '$ ' + (versMs ? 'km/h en m/s' : 'm/s en km/h') + '.';
+        q.prefixe = v + (versMs ? '\\text{ km/h}' : '\\text{ m/s}') + '=';
+        q.attendu = arrondi(versMs ? v / 3.6 : v * 3.6);
+        q.explication = '$1$ m/s, c\'est $3\\,600$ m en une heure, soit $3{,}6$ km/h.<br>' + (versMs
+            ? '$' + v + '$ km/h $=' + fr(v * 1000) + '$ m en $3\\,600$ s, soit $' + v + '\\div3{,}6=' + fr(q.attendu) + '$ m/s.'
+            : '$' + v + '$ m/s $=' + v + '\\times3{,}6=' + fr(q.attendu) + '$ km/h.');
+        return q;
+    };
+
     /* ===== A23 · Trigonométrie ===== */
     // angle aigu au sommet N[1] : adjacent = [N0 N1], opposé = [N0 N2], hypoténuse = [N1 N2]
     function angleTex(N) { return '\\widehat{' + N[0] + N[1] + N[2] + '}'; }
@@ -3241,6 +3285,37 @@
         q.explication = 'Priorité à la multiplication : $' + frac(a, b) + '\\times' + frac(c, d) + '=' + frac(pn, pd) + '=' + fracTex(pn, pd) + '$.<br>' +
             'Puis $' + e + '-' + fracTex(pn, pd) + '=' + frac(e * pd / g, pd / g) + '-' + fracTex(pn, pd) + '=' + fracTex(e * pd - pn, pd) + '$.<br>' +
             'Piège : calculer d\'abord $' + e + '-' + frac(a, b) + '$ (la multiplication est prioritaire).';
+        return q;
+    };
+
+    /* ===== A7 · Conversions d'unités (question simple, Série 13) ===== */
+    Auto.conversionSimple = function (niveau) {
+        var q = { niveau: niveau, objectif: 'A7 · Conversions d\'unités', type: 'nombre' };
+        if (niveau === 1) {                 // h min -> heures décimales
+            var h = A.entier(1, 3), m = A.choix([6, 12, 15, 18, 24, 30, 36, 45, 48, 54]);
+            q.texte = 'Convertir $' + h + '$ h $' + m + '$ min en heures (nombre décimal).';
+            q.prefixe = h + '\\text{ h }' + m + '\\text{ min}=';
+            q.attendu = arrondi(h + m / 60);
+            q.explication = '$' + m + '$ min $=' + frac(m, 60) + '$ h $=' + fr(m / 60) + '$ h, donc $' + h + '$ h $' + m + '$ min $=' + fr(q.attendu) + '$ h.<br>' +
+                'Piège : $' + h + '$ h $' + m + '$ min ne fait pas $' + fr(h + m / 100) + '$ h (une heure compte $60$ minutes).';
+            return q;
+        }
+        if (niveau === 2) {                 // volumes et contenances
+            var c = A.choix(CONV_VOLUMES), a = c[2] < 1 ? A.choix([250, 750, 1500, 330, 2000, 50]) : A.choix([0.5, 1.2, 2.5, 0.75, 3, 0.33]);
+            q.texte = 'Convertir $' + fr(a) + unite(c[0]) + '$ en $' + unite(c[1]).replace('\\text{ ', '\\text{') + '$.';
+            q.prefixe = fr(a) + unite(c[0]) + '=';
+            q.attendu = arrondi(a * c[2]);
+            q.explication = '$1\\text{ L}=1\\text{ dm}^3=1\\,000\\text{ cm}^3=1\\,000\\text{ mL}$ et $1\\text{ m}^3=1\\,000\\text{ L}$.<br>$' +
+                fr(a) + unite(c[0]) + '=' + (c[2] === 1 ? '' : fr(a) + (c[2] < 1 ? '\\div' + fr(1 / c[2]) : '\\times' + fr(c[2])) + '=') + fr(q.attendu) + unite(c[1]) + '$.';
+            return q;
+        }
+        // niveau 3 : vitesse moyenne à partir d'une durée en minutes
+        var t = A.choix([10, 12, 15, 20, 30, 40]), v = A.choix([12, 15, 18, 20, 24, 30, 36, 60, 72, 90]), d = arrondi(v * t / 60);
+        if (d % 1) d = arrondi(v * (t = 30) / 60);
+        q.texte = (v <= 24 ? 'Un cycliste' : 'Une voiture') + ' parcourt $' + fr(d) + '$ km en $' + t + '$ min. Quelle est sa vitesse moyenne en km/h ?';
+        q.prefixe = 'v=';
+        q.attendu = arrondi(d * 60 / t);
+        q.explication = '$' + t + '$ min $=' + frac(t, 60) + '$ h. En une heure, il y a $' + frac(60, t) + '=' + fr(60 / t) + '$ fois $' + t + '$ min : $v=' + fr(d) + '\\times' + fr(60 / t) + '=' + fr(q.attendu) + '$ km/h.';
         return q;
     };
 
@@ -3665,6 +3740,10 @@
             'Exemple : côtés de l\'angle droit $6$ cm et $8$ cm : hypoténuse$^2=36+64=100$, donc hypoténuse $=10$ cm.',
         produitNulFinal: 'Un produit est nul si et seulement si l\'un au moins de ses facteurs est nul.<br>' +
             'Exemple : $(x-5)(x+1)=0$ : $x-5=0$ ou $x+1=0$, donc $x=5$ ou $x=-1$.',
+        conversion: 'Une heure compte $60$ minutes (et non $100$) : pour passer des heures décimales aux minutes, on multiplie la partie décimale par $60$.<br>' +
+            'Exemple : $1{,}5$ h $=1$ h $+0{,}5\\times60$ min $=1$ h $30$ min (et non $1$ h $50$ min).',
+        conversionSimple: 'Une heure compte $60$ minutes : pour écrire des minutes en heures, on divise par $60$.<br>' +
+            'Exemple : $2$ h $15$ min $=2+' + frac(15, 60) + '=2+0{,}25=2{,}25$ h.',
         droite: 'Un point appartient à la droite d\'équation $y=mx+p$ si ses coordonnées vérifient l\'équation : on remplace $x$ par l\'<b>abscisse</b> (le premier nombre) et on doit trouver l\'<b>ordonnée</b> (le second).<br>' +
             'Exemple : $(d)$ : $y=2x-1$. Pour $A(3\\ ;\\ 5)$ : $2\\times3-1=5$, donc $A\\in(d)$. Pour $B(5\\ ;\\ 3)$ : $2\\times5-1=9\\neq3$, donc $B\\notin(d)$.',
         probaSimple: 'Quand toutes les issues ont la même chance (équiprobabilité) : $P=' + frac('\\text{nombre d\'issues favorables}', '\\text{nombre total d\'issues}') + '$.<br>' +

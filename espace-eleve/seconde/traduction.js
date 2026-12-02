@@ -212,6 +212,13 @@
         ['Trouver <b>tous</b> les nombres @ pour lesquels @ renvoie @', 'Find <b>all</b> the numbers $1 for which $2 returns $3', 'Zoek <b>alle</b> getallen $1 waarvoor $2 de waarde $3 teruggeeft'],
 
         /* ----- Séries 12 et 13 : droites, trigonométrie, évolutions, graphiques, fractions ----- */
+        ['Une durée de @ h correspond à :', 'A duration of $1 h is equal to:', 'Een tijdsduur van $1 uur is gelijk aan:'],
+        ['Convertir @ h @ min en heures (nombre décimal).', 'Convert $1 h $2 min into hours (decimal number).', 'Zet $1 uur $2 min om in uren (decimaal getal).'],
+        ['Convertir @ km/h en m/s.', 'Convert $1 km/h into m/s.', 'Zet $1 km/h om in m/s.'],
+        ['Convertir @ m/s en km/h.', 'Convert $1 m/s into km/h.', 'Zet $1 m/s om in km/h.'],
+        ['Convertir @ en @.', 'Convert $1 into $2.', 'Zet $1 om in $2.'],
+        ['Un cycliste parcourt @ km en @ min. Quelle est sa vitesse moyenne en km/h ?', 'A cyclist rides $1 km in $2 min. What is their average speed in km/h?', 'Een fietser legt $1 km af in $2 min. Wat is de gemiddelde snelheid in km/h?'],
+        ['Une voiture parcourt @ km en @ min. Quelle est sa vitesse moyenne en km/h ?', 'A car travels $1 km in $2 min. What is its average speed in km/h?', 'Een auto legt $1 km af in $2 min. Wat is de gemiddelde snelheid in km/h?'],
         ['La droite @ a pour équation @.', 'The line $1 has equation $2.', 'De lijn $1 heeft vergelijking $2.'],
         ['Lequel de ces points appartient à @ ?', 'Which of these points lies on $1?', 'Welk van deze punten ligt op $1?'],
         ['Le point @ de @ a pour ordonnée @. Donner son abscisse.', 'The point $1 on $2 has y-coordinate $3. Give its x-coordinate.', 'Het punt $1 op $2 heeft y-coördinaat $3. Geef de x-coördinaat.'],
@@ -506,6 +513,10 @@
             pythagoreFinal: E.pythagore(5, 12, '25+144=169$, so hypotenuse $=13'),
             carre: 'The square function: $f(x)=x^2=x\\times x$. For a negative number, use <b>brackets</b>: the square of a number is never negative.<br>' +
                 'Example: $f(-4)=(-4)^2=(-4)\\times(-4)=16$. Careful: $-4^2=-16$, because without brackets only $4$ is squared.',
+            conversion: 'One hour has $60$ minutes (not $100$): to change decimal hours into minutes, multiply the decimal part by $60$.<br>' +
+                'Example: $1{,}5$ h $=1$ h $+0{,}5\\times60$ min $=1$ h $30$ min (not $1$ h $50$ min).',
+            conversionSimple: 'One hour has $60$ minutes: to write minutes in hours, divide by $60$.<br>' +
+                'Example: $2$ h $15$ min $=2+\\dfrac{15}{60}=2+0{,}25=2{,}25$ h.',
             droiteSimple: 'To find the y-coordinate of the point on the line $y=mx+p$ with a given x-coordinate, replace $x$ with that x-coordinate.<br>' +
                 'Example: $(d)$: $y=-3x+4$. The point with x-coordinate $2$ has y-coordinate $-3\\times2+4=-2$.',
             probaFinal: 'When all outcomes are equally likely: $P=\\dfrac{\\text{number of favourable outcomes}}{\\text{total number of outcomes}}$.<br>' +
@@ -607,6 +618,10 @@
             pythagoreFinal: N.pythagore(5, 12, '25+144=169$, dus schuine zijde $=13'),
             carre: 'De kwadratische functie: $f(x)=x^2=x\\times x$. Zet een negatief getal tussen <b>haakjes</b>: het kwadraat van een getal is nooit negatief.<br>' +
                 'Voorbeeld: $f(-4)=(-4)^2=(-4)\\times(-4)=16$. Let op: $-4^2=-16$, want zonder haakjes wordt alleen $4$ gekwadrateerd.',
+            conversion: 'Een uur heeft $60$ minuten (geen $100$): om decimale uren om te zetten in minuten, vermenigvuldig je het decimale deel met $60$.<br>' +
+                'Voorbeeld: $1{,}5$ uur $=1$ uur $+0{,}5\\times60$ min $=1$ uur $30$ min (en niet $1$ uur $50$ min).',
+            conversionSimple: 'Een uur heeft $60$ minuten: om minuten in uren te schrijven, deel je door $60$.<br>' +
+                'Voorbeeld: $2$ uur $15$ min $=2+\\dfrac{15}{60}=2+0{,}25=2{,}25$ uur.',
             droiteSimple: 'Om de y-coördinaat te vinden van het punt op de lijn $y=mx+p$ met een gegeven x-coördinaat, vervang je $x$ door die x-coördinaat.<br>' +
                 'Voorbeeld: $(d)$: $y=-3x+4$. Het punt met x-coördinaat $2$ heeft y-coördinaat $-3\\times2+4=-2$.',
             probaFinal: 'Als alle uitkomsten even waarschijnlijk zijn: $P=\\dfrac{\\text{aantal gunstige uitkomsten}}{\\text{totaal aantal uitkomsten}}$.<br>' +

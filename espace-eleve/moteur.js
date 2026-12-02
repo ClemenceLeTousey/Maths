@@ -335,7 +335,8 @@
             var premier = liste.querySelector('input');
             if (premier) premier.focus();
 
-            function question(q, i, essai) {
+            function question(q, i, essai, unParUn) {
+                var seul = !def.parNiveau || def.parQuestion || unParUn;   // un bouton « Valider » par question
                 var li = el('li', 'q');
                 if (q.objectif || q.niveau) {
                     var meta = el('div', 'q-meta');
@@ -373,7 +374,7 @@
                     c.addEventListener('keydown', function (ev) {
                         if (ev.key !== 'Enter') return;
                         if (def.chrono) { if (li.entree) li.entree(); }
-                        else if (!def.parNiveau || def.parQuestion) valider();
+                        else if (seul) valider();
                     });
                     c.addEventListener('input', function () { retour.textContent = ''; retour.className = 'q-retour'; });
                     champs.push(c);
@@ -453,6 +454,17 @@
                     });
                     lire = function () {
                         var vals = champs.map(function (c) { return nombre(c.value); });
+                        // bonnes valeurs mais pas dans l'ordre demandé (« du plus petit au plus grand ») : on le signale sans compter faux
+                        var att = q.attendus, croissant = att.length > 1 && att.every(function (v, k) { return !k || att[k - 1] < v; });
+                        if (croissant && /plus petit au plus grand|ordre croissant/.test(q.texte || '') &&
+                            !vals.every(function (v, k) { return proche(v, att[k]); })) {
+                            var restants = att.slice();
+                            var memes = vals.every(function (v) {
+                                var i = restants.findIndex(function (a) { return proche(v, a); });
+                                if (i < 0) return false; restants.splice(i, 1); return true;
+                            });
+                            if (memes) return { attention: 'Tes valeurs sont justes, mais la consigne demande de ranger les solutions dans l\'ordre croissant (du plus petit au plus grand).' };
+                        }
                         return { ok: vals.every(function (v, k) { return proche(v, q.attendus[k]); }), r: champs.map(function (c) { return c.value; }).join(' ; ') };
                     };
                 } else if (type === 'ordre') {
@@ -487,7 +499,7 @@
                 var clavier = (type === 'expr' || type === 'nombre' || type === 'champs')
                     ? clavierMaths(champs, type === 'expr' ? (q.variables || 'x') : '', type === 'nombre') : null;
                 if (clavier) saisie.appendChild(clavier.bouton);
-                if ((!def.parNiveau || def.parQuestion) && !def.chrono) saisie.appendChild(bouton);
+                if (seul && !def.chrono) saisie.appendChild(bouton);
                 li.appendChild(saisie);
                 li.appendChild(apercu); li.appendChild(retour);
                 if (clavier) li.appendChild(clavier.pave);
@@ -593,7 +605,7 @@
                     li.d = d;
                     li.fait = true;
                     if (li.apresValidation) li.apresValidation();
-                    if (def.parQuestion) {           // on passe à la question suivante de la série
+                    if (def.parQuestion || unParUn) {   // on passe à la question suivante de la série
                         var prochaine = li.nextElementSibling && li.nextElementSibling.querySelector('input:not([disabled]), .q-option:not([disabled])');
                         if (prochaine) prochaine.focus();
                     }
@@ -611,8 +623,9 @@
                 return li;
             }
 
-            /* Mode « par niveau » : série verte, puis bleue, puis rouge, un bouton « Valider mes réponses »
-               par série. Après validation : refaire la série avec d'autres nombres, ou passer à la suivante.
+            /* Mode « par niveau » : série verte (un bouton « Valider mes réponses » pour toute la série) ;
+               une fois la verte faite, bleue et rouge débloquées ensemble, questions validées et refaites une par une
+               (UN_PAR_UN ; sinon, après validation : refaire la série avec d'autres nombres, ou passer à la suivante).
                Chaque série validée est enregistrée tout de suite (une ligne par couleur), pour qu'un élève
                puisse s'arrêter après la verte. Les reprises sont enregistrées aussi : pour chaque couleur,
                c'est le meilleur essai qui compte (bilanCouleurs). */
@@ -637,26 +650,67 @@
                 liste.remove();
                 conv = convecteur(def.nb);
                 zone.insertBefore(conv.bloc, bilan);
+                // Une fois la verte faite, la bleue ET la rouge sont débloquées ensemble ; leurs questions
+                // se valident une par une et chacune peut être refaite seule avec d'autres nombres.
+                var UN_PAR_UN = !!indices[1] && ordre.length > 1 && !def.chrono;
+                var debloque = false;
                 ouvrir(0, 1);
 
+                function debloquer() {
+                    if (debloque) return;
+                    debloque = true;
+                    var acces = el('div', 'palier-actions palier-acces');
+                    ordre.slice(1).forEach(function (m) {
+                        var b = el('button', 'suite n' + m, (NOMS[m] || 'Niveau ' + m) + FAC(m) + ' →'); b.type = 'button';
+                        b.onclick = function () {
+                            b.remove();
+                            if (!acces.querySelector('button')) acces.remove();
+                            ouvrir(ordre.indexOf(m), 1);
+                        };
+                        acces.appendChild(b);
+                    });
+                    zone.insertBefore(acces, bilan);
+                }
+
                 function ouvrir(k, essai) {
-                    var n = ordre[k];
+                    var n = ordre[k], unParUn = UN_PAR_UN && n !== 1;
                     var bloc = el('section', 'palier p' + n);
                     var titre = el('h2', 'palier-titre');
                     titre.appendChild(el('span', 'q-niveau n' + n, '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n)));
                     titre.appendChild(document.createTextNode(' ' + (NOMS[n] || 'Niveau ' + n) + FAC(n) + (essai > 1 ? ' · essai ' + essai : '')));
                     bloc.appendChild(titre);
+                    if (unParUn) bloc.appendChild(el('p', 'palier-consigne',
+                        'Valide chaque question quand tu es prêt(e). Une fois corrigée, tu peux la refaire avec d\'autres nombres (bouton ↻), autant de fois que tu veux.'));
                     var ol = el('ol', 'questions');
-                    var lis = indices[n].map(function (i) { var li = question(def.generer(i), i, essai); ol.appendChild(li); return li; });
+                    var lis = indices[n].map(function (i) { var li = question(def.generer(i), i, essai, unParUn); ol.appendChild(li); return li; });
+                    var essais = lis.map(function () { return essai; });
                     bloc.appendChild(ol);
-                    var b = el('button', 'valider-palier', def.parQuestion ? 'Valider toutes mes réponses' : 'Valider mes réponses'); b.type = 'button';
-                    var msg = el('p', 'palier-msg'), t0 = Date.now(), fini = false;
+                    var b = unParUn ? null : el('button', 'valider-palier', def.parQuestion ? 'Valider toutes mes réponses' : 'Valider mes réponses');
+                    if (b) b.type = 'button';
+                    var msg = el('p', 'palier-msg'), t0 = Date.now(), fini = false, etat = null;
                     var actions = el('div', 'palier-actions');
-                    // parQuestion : la série se termine (score, enregistrement) quand sa dernière question est validée
-                    if (def.parQuestion) lis.forEach(function (li) {
-                        li.apresValidation = function () { if (!fini && lis.every(function (x) { return x.fait; })) finir(); };
-                    });
-                    b.onclick = function () {
+                    // parQuestion / un par un : la série se termine (score, enregistrement) quand sa dernière question est validée
+                    if (def.parQuestion || unParUn) lis.forEach(brancher);
+                    function brancher(li) {
+                        li.apresValidation = function () {
+                            if (unParUn) boutonRefaire(li);
+                            if (lis.every(function (x) { return x.fait; })) finir();
+                        };
+                    }
+                    // un par un : la question est remplacée sur place par une autre du même type (même numéro)
+                    function boutonRefaire(li) {
+                        var r = el('button', 'secondaire q-refaire', '↻ Refaire cette question avec d\'autres nombres'); r.type = 'button';
+                        r.onclick = function () {
+                            var j = lis.indexOf(li), i = indices[n][j];
+                            essais[j]++;
+                            var nv = question(def.generer(i), i, essais[j], true);
+                            brancher(nv);
+                            ol.replaceChild(nv, li); lis[j] = nv;
+                            var c = nv.querySelector('input, .q-option'); if (c) c.focus();
+                        };
+                        li.appendChild(r);
+                    }
+                    if (b) b.onclick = function () {
                         var restantes = lis.filter(function (li) { return !li.fait; });
                         var reponses = restantes.map(function (li) { return li.controler(); });
                         if (reponses.some(function (r) { return !r; })) {
@@ -666,37 +720,50 @@
                         restantes.forEach(function (li, j) { li.appliquer(reponses[j]); });
                         if (!fini) finir();
                     };
+                    // appelée à la fin de la série, puis (un par un) après chaque question refaite :
+                    // enregistrée la première fois, ensuite seulement si le score de la couleur s'améliore
                     function finir() {
+                        var premiere = !fini;
                         fini = true;
-                        b.remove();
+                        if (b) b.remove();
                         var bons = lis.filter(function (li) { return li.classList.contains('juste'); }).length;
                         msg.textContent = (NOMS[n] || 'Niveau ' + n) + ' : ' + bons + ' / ' + lis.length +
                             (bons === lis.length ? (futur() ? ' — 88 miles à l\'heure !' : halloween() ? ' — ensorcelant !' : ' — bravo !') : '');
+                        var mieux = !(n in meilleurs) || bons > meilleurs[n];
                         meilleurs[n] = Math.max(meilleurs[n] || 0, bons);
                         var total = Object.keys(meilleurs).reduce(function (s, c) { return s + meilleurs[c]; }, 0);
                         conv.allumer(n, bons === lis.length, total);
                         var aides = lis.filter(function (li) { return li.d && li.d.aide; }).length;
                         if (aides) msg.appendChild(el('span', 'palier-aide', ' Tu as demandé ' + (aides > 1 ? aides + ' rappels' : 'un rappel') +
                             ' : refais la ' + (NOMS[n] || 'série').toLowerCase() + ' sans rappel pour vérifier que tu sais faire seul(e).'));
-                        var etat = el('p', 'palier-etat');
-                        bloc.appendChild(etat);
-                        sauver({ exercice: def.id, score: bons, total: lis.length, details: lis.map(function (li) { return li.d; }),
-                                 duree: Math.round((Date.now() - t0) / 1000) }, etat);
-                        var refaire = el('button', 'secondaire', '↻ Refaire cette série avec d\'autres nombres'); refaire.type = 'button';
-                        refaire.onclick = function () { actions.remove(); ouvrir(k, essai + 1); };
-                        actions.appendChild(refaire);
-                        if (ordre[k + 1]) {
-                            var m = ordre[k + 1];
-                            var suite = el('button', 'suite n' + m, (NOMS[m] || 'Niveau ' + m) + FAC(m) + ' →'); suite.type = 'button';
-                            if (n === 1 && FAC(m)) msg.appendChild(el('span', 'palier-fait',
-                                ' Ta série obligatoire est faite et enregistrée : tu peux t\'arrêter là, ou continuer avec la série bleue, facultative, pour aller plus loin.'));
-                            suite.onclick = function () { actions.remove(); ouvrir(k + 1, 1); };
-                            actions.appendChild(suite);
+                        if (!etat) { etat = el('p', 'palier-etat'); bloc.appendChild(etat); }
+                        if (premiere || mieux)
+                            sauver({ exercice: def.id, score: bons, total: lis.length, details: lis.map(function (li) { return li.d; }),
+                                     duree: Math.round((Date.now() - t0) / 1000) }, etat);
+                        else etat.textContent = 'Ton meilleur score sur cette série (' + meilleurs[n] + ' / ' + lis.length + ') reste enregistré.';
+                        if (premiere) {
+                            if (!unParUn) {
+                                var refaire = el('button', 'secondaire', '↻ Refaire cette série avec d\'autres nombres'); refaire.type = 'button';
+                                refaire.onclick = function () { actions.remove(); ouvrir(k, essai + 1); };
+                                actions.appendChild(refaire);
+                            }
+                            if (UN_PAR_UN && n === 1) {
+                                msg.appendChild(el('span', 'palier-fait',
+                                    ' Ta série obligatoire est faite et enregistrée : tu peux t\'arrêter là, ou aller plus loin avec les questions bleues et rouges, facultatives. ' +
+                                    'Elles se valident une par une, et chacune peut être refaite avec d\'autres nombres.'));
+                                debloquer();
+                            } else if (!UN_PAR_UN && ordre[k + 1]) {
+                                var m = ordre[k + 1];
+                                var suite = el('button', 'suite n' + m, (NOMS[m] || 'Niveau ' + m) + FAC(m) + ' →'); suite.type = 'button';
+                                suite.onclick = function () { actions.remove(); ouvrir(k + 1, 1); };
+                                actions.appendChild(suite);
+                            }
+                            if (actions.hasChildNodes()) bloc.appendChild(actions);
                         }
-                        bloc.appendChild(actions);
                         if (Object.keys(meilleurs).length === ordre.length) terminer(total);
                     }
-                    bloc.appendChild(b); bloc.appendChild(msg);
+                    if (b) bloc.appendChild(b);
+                    bloc.appendChild(msg);
                     zone.insertBefore(bloc, bilan);
                     if (k > 0 || essai > 1) bloc.scrollIntoView({ behavior: 'smooth' });
                 }
