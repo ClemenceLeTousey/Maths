@@ -15,6 +15,10 @@ extra_css = """.consigne li.autreq, .consigne p.autreq { color: #ADB5BD; }
 .blk.autre { background: #E7F5FF; border-color: #1C7ED6; margin-top: .7em; } .blk.autre .blk-t { color: #1864AB; }
 .blk.autre-rep { background: #fff; border-color: #74C0FC; border-left-style: dashed; } .blk.autre-rep .blk-t { color: #1864AB; }
 .fig.sch2 svg { width: 24em; max-width: 100%; }
+.blk.autre { position: relative; }
+.blk.autre .de { position: absolute; top: .35em; right: .5em; font: inherit; font-size: .6em; font-weight: 600; color: #1864AB; background: #fff; border: 1px solid #74C0FC; border-radius: 999px; padding: .2em .8em; cursor: pointer; }
+.blk.autre .de:hover { background: #D0EBFF; }
+.blk.autre .blk-t { min-height: 1.9em; }
 </style>"""
 head = head.replace('</style>', extra_css, 1)
 
@@ -62,6 +66,13 @@ def chaine(uid, a, b, c, m1, m2, mg):
             '<line x1="344" y1="48" x2="404" y2="48" stroke="#1D2733" stroke-width="1.4" ' + mk + '/><text x="374" y="40" text-anchor="middle" font-size="15">' + m2 + '</text>'
             '<path d="M74,78 Q274,150 474,78" fill="none" stroke="#339AF0" stroke-width="2.2" ' + mk + '/><text x="274" y="140" text-anchor="middle" font-size="16" fill="#1C7ED6" font-weight="600">' + mg + '</text></svg></span>')
 
+def gen(key):
+    """Autre énoncé tiré au hasard (générateurs JS) + sa réponse."""
+    return ('<div class="blk autre" data-gen="' + key + '"><div class="blk-t">Autre énoncé</div>'
+            '<button type="button" class="de" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button>'
+            '<div class="blk-c gen-enonce"></div></div>\n'
+            '<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c gen-rep"></div></div>\n')
+
 def blk(cls, title, content):
     return '<div class="blk ' + cls + '"><div class="blk-t">' + title + '</div><div class="blk-c">' + content + '</div></div>\n'
 
@@ -106,9 +117,7 @@ corps = (blk('form', 'Méthode',
                '\\(4\\,\\%=0{,}04=\\dfrac{4}{100}=\\dfrac{1}{25}\\)</div></div>')
          + blk('conc', 'Tableau complété',
                '<div class="tw"><table class="t"><tr><td class="hd">Fraction</td><td>\\(\\dfrac34\\)</td><td>\\(\\dfrac{7}{20}\\)</td><td>\\(\\dfrac18\\)</td><td>\\(\\dfrac{2}{25}\\)</td><td>\\(\\dfrac{1}{25}\\)</td></tr><tr><td class="hd">Décimal</td><td>\\(0{,}75\\)</td><td>\\(0{,}35\\)</td><td>\\(0{,}125\\)</td><td>\\(0{,}08\\)</td><td>\\(0{,}04\\)</td></tr><tr><td class="hd">Pourcentage</td><td>\\(75\\,\\%\\)</td><td>\\(35\\,\\%\\)</td><td>\\(12{,}5\\,\\%\\)</td><td>\\(8\\,\\%\\)</td><td>\\(4\\,\\%\\)</td></tr></table></div>')
-         + blk('autre', 'Autre énoncé',
-               'Compléter le tableau (fractions irréductibles).' + '<div class="tw"><table class="t"><tr><td class="hd">Fraction</td><td>\\(\\dfrac35\\)</td><td></td><td></td><td>\\(\\dfrac{7}{50}\\)</td><td></td></tr><tr><td class="hd">Décimal</td><td></td><td>\\(0{,}45\\)</td><td></td><td></td><td></td></tr><tr><td class="hd">Pourcentage</td><td></td><td></td><td>\\(37{,}5\\,\\%\\)</td><td></td><td>\\(2\\,\\%\\)</td></tr></table></div>')
-         + blk('autre-rep', 'Réponse', '<div class="tw"><table class="t"><tr><td class="hd">Fraction</td><td>\\(\\dfrac35\\)</td><td>\\(\\dfrac{9}{20}\\)</td><td>\\(\\dfrac38\\)</td><td>\\(\\dfrac{7}{50}\\)</td><td>\\(\\dfrac{1}{50}\\)</td></tr><tr><td class="hd">Décimal</td><td>\\(0{,}6\\)</td><td>\\(0{,}45\\)</td><td>\\(0{,}375\\)</td><td>\\(0{,}14\\)</td><td>\\(0{,}02\\)</td></tr><tr><td class="hd">Pourcentage</td><td>\\(60\\,\\%\\)</td><td>\\(45\\,\\%\\)</td><td>\\(37{,}5\\,\\%\\)</td><td>\\(14\\,\\%\\)</td><td>\\(2\\,\\%\\)</td></tr></table></div>'))
+         + gen('e1q1'))
 out.append(slide('ex1-q1', 'Ex 1 · Q1', hdr(1), consigne('', [E1[0], E1_short[1]], 1), corps))
 
 corps = (blk('rep', 'On repère',
@@ -117,8 +126,7 @@ corps = (blk('rep', 'On repère',
          + blk('form', 'Formule utilisée', '\\(p=\\dfrac{n}{N}\\)')
          + blk('calc', 'Calculs', '\\(p=\\dfrac{375}{1\\,250}=\\dfrac{3}{10}=0{,}3=30\\,\\%\\)<br>Vérification&nbsp;: \\(0\\leqslant p\\leqslant1\\).')
          + blk('conc', 'Conclusion', '\\(30\\,\\%\\) des élèves du lycée sont en Seconde.')
-         + blk('autre', 'Autre énoncé', 'Un club de sport compte \\(840\\) adhérents, dont \\(126\\) ont moins de \\(12\\)&nbsp;ans. Calculer la proportion d\'adhérents de moins de \\(12\\)&nbsp;ans. L\'écrire sous forme de fraction irréductible, de nombre décimal et de pourcentage.')
-         + blk('autre-rep', 'Réponse', '\\(p=\\dfrac{126}{840}=\\dfrac{3}{20}=0{,}15=15\\,\\%\\)&nbsp;: \\(15\\,\\%\\) des adhérents ont moins de \\(12\\)&nbsp;ans.'))
+         + gen('e1q2'))
 out.append(slide('ex1-q2', 'Ex 1 · Q2', hdr(2), consigne('', E1_short, 2), corps, tri('e1q2', '375', '?', '1 250', 'p')))
 
 # ================= Exercice 2 =================
@@ -133,8 +141,7 @@ corps = (blk('rep', 'On repère',
          + blk('form', 'Formule utilisée', 'On cherche la partie&nbsp;: \\(n=p\\times N\\).')
          + blk('calc', 'Calculs', '\\(n=0{,}35\\times80=28\\)')
          + blk('conc', 'Conclusion', 'Léa a utilisé \\(28\\)&nbsp;Go.')
-         + blk('autre', 'Autre énoncé', 'Le disque dur de Tom a une capacité de \\(500\\)&nbsp;Go. \\(64\\,\\%\\) de cet espace est occupé. Combien de Go sont occupés&nbsp;?')
-         + blk('autre-rep', 'Réponse', '\\(n=p\\times N=0{,}64\\times500=320\\)&nbsp;: \\(320\\)&nbsp;Go sont occupés.'))
+         + gen('e2q1'))
 out.append(slide('ex2-q1', 'Ex 2 · Q1', hdr(1), consigne('', E2, 1), corps, tri('e2q1', '?', '0,35', '80', 'n')))
 
 corps = (blk('rep', 'On repère',
@@ -143,8 +150,7 @@ corps = (blk('rep', 'On repère',
          + blk('form', 'Formule utilisée', 'On cherche le tout&nbsp;: \\(N=\\dfrac{n}{p}\\).')
          + blk('calc', 'Calculs', '\\(N=\\dfrac{1\\,350}{0{,}18}=7\\,500\\)<br>Vérification&nbsp;: \\(1\\,350<7\\,500\\) (la partie est plus petite que le tout).')
          + blk('conc', 'Conclusion', 'La commune compte \\(7\\,500\\) habitants.')
-         + blk('autre', 'Autre énoncé', 'Dans un club de tennis, \\(35\\,\\%\\) des adhérents sont des enfants, soit \\(112\\) enfants. Combien d\'adhérents compte ce club&nbsp;?')
-         + blk('autre-rep', 'Réponse', '\\(N=\\dfrac{n}{p}=\\dfrac{112}{0{,}35}=320\\)&nbsp;: le club compte \\(320\\) adhérents.'))
+         + gen('e2q2'))
 out.append(slide('ex2-q2', 'Ex 2 · Q2', hdr(2), consigne('', E2, 2), corps, tri('e2q2', '1 350', '0,18', '?', 'N')))
 
 corps = (blk('rep', 'On repère',
@@ -153,8 +159,7 @@ corps = (blk('rep', 'On repère',
          + blk('form', 'Formule utilisée', 'On cherche le tout&nbsp;: \\(N=\\dfrac{n}{p}\\).')
          + blk('calc', 'Calculs', '\\(N=\\dfrac{63}{0{,}42}=150\\)<br>Vérification&nbsp;: \\(0{,}42\\times150=63\\).')
          + blk('conc', 'Conclusion', 'Le nombre cherché est \\(150\\).')
-         + blk('autre', 'Autre énoncé', '\\(28\\,\\%\\) d\'un nombre est égal à \\(98\\). Quel est ce nombre&nbsp;?')
-         + blk('autre-rep', 'Réponse', '\\(N=\\dfrac{98}{0{,}28}=350\\)&nbsp;; vérification&nbsp;: \\(0{,}28\\times350=98\\).'))
+         + gen('e2q3'))
 out.append(slide('ex2-q3', 'Ex 2 · Q3', hdr(3), consigne('', E2, 3), corps, tri('e2q3', '63', '0,42', '?', 'N')))
 
 # ================= Exercice 4 =================
@@ -171,8 +176,7 @@ corps = (blk('rep', 'On repère',
          + blk('form', 'Formule utilisée', 'Proportion de proportion&nbsp;: \\(p=p_1\\times p_2\\).')
          + blk('calc', 'Calculs', '\\(p=0{,}45\\times0{,}40=0{,}18\\)')
          + blk('conc', 'Conclusion', '\\(18\\,\\%\\) des élèves du lycée sont des filles inscrites à l\'AS.')
-         + blk('autre', 'Autre énoncé', A4 + '<br>Quelle proportion des salariés de l\'entreprise travaillent à l\'atelier de nuit&nbsp;? Donner le résultat en pourcentage.')
-         + blk('autre-rep', 'Réponse', '\\(p=p_1\\times p_2=0{,}60\\times0{,}25=0{,}15\\)&nbsp;: \\(15\\,\\%\\) des salariés travaillent à l\'atelier de nuit.'))
+         + gen('e4q1'))
 out.append(slide('ex4-q1', 'Ex 4 · Q1', hdr(1), consigne(I4, E4, 1), corps,
                  chaine('e4q1', ['élèves'], ['filles'], ['filles', 'inscrites à l\'AS'], '×0,45', '×0,40', '×0,18')))
 
@@ -182,8 +186,7 @@ corps = (blk('rep', 'On repère',
          + blk('form', 'Formule utilisée', 'On cherche la partie&nbsp;: \\(n=p\\times N\\).')
          + blk('calc', 'Calculs', '\\(n=0{,}18\\times1\\,200=216\\)<br><span style="color:var(--muted)">Autre méthode&nbsp;: \\(0{,}45\\times1\\,200=540\\) filles, puis \\(0{,}40\\times540=216\\).</span>')
          + blk('conc', 'Conclusion', '\\(216\\) filles sont inscrites à l\'AS.')
-         + blk('autre', 'Autre énoncé', A4 + '<br>Combien de salariés travaillent à l\'atelier de nuit&nbsp;?')
-         + blk('autre-rep', 'Réponse', '\\(n=p\\times N=0{,}15\\times800=120\\)&nbsp;: \\(120\\) salariés travaillent à l\'atelier de nuit.'))
+         + gen('e4q2'))
 out.append(slide('ex4-q2', 'Ex 4 · Q2', hdr(2), consigne(I4, E4, 2), corps, tri('e4q2', '?', '0,18', '1 200', 'n')))
 
 corps = (blk('rep', 'On repère',
@@ -193,12 +196,19 @@ corps = (blk('rep', 'On repère',
          + blk('calc', 'Calculs', 'Garçons inscrits&nbsp;: \\(0{,}55\\times0{,}50=0{,}275\\), soit \\(27{,}5\\,\\%\\) des élèves.<br>Total&nbsp;: \\(18\\,\\%+27{,}5\\,\\%=45{,}5\\,\\%\\).')
          + blk('conc', 'Conclusion', '\\(45{,}5\\,\\%\\) des élèves du lycée sont inscrits à l\'AS.')
          + blk('pg', 'Piège', 'Ce n\'est pas \\(40\\,\\%+50\\,\\%=90\\,\\%\\)&nbsp;: ces deux pourcentages ne portent pas sur la même population (les filles d\'un côté, les garçons de l\'autre).')
-         + blk('autre', 'Autre énoncé', A4 + '<br>Parmi les autres salariés (ceux qui travaillent dans les bureaux), \\(5\\,\\%\\) travaillent de nuit. Quelle proportion des salariés de l\'entreprise travaillent de nuit&nbsp;?')
-         + blk('autre-rep', 'Réponse', 'Bureaux&nbsp;: \\(100\\,\\%-60\\,\\%=40\\,\\%\\) des salariés&nbsp;; de nuit&nbsp;: \\(0{,}40\\times0{,}05=0{,}02\\), soit \\(2\\,\\%\\).<br>'
-                                         '\\(15\\,\\%+2\\,\\%=17\\,\\%\\) des salariés travaillent de nuit (et non \\(25\\,\\%+5\\,\\%=30\\,\\%\\)).'))
+         + gen('e4q3'))
 out.append(slide('ex4-q3', 'Ex 4 · Q3', hdr(3), consigne(I4, E4, 3), corps,
                  chaine('e4q3', ['élèves'], ['garçons'], ['garçons', 'inscrits à l\'AS'], '×0,55', '×0,50', '×0,275')))
 
+import os
+GENJS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sequence4-correction-feuille7-generateurs.js'), encoding='utf-8').read()
+tail = tail.replace("  // « …diaporama.html#3 » ouvre directement la 3e diapositive.",
+    "  // Nouvel énoncé tiré : on recache sa réponse.\n"
+    "  window.diapoCacherReponse = function (blk) { var k = data[cur].steps.indexOf(blk); if (k >= 0 && step > k + 1) { step = k + 1; render(); } };\n"
+    "  // « …diaporama.html#3 » ouvre directement la 3e diapositive.")
+assert 'diapoCacherReponse' in tail
+tail = tail.replace('<script>\nwindow.MathJax', '<script>\n' + GENJS + '</script>\n<script>\nwindow.MathJax', 1)
+assert 'GEN.e4q3' in tail
 html = head + '<body>\n<div class="stage">\n' + ''.join(out) + tail
 open(OUT, 'w', encoding='utf-8').write(html)
 print('ok', len(html))
