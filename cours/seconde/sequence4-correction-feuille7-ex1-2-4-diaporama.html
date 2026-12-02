@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../../manifest.json">
+<title>Information chiffrée – Corrigé Feuille 7, exercices 1, 2 et 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
+<style>
+/* Diaporama de correction (vidéoprojection) : Feuille d'exercices 7 (Séquence 4), exercices 1, 2 et 4 ; corrigés repris de « Séquence 4 - Feuille d'exercices 7 - commun.tex ». Une diapo par question, terminée par un « Autre énoncé » et sa réponse. Thème clair fixe. */
+:root {
+  color-scheme: light;
+  --bg: #F5F7FA; --paper: #FFFFFF; --ink: #1D2733; --muted: #5B6878; --line: #DCE3EB;
+  --calc: #1C7ED6; --calc-soft: #EAF3FC; --sky: #339AF0; --green: #2F9E44;
+  --star-green: #40C057; --star-blue: #228BE6; --star-red: #FA5252;
+  --f-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  --f-cursive: "Playwrite FR Moderne", "Segoe Script", "Apple Chancery", cursive;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: clamp(17px, 1.6vw, 30px); line-height: 1.4; display: flex; flex-direction: column; }
+b, strong { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.stage { flex: 1; min-height: 0; width: 100%; max-width: 1400px; margin: 0 auto; padding: 14px 20px 6px; display: flex; flex-direction: column; }
+.slide { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .6em; cursor: pointer; }
+
+.exo-h { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.pill { background: var(--sky); color: #fff; border-radius: 6px; padding: .05em .55em; font-weight: 600; font-size: 1.1em; }
+.pill.maison { background: #E8A200; color: #1D2733; }
+.stars { letter-spacing: 1px; }
+.temps { font-size: .75em; color: var(--muted); white-space: nowrap; }
+.comp { margin-left: auto; font-family: var(--f-cursive); color: var(--sky); font-size: .8em; }
+.objn { font-family: var(--f-body); font-size: .95em; font-weight: 600; color: var(--calc); }
+
+.consigne { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: .6em 1em; }
+.consigne ol, .consigne ul { margin: .2em 0; padding-left: 1.4em; }
+.consigne li { margin: .1em 0; }
+
+.corr-b { padding: 0; }
+.avec { display: flex; gap: 1.2em; align-items: flex-start; flex-wrap: wrap; }
+.avec > div:first-child { flex: 1 1 18em; min-width: 0; }
+.figs { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.fig svg { display: block; width: 11em; height: auto; }
+.figs.c { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: .4em 1.2em; margin-top: .3em; }
+.figs.c .fig svg { width: auto; height: 7em; }
+.blk { border-radius: 0 10px 10px 0; padding: .25em .8em; margin: .3em 0; border-left: 4px solid; overflow-x: auto; }
+.blk-t { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; margin-bottom: .1em; }
+.blk-c ul, .blk-c ol { margin: .1em 0; padding-left: 1.3em; }
+.blk.rep { background: #FFF4E6; border-color: #F76707; } .blk.rep .blk-t { color: #D9480F; }
+.blk.form { background: #F3F0FF; border-color: #7048E8; } .blk.form .blk-t { color: #6741D9; }
+.blk.calc { background: #fff; border-color: #ADB5BD; } .blk.calc .blk-t { color: #495057; }
+.blk.conc { background: #EBFBEE; border-color: #2F9E44; } .blk.conc .blk-t { color: #2B8A3E; }
+.blk.pg { background: #FFF5F5; border-color: #E03131; } .blk.pg .blk-t { color: #C92A2A; }
+.qq { border: 1px solid var(--line); border-radius: 10px; padding: .3em .8em; margin: .4em 0; background: #fff; }
+.qq-n { font-weight: 600; color: var(--calc); margin-bottom: .1em; }
+
+/* Étapes : place réservée (pas de saut de mise en page), apparition douce. */
+.stp { animation: appear .35s ease; }
+.stp.hid { visibility: hidden; animation: none; }
+.stp:not(.hid) { visibility: visible; }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.controls { display: flex; align-items: center; gap: 10px; padding: 6px 0 2px; font-size: 16px; }
+.controls button { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: .45em 1em; cursor: pointer; white-space: nowrap; }
+.controls button:hover { border-color: var(--sky); }
+.controls button:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+.controls button:disabled { opacity: .45; cursor: default; }
+.controls button.primary { background: var(--sky); border-color: var(--sky); color: #fff; }
+.dots { display: flex; gap: 6px; margin-inline: auto; flex-wrap: wrap; justify-content: center; }
+.dots button { font-size: 14px; padding: .25em .8em; border-radius: 999px; }
+.dots button[aria-current="true"] { background: #E8A200; border-color: #E8A200; color: #1D2733; }
+.progress { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.blk-c li { margin: .55em 0; line-height: 1.6; }
+.cols2 { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 3em; padding-left: 1.3em; }
+.cols2 li { margin: .35em 0; }
+.schema100 { flex: 0 1 15em; text-align: center; }
+.schema100 .cap { font-size: .8em; color: var(--muted); }
+svg.barre { display: block; width: 100%; max-width: 15em; height: auto; margin: .2em auto 0; }
+@media (max-width: 900px) { .cols2 { grid-template-columns: 1fr; } }
+.fig.sch2 svg { width: 17em; }
+.qq .avec > div:first-child { flex: 1 1 16em; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .8em; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+table.t { border-collapse: collapse; margin: .3em auto; }
+table.t td { border: 1px solid var(--line); padding: .15em .8em; text-align: center; }
+table.t td.hd { background: #FFE8CC; font-weight: 500; }
+.tw { overflow-x: auto; }
+.fig svg { width: 14em; }
+.fig.sch3 svg { width: 19em; }
+.blk.calc .blk-c, .blk.form .blk-c { line-height: 1.9; }
+.blk.calc mjx-container, .blk.form mjx-container { display: inline-block; margin: .3em 0 !important; }
+.consigne li.autreq, .consigne p.autreq { color: #ADB5BD; }
+.consigne li.cur { font-weight: 600; }
+.consigne li.cur::marker { color: var(--calc); }
+.blk.autre { background: #E7F5FF; border-color: #1C7ED6; margin-top: .7em; } .blk.autre .blk-t { color: #1864AB; }
+.blk.autre-rep { background: #fff; border-color: #74C0FC; border-left-style: dashed; } .blk.autre-rep .blk-t { color: #1864AB; }
+.fig.sch2 svg { width: 24em; max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="stage">
+<section class="slide" id="ex1-q1" data-dot="Ex 1 · Q1" hidden>
+<div class="exo-h"><span class="pill">Exercice 1</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="qq-n">Question 1</span><span class="comp"><span class="objn">Objectif 1</span> · Représenter</span></div>
+<div class="consigne"><ol><li class="cur">Compléter le tableau (fractions irréductibles).<div class="tw"><table class="t"><tr><td class="hd">Fraction</td><td>\(\dfrac34\)</td><td></td><td></td><td>\(\dfrac{2}{25}\)</td><td></td></tr><tr><td class="hd">Décimal</td><td></td><td>\(0{,}35\)</td><td></td><td></td><td></td></tr><tr><td class="hd">Pourcentage</td><td></td><td></td><td>\(12{,}5\,\%\)</td><td></td><td>\(4\,\%\)</td></tr></table></div></li><li class="autreq">Un lycée compte \(1\,250\) élèves, dont \(375\) en Seconde. Calculer la proportion d'élèves de Seconde dans ce lycée. L'écrire sous forme de fraction irréductible, de nombre décimal et de pourcentage.</li></ol></div>
+<div class="corr-b"><div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c"><ul><li>Fraction → décimal&nbsp;: on divise le numérateur par le dénominateur.</li><li>Décimal → pourcentage&nbsp;: on multiplie par \(100\).</li><li>Pourcentage → décimal → fraction&nbsp;: on divise par \(100\), puis on simplifie la fraction décimale.</li></ul></div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><div class="grid2"><div>\(\dfrac34=3\div4=0{,}75=75\,\%\)<br>\(0{,}35=\dfrac{35}{100}=\dfrac{7}{20}\)&emsp;et&emsp;\(0{,}35=35\,\%\)<br>\(12{,}5\,\%=0{,}125=\dfrac{125}{1\,000}=\dfrac18\)</div><div>\(\dfrac{2}{25}=2\div25=0{,}08=8\,\%\)<br>\(4\,\%=0{,}04=\dfrac{4}{100}=\dfrac{1}{25}\)</div></div></div></div>
+<div class="blk conc"><div class="blk-t">Tableau complété</div><div class="blk-c"><div class="tw"><table class="t"><tr><td class="hd">Fraction</td><td>\(\dfrac34\)</td><td>\(\dfrac{7}{20}\)</td><td>\(\dfrac18\)</td><td>\(\dfrac{2}{25}\)</td><td>\(\dfrac{1}{25}\)</td></tr><tr><td class="hd">Décimal</td><td>\(0{,}75\)</td><td>\(0{,}35\)</td><td>\(0{,}125\)</td><td>\(0{,}08\)</td><td>\(0{,}04\)</td></tr><tr><td class="hd">Pourcentage</td><td>\(75\,\%\)</td><td>\(35\,\%\)</td><td>\(12{,}5\,\%\)</td><td>\(8\,\%\)</td><td>\(4\,\%\)</td></tr></table></div></div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">Compléter le tableau (fractions irréductibles).<div class="tw"><table class="t"><tr><td class="hd">Fraction</td><td>\(\dfrac35\)</td><td></td><td></td><td>\(\dfrac{7}{50}\)</td><td></td></tr><tr><td class="hd">Décimal</td><td></td><td>\(0{,}45\)</td><td></td><td></td><td></td></tr><tr><td class="hd">Pourcentage</td><td></td><td></td><td>\(37{,}5\,\%\)</td><td></td><td>\(2\,\%\)</td></tr></table></div></div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c"><div class="tw"><table class="t"><tr><td class="hd">Fraction</td><td>\(\dfrac35\)</td><td>\(\dfrac{9}{20}\)</td><td>\(\dfrac38\)</td><td>\(\dfrac{7}{50}\)</td><td>\(\dfrac{1}{50}\)</td></tr><tr><td class="hd">Décimal</td><td>\(0{,}6\)</td><td>\(0{,}45\)</td><td>\(0{,}375\)</td><td>\(0{,}14\)</td><td>\(0{,}02\)</td></tr><tr><td class="hd">Pourcentage</td><td>\(60\,\%\)</td><td>\(45\,\%\)</td><td>\(37{,}5\,\%\)</td><td>\(14\,\%\)</td><td>\(2\,\%\)</td></tr></table></div></div></div>
+</div>
+</section>
+<section class="slide" id="ex1-q2" data-dot="Ex 1 · Q2" hidden>
+<div class="exo-h"><span class="pill">Exercice 1</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="qq-n">Question 2</span><span class="comp"><span class="objn">Objectif 1</span> · Représenter</span></div>
+<div class="consigne"><ol><li class="autreq">Compléter le tableau (fractions irréductibles).</li><li class="cur">Un lycée compte \(1\,250\) élèves, dont \(375\) en Seconde. Calculer la proportion d'élèves de Seconde dans ce lycée. L'écrire sous forme de fraction irréductible, de nombre décimal et de pourcentage.</li></ol></div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li>Le tout&nbsp;: les élèves du lycée, \(N=1\,250\).</li><li>La partie&nbsp;: les élèves de Seconde, \(n=375\).</li><li>On connaît la partie et le tout&nbsp;; on cherche la proportion \(p\).</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">\(p=\dfrac{n}{N}\)</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(p=\dfrac{375}{1\,250}=\dfrac{3}{10}=0{,}3=30\,\%\)<br>Vérification&nbsp;: \(0\leqslant p\leqslant1\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(30\,\%\) des élèves du lycée sont en Seconde.</div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">Un club de sport compte \(840\) adhérents, dont \(126\) ont moins de \(12\)&nbsp;ans. Calculer la proportion d'adhérents de moins de \(12\)&nbsp;ans. L'écrire sous forme de fraction irréductible, de nombre décimal et de pourcentage.</div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c">\(p=\dfrac{126}{840}=\dfrac{3}{20}=0{,}15=15\,\%\)&nbsp;: \(15\,\%\) des adhérents ont moins de \(12\)&nbsp;ans.</div></div>
+</div><div class="figs"><span class="fig"><svg viewBox="0 0 160 158" width="160" height="158" font-family="Source Sans 3, sans-serif" role="img" aria-label="Triangle magique : on cache p"><path d="M10,110 L150,110 L80,8 z" fill="none" stroke="#6741D9" stroke-width="1.6"/><line x1="40" y1="64" x2="120" y2="64" stroke="#6741D9"/><text x="80" y="97" text-anchor="middle" font-size="20" fill="#1D2733">×</text><text x="80" y="38" text-anchor="middle" font-size="12" fill="#1D2733">n</text><text x="80" y="56" text-anchor="middle" font-size="12" fill="#1D2733">375</text><text x="55" y="82" text-anchor="middle" font-size="12" fill="#1D2733">p</text><text x="55" y="100" text-anchor="middle" font-size="12" fill="#6741D9">?</text><text x="105" y="82" text-anchor="middle" font-size="12" fill="#1D2733">N</text><text x="105" y="100" text-anchor="middle" font-size="12" fill="#1D2733">1 250</text><text x="80" y="128" text-anchor="middle" font-size="11" fill="#6741D9">on cache p</text><text x="80" y="142" text-anchor="middle" font-size="11" fill="#6741D9">p=n/N</text></svg></span></div></div></div>
+</section>
+<section class="slide" id="ex2-q1" data-dot="Ex 2 · Q1" hidden>
+<div class="exo-h"><span class="pill">Exercice 2</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="qq-n">Question 1</span><span class="comp"><span class="objn">Objectif 2</span> · Calculer</span></div>
+<div class="consigne"><ol><li class="cur">Le forfait mobile de Léa comprend \(80\)&nbsp;Go. Elle en a déjà utilisé \(35\,\%\). Combien de Go a-t-elle utilisés&nbsp;?</li><li class="autreq">Dans une commune, \(18\,\%\) des habitants ont moins de \(15\)&nbsp;ans, soit \(1\,350\) personnes. Combien d'habitants compte cette commune&nbsp;?</li><li class="autreq">\(42\,\%\) d'un nombre est égal à \(63\). Quel est ce nombre&nbsp;?</li></ol></div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li>Le tout&nbsp;: le forfait, \(N=80\)&nbsp;Go.</li><li>La proportion&nbsp;: \(p=35\,\%=0{,}35\).</li><li>La partie (inconnue)&nbsp;: les Go utilisés, \(n\).</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">On cherche la partie&nbsp;: \(n=p\times N\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(n=0{,}35\times80=28\)</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Léa a utilisé \(28\)&nbsp;Go.</div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">Le disque dur de Tom a une capacité de \(500\)&nbsp;Go. \(64\,\%\) de cet espace est occupé. Combien de Go sont occupés&nbsp;?</div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c">\(n=p\times N=0{,}64\times500=320\)&nbsp;: \(320\)&nbsp;Go sont occupés.</div></div>
+</div><div class="figs"><span class="fig"><svg viewBox="0 0 160 158" width="160" height="158" font-family="Source Sans 3, sans-serif" role="img" aria-label="Triangle magique : on cache n"><path d="M10,110 L150,110 L80,8 z" fill="none" stroke="#6741D9" stroke-width="1.6"/><line x1="40" y1="64" x2="120" y2="64" stroke="#6741D9"/><text x="80" y="97" text-anchor="middle" font-size="20" fill="#1D2733">×</text><text x="80" y="38" text-anchor="middle" font-size="12" fill="#1D2733">n</text><text x="80" y="56" text-anchor="middle" font-size="12" fill="#6741D9">?</text><text x="55" y="82" text-anchor="middle" font-size="12" fill="#1D2733">p</text><text x="55" y="100" text-anchor="middle" font-size="12" fill="#1D2733">0,35</text><text x="105" y="82" text-anchor="middle" font-size="12" fill="#1D2733">N</text><text x="105" y="100" text-anchor="middle" font-size="12" fill="#1D2733">80</text><text x="80" y="128" text-anchor="middle" font-size="11" fill="#6741D9">on cache n</text><text x="80" y="142" text-anchor="middle" font-size="11" fill="#6741D9">n=p× N</text></svg></span></div></div></div>
+</section>
+<section class="slide" id="ex2-q2" data-dot="Ex 2 · Q2" hidden>
+<div class="exo-h"><span class="pill">Exercice 2</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="qq-n">Question 2</span><span class="comp"><span class="objn">Objectif 2</span> · Calculer</span></div>
+<div class="consigne"><ol><li class="autreq">Le forfait mobile de Léa comprend \(80\)&nbsp;Go. Elle en a déjà utilisé \(35\,\%\). Combien de Go a-t-elle utilisés&nbsp;?</li><li class="cur">Dans une commune, \(18\,\%\) des habitants ont moins de \(15\)&nbsp;ans, soit \(1\,350\) personnes. Combien d'habitants compte cette commune&nbsp;?</li><li class="autreq">\(42\,\%\) d'un nombre est égal à \(63\). Quel est ce nombre&nbsp;?</li></ol></div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li>Le tout (inconnu)&nbsp;: les habitants de la commune, \(N\).</li><li>La proportion&nbsp;: \(p=18\,\%=0{,}18\).</li><li>La partie&nbsp;: les moins de \(15\)&nbsp;ans, \(n=1\,350\).</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">On cherche le tout&nbsp;: \(N=\dfrac{n}{p}\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(N=\dfrac{1\,350}{0{,}18}=7\,500\)<br>Vérification&nbsp;: \(1\,350<7\,500\) (la partie est plus petite que le tout).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">La commune compte \(7\,500\) habitants.</div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">Dans un club de tennis, \(35\,\%\) des adhérents sont des enfants, soit \(112\) enfants. Combien d'adhérents compte ce club&nbsp;?</div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c">\(N=\dfrac{n}{p}=\dfrac{112}{0{,}35}=320\)&nbsp;: le club compte \(320\) adhérents.</div></div>
+</div><div class="figs"><span class="fig"><svg viewBox="0 0 160 158" width="160" height="158" font-family="Source Sans 3, sans-serif" role="img" aria-label="Triangle magique : on cache N"><path d="M10,110 L150,110 L80,8 z" fill="none" stroke="#6741D9" stroke-width="1.6"/><line x1="40" y1="64" x2="120" y2="64" stroke="#6741D9"/><text x="80" y="97" text-anchor="middle" font-size="20" fill="#1D2733">×</text><text x="80" y="38" text-anchor="middle" font-size="12" fill="#1D2733">n</text><text x="80" y="56" text-anchor="middle" font-size="12" fill="#1D2733">1 350</text><text x="55" y="82" text-anchor="middle" font-size="12" fill="#1D2733">p</text><text x="55" y="100" text-anchor="middle" font-size="12" fill="#1D2733">0,18</text><text x="105" y="82" text-anchor="middle" font-size="12" fill="#1D2733">N</text><text x="105" y="100" text-anchor="middle" font-size="12" fill="#6741D9">?</text><text x="80" y="128" text-anchor="middle" font-size="11" fill="#6741D9">on cache N</text><text x="80" y="142" text-anchor="middle" font-size="11" fill="#6741D9">N=n/p</text></svg></span></div></div></div>
+</section>
+<section class="slide" id="ex2-q3" data-dot="Ex 2 · Q3" hidden>
+<div class="exo-h"><span class="pill">Exercice 2</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="qq-n">Question 3</span><span class="comp"><span class="objn">Objectif 2</span> · Calculer</span></div>
+<div class="consigne"><ol><li class="autreq">Le forfait mobile de Léa comprend \(80\)&nbsp;Go. Elle en a déjà utilisé \(35\,\%\). Combien de Go a-t-elle utilisés&nbsp;?</li><li class="autreq">Dans une commune, \(18\,\%\) des habitants ont moins de \(15\)&nbsp;ans, soit \(1\,350\) personnes. Combien d'habitants compte cette commune&nbsp;?</li><li class="cur">\(42\,\%\) d'un nombre est égal à \(63\). Quel est ce nombre&nbsp;?</li></ol></div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li>« \(42\,\%\) d'un nombre »&nbsp;: le nombre cherché est le tout \(N\).</li><li>La proportion&nbsp;: \(p=0{,}42\)&nbsp;; la partie&nbsp;: \(n=63\).</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">On cherche le tout&nbsp;: \(N=\dfrac{n}{p}\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(N=\dfrac{63}{0{,}42}=150\)<br>Vérification&nbsp;: \(0{,}42\times150=63\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Le nombre cherché est \(150\).</div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">\(28\,\%\) d'un nombre est égal à \(98\). Quel est ce nombre&nbsp;?</div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c">\(N=\dfrac{98}{0{,}28}=350\)&nbsp;; vérification&nbsp;: \(0{,}28\times350=98\).</div></div>
+</div><div class="figs"><span class="fig"><svg viewBox="0 0 160 158" width="160" height="158" font-family="Source Sans 3, sans-serif" role="img" aria-label="Triangle magique : on cache N"><path d="M10,110 L150,110 L80,8 z" fill="none" stroke="#6741D9" stroke-width="1.6"/><line x1="40" y1="64" x2="120" y2="64" stroke="#6741D9"/><text x="80" y="97" text-anchor="middle" font-size="20" fill="#1D2733">×</text><text x="80" y="38" text-anchor="middle" font-size="12" fill="#1D2733">n</text><text x="80" y="56" text-anchor="middle" font-size="12" fill="#1D2733">63</text><text x="55" y="82" text-anchor="middle" font-size="12" fill="#1D2733">p</text><text x="55" y="100" text-anchor="middle" font-size="12" fill="#1D2733">0,42</text><text x="105" y="82" text-anchor="middle" font-size="12" fill="#1D2733">N</text><text x="105" y="100" text-anchor="middle" font-size="12" fill="#6741D9">?</text><text x="80" y="128" text-anchor="middle" font-size="11" fill="#6741D9">on cache N</text><text x="80" y="142" text-anchor="middle" font-size="11" fill="#6741D9">N=n/p</text></svg></span></div></div></div>
+</section>
+<section class="slide" id="ex4-q1" data-dot="Ex 4 · Q1" hidden>
+<div class="exo-h"><span class="pill">Exercice 4</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="qq-n">Question 1</span><span class="comp"><span class="objn">Objectif 3</span> · Modéliser</span></div>
+<div class="consigne">Dans un lycée de \(1\,200\) élèves, \(45\,\%\) des élèves sont des filles. Parmi les filles, \(40\,\%\) sont inscrites à l'association sportive (AS).<ol><li class="cur">Quelle proportion des élèves du lycée sont des filles inscrites à l'AS&nbsp;? Donner le résultat en pourcentage.</li><li class="autreq">Combien de filles sont inscrites à l'AS&nbsp;?</li><li class="autreq">Parmi les garçons, \(50\,\%\) sont inscrits à l'AS. Quelle proportion des élèves du lycée sont inscrits à l'AS&nbsp;?</li></ol></div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li>\(p_1=0{,}45\)&nbsp;: proportion de filles parmi les élèves.</li><li>\(p_2=0{,}40\)&nbsp;: proportion d'inscrites à l'AS parmi les filles.</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">Proportion de proportion&nbsp;: \(p=p_1\times p_2\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(p=0{,}45\times0{,}40=0{,}18\)</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(18\,\%\) des élèves du lycée sont des filles inscrites à l'AS.</div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">Une entreprise compte \(800\) salariés. \(60\,\%\) des salariés travaillent à l'atelier et, parmi eux, \(25\,\%\) travaillent de nuit.<br>Quelle proportion des salariés de l'entreprise travaillent à l'atelier de nuit&nbsp;? Donner le résultat en pourcentage.</div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c">\(p=p_1\times p_2=0{,}60\times0{,}25=0{,}15\)&nbsp;: \(15\,\%\) des salariés travaillent à l'atelier de nuit.</div></div>
+</div><div class="figs"><span class="fig sch2"><svg viewBox="0 0 548 150" width="548" height="150" font-family="Source Sans 3, sans-serif" role="img" aria-label="Schéma proportion de proportion"><defs><marker id="fl-e4q1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D2733"/></marker></defs><rect x="6" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="74" y="54" text-anchor="middle" font-size="17" fill="#1D2733">élèves</text><rect x="206" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="274" y="54" text-anchor="middle" font-size="17" fill="#1D2733">filles</text><rect x="406" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="474" y="44" text-anchor="middle" font-size="16" fill="#1D2733">filles</text><text x="474" y="64" text-anchor="middle" font-size="16" fill="#1D2733">inscrites à l'AS</text><line x1="144" y1="48" x2="204" y2="48" stroke="#1D2733" stroke-width="1.4" marker-end="url(#fl-e4q1)"/><text x="174" y="40" text-anchor="middle" font-size="15">×0,45</text><line x1="344" y1="48" x2="404" y2="48" stroke="#1D2733" stroke-width="1.4" marker-end="url(#fl-e4q1)"/><text x="374" y="40" text-anchor="middle" font-size="15">×0,40</text><path d="M74,78 Q274,150 474,78" fill="none" stroke="#339AF0" stroke-width="2.2" marker-end="url(#fl-e4q1)"/><text x="274" y="140" text-anchor="middle" font-size="16" fill="#1C7ED6" font-weight="600">×0,18</text></svg></span></div></div></div>
+</section>
+<section class="slide" id="ex4-q2" data-dot="Ex 4 · Q2" hidden>
+<div class="exo-h"><span class="pill">Exercice 4</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="qq-n">Question 2</span><span class="comp"><span class="objn">Objectif 3</span> · Modéliser</span></div>
+<div class="consigne">Dans un lycée de \(1\,200\) élèves, \(45\,\%\) des élèves sont des filles. Parmi les filles, \(40\,\%\) sont inscrites à l'association sportive (AS).<ol><li class="autreq">Quelle proportion des élèves du lycée sont des filles inscrites à l'AS&nbsp;? Donner le résultat en pourcentage.</li><li class="cur">Combien de filles sont inscrites à l'AS&nbsp;?</li><li class="autreq">Parmi les garçons, \(50\,\%\) sont inscrits à l'AS. Quelle proportion des élèves du lycée sont inscrits à l'AS&nbsp;?</li></ol></div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li>Le tout&nbsp;: les élèves du lycée, \(N=1\,200\).</li><li>La proportion (question 1)&nbsp;: \(p=0{,}18\).</li><li>La partie (inconnue)&nbsp;: les filles inscrites à l'AS, \(n\).</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">On cherche la partie&nbsp;: \(n=p\times N\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(n=0{,}18\times1\,200=216\)<br><span style="color:var(--muted)">Autre méthode&nbsp;: \(0{,}45\times1\,200=540\) filles, puis \(0{,}40\times540=216\).</span></div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(216\) filles sont inscrites à l'AS.</div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">Une entreprise compte \(800\) salariés. \(60\,\%\) des salariés travaillent à l'atelier et, parmi eux, \(25\,\%\) travaillent de nuit.<br>Combien de salariés travaillent à l'atelier de nuit&nbsp;?</div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c">\(n=p\times N=0{,}15\times800=120\)&nbsp;: \(120\) salariés travaillent à l'atelier de nuit.</div></div>
+</div><div class="figs"><span class="fig"><svg viewBox="0 0 160 158" width="160" height="158" font-family="Source Sans 3, sans-serif" role="img" aria-label="Triangle magique : on cache n"><path d="M10,110 L150,110 L80,8 z" fill="none" stroke="#6741D9" stroke-width="1.6"/><line x1="40" y1="64" x2="120" y2="64" stroke="#6741D9"/><text x="80" y="97" text-anchor="middle" font-size="20" fill="#1D2733">×</text><text x="80" y="38" text-anchor="middle" font-size="12" fill="#1D2733">n</text><text x="80" y="56" text-anchor="middle" font-size="12" fill="#6741D9">?</text><text x="55" y="82" text-anchor="middle" font-size="12" fill="#1D2733">p</text><text x="55" y="100" text-anchor="middle" font-size="12" fill="#1D2733">0,18</text><text x="105" y="82" text-anchor="middle" font-size="12" fill="#1D2733">N</text><text x="105" y="100" text-anchor="middle" font-size="12" fill="#1D2733">1 200</text><text x="80" y="128" text-anchor="middle" font-size="11" fill="#6741D9">on cache n</text><text x="80" y="142" text-anchor="middle" font-size="11" fill="#6741D9">n=p× N</text></svg></span></div></div></div>
+</section>
+<section class="slide" id="ex4-q3" data-dot="Ex 4 · Q3" hidden>
+<div class="exo-h"><span class="pill">Exercice 4</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="qq-n">Question 3</span><span class="comp"><span class="objn">Objectif 3</span> · Modéliser</span></div>
+<div class="consigne">Dans un lycée de \(1\,200\) élèves, \(45\,\%\) des élèves sont des filles. Parmi les filles, \(40\,\%\) sont inscrites à l'association sportive (AS).<ol><li class="autreq">Quelle proportion des élèves du lycée sont des filles inscrites à l'AS&nbsp;? Donner le résultat en pourcentage.</li><li class="autreq">Combien de filles sont inscrites à l'AS&nbsp;?</li><li class="cur">Parmi les garçons, \(50\,\%\) sont inscrits à l'AS. Quelle proportion des élèves du lycée sont inscrits à l'AS&nbsp;?</li></ol></div>
+<div class="corr-b"><div class="avec"><div>
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li>Les garçons représentent \(100\,\%-45\,\%=55\,\%\) des élèves&nbsp;: \(p_1'=0{,}55\).</li><li>\(p_2'=0{,}50\)&nbsp;: proportion d'inscrits à l'AS parmi les garçons.</li></ul></div></div>
+<div class="blk form"><div class="blk-t">Formule utilisée</div><div class="blk-c">\(p=p_1'\times p_2'\), puis on additionne les deux proportions&nbsp;: même population (les élèves du lycée) et aucun élève à la fois fille et garçon.</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">Garçons inscrits&nbsp;: \(0{,}55\times0{,}50=0{,}275\), soit \(27{,}5\,\%\) des élèves.<br>Total&nbsp;: \(18\,\%+27{,}5\,\%=45{,}5\,\%\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(45{,}5\,\%\) des élèves du lycée sont inscrits à l'AS.</div></div>
+<div class="blk pg"><div class="blk-t">Piège</div><div class="blk-c">Ce n'est pas \(40\,\%+50\,\%=90\,\%\)&nbsp;: ces deux pourcentages ne portent pas sur la même population (les filles d'un côté, les garçons de l'autre).</div></div>
+<div class="blk autre"><div class="blk-t">Autre énoncé</div><div class="blk-c">Une entreprise compte \(800\) salariés. \(60\,\%\) des salariés travaillent à l'atelier et, parmi eux, \(25\,\%\) travaillent de nuit.<br>Parmi les autres salariés (ceux qui travaillent dans les bureaux), \(5\,\%\) travaillent de nuit. Quelle proportion des salariés de l'entreprise travaillent de nuit&nbsp;?</div></div>
+<div class="blk autre-rep"><div class="blk-t">Réponse</div><div class="blk-c">Bureaux&nbsp;: \(100\,\%-60\,\%=40\,\%\) des salariés&nbsp;; de nuit&nbsp;: \(0{,}40\times0{,}05=0{,}02\), soit \(2\,\%\).<br>\(15\,\%+2\,\%=17\,\%\) des salariés travaillent de nuit (et non \(25\,\%+5\,\%=30\,\%\)).</div></div>
+</div><div class="figs"><span class="fig sch2"><svg viewBox="0 0 548 150" width="548" height="150" font-family="Source Sans 3, sans-serif" role="img" aria-label="Schéma proportion de proportion"><defs><marker id="fl-e4q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D2733"/></marker></defs><rect x="6" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="74" y="54" text-anchor="middle" font-size="17" fill="#1D2733">élèves</text><rect x="206" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="274" y="54" text-anchor="middle" font-size="17" fill="#1D2733">garçons</text><rect x="406" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="474" y="44" text-anchor="middle" font-size="16" fill="#1D2733">garçons</text><text x="474" y="64" text-anchor="middle" font-size="16" fill="#1D2733">inscrits à l'AS</text><line x1="144" y1="48" x2="204" y2="48" stroke="#1D2733" stroke-width="1.4" marker-end="url(#fl-e4q3)"/><text x="174" y="40" text-anchor="middle" font-size="15">×0,55</text><line x1="344" y1="48" x2="404" y2="48" stroke="#1D2733" stroke-width="1.4" marker-end="url(#fl-e4q3)"/><text x="374" y="40" text-anchor="middle" font-size="15">×0,50</text><path d="M74,78 Q274,150 474,78" fill="none" stroke="#339AF0" stroke-width="2.2" marker-end="url(#fl-e4q3)"/><text x="274" y="140" text-anchor="middle" font-size="16" fill="#1C7ED6" font-weight="600">×0,275</text></svg></span></div></div></div>
+</section>
+  <div class="controls">
+    <button id="prev" aria-label="Étape précédente">←</button>
+    <span class="progress" id="progress"></span>
+    <div class="dots" id="dots"></div>
+    <button id="fs">Plein écran</button>
+    <button id="next" class="primary">Suivant →</button>
+  </div>
+</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  // Étapes de chaque diapo : chaque bloc (On repère, Formule, Calculs, Conclusion, Autre énoncé, Réponse).
+  // La figure (triangle) apparaît avec la formule ; l'en-tête « Question n » avec son premier bloc.
+  var data = slides.map(function (sl) {
+    var steps = Array.prototype.slice.call(sl.querySelectorAll('.corr-b .blk, .corr-b .qq')).filter(function (e) {
+      return !(e.classList.contains('qq') && e.querySelector('.blk'));
+    });
+    steps.forEach(function (e) { e.classList.add('stp'); });
+    var figs = sl.querySelector('.corr-b .figs'), form = sl.querySelector('.corr-b .blk.form');
+    if (figs) figs.classList.add('stp');
+    var qqs = Array.prototype.slice.call(sl.querySelectorAll('.corr-b .qq')).filter(function (q) { return q.querySelector('.blk'); });
+    qqs.forEach(function (q) { q.classList.add('stp'); });
+    return { steps: steps, figs: figs, form: form, qqs: qqs };
+  });
+
+  var cur = 0, step = 0;
+  var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'),
+      dotsEl = document.getElementById('dots'), progEl = document.getElementById('progress');
+
+  slides.forEach(function (sl, i) {
+    var b = document.createElement('button');
+    b.textContent = sl.getAttribute('data-dot');
+    b.addEventListener('click', function (e) { e.stopPropagation(); cur = i; step = 0; render(); });
+    dotsEl.appendChild(b);
+  });
+
+  function render() {
+    slides.forEach(function (sl, i) { sl.hidden = (i !== cur); });
+    var d = data[cur];
+    d.steps.forEach(function (e, k) { e.classList.toggle('hid', k >= step); });
+    if (d.figs) d.figs.classList.toggle('hid', !d.form || d.form.classList.contains('hid'));
+    d.qqs.forEach(function (q) { q.classList.toggle('hid', q.querySelector('.blk').classList.contains('hid')); });
+    var last = d.steps[step - 1];
+    if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' });
+    else slides[cur].scrollTop = 0;
+    Array.prototype.forEach.call(dotsEl.children, function (b, i) { b.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+    progEl.textContent = 'étape ' + step + ' / ' + d.steps.length;
+    prevBtn.disabled = (cur === 0 && step === 0);
+    nextBtn.disabled = (cur === slides.length - 1 && step === d.steps.length);
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (err) {}
+  }
+  function next() {
+    if (step < data[cur].steps.length) step++;
+    else if (cur < slides.length - 1) { cur++; step = 0; }
+    render();
+  }
+  function prev() {
+    if (step > 0) step--;
+    else if (cur > 0) { cur--; step = data[cur].steps.length; }
+    render();
+  }
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+  slides.forEach(function (sl) { sl.addEventListener('click', next); });
+  document.getElementById('fs').addEventListener('click', function () {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
+  });
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') { e.preventDefault(); cur = 0; step = 0; render(); }
+  });
+  // « …diaporama.html#3 » ouvre directement la 3e diapositive.
+  var start = parseInt(location.hash.slice(1), 10);
+  if (start >= 1 && start <= slides.length) cur = start - 1;
+  render();
+})();
+</script>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], packages: { '[+]': ['color'] } }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js"></script>
+</body>
+</html>
