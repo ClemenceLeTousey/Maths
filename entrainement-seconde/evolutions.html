@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Évolutions : préparer l'interrogation 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<!--
+  Séquence 4 (Information chiffrée), parties 2 et 3 « Évolutions » : entraînement interactif
+  pour préparer l'interrogation n°6 (évaluation formative 6, objectifs 4, 6, 7, 8).
+  Même moteur que proportions.html. Un onglet par objectif : rappel du cours, questions de
+  cours, exemples du cours pas à pas, exercices guidés (rédaction du cours : CM = 1 ± t/100,
+  t = (CM − 1) × 100, v_2 = v_1 × CM, CM_g = CM_1 × CM_2, CM_rec = 1/CM).
+  Dernier onglet : interro blanche au format de l'EF 6 (4 exercices, /10), valeurs tirées
+  au hasard à chaque « Nouveau sujet ». Rien n'est enregistré.
+-->
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e4e2dc;
+    --accent: #2f6fdf; --accent-doux: #edf3ff;
+    --ok: #2b8a3e; --ok-fond: #ebfbee; --ko: #c92a2a; --ko-fond: #fff5f5; --warn: #b35c00;
+    --ex: #0c8599; --ex-fond: #e6f6f8; --cours: #7048e8; --cours-fond: #f3f0ff;
+    --vert: #2b8a3e; --bleu: #1c7ed6; --rouge: #c92a2a;
+    --encre: #1f3aa6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+         font-weight: 400; font-size: 19px; line-height: 1.5; }
+  @media (max-width: 600px) { body { font-size: 17px; } }
+  .katex { font-size: 1.05em; }
+  header, main, nav.onglets { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 20px; }
+  h1 { font-size: 30px; font-weight: 500; margin: 0 0 2px; }
+  .sous-titre { color: var(--muted); margin: 0 0 6px; }
+  .intro { color: var(--muted); font-size: 0.92em; margin: 6px 0 14px; }
+
+  nav.onglets { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5;
+                background: var(--bg); padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  nav.onglets button { font: inherit; font-size: 0.95em; border: 1px solid var(--line); background: var(--panel);
+                       color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  nav.onglets button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav.onglets .compte { font-size: 0.8em; opacity: 0.8; margin-left: 4px; }
+
+  main { padding-bottom: 60px; }
+  section.theme[hidden] { display: none; }
+  h2 { font-size: 24px; font-weight: 500; margin: 22px 0 4px; }
+  .objectif { color: var(--muted); margin: 0 0 10px; font-size: 0.92em; }
+  h3 { font-size: 20px; font-weight: 500; margin: 30px 0 10px; color: var(--accent); }
+  h3.appro { color: var(--rouge); }
+  .bloc-titre { font-size: 0.82em; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+
+  details.rappel { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+                   border-radius: 8px; padding: 10px 16px; margin: 8px 0 16px; }
+  details.rappel summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+  .encadre { border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--accent-doux); }
+  .attention { border-left: 4px solid var(--warn); background: #fff4e6; padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+  .rappel-flex { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .rappel-flex > div:first-child { flex: 1 1 320px; }
+  .deux-boites { display: flex; gap: 10px; flex-wrap: wrap; }
+  .deux-boites .encadre { flex: 1 1 240px; text-align: center; }
+
+  .carte { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .carte.exemple { border-left: 4px solid var(--ex); }
+  .carte.exo { border-left: 4px solid var(--accent); }
+  .carte.exo.appro { border-left: 4px solid var(--rouge); }
+  .carte.exo.cours { border-left: 4px solid var(--cours); }
+  .carte.fini { border-color: var(--ok); }
+  .entete { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pill { color: #fff; font-weight: 600; font-size: 0.85em; padding: 2px 10px; border-radius: 6px; background: var(--accent); }
+  .exemple .pill { background: var(--ex); }
+  .appro .pill { background: var(--rouge); }
+  .cours .pill { background: var(--cours); }
+  .etoiles { letter-spacing: 1px; }
+  .etoiles.n1 { color: var(--vert); } .etoiles.n2 { color: var(--bleu); } .etoiles.n3 { color: var(--rouge); }
+  .etoiles .vide { color: #c9c9c9; }
+  .tag { font-size: 0.8em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
+  .statut { margin-left: auto; font-size: 0.85em; }
+  .statut.ok { color: var(--ok); } .statut.aide { color: var(--warn); }
+  .enonce { margin: 4px 0 8px; }
+  .partie-titre { margin: 14px 0 4px; color: var(--muted); }
+
+  .etape { border-top: 1px dashed var(--line); padding: 10px 0 6px; }
+  .etape-titre { display: flex; gap: 8px; align-items: baseline; color: var(--ink); }
+  .num { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 1.5em; height: 1.5em;
+         border-radius: 50%; border: 1.5px solid var(--ok); background: var(--ok-fond); color: var(--ok);
+         font-size: 0.8em; font-weight: 600; }
+  .etape-corps { margin: 8px 0 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  button.btn { font: inherit; font-size: 0.92em; padding: 6px 16px; border-radius: 8px; cursor: pointer;
+               border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  button.btn.secondaire { background: var(--panel); color: var(--accent); }
+  button.btn.ex { border-color: var(--ex); background: var(--ex); }
+  button.btn:disabled { opacity: 0.5; cursor: default; }
+  .retour { min-height: 0; margin-top: 6px; font-size: 0.95em; }
+  .retour.ok { color: var(--ok); } .retour.ko { color: var(--ko); } .retour.warn { color: var(--warn); }
+  button.btn.pouce { background: #fff8db; border-color: #e0b400; color: #7a5a00; }
+  .coup-de-pouce { margin: 8px 0 2px; padding: 8px 12px; background: #fff8db; border-left: 4px solid #e0b400; border-radius: 6px; }
+  .coup-de-pouce .cdp-titre { display: block; font-size: 0.82em; color: #7a5a00; margin-bottom: 2px; }
+  .coup-de-pouce svg { display: block; margin: 6px auto 0; }
+  .modele { margin-top: 6px; padding: 6px 10px; background: var(--ok-fond); border-radius: 6px; color: var(--ink); }
+
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+  .opts.lignes { grid-template-columns: 1fr; }
+  button.opt { font: inherit; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+               border-radius: 8px; padding: 8px 12px 8px 36px; cursor: pointer; position: relative; }
+  button.opt::before { content: ""; position: absolute; left: 11px; top: 0.85em; width: 14px; height: 14px;
+                       border: 1.5px solid var(--muted); border-radius: 3px; background: #fff; }
+  button.opt.choisie { border-color: var(--accent); outline: 2px solid var(--accent); }
+  button.opt.choisie::before { background: var(--accent); border-color: var(--accent); }
+  button.opt.ko { border-color: var(--ko); outline: 2px solid var(--ko); }
+  button.opt.bonne { border-color: var(--ok); outline: 2px solid var(--ok); }
+  button.opt.bonne::before { background: var(--ok); border-color: var(--ok); }
+  button.opt:disabled { cursor: default; }
+
+  .ligne-sel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .ligne-sel label { min-width: 15em; }
+  select { font: inherit; font-size: 0.95em; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px;
+           background: #fff; color: var(--ink); max-width: 100%; }
+  .gabarit { line-height: 2.6; }
+  input.champ { font: inherit; width: 6.5em; padding: 3px 6px; border: 1.5px solid #9db6e8; border-radius: 6px;
+                background: #f3f7ff; text-align: center; color: var(--encre); }
+  input.champ:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input.champ.ok { border-color: var(--ok); background: var(--ok-fond); color: var(--ok); }
+  input.champ.ko { border-color: var(--ko); background: var(--ko-fond); }
+  input.champ:disabled { opacity: 1; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; margin: 0 2px; }
+  .frac input.champ { margin: 2px 0; }
+  .frac .barre { align-self: stretch; border-top: 1.6px solid var(--ink); }
+  .defile { overflow-x: auto; max-width: 100%; }
+  table.tab { border-collapse: collapse; line-height: 1.6; margin: 4px 0; }
+  table.tab th, table.tab td { border: 1px solid #b9b6ad; padding: 6px 10px; text-align: center; }
+  table.tab th { font-weight: 500; text-align: left; background: #f6f5f1; }
+  .note-bas { font-size: 0.85em; color: var(--muted); line-height: 1.4; }
+
+  .copie { margin-top: 12px; border: 1px solid #c8d6f5; background: #fbfcff; border-radius: 8px; padding: 10px 14px; }
+  .copie-titre { font-size: 0.82em; color: var(--muted); margin-bottom: 4px; }
+  .copie .ligne { margin: 4px 0; color: var(--encre); }
+  .copie .num { margin-right: 6px; }
+
+  .ex-ligne { margin: 6px 0; }
+  .ex-ligne[hidden] { display: none; }
+
+  .schema-defile { overflow-x: auto; max-width: 100%; margin: 10px 0; padding: 10px 6px 4px; }
+  .schema { display: inline-grid; align-items: center; column-gap: 4px; }
+  .boite { border: 1.5px solid var(--ink); border-radius: 6px; padding: 4px 10px; text-align: center; background: #fff; min-width: 4.5em; }
+  .boite small { display: block; color: var(--muted); font-size: 0.78em; line-height: 1.2; }
+  .fleche { display: flex; flex-direction: column; align-items: center; color: var(--ink); font-size: 0.9em; padding: 0 2px; }
+  .global { position: relative; margin-top: 2px; border: 2px solid var(--accent); border-top: none; border-radius: 0 0 14px 14px;
+            height: 18px; }
+  .global::after { content: ""; position: absolute; right: -5px; top: -8px; border: 6px solid transparent; border-bottom: 9px solid var(--accent); }
+  .global-label { text-align: center; color: var(--accent); padding-top: 2px; }
+
+  /* Interro blanche */
+  .consignes-interro { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--bleu); border-radius: 8px; padding: 10px 16px; margin: 8px 0 12px; }
+  .score { position: sticky; bottom: 0; z-index: 4; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+           background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-top: 14px;
+           box-shadow: 0 -3px 10px rgba(0,0,0,0.06); }
+  .score .note { font-size: 1.15em; font-weight: 500; color: var(--encre); }
+  .score .avance { color: var(--muted); font-size: 0.9em; }
+  .bilan { background: var(--panel); border: 2px solid var(--ok); border-radius: 10px; padding: 12px 16px; margin: 14px 0; }
+  .bilan h4 { margin: 0 0 6px; font-size: 1.1em; font-weight: 500; }
+  .bilan ul { margin: 6px 0; padding-left: 1.2em; }
+  .bilan button.lien { font: inherit; background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0; }
+
+  footer { max-width: 900px; margin: 0 auto; padding: 0 16px 30px; color: var(--muted); font-size: 0.8em; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Évolutions</h1>
+  <p class="sous-titre">Seconde · Séquence 4 · Préparer l'interrogation n°6</p>
+  <p class="intro">Un onglet par objectif de l'interrogation : un rappel du cours, des questions de cours, les exemples du cours pas à pas, puis des exercices guidés.
+  À la fin de chaque exercice, ta rédaction complète est prête à être recopiée dans ton cahier.
+  Quand tu te sens prêt, fais l'interro blanche (dernier onglet) : elle est notée sur 10, comme la vraie, et change à chaque nouveau sujet.</p>
+</header>
+<nav class="onglets" id="onglets" role="tablist"></nav>
+<main id="app"></main>
+<footer>Lycée Lebrun 2026-27 · Clémence Le Tousey · CC BY-NC-SA 4.0</footer>
+
+<script>
+(function () {
+'use strict';
+var T = String.raw;
+var PAGE_PRETE = false;   // pas de mise au point automatique pendant la construction de la page
+
+/* ================= Outils ================= */
+var MACROS = { '\\CM': '\\textsf{CM}' };
+function M(s) {
+  return String(s).replace(/\$([^$]+?)\$/g, function (t, x) {
+    return window.katex ? katex.renderToString(x, { throwOnError: false, macros: MACROS }) : x;
+  });
+}
+function h(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function bouton(txt, cls) { var b = h('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; return b; }
+function melange(a) {
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function net(x) { return +(+x).toFixed(10); }
+function arr(a, dec) { var f = Math.pow(10, dec); return net(Math.round(a * f + (a >= 0 ? 1e-9 : -1e-9)) / f); }
+function proche(u, v, tol) { return Math.abs(u - v) <= (tol || 1e-9) * Math.max(1, Math.abs(v)); }
+// nombre au format TeX français : 21\,050 ; 0{,}95
+function fr(x) {
+  var s = String(net(x)), neg = s[0] === '-';
+  if (neg) s = s.slice(1);
+  var p = s.split('.');
+  var e = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+  return (neg ? '-' : '') + e + (p[1] ? '{,}' + p[1] : '');
+}
+// même chose en texte simple (pour remplir une case)
+function frT(x) { return fr(x).replace(/\\,/g, ' ').replace('{,}', ',').replace('-', '−'); }
+// lecture d'une saisie : 0,35 ; −12 ; 35 % ; 7/15 ; 21 050
+function lire(s) {
+  s = s.replace(/[\s  ]/g, '').replace(/,/g, '.').replace(/[−–]/g, '-');
+  var pct = false;
+  if (/%$/.test(s)) { pct = true; s = s.slice(0, -1); }
+  if (/^\d*\.?\d+\/\d*\.?\d+$/.test(s)) {
+    var q = s.split('/').map(Number);
+    return q[1] ? { v: q[0] / q[1], pct: pct } : null;
+  }
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  return { v: parseFloat(s), pct: pct };
+}
+/* Vérifie une case. sp = { a: valeur attendue, mode: 'val' | 'pct' (pourcentage),
+   dec: arrondi (nombre de décimales), mot: 'au centième', alt: [autres valeurs], tolAbs, voir, pieges: [{v, msg}], msg } */
+function verifierCase(sp, brut) {
+  if (!brut.trim()) return { vide: true };
+  var r = lire(brut);
+  if (!r) return { ok: false, msg: '« ' + brut + ' » n\'est pas un nombre : écris par exemple 1,15 ou −12.' };
+  var v = r.v;
+  if (sp.mode === 'pct') {
+    if (!r.pct && Math.abs(sp.a) > 1 && proche(v * 100, sp.dec == null ? sp.a : arr(sp.a, sp.dec), 5e-3))
+      return { ok: false, msg: 'Tu as donné l\'écriture décimale. Pour l\'écrire en pourcentage, on la multiplie par 100.' };
+  }
+  var cibles = [sp.a].concat(sp.alt || []);
+  var bon = cibles.some(function (c) {
+    if (sp.tolAbs != null) return Math.abs(v - c) <= sp.tolAbs;
+    return sp.dec == null ? proche(v, c) : proche(v, arr(c, sp.dec));
+  });
+  if (bon) return { ok: true };
+  var pieges = sp.pieges || [];
+  for (var i = 0; i < pieges.length; i++) if (proche(v, pieges[i].v, 5e-3)) return { ok: false, msg: pieges[i].msg };
+  if (sp.tolAbs != null && cibles.some(function (c) { return Math.abs(v - c) < 0.01; }))
+    return { ok: false, msg: 'Presque ! Garde au moins 4 chiffres après la virgule.' };
+  if (sp.dec != null && cibles.some(function (c) { return Math.abs(v - c) < Math.pow(10, 1 - sp.dec); }))
+    return { ok: false, msg: 'Presque ! Arrondis ' + sp.mot + '.' };
+  return { ok: false, msg: sp.msg || 'Ce n\'est pas ça : vérifie ce nombre.' };
+}
+function valeurMontree(sp) {
+  if (sp.voir) return sp.voir;
+  return frT(sp.dec == null ? sp.a : arr(sp.a, sp.dec));
+}
+
+/* ================= Contrôles d'une étape ================= */
+// QCM : options = [{ t, ok, fb }] ; pas de lettres, une case devant chaque proposition
+function ctrlQcm(corps, s) {
+  var opts = s.fixe ? s.options.slice() : melange(s.options);
+  var g = h('div', 'opts' + (s.lignes ? ' lignes' : '')), choix = -1, bts = [];
+  opts.forEach(function (o, k) {
+    var b = h('button', 'opt', M(o.t)); b.type = 'button';
+    b.onclick = function () {
+      if (b.disabled) return;
+      choix = k;
+      bts.forEach(function (x) { x.classList.remove('choisie', 'ko'); });
+      b.classList.add('choisie');
+    };
+    bts.push(b); g.appendChild(b);
+  });
+  corps.appendChild(g);
+  return {
+    verifier: function () {
+      if (choix < 0) return { vide: true, msg: 'Choisis une réponse.' };
+      if (opts[choix].ok) return { ok: true };
+      bts[choix].classList.add('ko');
+      return { ok: false, msg: opts[choix].fb || 'Ce n\'est pas ça, réessaie.' };
+    },
+    montrer: function () { },
+    figer: function () {
+      bts.forEach(function (b, k) { b.disabled = true; b.classList.remove('choisie', 'ko'); if (opts[k].ok) b.classList.add('bonne'); });
+    }
+  };
+}
+// Listes déroulantes : lignes = [{ label, bonne }], options = textes ; inverse : message si les deux premières sont échangées
+function ctrlSelects(corps, s) {
+  var sels = s.lignes.map(function (l) {
+    var d = h('div', 'ligne-sel');
+    var lab = h('label', null, M(l.label));
+    var sel = document.createElement('select');
+    sel.appendChild(new Option('— choisir —', ''));
+    s.options.forEach(function (o) { sel.appendChild(new Option(o, o)); });
+    sel.addEventListener('change', function () { sel.style.borderColor = ''; });
+    d.appendChild(lab); d.appendChild(sel); corps.appendChild(d);
+    return sel;
+  });
+  return {
+    verifier: function () {
+      if (sels.some(function (x) { return !x.value; })) return { vide: true, msg: 'Choisis une réponse sur chaque ligne.' };
+      var faux = [];
+      sels.forEach(function (x, k) {
+        var ok = x.value === s.lignes[k].bonne;
+        x.style.borderColor = ok ? 'var(--ok)' : 'var(--ko)';
+        if (!ok) faux.push(k);
+      });
+      if (!faux.length) return { ok: true };
+      if (s.inverse && sels[0].value === s.lignes[1].bonne && sels[1].value === s.lignes[0].bonne)
+        return { ok: false, msg: s.inverse };
+      return { ok: false, msg: s.msg || 'Les réponses entourées de rouge ne conviennent pas.' };
+    },
+    montrer: function () { sels.forEach(function (x, k) { x.value = s.lignes[k].bonne; }); },
+    figer: function () { sels.forEach(function (x) { x.disabled = true; x.style.borderColor = 'var(--ok)'; }); }
+  };
+}
+// Cases à remplir : gabarit avec {0}, {1}… et {f:0:1} (fraction de deux cases)
+function ctrlChamps(corps, s) {
+  var champs = [];
+  var html = s.gabarit
+    .replace(/\{f:(\d+):(\d+)\}/g, '<span class="frac"><span data-c="$1"></span><span class="barre"></span><span data-c="$2"></span></span>')
+    .replace(/\{(\d+)\}/g, '<span data-c="$1"></span>');
+  var zone = h('div', 'gabarit', M(html));
+  zone.querySelectorAll('[data-c]').forEach(function (place) {
+    var k = +place.getAttribute('data-c');
+    var c = document.createElement('input');
+    c.className = 'champ'; c.type = 'text'; c.autocomplete = 'off'; c.spellcheck = false;
+    c.setAttribute('inputmode', 'decimal');
+    c.setAttribute('aria-label', 'case ' + (k + 1));
+    if (s.specs[k].w) c.style.width = s.specs[k].w + 'em';
+    c.addEventListener('input', function () { c.classList.remove('ok', 'ko'); });
+    champs[k] = c;
+    place.replaceWith(c);
+  });
+  corps.appendChild(zone);
+  return {
+    verifier: function () {
+      if (champs.some(function (c) { return !c.value.trim(); })) return { vide: true, msg: 'Complète toutes les cases.' };
+      var msg = null;
+      champs.forEach(function (c, k) {
+        var r = verifierCase(s.specs[k], c.value);
+        c.classList.remove('ok', 'ko');
+        c.classList.add(r.ok ? 'ok' : 'ko');
+        if (!r.ok && !msg) msg = r.msg;
+      });
+      return msg ? { ok: false, msg: msg } : { ok: true };
+    },
+    montrer: function () { champs.forEach(function (c, k) { c.value = valeurMontree(s.specs[k]); }); },
+    figer: function () { champs.forEach(function (c) { c.disabled = true; c.classList.remove('ko'); c.classList.add('ok'); }); }
+  };
+}
+
+/* Une étape : titre, contrôle, bouton Valider ; après 2 erreurs, « Voir la réponse ».
+   o = { num, titre, kind: 'qcm'|'selects'|'champs', …, modele, copie, aide, pts (interro blanche) } */
+function etape(parent, o, fini) {
+  var box = h('div', 'etape');
+  box.appendChild(h('div', 'etape-titre', (o.num ? '<span class="num">' + o.num + '</span>' : '') + '<span>' + M(o.titre) + '</span>'));
+  var corps = h('div', 'etape-corps'); box.appendChild(corps);
+  var ctrl = o.kind === 'qcm' ? ctrlQcm(corps, o) : o.kind === 'selects' ? ctrlSelects(corps, o) : ctrlChamps(corps, o);
+  var actions = h('div', 'actions'), ret = h('div', 'retour');
+  var bV = bouton('Valider'), bR = bouton('Voir la réponse', 'secondaire');
+  bR.hidden = true;
+  actions.appendChild(bV);
+  var pouce = false, bP = null;
+  if (o.aide) {
+    bP = bouton('💡 J\'ai besoin d\'un coup de pouce', 'pouce');
+    bP.onclick = function () {
+      pouce = true;
+      var d = h('div', 'coup-de-pouce', '<span class="cdp-titre">💡 Coup de pouce</span>' + M(o.aide));
+      corps.parentNode.insertBefore(d, actions);
+      bP.remove();
+      var c0 = corps.querySelector('input:not([disabled]), select:not([disabled])');
+      if (c0) c0.focus({ preventScroll: true });
+    };
+    actions.appendChild(bP);
+  }
+  actions.appendChild(bR);
+  box.appendChild(actions); box.appendChild(ret);
+  parent.appendChild(box);
+  var essais = 0, aide = false;
+  bV.onclick = function () {
+    var r = ctrl.verifier();
+    if (r.vide) { ret.className = 'retour warn'; ret.innerHTML = M(r.msg || 'Complète toutes les cases.'); return; }
+    if (r.ok) return terminer();
+    essais++;
+    ret.className = 'retour ko'; ret.innerHTML = '✗ ' + M(r.msg || 'Ce n\'est pas ça, réessaie.');
+    if (essais >= 2) bR.hidden = false;
+  };
+  bR.onclick = function () { aide = true; ctrl.montrer(); terminer(); };
+  corps.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); bV.click(); } });
+  var premier = corps.querySelector('input, select');
+  if (premier && PAGE_PRETE) premier.focus({ preventScroll: true });
+  function terminer() {
+    ctrl.figer(); actions.remove();
+    // interro blanche : tous les points du premier coup, la moitié au deuxième essai (pas pour un QCM), 0 sinon
+    var gain = null;
+    if (o.pts != null) gain = aide ? 0 : essais === 0 ? o.pts : (essais === 1 && o.kind !== 'qcm') ? o.pts / 2 : 0;
+    ret.className = 'retour ' + (aide || gain === 0 ? 'warn' : 'ok');
+    ret.textContent = aide ? 'Voici la réponse : relis-la bien avant de continuer.' : gain === 0 ? '✓ Trouvé, mais après plusieurs essais.' : '✓ Bravo !';
+    if (gain != null) ret.textContent += '   (' + frT(gain) + ' point' + (gain > 1 ? 's' : '') + ' sur ' + frT(o.pts) + ')';
+    if (o.modele) box.appendChild(h('div', 'modele', M(o.modele)));
+    fini(aide, o.copie, pouce, gain);
+  }
+}
+
+/* ================= Schémas ================= */
+var FLECHE = '<svg width="58" height="12" viewBox="0 0 58 12" aria-hidden="true"><line x1="0" y1="6" x2="54" y2="6" stroke="currentColor" stroke-width="1.6"/><path d="M49 1.5 L56 6 L49 10.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+// boites = [{ haut, bas }], coefs = ['\times1{,}2', …] (TeX), global = TeX ou null
+function schema(boites, coefs, global) {
+  var n = boites.length;
+  var r = '<div class="schema-defile"><div class="schema" style="grid-template-columns:repeat(' + (3 * n - 1) + ',auto)">';
+  boites.forEach(function (b, k) {
+    if (k) r += '<div class="fleche" style="grid-row:1;grid-column:' + (3 * k) + '"><span>' + M('$' + coefs[k - 1] + '$') + '</span>' + FLECHE + '</div>';
+    r += '<div class="boite" style="grid-row:1;grid-column:' + (3 * k + 1) + ' / span 2">' + M(b.haut) + (b.bas ? '<small>' + b.bas + '</small>' : '') + '</div>';
+  });
+  if (global) {
+    var col = 'grid-column:2 / ' + (3 * n - 1);
+    r += '<div class="global" style="grid-row:2;' + col + '"></div>';
+    r += '<div class="global-label" style="grid-row:3;' + col + '">' + M('$' + global + '$') + '</div>';
+  }
+  return r + '</div></div>';
+}
+function bx(t) { return { haut: '$' + t + '$' }; }
+var TRIANGLE_CM = '<svg width="150" height="120" viewBox="0 0 150 120" aria-label="Triangle magique : v2 en haut, v1 fois CM en bas">' +
+  '<path d="M10 110 L140 110 L75 10 Z" fill="#fff" stroke="#2f6fdf" stroke-width="2"/>' +
+  '<line x1="40" y1="64" x2="110" y2="64" stroke="#2f6fdf" stroke-width="1.6"/>' +
+  '<line x1="75" y1="64" x2="75" y2="110" stroke="#2f6fdf" stroke-width="1" stroke-dasharray="3 3"/>' +
+  '<text x="72" y="54" text-anchor="middle" font-size="20" font-style="italic" fill="#1f2328">v<tspan font-size="13" font-style="normal" dy="5">2</tspan></text>' +
+  '<text x="50" y="96" text-anchor="middle" font-size="20" font-style="italic" fill="#1f2328">v<tspan font-size="13" font-style="normal" dy="5">1</tspan></text>' +
+  '<text x="102" y="96" text-anchor="middle" font-size="16" fill="#1f2328">CM</text>' +
+  '<text x="76" y="95" text-anchor="middle" font-size="15" fill="#1f2328">×</text></svg>';
+
+/* ================= Petits calculs de la rédaction ================= */
+function cmDe(t) { return net(1 + t / 100); }                       // t signé : +12 -> 1,12 ; -30 -> 0,7
+function evoTxt(t) { return (t > 0 ? 'hausse' : 'baisse') + ' de $' + fr(Math.abs(t)) + T`\,\%$`; }
+function evoEnviron(t) { return (t > 0 ? 'hausse' : 'baisse') + ' d\'environ $' + fr(Math.abs(t)) + T`\,\%$`; }
+// TeX : \CM_1=1+\dfrac{12}{100}=1{,}12
+function cmCalcul(t, idx) {
+  return '\\CM' + (idx ? '_' + idx : '') + '=1' + (t >= 0 ? '+' : '-') + '\\dfrac{' + fr(Math.abs(t)) + '}{100}=' + fr(cmDe(t));
+}
+function piegesCM(t) {
+  var a = Math.abs(t), d = net(a / 100), L = [];
+  L.push({ v: a, msg: 'Le coefficient multiplicateur n\'est pas le pourcentage : on calcule $1' + (t >= 0 ? '+' : '-') + '\\dfrac{' + fr(a) + '}{100}$.' });
+  L.push({ v: net(100 + t), msg: 'Il faut diviser par $100$ : $\\CM=1' + (t >= 0 ? '+' : '-') + '\\dfrac{' + fr(a) + '}{100}$.' });
+  if (t < 0) {
+    L.push({ v: d, msg: '$' + fr(d) + '$, c\'est ce qu\'on enlève. Il reste $100\\,\\%-' + fr(a) + '\\,\\%$ : $\\CM=1-' + fr(d) + '$.' });
+    L.push({ v: 1 + d, msg: 'C\'est une baisse : on multiplie par $1-\\dfrac{t}{100}$, pas par $1+\\dfrac{t}{100}$.' });
+    L.push({ v: -d, msg: 'Un coefficient multiplicateur est toujours positif : pour une baisse, $\\CM=1-\\dfrac{t}{100}$.' });
+  } else {
+    L.push({ v: d, msg: '$' + fr(d) + '$, c\'est seulement la hausse. On garde $100\\,\\%$ et on ajoute $' + fr(a) + '\\,\\%$ : $\\CM=1+' + fr(d) + '$.' });
+    if (d < 1) L.push({ v: 1 - d, msg: 'C\'est une hausse : on multiplie par $1+\\dfrac{t}{100}$.' });
+  }
+  return L;
+}
+// pièges sur un taux en pourcentage (signé) obtenu par t = (CM − 1) × 100
+function piegesTaux(t) {
+  return [
+    { v: -t, msg: 'Attention au signe : une hausse donne un taux positif, une baisse un taux négatif.' },
+    { v: net((1 + t / 100) * 100), msg: 'Ce n\'est pas $\\CM\\times100$ : on calcule $t=(\\CM-1)\\times100$.' }
+  ];
+}
+
+/* ================= Exercice guidé « variation absolue et taux » (objectif 4) =================
+   s = { v1, v2, u: ' €', dec, mot, phrase } */
+function etapesTaux(s) {
+  var d = net(s.v2 - s.v1), t = d / s.v1, tp = t * 100, u = s.u || '';
+  var exact = s.dec == null, tpA = exact ? net(tp) : arr(tp, s.dec), tA = exact ? net(t) : arr(t, 4);
+  var o1 = frT(s.v1) + u, o2 = frT(s.v2) + u;
+  var L = [];
+  L.push({
+    num: 1, titre: 'Quelle est la valeur initiale ? Quelle est la valeur finale ?', kind: 'selects',
+    lignes: [{ label: 'Valeur initiale $v_1$ :', bonne: o1 }, { label: 'Valeur finale $v_2$ :', bonne: o2 }],
+    options: melange([o1, o2]),
+    inverse: 'Tu as échangé les deux : la valeur initiale est celle du départ, la valeur finale celle d\'arrivée.',
+    aide: T`« … passe de … à … » : la valeur initiale vient après « de » (le départ), la valeur finale après « à » (l'arrivée).`,
+    copie: '<span class="num">1</span>Valeur initiale : $v_1=' + fr(s.v1) + '$' + u + ' ; valeur finale : $v_2=' + fr(s.v2) + '$' + u + '.'
+  });
+  L.push({
+    num: 2, titre: 'La variation absolue', kind: 'champs',
+    gabarit: T`$v_2-v_1=$ {0} $-$ {1} $=$ {2}` + u,
+    specs: [{ a: s.v2, w: 5.5, msg: 'On commence par la valeur finale $v_2$ (finale − initiale).' },
+            { a: s.v1, w: 5.5, msg: 'On enlève la valeur initiale $v_1$.' },
+            { a: d, w: 5.5, pieges: [{ v: -d, msg: 'Attention à l\'ordre : finale − initiale.' + (d < 0 ? ' Ici la quantité diminue : la variation absolue est négative.' : '') }] }],
+    aide: T`On calcule toujours finale − initiale, dans cet ordre. Si la quantité diminue, le résultat est négatif. La variation absolue garde l'unité de la quantité.`,
+    copie: '<span class="num">2</span>Variation absolue : $v_2-v_1=' + fr(s.v2) + '-' + fr(s.v1) + '=' + fr(d) + '$' + u + '.'
+  });
+  L.push({
+    num: 3, titre: 'Le taux d\'évolution' + (exact ? '' : ' (pourcentage arrondi ' + s.mot + ')'), kind: 'champs',
+    gabarit: T`$t=\dfrac{v_2-v_1}{v_1}=$ {f:0:1} ` + (exact ? '$=$' : '$\\approx$') + ' {2}, soit ' + (exact ? '' : 'environ ') + T`{3} $\,\%$`,
+    specs: [{ a: d, w: 5.5, msg: 'En haut, la variation absolue $v_2-v_1$ (trouvée à l\'étape 2).' },
+            { a: s.v1, w: 5.5, msg: 'En bas, on divise par la valeur initiale $v_1$.', pieges: [{ v: s.v2, msg: 'On divise par la valeur initiale $v_1$, pas par la valeur finale.' }] },
+            { a: t, w: 6, tolAbs: exact ? null : 6e-4, voir: exact ? null : frT(tA),
+              pieges: [{ v: -t, msg: 'Attention au signe : ' + (t < 0 ? 'la quantité diminue, le taux est négatif.' : 'la quantité augmente, le taux est positif.') },
+                       { v: d / s.v2, msg: 'Tu as divisé par la valeur finale : on divise par la valeur initiale $v_1$.' }] },
+            { a: tp, mode: 'pct', dec: s.dec, mot: s.mot, w: 5, pieges: [{ v: -tp, msg: 'Attention au signe : une baisse donne un taux négatif.' }] }],
+    aide: T`On divise la variation absolue par la valeur <i>initiale</i>, puis on multiplie par $100$ pour obtenir un pourcentage.<br>Une hausse donne un taux positif, une baisse un taux négatif.` +
+      (exact ? '' : ' Pour le nombre décimal, garde au moins 4 chiffres après la virgule.'),
+    copie: '<span class="num">3</span>Taux d\'évolution : $t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + fr(d) + '}{' + fr(s.v1) + '}' + (exact ? '=' : '\\approx') + fr(tA) + '$, soit une ' +
+      (exact ? evoTxt(tpA) : evoEnviron(tpA)) + '.' + (s.phrase ? '<br>' + s.phrase : '')
+  });
+  return L;
+}
+
+/* ================= Exercice guidé « coefficient multiplicateur » (objectif 6) =================
+   s = { cherche: 'v2' | 'v1' | 't', v1, v2, t (signé, en %), u, phrase } */
+var CHERCHE = {
+  v2: { t: T`On cherche la valeur finale $v_2$.`, r: T`On cherche la valeur finale $v_2$, on utilise donc la relation $v_2=v_1\times\CM$.` },
+  v1: { t: T`On cherche la valeur initiale $v_1$.`, r: T`On cherche la valeur initiale $v_1$, on utilise donc la relation $v_2=v_1\times\CM$.` },
+  t:  { t: T`On cherche le taux d'évolution $t$.`, r: T`On cherche le taux $t$, on utilise donc la relation $\CM=\dfrac{v_2}{v_1}$, puis $t=(\CM-1)\times100$.` }
+};
+function etapesCM(s) {
+  var c = s.cherche, u = s.u || '', L = [], cm = s.t != null ? cmDe(s.t) : net(s.v2 / s.v1);
+  var FB = {
+    v2: c === 'v1' ? 'On connaît le prix après l\'évolution : c\'est la valeur finale. Celle qui manque est celle du départ.' : 'On connaît les deux valeurs : on cherche le taux.',
+    v1: c === 'v2' ? 'On connaît la valeur de départ : c\'est la valeur d\'arrivée qui manque.' : 'On connaît les deux valeurs : on cherche le taux.',
+    t:  'Le pourcentage est donné dans l\'énoncé : ce n\'est pas lui qu\'on cherche.'
+  };
+  L.push({
+    num: 1, titre: 'Que cherche-t-on ?', kind: 'qcm', lignes: true, fixe: true,
+    options: ['v2', 'v1', 't'].map(function (k) { return { t: CHERCHE[k].t, ok: k === c, fb: FB[k] }; }),
+    aide: T`Place les nombres de l'énoncé sur le schéma : départ, arrivée, coefficient. Ce qui manque, c'est ce qu'on cherche.` +
+      schema([bx('v_1'), bx('v_2')], ['\\times\\CM']),
+    copie: '<span class="num">1</span>' + CHERCHE[c].r
+  });
+  if (c === 'v2' || c === 'v1') {
+    var aideCM = T`Augmenter de $t\,\%$, c'est multiplier par $1+\dfrac{t}{100}$ ; diminuer de $t\,\%$, c'est multiplier par $1-\dfrac{t}{100}$.`;
+    if (c === 'v2') {
+      L.push({
+        num: 2, titre: 'Le coefficient multiplicateur, puis le calcul', kind: 'champs',
+        gabarit: '$\\CM=1' + (s.t >= 0 ? '+' : '-') + '\\dfrac{' + fr(Math.abs(s.t)) + T`}{100}=$ {0}<br>$v_2=v_1\times\CM=$ {1} $\times$ {2} $=$ {3}` + u,
+        specs: [{ a: cm, w: 5, pieges: piegesCM(s.t) }, { a: s.v1, alt: [cm], w: 5 }, { a: cm, alt: [s.v1], w: 5 },
+                { a: s.v2, w: 6, pieges: [{ v: net(s.v1 * Math.abs(s.t) / 100), msg: 'Ça, c\'est le montant de la ' + (s.t > 0 ? 'hausse' : 'baisse') + ', pas la valeur finale. Un seul calcul : $v_1\\times\\CM$.' },
+                                          { v: s.v1 / cm, msg: 'On cherche la valeur finale : on multiplie par $\\CM$, on ne divise pas.' }] }],
+        aide: aideCM + '<br>Puis on multiplie la valeur initiale par ce coefficient.',
+        copie: '<span class="num">2</span>$' + cmCalcul(s.t) + '$, donc $v_2=v_1\\times\\CM=' + fr(s.v1) + '\\times' + fr(cm) + '=' + fr(s.v2) + '$' + u + '.' + (s.phrase ? '<br>' + s.phrase : '')
+      });
+    } else {
+      var faux = net(s.v2 * cmDe(-s.t));
+      L.push({
+        num: 2, titre: 'Le coefficient multiplicateur, puis le calcul', kind: 'champs',
+        gabarit: '$\\CM=1' + (s.t >= 0 ? '+' : '-') + '\\dfrac{' + fr(Math.abs(s.t)) + T`}{100}=$ {0}<br>$v_1\times\CM=v_2$, donc $v_1=\dfrac{v_2}{\CM}=$ {f:1:2} $=$ {3}` + u,
+        specs: [{ a: cm, w: 5, pieges: piegesCM(s.t) }, { a: s.v2, w: 5, msg: 'En haut, la valeur finale $v_2$.' }, { a: cm, w: 5, msg: 'En bas, le coefficient multiplicateur.' },
+                { a: s.v1, w: 6, pieges: [{ v: net(s.v2 * cm), msg: 'Tu as multiplié : on cherche la valeur initiale, on divise par $\\CM$.' },
+                                          { v: faux, msg: 'Erreur classique : les $' + fr(Math.abs(s.t)) + '\\,\\%$ portaient sur la valeur initiale, pas sur $' + fr(s.v2) + '$. On divise : $v_1=\\dfrac{v_2}{\\CM}$.' }] }],
+        aide: aideCM + '<br>On connaît la valeur finale : dans le triangle magique, on cache $v_1$ ; il reste $\\dfrac{v_2}{\\CM}$.' + TRIANGLE_CM,
+        copie: '<span class="num">2</span>$' + cmCalcul(s.t) + '$ et $v_1\\times\\CM=v_2$, donc $v_1=\\dfrac{v_2}{\\CM}=\\dfrac{' + fr(s.v2) + '}{' + fr(cm) + '}=' + fr(s.v1) + '$' + u +
+          '. (Et non $' + fr(s.v2) + '\\times' + fr(cmDe(-s.t)) + '$ !)' + (s.phrase ? '<br>' + s.phrase : '')
+      });
+    }
+  } else {
+    var tp = net((cm - 1) * 100);
+    L.push({
+      num: 2, titre: 'Le coefficient multiplicateur', kind: 'champs',
+      gabarit: T`$\CM=\dfrac{v_2}{v_1}=$ {f:0:1} $=$ {2}`,
+      specs: [{ a: s.v2, w: 5, msg: 'En haut, la valeur finale $v_2$.' }, { a: s.v1, w: 5, msg: 'En bas, la valeur initiale $v_1$.' },
+              { a: cm, w: 5, pieges: [{ v: s.v1 / s.v2, msg: 'Tu as divisé dans le mauvais sens : $\\CM=\\dfrac{v_2}{v_1}=\\dfrac{\\text{finale}}{\\text{initiale}}$.' }] }],
+      aide: T`Le coefficient multiplicateur est le nombre par lequel on multiplie $v_1$ pour obtenir $v_2$ : $\CM=\dfrac{v_2}{v_1}$ (finale sur initiale).`
+    });
+    L.push({
+      num: 3, titre: 'Le taux d\'évolution (en pourcentage)', kind: 'champs',
+      gabarit: T`$t=(\CM-1)\times100=$ {0} $\,\%$`,
+      specs: [{ a: tp, mode: 'pct', w: 5, pieges: piegesTaux(tp) }],
+      aide: T`On enlève $1$ au coefficient, puis on multiplie par $100$. Si $\CM<1$, le taux est négatif : c'est une baisse.`,
+      copie: '<span class="num">2</span>$\\CM=\\dfrac{v_2}{v_1}=\\dfrac{' + fr(s.v2) + '}{' + fr(s.v1) + '}=' + fr(cm) + '$, donc $t=(\\CM-1)\\times100=(' + fr(cm) + '-1)\\times100=' + fr(tp) + '$ : c\'est une ' + evoTxt(tp) + '.' + (s.phrase ? '<br>' + s.phrase : '')
+    });
+  }
+  return L;
+}
+
+/* ================= Exercice guidé « évolutions successives » (objectif 7) =================
+   s = { evos: [30, -20] (en %), noms: ['…'], dec, mot, decProd, v1, u, qcmRevenu, phrase } */
+function etapesSucc(s) {
+  var ev = s.evos, n = ev.length, L = [];
+  var cms = ev.map(cmDe), cmg = net(cms.reduce(function (a, b) { return a * b; }, 1));
+  var somme = net(ev.reduce(function (a, b) { return a + b; }, 0));
+  var exactP = s.decProd == null, cmgA = exactP ? cmg : arr(cmg, s.decProd);
+  var tg = net((cmg - 1) * 100), exactT = s.dec == null, tgA = exactT ? tg : arr(tg, s.dec);
+  var idx = cms.map(function (c, i) { return i + 1; });
+  L.push({
+    num: 1, titre: 'Le coefficient multiplicateur de chaque évolution', kind: 'champs',
+    gabarit: ev.map(function (t, i) { return (s.noms ? s.noms[i] + ', ' : '') + evoTxt(t) + ' : $\\CM_' + (i + 1) + '=$ {' + i + '}'; }).join('<br>'),
+    specs: ev.map(function (t) { return { a: cmDe(t), w: 5, pieges: piegesCM(t) }; }),
+    aide: T`Augmenter de $t\,\%$, c'est multiplier par $1+\dfrac{t}{100}$ ; diminuer de $t\,\%$, c'est multiplier par $1-\dfrac{t}{100}$.`,
+    copie: '<span class="num">1</span>' + ev.map(function (t, i) { return '$' + cmCalcul(t, i + 1) + '$'; }).join(' ; ') + '.' +
+      schema(ev.concat([0]).map(function (t, i) { return bx('v_' + (i + 1)); }), cms.map(function (c) { return '\\times' + fr(c); }), '\\times\\CM_g')
+  });
+  L.push({
+    num: 2, titre: 'Le coefficient multiplicateur global', kind: 'champs',
+    gabarit: '$\\CM_g=' + idx.map(function (i) { return '\\CM_' + i; }).join('\\times') + '=$ ' + idx.map(function (i) { return '{' + (i - 1) + '}'; }).join(' $\\times$ ') +
+      (exactP ? ' $=$ ' : ' $\\approx$ ') + '{' + n + '}',
+    specs: cms.map(function (c) { return { a: c, alt: cms, w: 5, msg: 'On recopie les coefficients de l\'étape 1.' }; })
+      .concat([{ a: cmg, w: 7, tolAbs: exactP ? null : 6e-4, voir: exactP ? null : frT(cmgA),
+                 pieges: [{ v: net(cms.reduce(function (a, b) { return a + b; }, 0)), msg: 'Tu as additionné : on multiplie les coefficients multiplicateurs.' }] }]),
+    aide: T`Les évolutions s'enchaînent : on multiplie par $\CM_1$, puis par $\CM_2$… donc on multiplie les coefficients.` + (exactP ? '' : ' Garde au moins 4 chiffres après la virgule.')
+  });
+  L.push({
+    num: 3, titre: 'Le taux d\'évolution global (en pourcentage' + (exactT ? '' : ', arrondi ' + s.mot) + ')', kind: 'champs',
+    gabarit: T`$t_g=(\CM_g-1)\times100$ ` + (exactT ? '$=$' : '$\\approx$') + T` {0} $\,\%$`,
+    specs: [{ a: tg, mode: 'pct', dec: s.dec, mot: s.mot, w: 5,
+              pieges: [{ v: somme, msg: 'Les taux ne s\'additionnent pas : ce sont les coefficients qui se multiplient. Utilise $\\CM_g$.' }].concat(piegesTaux(tg)) }],
+    aide: T`On enlève $1$ au coefficient global, puis on multiplie par $100$. Si $\CM_g<1$, c'est une baisse globale.`,
+    copie: '<span class="num">2</span>$\\CM_g=' + idx.map(function (i) { return '\\CM_' + i; }).join('\\times') + '=' + cms.map(fr).join('\\times') + (exactP ? '=' : '\\approx') + fr(cmgA) + '$.<br>' +
+      '<span class="num">3</span>$t_g=(\\CM_g-1)\\times100' + (exactT ? '=' : '\\approx') + fr(tgA) + '$ : c\'est une ' + (exactT ? evoTxt(tgA) : evoEnviron(tgA)) + ' globale' +
+      (somme !== tgA ? ' (et non ' + (somme === 0 ? 'une évolution nulle' : 'une ' + evoTxt(somme)) + ')' : '') + '.'
+  });
+  if (s.qcmRevenu) {
+    L.push({ kind: 'qcm', titre: 'La valeur est-elle revenue à sa valeur de départ ?', lignes: true,
+      options: [{ t: T`Oui : les deux évolutions se compensent.`, fb: 'Calcule plutôt : $\\CM_g=' + fr(cmg) + '\\neq1$. Les deux pourcentages ne portent pas sur la même valeur.' },
+                { t: 'Non : elle a ' + (tg < 0 ? 'baissé' : 'augmenté') + '.', ok: true },
+                { t: 'Non : elle a ' + (tg < 0 ? 'augmenté' : 'baissé') + '.', fb: 'Regarde le signe de $t_g$.' }],
+      modele: 'Non : $\\CM_g=' + fr(cmg) + (cmg < 1 ? '<' : '>') + '1$. Erreur fréquente : penser que les deux évolutions se compensent ; elles ne portent pas sur la même valeur.' });
+  }
+  if (s.v1 != null) {
+    var vf = net(s.v1 * cmg), u = s.u || '';
+    L.push({ num: 4, titre: 'La valeur finale', kind: 'champs',
+      gabarit: '$v_' + (n + 1) + T`=v_1\times\CM_g=$ {0} $\times$ {1} $=$ {2}` + u,
+      specs: [{ a: s.v1, alt: [cmg], w: 5 }, { a: cmg, alt: [s.v1], w: 6 }, { a: vf, w: 6, pieges: [{ v: s.v1, msg: 'La valeur n\'est pas revenue au départ : multiplie par $\\CM_g$.' }] }],
+      aide: T`On multiplie la valeur de départ par le coefficient global (un seul calcul).`,
+      copie: '<span class="num">4</span>$v_' + (n + 1) + '=v_1\\times\\CM_g=' + fr(s.v1) + '\\times' + fr(cmg) + '=' + fr(vf) + '$' + u + '.' });
+  }
+  if (s.phrase) L[L.length - 1].copie = (L[L.length - 1].copie || '') + '<br>' + s.phrase;
+  return L;
+}
+
+/* ================= Exercice guidé « taux réciproque » (objectif 8) =================
+   s = { t: -40 (l'évolution de départ, en %), dec, mot, phrase } */
+function etapesRec(s) {
+  var cm = cmDe(s.t), rec = 1 / cm, exact = s.dec == null;
+  var recA = exact ? net(rec) : arr(rec, 4), tr = (rec - 1) * 100, trA = exact ? net(tr) : arr(tr, s.dec);
+  var L = [];
+  L.push({
+    num: 1, titre: 'Le coefficient multiplicateur de l\'évolution de départ', kind: 'champs',
+    gabarit: evoTxt(s.t).charAt(0).toUpperCase() + evoTxt(s.t).slice(1) + T` : $\CM=$ {0}`,
+    specs: [{ a: cm, w: 5, pieges: piegesCM(s.t) }],
+    aide: T`Augmenter de $t\,\%$, c'est multiplier par $1+\dfrac{t}{100}$ ; diminuer de $t\,\%$, c'est multiplier par $1-\dfrac{t}{100}$.`
+  });
+  L.push({
+    num: 2, titre: 'Le coefficient multiplicateur réciproque', kind: 'champs',
+    gabarit: T`$\CM_{\text{rec}}=\dfrac{1}{\CM}=$ {f:0:1} ` + (exact ? '$=$' : '$\\approx$') + ' {2}',
+    specs: [{ a: 1, w: 4, msg: 'En haut : $1$.' }, { a: cm, w: 5, msg: 'En bas, le coefficient de l\'étape 1.' },
+            { a: rec, w: 6, tolAbs: exact ? null : 6e-4, voir: exact ? null : frT(recA),
+              pieges: [{ v: cmDe(-s.t), msg: 'Ce n\'est pas le coefficient de l\'évolution contraire : on calcule l\'inverse $\\dfrac{1}{\\CM}$.' }] }],
+    aide: T`Aller puis retour : on multiplie par $\CM$ puis par $\CM_{\text{rec}}$ et on revient au départ, donc $\CM\times\CM_{\text{rec}}=1$.` +
+      schema([bx('v_1'), bx('v_2'), bx('v_1')], ['\\times\\CM', '\\times\\CM_{\\text{rec}}'], '\\times1') + (exact ? '' : 'Garde au moins 4 chiffres après la virgule.')
+  });
+  L.push({
+    num: 3, titre: 'Le taux réciproque (en pourcentage' + (exact ? '' : ', arrondi ' + s.mot) + ')', kind: 'champs',
+    gabarit: T`$t=(\CM_{\text{rec}}-1)\times100$ ` + (exact ? '$=$' : '$\\approx$') + T` {0} $\,\%$`,
+    specs: [{ a: tr, mode: 'pct', dec: s.dec, mot: s.mot, w: 5,
+              pieges: [{ v: -s.t, msg: 'Erreur fréquente : le taux réciproque d\'une ' + evoTxt(s.t) + ' n\'est pas une ' + evoTxt(-s.t) + '. Utilise $\\CM_{\\text{rec}}$.' },
+                       { v: s.t, msg: 'Pour revenir au départ, il faut une évolution dans l\'autre sens.' }].concat(piegesTaux(tr)) }],
+    aide: T`On enlève $1$ au coefficient réciproque, puis on multiplie par $100$. Si $\CM_{\text{rec}}<1$, c'est une baisse.`,
+    copie: '<span class="num">1</span>' + evoTxt(s.t).charAt(0).toUpperCase() + evoTxt(s.t).slice(1) + ' : $' + cmCalcul(s.t) + '$.<br>' +
+      '<span class="num">2</span>$\\CM_{\\text{rec}}=\\dfrac{1}{\\CM}=\\dfrac{1}{' + fr(cm) + '}' + (exact ? '=' : '\\approx') + fr(recA) + '$, donc $t=(\\CM_{\\text{rec}}-1)\\times100' + (exact ? '=' : '\\approx') + fr(trA) + '$ : ' +
+      'il faut une ' + (exact ? evoTxt(trA) : evoEnviron(trA)) + '.' + (s.phrase ? '<br>' + s.phrase : '')
+  });
+  return L;
+}
+
+/* ================= Rendu ================= */
+var ETAT = {};   // id du thème -> { total, faits }
+function majCompteurs() {
+  THEMES.forEach(function (t) {
+    var b = document.querySelector('[data-onglet="' + t.id + '"] .compte');
+    if (b && ETAT[t.id].total) b.textContent = ETAT[t.id].faits + '/' + ETAT[t.id].total;
+  });
+}
+function etoiles(n) {
+  return '<span class="etoiles n' + n + '">' + '★★★'.slice(0, n) + '<span class="vide">' + '☆☆☆'.slice(0, 3 - n) + '</span></span>';
+}
+function exemple(parent, ex) {
+  var c = h('div', 'carte exemple');
+  c.appendChild(h('div', 'entete', '<span class="pill">Exemple</span>' + (ex.source ? '<span class="tag">' + ex.source + '</span>' : '')));
+  c.appendChild(h('div', 'enonce', M(ex.enonce)));
+  var lignes = ex.etapes.map(function (t) { var d = h('div', 'ex-ligne', M(t)); d.hidden = true; c.appendChild(d); return d; });
+  var actions = h('div', 'actions');
+  var b1 = bouton('Étape suivante', 'ex'), b2 = bouton('Tout afficher', 'secondaire');
+  actions.appendChild(b1); actions.appendChild(b2); c.appendChild(actions);
+  var k = 0;
+  b1.onclick = function () { if (k < lignes.length) lignes[k++].hidden = false; if (k >= lignes.length) actions.remove(); };
+  b2.onclick = function () { lignes.forEach(function (l) { l.hidden = false; }); actions.remove(); };
+  parent.appendChild(c);
+}
+var BUILDERS = { taux: etapesTaux, cm: etapesCM, succ: etapesSucc, rec: etapesRec };
+/* ex = { num, pill, niv, comp, appro, cours, enonce, parts: [{ type?, titre?, etapes? , … }], onGain, sansRecommencer } */
+function exercice(parent, ex, themeId) {
+  if (themeId) ETAT[themeId].total++;
+  var c = h('div', 'carte exo' + (ex.appro ? ' appro' : '') + (ex.cours ? ' cours' : ''));
+  parent.appendChild(c);
+  var dejaFait = false;
+  function lancer() {
+    c.innerHTML = ''; c.classList.remove('fini');
+    var ent = h('div', 'entete', '<span class="pill">' + (ex.pill || 'Exercice ' + ex.num) + '</span>' +
+      (ex.niv ? etoiles(ex.niv) : '') + (ex.comp ? '<span class="tag">' + ex.comp + '</span>' : '') + (ex.bareme ? '<span class="tag">' + ex.bareme + '</span>' : ''));
+    var statut = h('span', 'statut'); ent.appendChild(statut);
+    c.appendChild(ent);
+    if (ex.enonce) c.appendChild(h('div', 'enonce', M(ex.enonce)));
+    var aideTotale = false, pouceTotal = false, ip = 0;
+    function partie() {
+      if (ip >= ex.parts.length) return finir();
+      var p = ex.parts[ip++];
+      var zone = h('div', 'partie'); c.appendChild(zone);
+      if (p.titre) zone.appendChild(h('div', 'partie-titre', M(p.titre)));
+      var etapes = p.type ? BUILDERS[p.type](p) : p.etapes;
+      var copie = null;
+      if (p.type) {
+        copie = h('div', 'copie'); copie.hidden = true;
+        copie.appendChild(h('div', 'copie-titre', 'Ma rédaction (à recopier dans le cahier)'));
+      }
+      var j = 0, zEt = h('div'); zone.appendChild(zEt); if (copie) zone.appendChild(copie);
+      (function suivante() {
+        if (j >= etapes.length) return partie();
+        etape(zEt, etapes[j++], function (aide, texteCopie, pouce, gain) {
+          if (aide) aideTotale = true;
+          if (pouce) pouceTotal = true;
+          if (gain != null && ex.onGain) ex.onGain(gain);
+          if (copie && texteCopie) { copie.hidden = false; copie.appendChild(h('div', 'ligne', M(texteCopie))); }
+          suivante();
+        });
+      })();
+    }
+    function finir() {
+      c.classList.add('fini');
+      statut.className = 'statut ' + (aideTotale ? 'aide' : 'ok');
+      statut.textContent = aideTotale ? '✓ terminé avec de l\'aide' : pouceTotal ? '✓ réussi avec un coup de pouce' : '✓ réussi';
+      if (!ex.sansRecommencer) {
+        var a = h('div', 'actions'), r = bouton('↻ Recommencer', 'secondaire');
+        r.onclick = lancer; a.appendChild(r); c.appendChild(a);
+      }
+      if (!dejaFait && themeId) { dejaFait = true; ETAT[themeId].faits++; majCompteurs(); }
+    }
+    partie();
+  }
+  lancer();
+}
+
+/* ================= Contenu ================= */
+function qc(titre, options, modele, aide) {
+  return { kind: 'qcm', titre: titre, lignes: options.some(function (o) { return o.t.length > 40; }), options: options, modele: modele, aide: aide };
+}
+function bon(t) { return { t: t, ok: true }; }
+function non(t, fb) { return { t: t, fb: fb }; }
+function cours(questions) { return { exo: { pill: 'Questions de cours', cours: true, parts: [{ etapes: questions }] } }; }
+
+var THEMES = [
+/* ---------------------------------------------------------------- */
+{ id: 'taux', onglet: '1. Taux d\'évolution', titre: 'Variation absolue et taux d\'évolution', obj: 'Objectif 4 : calculer une variation absolue et un taux d\'évolution (exercice 1 de l\'interro).',
+  rappel: T`<p>Une quantité passe d'une <i>valeur initiale</i> $v_1$ à une <i>valeur finale</i> $v_2$.</p>
+  <div class="encadre">• La <i>variation absolue</i> est le nombre $v_2-v_1$ ; elle a la <i>même unité</i> que la quantité étudiée.<br>
+  • La <i>variation relative</i>, ou <i>taux d'évolution</i>, est le nombre $t=\dfrac{v_2-v_1}{v_1}=\dfrac{\text{finale}-\text{initiale}}{\text{initiale}}$.<br>
+  Elle n'a <i>pas d'unité</i> et s'exprime souvent en pourcentage.</div>
+  <p>Les deux sont <i>positives</i> si et seulement si la quantité <i>augmente</i>, <i>négatives</i> si et seulement si elle <i>diminue</i>.</p>
+  <div class="attention">On divise toujours par la valeur <i>initiale</i> (celle du départ).</div>`,
+  blocs: [
+  cours([
+    qc(T`La variation absolue d'une quantité qui passe de $v_1$ à $v_2$ est :`,
+      [bon('$v_2-v_1$'), non('$v_1-v_2$', 'On calcule toujours finale − initiale.'), non(T`$\dfrac{v_2-v_1}{v_1}$`, 'Ça, c\'est la variation relative (le taux d\'évolution).')],
+      T`La variation absolue est $v_2-v_1$ : finale − initiale.`),
+    qc(T`Le taux d'évolution (la variation relative) de $v_1$ à $v_2$ est :`,
+      [bon(T`$t=\dfrac{v_2-v_1}{v_1}$`), non(T`$t=\dfrac{v_2-v_1}{v_2}$`, 'On divise par la valeur initiale $v_1$, pas par la valeur finale.'),
+       non(T`$t=\dfrac{v_1-v_2}{v_1}$`, 'Au numérateur : finale − initiale.'), non('$t=v_2-v_1$', 'Ça, c\'est la variation absolue.')],
+      T`$t=\dfrac{v_2-v_1}{v_1}=\dfrac{\text{finale}-\text{initiale}}{\text{initiale}}$.`),
+    qc('Le prix d\'un article passe de $40$ € à $50$ €. Quelle phrase est juste ?',
+      [bon('La variation absolue s\'exprime en euros ; le taux d\'évolution n\'a pas d\'unité.'),
+       non('La variation absolue et le taux d\'évolution s\'expriment en euros.', 'Le taux d\'évolution n\'a pas d\'unité (il s\'écrit souvent en pourcentage).'),
+       non('La variation absolue s\'exprime en pourcentage.', 'La variation absolue a la même unité que la quantité : ici, des euros.')],
+      T`Variation absolue : $50-40=10$ € (même unité que le prix). Taux : $\dfrac{10}{40}=0{,}25$, soit $25\,\%$ (pas d'unité).`),
+    qc(T`Un taux d'évolution de $-0{,}08$ signifie :`,
+      [bon(T`une baisse de $8\,\%$`), non(T`une hausse de $8\,\%$`, 'Le taux est négatif : la quantité diminue.'),
+       non(T`une baisse de $0{,}08\,\%$`, T`$-0{,}08=-\dfrac{8}{100}=-8\,\%$.`)],
+      T`$t<0$ : la quantité diminue. $-0{,}08=-8\,\%$ : c'est une baisse de $8\,\%$.`),
+    qc('Deux prix augmentent de $10$ € : un jean passe de $50$ € à $60$ €, une voiture de $15\\,000$ € à $15\\,010$ €. Pour savoir laquelle des deux hausses est la plus importante, on compare :',
+      [bon('les taux d\'évolution'), non('les variations absolues', 'Elles sont égales ($10$ €) : elles ne permettent pas de comparer.'),
+       non('les valeurs finales', 'Ce sont des prix d\'objets très différents : il faut rapporter la hausse au prix de départ.')],
+      T`On compare les taux : $\dfrac{10}{50}=20\,\%$ pour le jean, $\dfrac{10}{15\,000}\approx0{,}07\,\%$ pour la voiture.`)
+  ]),
+  { titre: 'Exemples du cours' },
+  { exemple: { source: 'Cours', enonce: T`Le prix d'un smartphone passe de $560$ € à $590$ €.`,
+    etapes: [T`Variation absolue : $590-560=30$ €.`, T`Taux d'évolution : $t=\dfrac{30}{560}\approx0{,}054$, soit une hausse d'environ $5{,}4\,\%$.`] } },
+  { exemple: { source: 'Cours', enonce: T`La population d'une ville passe de $25\,000$ à $23\,500$ habitants.`,
+    etapes: [T`Variation absolue : $23\,500-25\,000=-1\,500$ habitants.`, T`Taux d'évolution : $t=\dfrac{-1\,500}{25\,000}=-0{,}06$, soit une baisse de $6\,\%$.`] } },
+  { titre: 'Exercices' },
+  { exo: { num: 1, niv: 1, comp: 'Calculer', enonce: T`Le prix d'un casque audio passe de $60$ € à $69$ €. Calculer la variation absolue, puis le taux d'évolution de ce prix, en pourcentage.`,
+    parts: [{ type: 'taux', v1: 60, v2: 69, u: ' €' }] } },
+  { exo: { num: 2, niv: 1, comp: 'Calculer', enonce: T`Le nombre d'adhérents d'un club de sport passe de $1\,250$ à $1\,100$. Calculer la variation absolue, puis le taux d'évolution du nombre d'adhérents, en pourcentage.`,
+    parts: [{ type: 'taux', v1: 1250, v2: 1100, u: ' adhérents' }] } },
+  { exo: { num: 3, niv: 2, comp: 'Calculer', enonce: T`La population d'une ville passe de $18\,400$ à $19\,150$ habitants. Calculer la variation absolue, puis le taux d'évolution, en pourcentage arrondi au centième.`,
+    parts: [{ type: 'taux', v1: 18400, v2: 19150, u: ' habitants', dec: 2, mot: 'au centième' }] } },
+  { exo: { num: 4, niv: 2, comp: 'Raisonner', enonce: T`Deux abonnements augmentent tous les deux de $3$ € : le premier passe de $12$ € à $15$ €, le second de $40$ € à $43$ €.<br>Lequel a subi la plus forte hausse, en proportion de son prix de départ ?`,
+    parts: [{ etapes: [
+      { kind: 'champs', titre: 'Les deux taux d\'évolution :',
+        aide: T`Même variation absolue ($3$ €), mais on la rapporte à des prix de départ différents : $t=\dfrac{v_2-v_1}{v_1}$.`,
+        gabarit: T`Premier : $t=$ {f:0:1} $=$ {2} $\,\%$<br>Second : $t=$ {f:3:4} $=$ {5} $\,\%$`,
+        specs: [{ a: 3, w: 4 }, { a: 12, w: 4, msg: 'En bas, le prix de départ du premier abonnement.', pieges: [{ v: 15, msg: 'On divise par la valeur initiale.' }] }, { a: 25, mode: 'pct', w: 4 },
+                { a: 3, w: 4 }, { a: 40, w: 4, msg: 'En bas, le prix de départ du second abonnement.', pieges: [{ v: 43, msg: 'On divise par la valeur initiale.' }] }, { a: 7.5, mode: 'pct', w: 4 }],
+        modele: T`Premier : $t=\dfrac{3}{12}=0{,}25=25\,\%$. Second : $t=\dfrac{3}{40}=0{,}075=7{,}5\,\%$.` },
+      qc('La plus forte hausse, en proportion, est celle :', [bon('du premier abonnement'), non('du second abonnement', 'Compare les taux : $7{,}5\\,\\%<25\\,\\%$.'), non('des deux, à égalité', 'Même variation absolue, mais pas le même taux.')],
+        T`Le premier : $+25\,\%$ contre $+7{,}5\,\%$. La même variation absolue pèse plus lourd sur un petit prix.`)
+    ] }] } }
+  ] },
+/* ---------------------------------------------------------------- */
+{ id: 'cm', onglet: '2. Coefficient multiplicateur', titre: 'Coefficient multiplicateur', obj: 'Objectif 6 : utiliser le coefficient multiplicateur (exercice 2 de l\'interro).',
+  rappel: T`<div class="rappel-flex"><div>
+  <p>Le nombre $\CM=\dfrac{v_2}{v_1}$ est le <i>coefficient multiplicateur</i> : c'est le nombre par lequel on multiplie $v_1$ pour obtenir $v_2$.</p></div><div>` +
+    schema([bx('v_1'), bx('v_2')], ['\\times\\CM']) + T`</div></div>
+  <div class="deux-boites"><div class="encadre"><i>augmenter</i> de $t\,\%$, c'est multiplier par $1+\dfrac{t}{100}$<br><small>(on garde $100\,\%$ et on ajoute $t\,\%$)</small></div>
+  <div class="encadre"><i>diminuer</i> de $t\,\%$, c'est multiplier par $1-\dfrac{t}{100}$<br><small>(il reste $100\,\%-t\,\%$)</small></div></div>
+  <p>$\CM>1$ si et seulement si la quantité <i>augmente</i> ; $\CM<1$ si et seulement si elle <i>diminue</i>.<br>
+  Pour retrouver le taux à partir du coefficient : $t=(\CM-1)\times100$.</p>
+  <div class="rappel-flex"><div><p><i>Méthode : les trois questions types.</i> On écrit toujours $v_2=v_1\times\CM$ et on repère l'inconnue :</p>
+  <ul><li>on cherche la valeur <i>finale</i> : on <i>multiplie</i> $v_1$ par $\CM$ ;</li>
+  <li>on cherche le <i>taux</i> : on calcule $\CM=\dfrac{v_2}{v_1}$, puis $t=(\CM-1)\times100$ ;</li>
+  <li>on cherche la valeur <i>initiale</i> : on <i>divise</i> $v_2$ par $\CM$.</li></ul></div>
+  <div style="text-align:center">` + TRIANGLE_CM + T`<br><small>On cache l'inconnue :<br>ce qui reste donne le calcul.</small></div></div>`,
+  blocs: [
+  cours([
+    qc('Le coefficient multiplicateur qui permet de passer de $v_1$ à $v_2$ est :',
+      [bon(T`$\CM=\dfrac{v_2}{v_1}$`), non(T`$\CM=\dfrac{v_1}{v_2}$`, T`On multiplie $v_1$ par $\CM$ pour obtenir $v_2$ : $\CM=\dfrac{v_2}{v_1}$.`), non('$\\CM=v_2-v_1$', 'Ça, c\'est la variation absolue.')],
+      T`$v_1\times\CM=v_2$, donc $\CM=\dfrac{v_2}{v_1}$.`),
+    qc(T`Augmenter une quantité de $t\,\%$, c'est la multiplier par :`,
+      [bon(T`$1+\dfrac{t}{100}$`), non(T`$\dfrac{t}{100}$`, 'Ça donne seulement le montant de la hausse : on garde aussi les $100\\,\\%$ de départ.'),
+       non('$1+t$', 'Il faut diviser $t$ par $100$.'), non('$100+t$', 'Il faut diviser par $100$ : $\\dfrac{100+t}{100}=1+\\dfrac{t}{100}$.')],
+      T`On garde $100\,\%$ et on ajoute $t\,\%$ : $\CM=1+\dfrac{t}{100}$. Par exemple, $+12\,\%$ : $\CM=1{,}12$.`),
+    qc(T`Diminuer une quantité de $t\,\%$, c'est la multiplier par :`,
+      [bon(T`$1-\dfrac{t}{100}$`), non(T`$\dfrac{t}{100}$`, 'Ça, c\'est ce qu\'on enlève ; il reste $100\\,\\%-t\\,\\%$.'), non(T`$-\dfrac{t}{100}$`, 'Un coefficient multiplicateur est toujours positif.')],
+      T`Il reste $100\,\%-t\,\%$ : $\CM=1-\dfrac{t}{100}$. Par exemple, $-30\,\%$ : $\CM=0{,}7$ (et non $0{,}3$ !).`),
+    qc('Une quantité est multipliée par $0{,}85$. Elle :',
+      [bon(T`baisse de $15\,\%$`), non(T`baisse de $85\,\%$`, 'Il reste $85\\,\\%$ de la valeur : elle a perdu $15\\,\\%$.'), non(T`augmente de $85\,\%$`, '$0{,}85<1$ : la quantité diminue.')],
+      T`$\CM<1$ : baisse. $t=(0{,}85-1)\times100=-15$ : baisse de $15\,\%$.`),
+    qc('Un prix triple. Son taux d\'évolution est :',
+      [bon(T`$+200\,\%$`), non(T`$+300\,\%$`, '$\\CM=3$, donc $t=(3-1)\\times100$.'), non(T`$+3\,\%$`, 'Tripler, c\'est multiplier par $3$ : $\\CM=3$.')],
+      T`$\CM=3$, donc $t=(3-1)\times100=200$ : hausse de $200\,\%$ (et non de $300\,\%$).`),
+    qc('On connaît la valeur finale $v_2$ et le coefficient multiplicateur. La valeur initiale est :',
+      [bon(T`$v_1=\dfrac{v_2}{\CM}$`), non('$v_1=v_2\\times\\CM$', 'On cherche la valeur de départ : on divise par $\\CM$.'),
+       non('$v_2$ à laquelle on applique l\'évolution contraire', 'Erreur classique : le pourcentage portait sur $v_1$, pas sur $v_2$.')],
+      T`$v_1\times\CM=v_2$, donc $v_1=\dfrac{v_2}{\CM}$. Exemple : après $-20\,\%$, un jean coûte $36$ € ; $v_1=\dfrac{36}{0{,}8}=45$ € (et non $36\times1{,}2=43{,}2$ €).`)
+  ]),
+  { titre: 'Exemples du cours' },
+  { exemple: { source: 'Cours', enonce: 'Compléter le tableau.' + '<div class="defile"><table class="tab"><tr><th>Évolution</th><td>$+5\\,\\%$</td><td>$-5\\,\\%$</td><td>$+150\\,\\%$</td><td>$-30\\,\\%$</td></tr><tr><th>$\\CM$</th><td>?</td><td>?</td><td>?</td><td>?</td></tr></table></div>',
+    etapes: [T`$+5\,\%$ : $\CM=1+\dfrac{5}{100}=1{,}05$.`, T`$-5\,\%$ : $\CM=1-\dfrac{5}{100}=0{,}95$.`, T`$+150\,\%$ : $\CM=1+\dfrac{150}{100}=2{,}5$.`, T`$-30\,\%$ : $\CM=1-\dfrac{30}{100}=0{,}7$.`] } },
+  { exemple: { source: 'Cours', enonce: T`Un article coûte $400$ €. Son prix baisse de $6\,\%$. Quel est le nouveau prix ?`,
+    etapes: [T`On cherche la valeur finale $v_2$, on utilise donc la relation $v_2=v_1\times\CM$.`, T`$\CM=1-\dfrac{6}{100}=0{,}94$, donc $v_2=v_1\times\CM=400\times0{,}94=376$ €.`] } },
+  { exemple: { source: 'Cours', enonce: T`Un loyer passe de $80$ € à $92$ € par semaine. Quel est le pourcentage d'évolution ?`,
+    etapes: [T`On cherche le taux $t$, on utilise donc la relation $\CM=\dfrac{v_2}{v_1}$, puis $t=(\CM-1)\times100$.`, T`$\CM=\dfrac{92}{80}=1{,}15$, donc $t=(1{,}15-1)\times100=15$ : c'est une hausse de $15\,\%$.`] } },
+  { exemple: { source: 'Cours', enonce: T`Après une hausse de $8\,\%$, un livre coûte $54$ €. Quel était son prix avant la hausse ?`,
+    etapes: [T`On cherche la valeur initiale $v_1$, on utilise donc la relation $v_2=v_1\times\CM$.`, T`$v_1\times1{,}08=54$, donc $v_1=\dfrac{54}{1{,}08}=50$ €. (Et non $54\times0{,}92$ !)`] } },
+  { titre: 'Exercices' },
+  { exo: { num: 1, niv: 1, comp: 'Calculer', enonce: 'Compléter les tableaux.',
+    parts: [{ etapes: [
+      { kind: 'champs', titre: 'De l\'évolution au coefficient multiplicateur :',
+        aide: T`Hausse de $t\,\%$ : $\CM=1+\dfrac{t}{100}$. Baisse de $t\,\%$ : $\CM=1-\dfrac{t}{100}$.`,
+        gabarit: T`<div class="defile"><table class="tab"><tr><th>Évolution</th><td>hausse de $8\,\%$</td><td>baisse de $15\,\%$</td><td>hausse de $100\,\%$</td><td>baisse de $2{,}5\,\%$</td></tr>` +
+          T`<tr><th>Coefficient multiplicateur</th><td>{0}</td><td>{1}</td><td>{2}</td><td>{3}</td></tr></table></div>`,
+        specs: [{ a: 1.08, w: 4.5, pieges: piegesCM(8) }, { a: 0.85, w: 4.5, pieges: piegesCM(-15) }, { a: 2, w: 4.5, pieges: piegesCM(100) }, { a: 0.975, w: 4.5, pieges: piegesCM(-2.5) }],
+        modele: T`$1+\dfrac{8}{100}=1{,}08$ ; $1-\dfrac{15}{100}=0{,}85$ ; $1+\dfrac{100}{100}=2$ (doubler) ; $1-\dfrac{2{,}5}{100}=0{,}975$.` },
+      { kind: 'champs', titre: 'Du coefficient multiplicateur au taux (écris un taux négatif pour une baisse) :',
+        aide: T`$t=(\CM-1)\times100$. Si $\CM<1$, le taux est négatif : c'est une baisse.`,
+        gabarit: T`<div class="defile"><table class="tab"><tr><th>Coefficient multiplicateur</th><td>$1{,}35$</td><td>$0{,}6$</td><td>$2{,}2$</td></tr>` +
+          T`<tr><th>Taux d'évolution</th><td>{0} $\,\%$</td><td>{1} $\,\%$</td><td>{2} $\,\%$</td></tr></table></div>`,
+        specs: [{ a: 35, mode: 'pct', w: 4, pieges: piegesTaux(35) }, { a: -40, mode: 'pct', w: 4, pieges: piegesTaux(-40).concat([{ v: -60, msg: 'Il reste $60\\,\\%$ : on a perdu $40\\,\\%$.' }]) },
+                { a: 120, mode: 'pct', w: 4, pieges: piegesTaux(120) }],
+        modele: T`$(1{,}35-1)\times100=35$ : hausse de $35\,\%$ ; $(0{,}6-1)\times100=-40$ : baisse de $40\,\%$ ; $(2{,}2-1)\times100=120$ : hausse de $120\,\%$.` }
+    ] }] } },
+  { exo: { num: 2, niv: 1, comp: 'Calculer', enonce: T`Un abonnement mensuel coûte $45$ €. Son prix augmente de $4\,\%$. Calculer son nouveau prix.`,
+    parts: [{ type: 'cm', cherche: 'v2', v1: 45, t: 4, v2: 46.8, u: ' €', phrase: T`Le nouveau prix est $46{,}80$ €.` }] } },
+  { exo: { num: 3, niv: 1, comp: 'Calculer', enonce: T`Un téléviseur à $650$ € est soldé à $-30\,\%$. Calculer son prix soldé.`,
+    parts: [{ type: 'cm', cherche: 'v2', v1: 650, t: -30, v2: 455, u: ' €' }] } },
+  { exo: { num: 4, niv: 2, comp: 'Calculer', enonce: T`Après une hausse de $12\,\%$, une place de concert coûte $56$ €. Quel était son prix avant la hausse ?`,
+    parts: [{ type: 'cm', cherche: 'v1', v1: 50, t: 12, v2: 56, u: ' €' }] } },
+  { exo: { num: 5, niv: 2, comp: 'Calculer', enonce: T`Après une remise de $25\,\%$, un sac coûte $63$ €. Quel était son prix avant la remise ?`,
+    parts: [{ type: 'cm', cherche: 'v1', v1: 84, t: -25, v2: 63, u: ' €' }] } },
+  { exo: { num: 6, niv: 2, comp: 'Calculer', enonce: T`Un loyer passe de $640$ € à $672$ €. Déterminer le taux d'évolution du loyer à l'aide du coefficient multiplicateur.`,
+    parts: [{ type: 'cm', cherche: 't', v1: 640, v2: 672, u: ' €' }] } },
+  { exo: { num: 7, niv: 2, comp: 'Calculer', enonce: T`Une facture d'électricité passe de $125$ € à $110$ €. Déterminer le taux d'évolution à l'aide du coefficient multiplicateur.`,
+    parts: [{ type: 'cm', cherche: 't', v1: 125, v2: 110, u: ' €' }] } }
+  ] },
+/* ---------------------------------------------------------------- */
+{ id: 'succ', onglet: '3. Évolutions successives', titre: 'Évolutions successives', obj: 'Objectif 7 : calculer le taux d\'évolution global d\'évolutions successives (exercice 3 de l\'interro).',
+  rappel: T`<p>Une grandeur passe d'une valeur initiale $v_1$ à une valeur intermédiaire $v_2$, puis à une valeur finale $v_3$.</p>` +
+    schema([bx('v_1'), bx('v_2'), bx('v_3')], ['\\times\\CM_1', '\\times\\CM_2'], '\\times\\CM_g') +
+    T`<div class="encadre">Le coefficient multiplicateur global est le <i>produit</i> des coefficients successifs : $\CM_g=\CM_1\times\CM_2$.<br>
+    Cela se généralise à plus de deux évolutions. Le taux global est $t_g=(\CM_g-1)\times100$.</div>
+    <div class="attention">Les taux d'évolution successifs <i>ne s'additionnent pas</i> : ce sont les coefficients multiplicateurs qui se <i>multiplient</i>.<br>
+    Exemple : une veste à $100$ € soldée à $-20\,\%$, puis $-10\,\%$ en caisse : $100\times0{,}8=80$ €, puis $80\times0{,}9=72$ €. On paie $28\,\%$ de moins, pas $30\,\%$.</div>`,
+  blocs: [
+  cours([
+    qc('Une quantité subit deux évolutions de coefficients $\\CM_1$ puis $\\CM_2$. Le coefficient multiplicateur global est :',
+      [bon('$\\CM_g=\\CM_1\\times\\CM_2$'), non('$\\CM_g=\\CM_1+\\CM_2$', 'On multiplie par $\\CM_1$, puis par $\\CM_2$ : on multiplie les coefficients.'),
+       non(T`$\CM_g=\dfrac{\CM_1+\CM_2}{2}$`, 'Ce n\'est pas une moyenne : on multiplie les coefficients.')],
+      T`$v_3=v_2\times\CM_2=v_1\times\CM_1\times\CM_2$, donc $\CM_g=\CM_1\times\CM_2$.`),
+    qc(T`Un prix augmente de $10\,\%$, puis encore de $10\,\%$. Globalement, il augmente de :`,
+      [bon(T`$21\,\%$`), non(T`$20\,\%$`, 'Les taux ne s\'additionnent pas : $1{,}1\\times1{,}1=1{,}21$.'), non(T`$11\,\%$`, '$1{,}1\\times1{,}1=1{,}21$.')],
+      T`$\CM_g=1{,}1\times1{,}1=1{,}21$ : hausse globale de $21\,\%$ (et non de $20\,\%$).`),
+    qc(T`Un prix augmente de $50\,\%$, puis baisse de $50\,\%$. Au final, ce prix :`,
+      [bon(T`a baissé de $25\,\%$`), non('est revenu à sa valeur de départ', '$1{,}5\\times0{,}5=0{,}75$ : la baisse porte sur un prix plus grand que celui de départ.'),
+       non('a augmenté', '$\\CM_g=1{,}5\\times0{,}5=0{,}75<1$.')],
+      T`$\CM_g=1{,}5\times0{,}5=0{,}75$ et $t_g=(0{,}75-1)\times100=-25$ : baisse de $25\,\%$. Les deux pourcentages ne portent pas sur la même valeur.`),
+    qc('Le taux d\'évolution global se calcule avec :',
+      [bon('$t_g=(\\CM_g-1)\\times100$'), non('la somme des taux successifs', 'Les taux ne s\'additionnent pas.'), non('$t_g=\\CM_g\\times100$', 'Il faut enlever $1$ : $t_g=(\\CM_g-1)\\times100$.')],
+      T`On calcule d'abord $\CM_g$, puis $t_g=(\CM_g-1)\times100$.`)
+  ]),
+  { titre: 'Exemples du cours' },
+  { exemple: { source: 'Cours', enonce: T`Un prix augmente de $20\,\%$ puis baisse de $10\,\%$. Quelle est l'évolution globale ?`,
+    etapes: [schema([bx('v_1'), bx('v_2'), bx('v_3')], ['\\times1{,}2', '\\times0{,}9'], '\\times1{,}08'), T`$\CM_g=1{,}2\times0{,}9=1{,}08$ : hausse globale de $8\,\%$ (et non de $10\,\%$).`] } },
+  { exemple: { source: 'Cours', enonce: T`Une action baisse de $5\,\%$ trois jours de suite. Quelle est l'évolution globale ?`,
+    etapes: [T`$\CM_g=0{,}95\times0{,}95\times0{,}95=0{,}95^3=0{,}857\,375$.`, T`$t_g=(0{,}857\,375-1)\times100\approx-14{,}3$ : baisse globale d'environ $14{,}3\,\%$.`] } },
+  { titre: 'Exercices' },
+  { exo: { num: 1, niv: 1, comp: 'Calculer', enonce: T`Un prix augmente de $30\,\%$, puis baisse de $20\,\%$. Quelle est l'évolution globale ?`,
+    parts: [{ type: 'succ', evos: [30, -20] }] } },
+  { exo: { num: 2, niv: 2, comp: 'Raisonner', enonce: T`Le prix d'un abonnement baisse de $15\,\%$, puis augmente de $15\,\%$ l'année suivante.<br>1. Calculer le coefficient multiplicateur global.<br>2. En déduire le taux d'évolution global. Le prix est-il revenu à sa valeur de départ ?<br>3. L'abonnement coûtait $80$ € au départ. Combien coûte-t-il après ces deux évolutions ?`,
+    parts: [{ type: 'succ', evos: [-15, 15], qcmRevenu: true, v1: 80, u: ' €' }] } },
+  { exo: { num: 3, niv: 2, comp: 'Calculer', enonce: T`Le cours d'une action augmente de $4\,\%$ trois jours de suite. Quel est le taux d'évolution global ? Donner le résultat en pourcentage, arrondi au centième.`,
+    parts: [{ type: 'succ', evos: [4, 4, 4], noms: ['Jour 1', 'Jour 2', 'Jour 3'], dec: 2, mot: 'au centième' }] } },
+  { exo: { num: 4, niv: 2, comp: 'Calculer', enonce: T`Pendant les soldes, un manteau à $90$ € est soldé à $-30\,\%$, puis on applique en caisse $20\,\%$ de remise supplémentaire.<br>Quelle est la remise globale ? Quel est le prix payé ?`,
+    parts: [{ type: 'succ', evos: [-30, -20], noms: ['Soldes', 'En caisse'], v1: 90, u: ' €', phrase: T`On paie $50{,}40$ € : la remise globale est de $44\,\%$, et non de $50\,\%$.` }] } },
+  { appro: 'Approfondissement' },
+  { exo: { num: 5, niv: 3, comp: 'Chercher', appro: true, enonce: T`Un prix baisse de $20\,\%$. Quelle évolution doit-il subir ensuite pour que, globalement, il ait augmenté de $8\,\%$ ?`,
+    parts: [{ etapes: [
+      { kind: 'champs', titre: 'Ce qu\'on connaît :', aide: T`Baisse de $20\,\%$ : $\CM_1=1-\dfrac{20}{100}$. Hausse globale de $8\,\%$ : $\CM_g=1+\dfrac{8}{100}$.`,
+        gabarit: T`$\CM_1=$ {0} ; $\CM_g=$ {1} ; et $\CM_1\times\CM_2=\CM_g$.`,
+        specs: [{ a: 0.8, w: 4.5, pieges: piegesCM(-20) }, { a: 1.08, w: 4.5, pieges: piegesCM(8) }] },
+      { kind: 'champs', titre: 'On cherche un des deux facteurs du produit : on divise.',
+        aide: T`$0{,}8\times\CM_2=1{,}08$ : comme dans le triangle magique, on divise le produit par l'autre facteur.`,
+        gabarit: T`$\CM_2=\dfrac{\CM_g}{\CM_1}=$ {f:0:1} $=$ {2}, donc $t=(\CM_2-1)\times100=$ {3} $\,\%$`,
+        specs: [{ a: 1.08, w: 4.5 }, { a: 0.8, w: 4.5 }, { a: 1.35, w: 4.5, pieges: [{ v: 0.864, msg: 'On cherche $\\CM_2$ : on divise $\\CM_g$ par $\\CM_1$, on ne multiplie pas.' }] },
+                { a: 35, mode: 'pct', w: 4, pieges: [{ v: 28, msg: 'Les taux ne s\'additionnent pas : passe par les coefficients.' }] }],
+        modele: T`$\CM_2=\dfrac{1{,}08}{0{,}8}=1{,}35$ : il faut une hausse de $35\,\%$ (et non de $28\,\%$). Vérification : $0{,}8\times1{,}35=1{,}08$.` }
+    ] }] } }
+  ] },
+/* ---------------------------------------------------------------- */
+{ id: 'rec', onglet: '4. Taux réciproque', titre: 'Évolution réciproque', obj: 'Objectif 8 : calculer un taux d\'évolution réciproque (exercice 4 de l\'interro).',
+  rappel: T`<p>Une quantité passe de $v_1$ à $v_2$ avec un coefficient multiplicateur $\CM$. Le <i>taux réciproque</i> est le taux d'évolution qu'il faut appliquer à la valeur finale $v_2$ pour retrouver la valeur initiale $v_1$.</p>` +
+    schema([bx('v_1'), bx('v_2'), bx('v_1')], ['\\times\\CM', '\\times\\CM_{\\text{rec}}'], '\\times1') +
+    T`<div class="encadre">On revient au départ, donc $\CM\times\CM_{\text{rec}}=1$. Ainsi $\CM_{\text{rec}}=\dfrac{1}{\CM}$, puis $t=(\CM_{\text{rec}}-1)\times100$.</div>
+    <div class="attention">Le taux réciproque d'une hausse de $25\,\%$ n'est <i>pas</i> une baisse de $25\,\%$ : $\CM_{\text{rec}}=\dfrac{1}{1{,}25}=0{,}8$, c'est une baisse de $20\,\%$.</div>`,
+  blocs: [
+  cours([
+    qc('Le taux réciproque d\'une évolution, c\'est le taux qu\'il faut appliquer :',
+      [bon('à la valeur finale $v_2$ pour retrouver la valeur initiale $v_1$'), non('à la valeur initiale $v_1$ pour obtenir la valeur finale $v_2$', 'Ça, c\'est l\'évolution elle-même.'),
+       non('deux fois de suite pour revenir au départ', 'On l\'applique une seule fois, à la valeur finale.')],
+      T`Le taux réciproque « annule » l'évolution : il ramène $v_2$ à $v_1$.`),
+    qc('Le coefficient multiplicateur réciproque est :',
+      [bon(T`$\CM_{\text{rec}}=\dfrac{1}{\CM}$`), non('$\\CM_{\\text{rec}}=-\\CM$', 'Un coefficient multiplicateur est toujours positif.'),
+       non('$\\CM_{\\text{rec}}=2-\\CM$', 'Ça revient à appliquer l\'évolution contraire : ça ne ramène pas au départ.'), non('$\\CM_{\\text{rec}}=1-\\CM$', 'Aller-retour : $\\CM\\times\\CM_{\\text{rec}}=1$.')],
+      T`Aller-retour : $\CM\times\CM_{\text{rec}}=1$, donc $\CM_{\text{rec}}=\dfrac{1}{\CM}$.`),
+    qc(T`Un prix augmente de $25\,\%$. Pour revenir au prix de départ, il faut :`,
+      [bon(T`une baisse de $20\,\%$`), non(T`une baisse de $25\,\%$`, '$1{,}25\\times0{,}75=0{,}9375\\neq1$ : la baisse porte sur un prix plus grand.'), non(T`une hausse de $25\,\%$`, 'Pour revenir, il faut baisser !')],
+      T`$\CM_{\text{rec}}=\dfrac{1}{1{,}25}=0{,}8$ et $t=(0{,}8-1)\times100=-20$ : baisse de $20\,\%$.`),
+    qc(T`Un prix baisse de $20\,\%$. Pour revenir au prix de départ, il faut :`,
+      [bon(T`une hausse de $25\,\%$`), non(T`une hausse de $20\,\%$`, '$0{,}8\\times1{,}2=0{,}96\\neq1$ : la hausse porte sur un prix plus petit.'), non(T`une baisse de $20\,\%$`, 'Pour revenir, il faut augmenter !')],
+      T`$\CM_{\text{rec}}=\dfrac{1}{0{,}8}=1{,}25$ et $t=(1{,}25-1)\times100=25$ : hausse de $25\,\%$ (et non de $20\,\%$).`)
+  ]),
+  { titre: 'Exemples du cours' },
+  { exemple: { source: 'Cours', enonce: T`Le prix d'un article augmente de $10\,\%$. Quelle évolution le ramène à son prix initial ?`,
+    etapes: [T`Hausse de $10\,\%$ : $\CM=1+\dfrac{10}{100}=1{,}1$.`, T`$\CM_{\text{rec}}=\dfrac{1}{1{,}1}\approx0{,}909\,1$, donc $t=(0{,}909\,1-1)\times100\approx-9{,}09$ : il faut une baisse d'environ $9{,}09\,\%$.`] } },
+  { exemple: { source: 'Cours', enonce: T`Un abonnement baisse de $20\,\%$. Quelle évolution le ramène à son prix initial ?`,
+    etapes: [T`Baisse de $20\,\%$ : $\CM=1-\dfrac{20}{100}=0{,}8$.`, T`$\CM_{\text{rec}}=\dfrac{1}{0{,}8}=1{,}25$, donc $t=(1{,}25-1)\times100=25$ : il faut une hausse de $25\,\%$.`] } },
+  { titre: 'Exercices' },
+  { exo: { num: 1, niv: 1, comp: 'Calculer', enonce: T`Le prix d'un article baisse de $50\,\%$. Quelle évolution le ramène à son prix initial ?`,
+    parts: [{ type: 'rec', t: -50 }] } },
+  { exo: { num: 2, niv: 1, comp: 'Calculer', enonce: T`Le prix d'un jeu vidéo augmente de $60\,\%$. Quelle évolution le ramène à son prix initial ?`,
+    parts: [{ type: 'rec', t: 60 }] } },
+  { exo: { num: 3, niv: 2, comp: 'Calculer', enonce: T`Le cours d'une action baisse de $75\,\%$. Quel taux d'évolution doit-il subir ensuite pour revenir à sa valeur initiale ?`,
+    parts: [{ type: 'rec', t: -75 }] } },
+  { exo: { num: 4, niv: 2, comp: 'Calculer', enonce: T`Le cours d'une action baisse de $40\,\%$. Quel taux d'évolution doit-il subir ensuite pour revenir à sa valeur initiale ? Donner le résultat en pourcentage, arrondi au centième.`,
+    parts: [{ type: 'rec', t: -40, dec: 2, mot: 'au centième' }] } },
+  { exo: { num: 5, niv: 2, comp: 'Calculer', enonce: T`Le prix d'un abonnement augmente de $5\,\%$. Quelle évolution le ramène à son prix initial ? Donner le résultat en pourcentage, arrondi au centième.`,
+    parts: [{ type: 'rec', t: 5, dec: 2, mot: 'au centième' }] } },
+  { appro: 'Approfondissement' },
+  { exo: { num: 6, niv: 3, comp: 'Chercher', appro: true, enonce: T`Après une baisse de $30\,\%$, un vélo coûte $84$ €.<br>1. Quel était son prix avant la baisse ?<br>2. Quelle évolution faudrait-il appliquer à $84$ € pour retrouver ce prix ? Donner le résultat en pourcentage, arrondi au centième.`,
+    parts: [{ type: 'cm', titre: '1.', cherche: 'v1', v1: 120, t: -30, v2: 84, u: ' €' },
+            { type: 'rec', titre: '2.', t: -30, dec: 2, mot: 'au centième', phrase: T`Vérification : $84\times1{,}428\,6\approx120$ €.` }] } }
+  ] },
+/* ---------------------------------------------------------------- */
+{ id: 'interro', onglet: '5. Interro blanche', titre: 'Interro blanche', interro: true,
+  obj: 'Le format de l\'interrogation n°6 : 15 minutes, calculatrice autorisée, 4 exercices, noté sur 10.' }
+];
+
+/* ================= Interro blanche : sujet tiré au hasard ================= */
+var OBJECTIFS = [
+  { num: 4, nom: 'Calculer une variation absolue et un taux d\'évolution', onglet: 'taux' },
+  { num: 6, nom: 'Utiliser le coefficient multiplicateur', onglet: 'cm' },
+  { num: 7, nom: 'Calculer le taux d\'évolution global d\'évolutions successives', onglet: 'succ' },
+  { num: 8, nom: 'Calculer un taux d\'évolution réciproque', onglet: 'rec' }
+];
+function signe() { return Math.random() < 0.5 ? -1 : 1; }
+function sujetAleatoire() {
+  var E = [];
+  // Exercice 1 (2 points) : variation absolue et taux
+  var v1, t, v2;
+  do {
+    v1 = pick([160, 200, 240, 250, 280, 300, 320, 350, 400, 450, 480, 500, 640]);
+    t = pick([4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 25, 30, 35, 40]) * signe();
+    v2 = net(v1 * (1 + t / 100));
+  } while (v2 !== Math.round(v2));
+  var d = net(v2 - v1), objet = pick(['d\'un vélo', 'd\'une trottinette', 'd\'un casque audio', 'd\'un manteau', 'd\'un smartphone', 'd\'une console de jeux', 'd\'un canapé']);
+  E.push({ obj: 4, pts: 2, niv: 1, comp: 'Calculer', enonce: 'Le prix ' + objet + ' passe de $' + fr(v1) + '$ € à $' + fr(v2) + '$ €. Calculer la variation absolue, puis le taux d\'évolution de ce prix, en pourcentage.',
+    parts: [{ etapes: [
+      { kind: 'champs', pts: 1, titre: 'Variation absolue :', gabarit: '{0} €',
+        specs: [{ a: d, w: 5, pieges: [{ v: -d, msg: 'Attention à l\'ordre : finale − initiale.' }] }],
+        modele: '$v_2-v_1=' + fr(v2) + '-' + fr(v1) + '=' + fr(d) + '$ €.' },
+      { kind: 'champs', pts: 1, titre: 'Taux d\'évolution, en pourcentage (négatif pour une baisse) :', gabarit: T`{0} $\,\%$`,
+        specs: [{ a: t, mode: 'pct', w: 5, pieges: [{ v: -t, msg: 'Attention au signe : une hausse donne un taux positif, une baisse un taux négatif.' },
+                                                   { v: net(d / v2 * 100), msg: 'Tu as divisé par la valeur finale : on divise par la valeur initiale.' }] }],
+        modele: '$t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + fr(d) + '}{' + fr(v1) + '}=' + fr(t / 100) + '$, soit une ' + evoTxt(t) + '.' }
+    ] }] });
+  // Exercice 2 (3 points) : coefficient multiplicateur
+  var a = pick([3, 4, 6, 8, 12, 15, 18, 35]), b = pick([5, 15, 25, 35, 45, 55, 65]), c = pick([100, 150, 200, 300]), k = pick([0.97, 0.94, 0.92, 0.88, 0.96, 0.85]);
+  var tk = net((k - 1) * 100);
+  var w1 = pick([40, 60, 80, 120, 150, 200, 250]), t2 = pick([5, 10, 15, 20, 25, 30, 40]), w2 = net(w1 * cmDe(t2));
+  var b3, x1, x2;
+  do { b3 = pick([10, 20, 25, 30, 40, 50]); x1 = pick([30, 35, 40, 45, 50, 55, 60, 70, 80, 90]); x2 = net(x1 * cmDe(-b3)); } while (x2 !== Math.round(x2));
+  E.push({ obj: 6, pts: 3, niv: 1, comp: 'Calculer', parts: [
+    { titre: '<span class="num">1</span> Compléter le tableau.', etapes: [{ kind: 'champs', pts: 1, titre: 'Pour la dernière colonne, écris le taux d\'évolution (négatif pour une baisse).',
+      gabarit: '<div class="defile"><table class="tab"><tr><th>Évolution</th><td>hausse de $' + a + T`\,\%$</td><td>baisse de $` + b + T`\,\%$</td><td>hausse de $` + c + T`\,\%$</td><td>{3} $\,\%$</td></tr>` +
+        T`<tr><th>Coefficient multiplicateur</th><td>{0}</td><td>{1}</td><td>{2}</td><td>$` + fr(k) + '$</td></tr></table></div>',
+      specs: [{ a: cmDe(a), w: 4.5, pieges: piegesCM(a) }, { a: cmDe(-b), w: 4.5, pieges: piegesCM(-b) }, { a: cmDe(c), w: 4.5, pieges: piegesCM(c) }, { a: tk, mode: 'pct', w: 4, pieges: piegesTaux(tk) }],
+      modele: '$' + fr(cmDe(a)) + '$ ; $' + fr(cmDe(-b)) + '$ ; $' + fr(cmDe(c)) + '$ ; $' + fr(k) + '$ correspond à une ' + evoTxt(tk) + ' ($1-' + fr(k) + '=' + fr(net(1 - k)) + '$).' }] },
+    { titre: '<span class="num">2</span> Un article coûte $' + w1 + '$ €. Son prix augmente de $' + t2 + T`\,\%$. Calculer son nouveau prix.`, etapes: [{ kind: 'champs', pts: 1, titre: 'Nouveau prix :', gabarit: '{0} €',
+      specs: [{ a: w2, w: 5, pieges: [{ v: net(w1 * t2 / 100), msg: 'Ça, c\'est le montant de la hausse, pas le nouveau prix.' }, { v: w1 / cmDe(t2), msg: 'On cherche la valeur finale : on multiplie par le coefficient.' }] }],
+      modele: '$' + cmCalcul(t2) + '$, donc $v_2=' + fr(w1) + '\\times' + fr(cmDe(t2)) + '=' + fr(w2) + '$ €.' }] },
+    { titre: '<span class="num">3</span> Après une baisse de $' + b3 + T`\,\%$, un jean coûte $` + x2 + '$ €. Quel était son prix avant la baisse ?', etapes: [{ kind: 'champs', pts: 1, titre: 'Prix avant la baisse :', gabarit: '{0} €',
+      specs: [{ a: x1, w: 5, pieges: [{ v: net(x2 * cmDe(b3)), msg: 'Erreur classique : les $' + b3 + '\\,\\%$ portaient sur l\'ancien prix, pas sur $' + x2 + '$ €. On divise par le coefficient.' },
+                                      { v: net(x2 * cmDe(-b3)), msg: 'Tu as multiplié : on cherche la valeur initiale, on divise par le coefficient.' }] }],
+      modele: '$' + cmCalcul(-b3) + '$ et $v_1\\times\\CM=v_2$, donc $v_1=\\dfrac{' + x2 + '}{' + fr(cmDe(-b3)) + '}=' + fr(x1) + '$ €. (Et non $' + x2 + '\\times\\left(1+\\dfrac{' + b3 + '}{100}\\right)$ !)' }] }
+  ] });
+  // Exercice 3 (3 points) : évolutions successives
+  var p3 = pick([5, 10, 15, 20, 25, 30]), ordre = signe(), L1 = pick([400, 450, 500, 550, 600, 650, 700, 800]);
+  var e1 = ordre * p3, e2 = -ordre * p3, cmg = net(cmDe(e1) * cmDe(e2)), tg = net((cmg - 1) * 100), lf = net(L1 * cmg);
+  E.push({ obj: 7, pts: 3, niv: 2, comp: 'Raisonner', enonce: 'Un loyer ' + (e1 > 0 ? 'augmente' : 'baisse') + ' de $' + p3 + T`\,\%$, puis ` + (e2 > 0 ? 'augmente' : 'baisse') + ' de $' + p3 + T`\,\%$ l'année suivante.`,
+    parts: [
+      { titre: '<span class="num">1</span> Calculer le coefficient multiplicateur global.', etapes: [{ kind: 'champs', pts: 1, titre: 'Coefficient multiplicateur global :', gabarit: '$\\CM_g=$ {0}',
+        specs: [{ a: cmg, w: 6, pieges: [{ v: 1, msg: 'Les deux évolutions ne se compensent pas : calcule $\\CM_1\\times\\CM_2$.' }, { v: 2, msg: 'On multiplie les coefficients, on ne les additionne pas.' }] }],
+        modele: '$' + cmCalcul(e1, 1) + '$ ; $' + cmCalcul(e2, 2) + '$ ; $\\CM_g=' + fr(cmDe(e1)) + '\\times' + fr(cmDe(e2)) + '=' + fr(cmg) + '$.' }] },
+      { titre: '<span class="num">2</span> En déduire le taux d\'évolution global. Le loyer est-il revenu à sa valeur de départ ?', etapes: [
+        { kind: 'champs', pts: 0.5, titre: 'Taux d\'évolution global :', gabarit: T`$t_g=$ {0} $\,\%$`,
+          specs: [{ a: tg, mode: 'pct', w: 5, pieges: [{ v: 0, msg: 'Les taux ne s\'additionnent pas : utilise $\\CM_g$.' }].concat(piegesTaux(tg)) }],
+          modele: '$t_g=(' + fr(cmg) + '-1)\\times100=' + fr(tg) + '$ : c\'est une ' + evoTxt(tg) + '.' },
+        { kind: 'qcm', pts: 0.5, titre: 'Le loyer est-il revenu à sa valeur de départ ?', lignes: true,
+          options: [{ t: 'Oui : les deux évolutions se compensent.', fb: 'Regarde $\\CM_g$ : il n\'est pas égal à $1$.' }, { t: 'Non : il a baissé.', ok: true }, { t: 'Non : il a augmenté.', fb: 'Regarde le signe de $t_g$.' }],
+          modele: T`Non. Erreur fréquente : penser que les deux évolutions se compensent ; les deux pourcentages ne portent pas sur la même valeur.` }
+      ] },
+      { titre: '<span class="num">3</span> Le loyer était de $' + L1 + '$ € au départ. Quel est-il après ces deux évolutions ?', etapes: [{ kind: 'champs', pts: 1, titre: 'Loyer final :', gabarit: '{0} €',
+        specs: [{ a: lf, w: 6, pieges: [{ v: L1, msg: 'Le loyer n\'est pas revenu à sa valeur de départ : multiplie par $\\CM_g$.' }] }],
+        modele: '$' + fr(L1) + '\\times' + fr(cmg) + '=' + fr(lf) + '$ €.' }] }
+    ] });
+  // Exercice 4 (2 points) : taux réciproque
+  var R = pick([{ t: -20 }, { t: -50 }, { t: -60 }, { t: -75 }, { t: -80 }, { t: 25 }, { t: 100 }, { t: 150 }, { t: 300 },
+                { t: -40, dec: 2 }, { t: -10, dec: 2 }, { t: 10, dec: 2 }, { t: -30, dec: 2 }]);
+  var cmR = cmDe(R.t), rec = 1 / cmR, tr = (rec - 1) * 100, trA = R.dec == null ? net(tr) : arr(tr, 2);
+  var enR = (R.t < 0 ? 'Le cours d\'une action baisse de $' + (-R.t) + T`\,\%$. Quel taux d'évolution doit-il subir ensuite pour revenir à sa valeur initiale ?`
+                     : 'Le prix d\'un abonnement augmente de $' + R.t + T`\,\%$. Quel taux d'évolution faut-il ensuite lui appliquer pour revenir à sa valeur initiale ?`) +
+            (R.dec ? ' Donner le résultat arrondi au centième.' : '');
+  E.push({ obj: 8, pts: 2, niv: 2, comp: 'Calculer', enonce: enR,
+    parts: [{ etapes: [{ kind: 'champs', pts: 2, titre: 'Taux d\'évolution réciproque (négatif pour une baisse) :', gabarit: (R.dec ? '$\\approx$ ' : '') + T`{0} $\,\%$`,
+      specs: [{ a: tr, mode: 'pct', dec: R.dec, mot: 'au centième', w: 5,
+                pieges: [{ v: -R.t, msg: 'Erreur fréquente : le taux réciproque d\'une ' + evoTxt(R.t) + ' n\'est pas une ' + evoTxt(-R.t) + '.' },
+                         { v: R.t, msg: 'Pour revenir au départ, il faut une évolution dans l\'autre sens.' }].concat(piegesTaux(tr)) }],
+      modele: '$' + cmCalcul(R.t) + '$, donc $\\CM_{\\text{rec}}=\\dfrac{1}{' + fr(cmR) + '}' + (R.dec ? '\\approx' + fr(arr(rec, 4)) : '=' + fr(net(rec))) +
+        '$ et $t=(\\CM_{\\text{rec}}-1)\\times100' + (R.dec ? '\\approx' : '=') + fr(trA) + '$ : il faut une ' + (R.dec ? evoEnviron(trA) : evoTxt(trA)) + '. (Erreur fréquente : répondre une ' + evoTxt(-R.t) + '.)' }] }] });
+  E.forEach(function (e, i) { e.num = i + 1; });
+  return E;
+}
+function construireInterro(section) {
+  section.appendChild(h('div', 'consignes-interro', M(T`<p style="margin:0 0 4px">Réponds comme le jour de l'interro, <i>sans coup de pouce</i> et avec ta calculatrice. Fais les calculs au brouillon, puis écris les résultats dans les cases.</p>
+    <p style="margin:0">Barème : tous les points d'une question si ta première réponse est juste, la moitié au deuxième essai (sauf pour une question à choix), $0$ ensuite ou avec « Voir la réponse ». Après chaque question, la rédaction attendue s'affiche : compare-la avec la tienne.</p>`)));
+  var zone = h('div'); section.appendChild(zone);
+  function nouveau() {
+    zone.innerHTML = '';
+    var exos = sujetAleatoire();
+    var nbEtapes = 0, faites = 0, total = 0, parObj = {};
+    exos.forEach(function (e) {
+      parObj[e.obj] = { gagne: 0, sur: e.pts };
+      e.parts.forEach(function (p) { nbEtapes += p.etapes.length; });
+    });
+    exos.forEach(function (e) {
+      e.bareme = e.pts + ' points';
+      e.sansRecommencer = true;
+      e.onGain = function (g) {
+        total += g; parObj[e.obj].gagne += g; faites++;
+        maj();
+      };
+      exercice(zone, e, null);
+    });
+    var score = h('div', 'score'), bilan = h('div');
+    var bN = bouton('↻ Nouveau sujet', 'secondaire');
+    bN.onclick = function () { nouveau(); window.scrollTo(0, zone.getBoundingClientRect().top + window.scrollY - 80); };
+    zone.appendChild(bilan); zone.appendChild(score);
+    function maj() {
+      score.innerHTML = '<span class="note">' + frT(total) + ' / 10</span><span class="avance">' + faites + ' question' + (faites > 1 ? 's' : '') + ' sur ' + nbEtapes + '</span>';
+      score.appendChild(bN);
+      if (faites < nbEtapes) return;
+      var msg = total >= 9 ? 'Excellent : tu es prêt pour l\'interrogation !' : total >= 7 ? 'C\'est bien ! Revois les objectifs ci-dessous où tu as perdu des points.'
+              : total >= 5 ? 'C\'est en bonne voie. Retravaille les onglets indiqués, puis refais un nouveau sujet.' : 'Reprends les onglets indiqués (rappel, questions de cours, exercices guidés), puis refais un nouveau sujet.';
+      var html = '<h4>Note : ' + frT(total) + ' / 10</h4><p style="margin:0 0 4px">' + msg + '</p><ul>';
+      OBJECTIFS.forEach(function (o) {
+        var r = parObj[o.num];
+        html += '<li>Objectif ' + o.num + ' (' + o.nom + ') : ' + frT(r.gagne) + ' / ' + r.sur +
+          (r.gagne < r.sur ? ' — <button type="button" class="lien" data-va="' + o.onglet + '">revoir l\'onglet</button>' : ' ✓') + '</li>';
+      });
+      bilan.className = 'bilan'; bilan.innerHTML = html + '</ul>';
+      bilan.querySelectorAll('[data-va]').forEach(function (b) { b.onclick = function () { aller(b.getAttribute('data-va')); }; });
+    }
+    maj();
+  }
+  nouveau();
+}
+
+/* ================= Construction de la page ================= */
+var nav = document.getElementById('onglets'), app = document.getElementById('app');
+function aller(id) { montrer(id); history.replaceState(null, '', '#' + id); window.scrollTo(0, 0); }
+THEMES.forEach(function (t) {
+  ETAT[t.id] = { total: 0, faits: 0 };
+  var b = h('button', null, t.onglet + ' <span class="compte"></span>'); b.type = 'button';
+  b.setAttribute('role', 'tab'); b.dataset.onglet = t.id;
+  b.onclick = function () { aller(t.id); };
+  nav.appendChild(b);
+  var s = h('section', 'theme'); s.id = 'theme-' + t.id;
+  s.appendChild(h('h2', null, t.titre));
+  if (t.obj) s.appendChild(h('p', 'objectif', M(t.obj)));
+  if (t.interro) { construireInterro(s); app.appendChild(s); return; }
+  var d = h('details', 'rappel'); d.open = true;
+  d.appendChild(h('summary', null, 'Rappel du cours'));
+  d.appendChild(h('div', null, M(t.rappel)));
+  s.appendChild(d);
+  t.blocs.forEach(function (bl) {
+    if (bl.exemple) exemple(s, bl.exemple);
+    else if (bl.exo) exercice(s, bl.exo, t.id);
+    else if (bl.titre) s.appendChild(h('div', 'bloc-titre', bl.titre));
+    else if (bl.appro) s.appendChild(h('h3', 'appro', bl.appro));
+  });
+  app.appendChild(s);
+});
+function montrer(id) {
+  THEMES.forEach(function (t) {
+    document.getElementById('theme-' + t.id).hidden = t.id !== id;
+    nav.querySelector('[data-onglet="' + t.id + '"]').setAttribute('aria-selected', String(t.id === id));
+  });
+}
+majCompteurs();
+var dep = (location.hash || '').slice(1);
+montrer(ETAT[dep] ? dep : THEMES[0].id);
+PAGE_PRETE = true;
+})();
+</script>
+</body>
+</html>
