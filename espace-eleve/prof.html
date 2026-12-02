@@ -138,6 +138,16 @@
         .se-erreurs-t { margin: 12px 0 4px; font-weight: 600; }
         .se-erreurs { margin: 0; padding-left: 1.2em; }
         #se-eleve { margin-top: 16px; }
+        /* Onglet Soutien */
+        #soutien td:first-child { white-space: nowrap; }
+        #soutien td:nth-child(2) { text-align: center; font-variant-numeric: tabular-nums; }
+        .so-qui { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+        .so-eleve { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px 1px 9px; border-radius: 99px; background: var(--bleu-doux); font-size: 0.9rem; }
+        .interactif .so-eleve button { background: none; border: none; padding: 0 5px; color: var(--muted); font-size: 1rem; line-height: 1; cursor: pointer; }
+        .interactif .so-eleve button:hover { color: var(--ko); }
+        .so-qui select { font: inherit; font-size: 0.85rem; padding: 1px 4px; border-radius: 8px; border: 1px dashed var(--line); background: var(--surface); color: var(--muted); }
+        .so-passee td { color: var(--muted); }
+        #soutien-etat.ko { color: var(--ko); }
         /* Onglet Diapo des corrections */
         .diapos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 760px; }
         .diapos li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
@@ -213,6 +223,7 @@
                 <button type="button" role="tab" id="onglet-plan" aria-controls="panneau-plan" data-onglet="plan">Plan de travail</button>
                 <button type="button" role="tab" id="onglet-diapos" aria-controls="panneau-diapos" data-onglet="diapos">Diapo des corrections</button>
                 <button type="button" role="tab" id="onglet-groupes" aria-controls="panneau-groupes" data-onglet="groupes">Groupes</button>
+                <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien">Soutien</button>
                 <button type="button" role="tab" id="onglet-en-ligne" aria-controls="panneau-en-ligne" data-onglet="en-ligne">En ligne</button>
                 <button type="button" role="tab" id="onglet-sondage" aria-controls="panneau-sondage" data-onglet="sondage">Sondage</button>
                 <button type="button" role="tab" id="onglet-reunion-pp" aria-controls="panneau-reunion-pp" data-onglet="reunion-pp">Réunion P-P</button>
@@ -362,6 +373,16 @@
                 <div id="gr-groupes"></div>
             </div>
 
+            <div class="panneau" role="tabpanel" id="panneau-soutien" aria-labelledby="onglet-soutien" hidden>
+                <h2>Soutien · inscriptions</h2>
+                <p class="aide">Inscrits par séance. Pour modifier : × retire l'élève de la séance, « + ajouter » l'inscrit (les élèves disponibles sur ce créneau d'après l'emploi du temps sont proposés en premier). C'est enregistré aussitôt et l'élève le voit sur sa page.</p>
+                <div class="outils">
+                    <label>Classe <select id="soutien-classe"></select></label>
+                    <label><input type="checkbox" id="soutien-passees"> Afficher les séances passées</label>
+                </div>
+                <p class="aide" id="soutien-etat"></p>
+                <div class="tableau-defile"><table class="res" id="soutien"></table></div>
+            </div>
             <div class="panneau" role="tabpanel" id="panneau-en-ligne" aria-labelledby="onglet-en-ligne" hidden>
                 <h2>Élèves en ligne</h2>
                 <p class="aide">Un élève est en ligne quand une page de l'espace élève est ouverte et affichée sur son appareil (signal toutes les minutes). Point vert : signal il y a moins de 2 minutes ; en gris : vu dans la dernière heure. Les pages de cours hors espace élève ne sont pas comptées. Actualisation automatique toutes les 20 secondes.</p>
@@ -480,9 +501,6 @@
             </div>
             <div class="tableau-defile"><table class="res" id="tableau"></table></div>
             <div id="detail"></div>
-            <h2>Soutien · inscriptions de la classe</h2>
-            <p class="aide" id="soutien-etat"></p>
-            <div class="tableau-defile"><table class="res" id="soutien"></table></div>
             </div>
         </div>
     </main>
@@ -536,8 +554,7 @@
                 SuiviTP.remplir();
                 if (window.SuiviRemed) SuiviRemed.afficher();
                 afficherComptes();
-                Interactif.rpc('prof_creneaux', { p_mdp: mdp }).then(function (l) { inscriptions = l || []; afficherSoutien(); },
-                    function (x) { inscriptions = null; document.getElementById('soutien-etat').textContent = 'Inscriptions indisponibles (' + x.message + ') : le script maj-soutien.sql a-t-il été lancé dans Supabase ?'; });
+                chargerSoutien();
                 chargerMessages();
             }, function (x) {
                 err.textContent = x.message;
@@ -816,6 +833,7 @@
             if (window.ReunionPP) ReunionPP.peindre();
             if (window.Strikes) Strikes.peindre();
             if (window.Groupes) Groupes.peindre();
+            if (inscriptions) afficherSoutien();
         }
         window.afficherComptes = afficherComptes;   // pour l'ouverture de l'onglet (autre script)
         afficherComptes();
@@ -1013,7 +1031,6 @@
                 var nb = document.createElement('span'); nb.className = 'n-tent'; nb.textContent = ' (' + bs.length + ' él.)'; cell.appendChild(nb);
             });
             table.appendChild(pied);
-            if (inscriptions) afficherSoutien();
             if (messages) afficherMessages();
         }
 
@@ -1132,27 +1149,91 @@
             return r;
         }
 
-        /* ---------- Soutien : inscrits par séance pour la classe choisie ---------- */
+        /* ---------- Onglet Soutien : inscrits par séance, modifiables ---------- */
+        function chargerSoutien() {
+            Interactif.rpc('prof_creneaux', { p_mdp: mdp }).then(function (l) { inscriptions = l || []; afficherSoutien(); },
+                function (x) { inscriptions = null; etatSoutien('Inscriptions indisponibles (' + x.message + ') : le script maj-soutien.sql a-t-il été lancé dans Supabase ?', true); });
+        }
+        function etatSoutien(t, ko) { var e = document.getElementById('soutien-etat'); e.textContent = t; e.classList.toggle('ko', !!ko); }
+        document.getElementById('soutien-classe').onchange = afficherSoutien;
+        document.getElementById('soutien-passees').onchange = afficherSoutien;
+
+        function modifierSoutien(code, seance, inscrit) {
+            etatSoutien('Enregistrement…');
+            Interactif.rpc('prof_modifier_creneau', { p_mdp: mdp, p_code: code, p_seance: seance, p_inscrit: inscrit }).then(function () {
+                inscriptions = inscriptions.filter(function (i) { return !(i.code === code && i.seance === seance); });
+                if (inscrit) {
+                    var el = donnees.eleves.find(function (e) { return e.code === code; });
+                    inscriptions.push({ code: code, classe: el ? el.classe : '', seance: seance });
+                }
+                afficherSoutien();
+            }, function (x) {
+                afficherSoutien();
+                etatSoutien('Non enregistré : ' + x.message + (/prof_modifier_creneau/.test(x.message) ? ' — lancer « 2026-12-02 maj-soutien-prof.sql » dans Supabase.' : ''), true);
+            });
+        }
+
         function afficherSoutien() {
-            var classe = document.getElementById('classe').value;
-            var table = document.getElementById('soutien');
+            if (!inscriptions || !donnees) return;
+            var sel = document.getElementById('soutien-classe'), avant = sel.value;
+            var classes = Array.from(new Set(donnees.eleves.map(function (e) { return e.classe; })))
+                .filter(function (c) { return /^2/.test(c); }).sort(ordreClasses);
+            if (sel.options.length !== classes.length) {
+                sel.innerHTML = '';
+                classes.forEach(function (c) { var o = document.createElement('option'); o.textContent = c; sel.appendChild(o); });
+                var qf = document.getElementById('classe').value;
+                if (classes.indexOf(avant) >= 0) sel.value = avant;
+                else if (classes.indexOf(qf) >= 0) sel.value = qf;
+            }
+            var classe = sel.value, passees = document.getElementById('soutien-passees').checked;
+            var nom = function (c) { return noms[c] || c; };
+            var eleves = donnees.eleves.filter(function (e) { return e.classe === classe; }).sort(ordreEleves);
             var miennes = inscriptions.filter(function (i) { return i.classe === classe; });
-            document.getElementById('soutien-etat').textContent =
-                new Set(miennes.map(function (i) { return i.code; })).size + ' élève(s) de ' + classe + ' inscrit(s).';
+            etatSoutien(new Set(miennes.map(function (i) { return i.code; })).size + ' élève(s) de ' + classe + ' inscrit(s).');
+            var table = document.getElementById('soutien');
             table.innerHTML = '<tr><th>Séance</th><th>Inscrits</th><th>Élèves</th></tr>';
             SOUTIEN.seances().forEach(function (sem) {
+                var liste = sem.seances.filter(function (se) { return passees || !SOUTIEN.passee(se.id); });
+                if (!liste.length) return;
                 var tg = document.createElement('tr'), th = document.createElement('th');
                 th.colSpan = 3; th.className = 'groupe'; th.textContent = sem.titre;
                 tg.appendChild(th); table.appendChild(tg);
-                sem.seances.forEach(function (se) {
-                    var qui = miennes.filter(function (i) { return i.seance === se.id; })
-                                     .map(function (i) { return noms[i.code] || i.code; }).sort();
+                liste.forEach(function (se) {
+                    var qui = miennes.filter(function (i) { return i.seance === se.id; }).map(function (i) { return i.code; })
+                                     .sort(function (a, b) { return nom(a).localeCompare(nom(b), 'fr'); });
                     var tr = document.createElement('tr');
-                    td(tr, se.texte); td(tr, qui.length || '—'); td(tr, qui.join(', '));
+                    if (SOUTIEN.passee(se.id)) tr.className = 'so-passee';
+                    td(tr, se.texte); td(tr, qui.length || '—');
+                    var zone = document.createElement('div'); zone.className = 'so-qui'; td(tr, '').appendChild(zone);
+                    qui.forEach(function (c) {
+                        var p = document.createElement('span'); p.className = 'so-eleve'; p.textContent = nom(c);
+                        var x = document.createElement('button'); x.type = 'button'; x.textContent = '×';
+                        x.title = 'Retirer ' + nom(c) + ' de cette séance'; x.setAttribute('aria-label', x.title);
+                        x.onclick = function () { modifierSoutien(c, se.id, false); };
+                        p.appendChild(x); zone.appendChild(p);
+                    });
+                    // ajout : élèves disponibles sur ce créneau d'abord, puis les autres
+                    var autres = eleves.filter(function (e) { return qui.indexOf(e.code) < 0; });
+                    if (autres.length) {
+                        var s = document.createElement('select');
+                        s.setAttribute('aria-label', 'Ajouter un élève à la séance du ' + se.texte);
+                        s.appendChild(new Option('+ ajouter', ''));
+                        var dispo = document.createElement('optgroup'), pas = document.createElement('optgroup');
+                        dispo.label = 'Disponibles'; pas.label = 'Pas disponibles (emploi du temps)';
+                        autres.forEach(function (e) {
+                            var d = SOUTIEN.dispos(e.code);
+                            (d && d.indexOf(se.cle) >= 0 ? dispo : pas).appendChild(new Option(nom(e.code), e.code));
+                        });
+                        if (dispo.children.length) s.appendChild(dispo);
+                        if (pas.children.length) s.appendChild(pas);
+                        s.onchange = function () { if (s.value) modifierSoutien(s.value, se.id, true); };
+                        zone.appendChild(s);
+                    }
                     table.appendChild(tr);
                 });
             });
         }
+        window.afficherSoutien = afficherSoutien;
 
         /* Texte venu du navigateur de l'élève : on n'accepte que <b> et les maths (KaTeX, sans HTML actif) */
         function sur(t) {
@@ -1248,6 +1329,7 @@
             if (nom === 'reunion-pp' && !document.getElementById('vue').hidden) ReunionPP.demarrer();
             if (nom === 'strikes' && !document.getElementById('vue').hidden) Strikes.demarrer();
             if (nom === 'groupes' && !document.getElementById('vue').hidden) Groupes.demarrer();
+            if (nom === 'soutien' && window.afficherSoutien) afficherSoutien();
             if (nom === 'comptes' && window.afficherComptes) afficherComptes();
         }
         onglets.forEach(function (o) {
