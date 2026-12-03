@@ -824,8 +824,10 @@
         return boite;
     }
 
-    /* ---------- Clavier maths ancré en bas de l'écran ----------
-       Trois onglets : « Pour cette réponse » (touches adaptées au trou), « Symboles », « Lettres ».
+    /* ---------- Clavier maths : en bas de l'écran ou en colonne à droite (bascule mémorisée) ----------
+       Trois onglets : « Pour cette réponse » (touches utiles pour le trou, puis pavé de chiffres), « Symboles », « Lettres ».
+       Touches utiles : data-touches="[ ] ; -∞ +∞" sur le trou (séparées par des espaces ; frac, rac, carre, puis,
+       abs, par pour les touches à cases), sinon UTILES[type]. data-approx ajoute ≈.
        Touche { t, c } : t inséré, curseur placé à c caractères du début (cases à remplir) ; une sélection
        est mise dans la première case (sélectionner 3, puis fraction -> (3)/()). */
     var CHIFFRES = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', ',', { t: '-', l: '−' }];
@@ -835,16 +837,25 @@
     var PUIS = { t: '^()', c: 2, tex: '\\square^{n}', titre: 'Puissance' };
     var ABS = { t: '||', c: 1, tex: '|\\square|', titre: 'Valeur absolue' };
     var PAR = { t: '()', c: 1, l: '( )', titre: 'Parenthèses' };
-    var OUTILS = [FRAC, RAC, CARRE, PUIS, PAR, '(', ')', ABS, 'π', '+', { t: '×', titre: 'Fois' }, '='];
-    var JEUX = {
-        nombre: CHIFFRES.concat(OUTILS, [{ t: '≈', titre: 'Environ égal (valeur arrondie)' }]),
-        intervalle: CHIFFRES.concat(['[', ']', ';', { t: '-∞', l: '−∞' }, '+∞', '∅', '∪', '∩', FRAC, RAC, 'π']),
-        inegalite: CHIFFRES.concat(['x', '<', '≤', '>', '≥', FRAC, RAC, 'π', PAR]),
-        egalite: CHIFFRES.concat(['a', 'n', 'p', 'q', 'k'], OUTILS),
-        liste: CHIFFRES.concat([';', FRAC, RAC, 'π']),
-        regex: CHIFFRES.concat(['…', FRAC, { t: '≈', titre: 'Environ égal (valeur arrondie)' }]),
-        texte: CHIFFRES.concat(OUTILS, ['<', '≤', '>', '≥', '≠', '≈', '⟺'])
+    var MOINS_INF = { t: '-∞', l: '−∞' }, APPROX = { t: '≈', titre: 'Environ égal (valeur arrondie)' };
+    var UTILES = {
+        nombre: [FRAC, RAC, CARRE, PAR, 'π'],
+        intervalle: ['[', ']', ';', MOINS_INF, '+∞'],
+        inegalite: ['x', '<', '≤', '>', '≥'],
+        egalite: [FRAC, RAC, CARRE, PUIS, PAR, ABS, { t: '×', titre: 'Fois' }, '+', '='],
+        liste: [';', FRAC, RAC],
+        regex: ['…', FRAC, APPROX],
+        texte: ['<', '≤', '>', '≥', '=', '≠', FRAC, RAC, CARRE, PAR]
     };
+    var NOMMEES = { frac: FRAC, rac: RAC, carre: CARRE, puis: PUIS, abs: ABS, par: PAR, '-∞': MOINS_INF,
+        '-': { t: '-', l: '−', titre: 'Moins' }, '×': { t: '×', titre: 'Fois' }, '≈': APPROX };
+    function touchesUtiles(champ) {
+        var liste = champ.dataset.touches
+            ? champ.dataset.touches.split(/\s+/).filter(Boolean).map(function (t) { return NOMMEES[t] || t; })
+            : (UTILES[champ.dataset.clavier] || UTILES.nombre).slice();
+        if (champ.dataset.approx && liste.indexOf(APPROX) < 0) liste.push(APPROX);
+        return liste;
+    }
     var SYMBOLES = ['∈', '∉', '⊂', '∩', '∪', '∅', 'ℕ', 'ℤ', '𝔻', 'ℚ', 'ℝ', '[', ']', ';', '{', '}',
         '<', '≤', '>', '≥', '=', '≠', '≈', '±', '∞', { t: '-∞', l: '−∞' }, '+∞', '⟺', '⟹', '…', '%', '°', FRAC, RAC, CARRE, PUIS, ABS, 'π'];
     var LETTRES = ['x', 'y', 'z', 'a', 'b', 'c', 'd', 'k', 'n', 'p', 'q', 'r', 't', 'A', 'B', 'C', 'D', 'E', 'I', 'J', 'M', 'O'];
@@ -858,6 +869,9 @@
         var pave = el('div', 'cg-pave'); pave.hidden = true;
         pave.setAttribute('role', 'group'); pave.setAttribute('aria-label', 'Clavier maths');
         var tete = el('div', 'cg-pave-onglets'); pave.appendChild(tete);
+        var MODE_CLE = 'cours-gc:clavier-mode', mode = 'cote';
+        try { mode = localStorage.getItem(MODE_CLE) || 'cote'; } catch (e) {}
+        document.body.classList.toggle('cg-clavier-cote', mode === 'cote');
         var touches = el('div', 'cg-touches'); pave.appendChild(touches);
         var actions = el('div', 'cg-actions'); pave.appendChild(actions);
         var ONGLETS = [{ id: 'jeu', l: 'Pour cette réponse' }, { id: 'symboles', l: 'Symboles' }, { id: 'lettres', l: 'Lettres' }];
@@ -867,11 +881,24 @@
             b.onclick = function () { ongletActif = o.id; dessiner(); };
             tete.appendChild(b);
         });
+        var bMode = el('button', 'cg-pave-mode'); bMode.type = 'button';
+        function majMode() {
+            document.body.classList.toggle('cg-clavier-cote', mode === 'cote');
+            bMode.textContent = mode === 'cote' ? '⬇︎ Clavier en bas' : '➡︎ Clavier à droite';
+            bMode.title = mode === 'cote' ? 'Mettre le clavier en bas de l\'écran' : 'Mettre le clavier en colonne à droite';
+        }
+        bMode.onclick = function () {
+            mode = mode === 'cote' ? 'bas' : 'cote';
+            try { localStorage.setItem(MODE_CLE, mode); } catch (e) {}
+            majMode(); setTimeout(visible, 50);
+        };
+        majMode();
+        tete.appendChild(bMode);
         [{ a: 'gauche', l: '◀', titre: 'Curseur à gauche' }, { a: 'droite', l: '▶', titre: 'Curseur à droite' },
          { a: 'case', l: '⇥ Case suivante', titre: 'Aller à la case vide suivante (fraction, racine…)' },
          { a: 'efface', l: '⌫ Effacer', titre: 'Effacer' }, { a: 'tout', l: 'Tout effacer', titre: 'Effacer toute la réponse' },
          { a: 'valider', l: '✓ Vérifier', titre: 'Vérifier ma réponse' }, { a: 'fermer', l: 'Fermer', titre: 'Fermer le clavier' }].forEach(function (k) {
-            var b = el('button', 'act' + (k.a === 'valider' ? ' valider' : ''), k.l); b.type = 'button'; b.title = k.titre;
+            var b = el('button', 'act act-' + k.a + (k.a === 'valider' ? ' valider' : ''), k.l); b.type = 'button'; b.title = k.titre;
             b.onclick = function () { appuyer(k); };
             actions.appendChild(b);
         });
@@ -880,17 +907,29 @@
         document.body.appendChild(bouton);
         function dessiner() {
             tete.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.id === ongletActif ? 'true' : 'false'); });
-            var liste = ongletActif === 'symboles' ? SYMBOLES : ongletActif === 'lettres' ? LETTRES : (JEUX[jeuActuel] || JEUX.nombre);
             touches.innerHTML = '';
-            liste.forEach(function (k) {
-                if (typeof k === 'string') k = { t: k };
-                var b = el('button', k.large ? 'large' : null); b.type = 'button';
-                if (k.tex) b.innerHTML = tex(k.tex); else b.textContent = k.l || k.t;
-                b.setAttribute('aria-label', k.titre || k.l || k.t);
-                if (k.titre) b.title = k.titre;
-                b.onclick = function () { appuyer(k); };
-                touches.appendChild(b);
+            touches.classList.toggle('cg-jeu', ongletActif === 'jeu');
+            if (ongletActif !== 'jeu') {
+                (ongletActif === 'symboles' ? SYMBOLES : LETTRES).forEach(function (k) { touches.appendChild(touche(k)); });
+                return;
+            }
+            [{ l: 'Pour cette case', c: 'cg-utiles', liste: cible ? touchesUtiles(cible) : UTILES.nombre },
+             { l: 'Chiffres', c: 'cg-chiffres', liste: CHIFFRES }].forEach(function (g) {
+                var bloc = el('div', 'cg-groupe-touches ' + g.c);
+                bloc.appendChild(el('div', 'cg-groupe-titre', g.l));
+                var grille = el('div', 'cg-grille'); bloc.appendChild(grille);
+                g.liste.forEach(function (k) { grille.appendChild(touche(k)); });
+                touches.appendChild(bloc);
             });
+        }
+        function touche(k) {
+            if (typeof k === 'string') k = { t: k };
+            var b = el('button', k.large ? 'large' : null); b.type = 'button';
+            if (k.tex) b.innerHTML = tex(k.tex); else b.textContent = k.l || k.t;
+            b.setAttribute('aria-label', k.titre || k.l || k.t);
+            if (k.titre) b.title = k.titre;
+            b.onclick = function () { appuyer(k); };
+            return b;
         }
         function appuyer(k) {
             if (k.a === 'fermer') return basculer(false);
@@ -936,7 +975,12 @@
         // le champ visé ne doit pas rester caché derrière le clavier
         function visible() {
             if (pave.hidden || !cible) return;
-            var r = cible.getBoundingClientRect(), haut = pave.getBoundingClientRect().top;
+            var r = cible.getBoundingClientRect();
+            if (mode === 'cote' && innerWidth >= 700) {   // colonne à droite : le champ reste à gauche, il suffit qu'il soit à l'écran
+                if (r.bottom > innerHeight - 20 || r.top < 0) cible.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                return;
+            }
+            var haut = pave.getBoundingClientRect().top;
             if (r.bottom > haut - 12) window.scrollBy({ top: r.bottom - haut + 90, behavior: 'smooth' });
         }
         bouton.onclick = function () { dessiner(); basculer(true); };
@@ -944,7 +988,7 @@
             viser: function (champ) {
                 var nouveau = champ.dataset.clavier || 'nombre';
                 cible = champ;
-                if (nouveau !== jeuActuel) { jeuActuel = nouveau; ongletActif = 'jeu'; }
+                if (nouveau !== jeuActuel || champ.dataset.touches) { jeuActuel = nouveau; ongletActif = 'jeu'; }
                 dessiner();
                 setTimeout(visible, 50);
             }
@@ -1338,6 +1382,8 @@
             } else {
                 var champ = champMaths(etat.v[id] || '');
                 champ.dataset.clavier = t.dataset.clavier || type;
+                if (t.dataset.touches) champ.dataset.touches = t.dataset.touches;
+                if (t.dataset.approx) champ.dataset.approx = '1';
                 var longueur = Math.max(t.dataset.rep.split('|')[0].length, 3);
                 champ.style.minWidth = 'calc(' + Math.min(longueur + 2, 20) + 'ch + 16px)';
                 champ.querySelector('.cm-saisie').setAttribute('aria-label', t.dataset.aria || 'Réponse à compléter');
