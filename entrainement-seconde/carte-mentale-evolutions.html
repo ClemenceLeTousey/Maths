@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Évolutions : la carte mentale des formules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<!--
+  Séquence 4 (Information chiffrée) : carte mentale interactive des formules de l'interrogation 6
+  (évaluation formative 6, objectifs 4, 6, 7, 8). Mêmes notations que la fiche formules et
+  evolutions.html : t, CM = 1 ± t/100, t = (CM − 1) × 100, v_2 = v_1 × CM, CM_g = CM_1 × CM_2, CM_rec = 1/CM.
+  Trois modes : Explorer (formules visibles, exemple au clic), Réviser (formules cachées, auto-évaluation,
+  « à revoir » gardé dans le navigateur), Reconstruire (replacer les formules, avec des cartes pièges).
+-->
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e4e2dc;
+    --accent: #2f6fdf; --accent-doux: #edf3ff;
+    --ok: #2b8a3e; --ok-fond: #ebfbee; --ko: #c92a2a; --ko-fond: #fff5f5; --warn: #b35c00; --warn-fond: #fff4e6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+         font-weight: 400; font-size: 18px; line-height: 1.45; }
+  .katex { font-size: 1.08em; }
+  header, .barre, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 20px; }
+  h1 { font-size: 30px; font-weight: 500; margin: 0 0 2px; }
+  .sous-titre { color: var(--muted); margin: 0 0 6px; }
+  .intro { color: var(--muted); font-size: 0.92em; margin: 6px 0 10px; max-width: 900px; }
+  .intro a { color: var(--accent); }
+
+  /* ---------- barre des modes ---------- */
+  .barre { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-top: 8px; padding-bottom: 8px;
+           border-bottom: 1px solid var(--line); }
+  .modes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .modes button, .outils button { font: inherit; font-size: 0.95em; border: 1px solid var(--line); background: var(--panel);
+           color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .outils { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 0.92em; }
+  .outils:empty { display: none; }
+  .outils button { font-size: 0.9em; padding: 4px 12px; }
+  .outils button:hover, .modes button:hover { border-color: var(--accent); }
+  .compteur { color: var(--muted); }
+  .compteur b { font-weight: 500; color: var(--ink); }
+
+  /* bac des cartes (mode Reconstruire) */
+  .bac { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-height: 40vh; overflow-y: auto; }
+  .bac:empty { display: none; }
+  .puce { border: 1px dashed #9aa4b2; background: var(--panel); border-radius: 8px; padding: 4px 10px; cursor: pointer;
+          font: inherit; color: var(--ink); }
+  .puce:hover { border-color: var(--accent); }
+  .puce.choisie { border: 2px solid var(--accent); background: var(--accent-doux); }
+  .puce.secoue { animation: secoue 0.35s; border-color: var(--ko); }
+  @keyframes secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .message { min-height: 1.4em; margin-top: 6px; font-size: 0.95em; }
+  .message.ok { color: var(--ok); } .message.ko { color: var(--ko); } .message.warn { color: var(--warn); }
+
+  /* ---------- carte ---------- */
+  main { padding-top: 18px; padding-bottom: 50px; }
+  .carte { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 250px minmax(0, 1fr);
+           grid-template-rows: auto auto; column-gap: 70px; row-gap: 34px; align-items: start; }
+  svg.liens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .centre { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: center; background: var(--panel);
+            border: 2px solid var(--ink); border-radius: 50% / 42%; padding: 26px 16px; position: relative; z-index: 1; }
+  .centre .titre { font-size: 28px; font-weight: 500; }
+  .centre .petit { color: var(--muted); font-size: 0.85em; }
+  .centre .fleche { margin: 8px 0 4px; font-size: 1.05em; }
+
+  .branche { position: relative; z-index: 1; }
+  .branche.g1 { grid-column: 1; grid-row: 1; } .branche.g2 { grid-column: 1; grid-row: 2; }
+  .branche.d1 { grid-column: 3; grid-row: 1; } .branche.d2 { grid-column: 3; grid-row: 2; }
+  .tete { display: inline-block; border: 2px solid var(--c); background: var(--cf); color: var(--c);
+          border-radius: 12px; padding: 6px 14px; font-size: 1.08em; font-weight: 500; }
+  .tete small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75em; }
+  .gauche { text-align: right; }
+  .noeuds { list-style: none; margin: 8px 0 0; padding: 4px 0; }
+  .droite .noeuds { border-left: 2px solid var(--c); margin-left: 22px; padding-left: 0; }
+  .gauche .noeuds { border-right: 2px solid var(--c); margin-right: 22px; padding-right: 0; }
+  .noeuds > li { position: relative; margin: 10px 0; }
+  .droite .noeuds > li { padding-left: 20px; }
+  .gauche .noeuds > li { padding-right: 20px; }
+  .noeuds > li::before { content: ""; position: absolute; top: 1.15em; width: 16px; border-top: 2px solid var(--c); }
+  .droite .noeuds > li::before { left: 0; }
+  .gauche .noeuds > li::before { right: 0; }
+
+  .noeud { display: inline-block; text-align: left; background: var(--panel); border: 1px solid var(--line);
+           border-radius: 10px; padding: 6px 12px; max-width: 100%; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .noeud:hover { border-color: var(--c); }
+  .noeud:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .noeud .lab { color: var(--muted); font-size: 0.85em; display: block; }
+  .noeud .form { display: block; margin-top: 2px; min-height: 1.6em; overflow-x: auto; overflow-y: hidden; }
+  .noeud .detail { display: none; border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; font-size: 0.9em; }
+  .noeud.ouvert { border-color: var(--c); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .noeud.ouvert .detail { display: block; }
+  .noeud .detail .ex { color: var(--c); }
+  .noeud.piege { background: var(--warn-fond); border-color: #f3c58b; cursor: default; }
+  .noeud.piege .lab { color: var(--warn); }
+
+  /* mode Réviser */
+  .cache { display: inline-block; min-width: 150px; text-align: center; border: 1px dashed var(--c); color: var(--c);
+           border-radius: 8px; padding: 2px 10px; font-size: 0.9em; background: var(--cf); }
+  .auto { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .auto button { font: inherit; font-size: 0.82em; border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
+                 padding: 2px 10px; cursor: pointer; color: var(--ink); }
+  .auto button.su[aria-pressed="true"] { background: var(--ok-fond); border-color: var(--ok); color: var(--ok); }
+  .auto button.revoir[aria-pressed="true"] { background: var(--warn-fond); border-color: var(--warn); color: var(--warn); }
+  .noeud.a-revoir { border: 2px solid var(--warn); }
+  .noeud.su { border-color: var(--ok); }
+
+  /* mode Reconstruire */
+  .trou { display: inline-block; min-width: 150px; min-height: 1.7em; border: 2px dashed var(--c); border-radius: 8px;
+          background: var(--cf); }
+  .carte.attente .noeud.vide { box-shadow: 0 0 0 3px var(--accent-doux); }
+  .noeud.place { border-color: var(--ok); }
+
+  .bilan { border: 1px solid var(--ok); background: var(--ok-fond); border-radius: 8px; padding: 10px 14px; margin-top: 8px; }
+  .bilan ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+  footer { padding-bottom: 30px; color: var(--muted); font-size: 0.8em; }
+
+  /* ---------- écrans étroits : la carte devient un arbre vertical ---------- */
+  @media (max-width: 980px) {
+    body { font-size: 17px; }
+    .carte { display: block; }
+    svg.liens { display: none; }
+    .centre { border-radius: 16px; margin: 0 auto 18px; max-width: 320px; padding: 14px; }
+    .branche { margin: 0 0 22px; border-left: 4px solid var(--c); padding-left: 10px; }
+    .gauche { text-align: left; }
+    .gauche .noeuds { border-right: none; margin-right: 0; border-left: 2px solid var(--c); margin-left: 22px; }
+    .gauche .noeuds > li { padding-right: 0; padding-left: 20px; }
+    .gauche .noeuds > li::before { right: auto; left: 0; }
+  }
+  @media print {
+    .barre { display: none; }
+    .noeud .detail { display: block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Évolutions : la carte mentale</h1>
+  <p class="sous-titre">Seconde · Séquence 4 · Préparer l'interrogation n°6</p>
+  <p class="intro">Toutes les formules de l'interrogation sur une seule carte, une branche par objectif.
+  <i>Explorer</i> : clique sur une formule pour voir un exemple du cours.
+  <i>Réviser</i> : les formules sont cachées ; retrouve-les de tête, puis vérifie.
+  <i>Reconstruire</i> : replace chaque formule dans la bonne case (attention, il y a des cartes pièges).
+  Pour t'entraîner sur des exercices : <a href="evolutions.html">l'entraînement interactif et l'interro blanche</a>.</p>
+</header>
+<div class="barre">
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" data-mode="explorer">Explorer</button>
+    <button type="button" data-mode="reviser">Réviser</button>
+    <button type="button" data-mode="reconstruire">Reconstruire</button>
+  </div>
+  <div class="outils" id="outils"></div>
+  <div class="bac" id="bac"></div>
+  <div class="message" id="message" aria-live="polite"></div>
+</div>
+<main>
+  <div class="carte" id="carte"></div>
+</main>
+<footer>Lycée Lebrun 2026-27 · Clémence Le Tousey · CC BY-NC-SA 4.0</footer>
+
+<script>
+(function () {
+'use strict';
+var T = String.raw;
+var MACROS = { '\\CM': '\\textsf{CM}' };
+function M(s) {
+  return String(s).replace(/\$([^$]+?)\$/g, function (t, x) {
+    return window.katex ? katex.renderToString(x, { throwOnError: false, macros: MACROS }) : x;
+  });
+}
+function h(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ================= Contenu (notations de la fiche formules) ================= */
+var BRANCHES = [
+{ id: 'taux', place: 'g1', cote: 'gauche', c: '#1c7ed6', cf: '#e7f5ff',
+  titre: 'Variation absolue et taux', obj: 'Objectif 4',
+  noeuds: [
+  { id: 'va', lab: 'Variation absolue (avec une unité)', f: T`$v_2-v_1$`,
+    ex: T`De $560$ € à $590$ € : $590-560=30$ €.` },
+  { id: 'tx', lab: 'Taux d\'évolution (sans unité, souvent en %)', f: T`$t=\dfrac{v_2-v_1}{v_1}$`,
+    ex: T`De $560$ € à $590$ € : $t=\dfrac{590-560}{560}=\dfrac{30}{560}\approx0{,}054$, soit une hausse d'environ $5{,}4\,\%$.` },
+  { id: 'sg', lab: 'Le signe', f: T`$t>0$ : hausse $\quad t<0$ : baisse`,
+    ex: T`De $25\,000$ à $23\,500$ habitants : $t=\dfrac{23\,500-25\,000}{25\,000}=\dfrac{-1\,500}{25\,000}=-0{,}06$, soit une baisse de $6\,\%$.` },
+  { piege: T`On divise toujours par la valeur <i>initiale</i> $v_1$.` }
+  ] },
+{ id: 'cm', place: 'g2', cote: 'gauche', c: '#7048e8', cf: '#f3f0ff',
+  titre: 'Coefficient multiplicateur', obj: 'Objectif 6',
+  noeuds: [
+  { id: 'cmd', lab: 'Définition : $v_1 \\xrightarrow{\\times\\CM} v_2$', f: T`$\CM=\dfrac{v_2}{v_1}$`,
+    ex: T`De $80$ € à $92$ € : $\CM=\dfrac{92}{80}=1{,}15$.` },
+  { id: 'cmh', lab: 'Augmenter de $t\\,\\%$, c\'est multiplier par', f: T`$\CM=1+\dfrac{t}{100}$`,
+    ex: T`$+5\,\%$ : $\CM=1+\dfrac{5}{100}=1{,}05$ ; $\;+150\,\%$ : $\CM=1+\dfrac{150}{100}=2{,}5$.` },
+  { id: 'cmb', lab: 'Diminuer de $t\\,\\%$, c\'est multiplier par', f: T`$\CM=1-\dfrac{t}{100}$`,
+    ex: T`$-30\,\%$ : $\CM=1-\dfrac{30}{100}=0{,}7$ (et non $0{,}3$ !).` },
+  { id: 'cmt', lab: 'Retrouver le taux à partir du $\\CM$', f: T`$t=(\CM-1)\times100$`,
+    ex: T`$\CM=1{,}15$ : $t=(1{,}15-1)\times100=15$, hausse de $15\,\%$. $\;\CM=0{,}85$ : $t=(0{,}85-1)\times100=-15$, baisse de $15\,\%$.` },
+  { id: 'vf', lab: 'On cherche la valeur finale : on multiplie', f: T`$v_2=v_1\times\CM$`,
+    ex: T`$400$ € qui baissent de $6\,\%$ : $\CM=1-\dfrac{6}{100}=0{,}94$, donc $v_2=400\times0{,}94=376$ €.` },
+  { id: 'vi', lab: 'On cherche la valeur initiale : on divise', f: T`$v_1=\dfrac{v_2}{\CM}$`,
+    ex: T`Après une hausse de $8\,\%$, un livre coûte $54$ € : $v_1=\dfrac{54}{1{,}08}=50$ € (et non $54\times0{,}92$ !).` },
+  { retenir: true, piege: T`$\CM>1$ : la quantité augmente ; $\CM<1$ : elle diminue.` }
+  ] },
+{ id: 'succ', place: 'd1', cote: 'droite', c: '#0c8599', cf: '#e6f6f8',
+  titre: 'Évolutions successives', obj: 'Objectif 7',
+  noeuds: [
+  { id: 'cmg', lab: 'Coefficient global : on multiplie les $\\CM$', f: T`$\CM_g=\CM_1\times\CM_2$`,
+    ex: T`$-20\,\%$ puis $-10\,\%$ : $\CM_g=0{,}8\times0{,}9=0{,}72$.` },
+  { id: 'tg', lab: 'Taux global', f: T`$t_g=(\CM_g-1)\times100$`,
+    ex: T`$t_g=(0{,}72-1)\times100=-28$ : baisse de $28\,\%$ (et non de $30\,\%$).` },
+  { piege: T`On n'additionne <i>jamais</i> les taux : on multiplie les coefficients.` }
+  ] },
+{ id: 'rec', place: 'd2', cote: 'droite', c: '#d9480f', cf: '#fff4e6',
+  titre: 'Évolution réciproque', obj: 'Objectif 8',
+  noeuds: [
+  { id: 'prod', lab: 'On revient au départ, donc', f: T`$\CM\times\CM_{\text{rec}}=1$`,
+    ex: T`$v_1 \xrightarrow{\times\CM} v_2 \xrightarrow{\times\CM_{\text{rec}}} v_1$ : au total, on a multiplié par $1$.` },
+  { id: 'cmr', lab: 'Coefficient réciproque', f: T`$\CM_{\text{rec}}=\dfrac{1}{\CM}$`,
+    ex: T`Hausse de $25\,\%$ : $\CM_{\text{rec}}=\dfrac{1}{1{,}25}=0{,}8$.` },
+  { id: 'tr', lab: 'Taux réciproque', f: T`$t_{\text{rec}}=(\CM_{\text{rec}}-1)\times100$`,
+    ex: T`$t_{\text{rec}}=(0{,}8-1)\times100=-20$ : il faut une baisse de $20\,\%$ (et non de $25\,\%$).` },
+  { piege: 'Ce n\'est <i>pas</i> le même pourcentage, changé de signe.' }
+  ] }
+];
+// cartes pièges du mode Reconstruire
+var LEURRES = [
+  { f: T`$t=\dfrac{v_2-v_1}{v_2}$`, msg: T`Piège : on divise par la valeur <i>initiale</i> $v_1$, pas par $v_2$.` },
+  { f: T`$\CM=\dfrac{t}{100}$`, msg: T`Piège : on garde les $100\,\%$ de départ : $\CM=1+\dfrac{t}{100}$ ou $1-\dfrac{t}{100}$.` },
+  { f: T`$\CM_g=\CM_1+\CM_2$`, msg: 'Piège : les coefficients successifs se <i>multiplient</i>.' },
+  { f: T`$t_g=t_1+t_2$`, msg: 'Piège : on n\'additionne jamais les taux.' },
+  { f: T`$\CM_{\text{rec}}=-\CM$`, msg: T`Piège : $\CM\times\CM_{\text{rec}}=1$, donc $\CM_{\text{rec}}=\dfrac{1}{\CM}$.` }
+];
+
+var FORMULES = [];            // tous les nœuds à formule
+BRANCHES.forEach(function (b) { b.noeuds.forEach(function (n) { if (n.f) { n.b = b; FORMULES.push(n); } }); });
+
+/* ================= État ================= */
+var CLE = 'carte-evolutions-revision';
+var etat = { mode: 'explorer', ouverts: {}, vus: {}, auto: {}, places: {}, choix: null, erreurs: 0, bac: [] };
+try { etat.auto = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat.auto = {}; }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat.auto)); } catch (e) {} }
+
+var carte = document.getElementById('carte');
+var outils = document.getElementById('outils');
+var bac = document.getElementById('bac');
+var message = document.getElementById('message');
+function dire(html, cls) { message.className = 'message' + (cls ? ' ' + cls : ''); message.innerHTML = M(html || ''); }
+
+/* ================= Rendu de la carte ================= */
+function rendreCarte() {
+  carte.innerHTML = '';
+  carte.classList.toggle('attente', etat.mode === 'reconstruire' && !!etat.choix);
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'liens');
+  svg.setAttribute('aria-hidden', 'true');
+  carte.appendChild(svg);
+
+  var centre = h('div', 'centre', '<div class="titre">Évolutions</div>' +
+    '<div class="fleche">' + M(T`$v_1\xrightarrow{\quad}v_2$`) + '</div>' +
+    '<div class="petit">valeur initiale → valeur finale</div><div class="petit">Interrogation n°6</div>');
+  carte.appendChild(centre);
+
+  BRANCHES.forEach(function (b) {
+    var br = h('section', 'branche ' + b.place + ' ' + b.cote);
+    br.style.setProperty('--c', b.c);
+    br.style.setProperty('--cf', b.cf);
+    br.dataset.id = b.id;
+    br.appendChild(h('div', 'tete', b.titre + '<small>' + b.obj + '</small>'));
+    var ul = h('ul', 'noeuds');
+    b.noeuds.forEach(function (n) { var li = h('li'); li.appendChild(rendreNoeud(n)); ul.appendChild(li); });
+    br.appendChild(ul);
+    carte.appendChild(br);
+  });
+  requestAnimationFrame(tracerLiens);
+}
+
+function rendreNoeud(n) {
+  if (n.piege) return h('div', 'noeud piege', '<span class="lab">' + (n.retenir ? 'À retenir' : '⚠ Attention') + '</span>' + M(n.piege));
+  var d = h('div', 'noeud');
+  d.tabIndex = 0;
+  d.setAttribute('role', 'button');
+  d.innerHTML = '<span class="lab">' + M(n.lab) + '</span>';
+  var form = h('span', 'form');
+  d.appendChild(form);
+  var detail = h('div', 'detail', '<span class="ex">Exemple du cours.</span> ' + M(n.ex));
+
+  if (etat.mode === 'explorer') {
+    form.innerHTML = M(n.f);
+    if (etat.ouverts[n.id]) d.classList.add('ouvert');
+    d.appendChild(detail);
+    activer(d, function () { etat.ouverts[n.id] = !etat.ouverts[n.id]; d.classList.toggle('ouvert'); requestAnimationFrame(tracerLiens); });
+  }
+
+  else if (etat.mode === 'reviser') {
+    var a = etat.auto[n.id];
+    if (a === 'revoir') d.classList.add('a-revoir');
+    if (a === 'su') d.classList.add('su');
+    if (!etat.vus[n.id]) {
+      form.innerHTML = '<span class="cache">? Clique pour vérifier</span>';
+      d.setAttribute('aria-label', 'Formule cachée : ' + n.lab.replace(/\$/g, '') + '. Cliquer pour la révéler.');
+      activer(d, function () { etat.vus[n.id] = true; d.replaceWith(rendreNoeud(n)); compter(); requestAnimationFrame(tracerLiens); });
+    } else {
+      form.innerHTML = M(n.f);
+      d.classList.add('ouvert');
+      d.style.cursor = 'default';
+      d.removeAttribute('role'); d.removeAttribute('tabindex');
+      d.appendChild(detail);
+      var auto = h('div', 'auto');
+      var bs = h('button', 'su', '✓ Je la savais'); bs.type = 'button';
+      var br = h('button', 'revoir', '↻ À revoir'); br.type = 'button';
+      bs.setAttribute('aria-pressed', a === 'su'); br.setAttribute('aria-pressed', a === 'revoir');
+      bs.onclick = function () { etat.auto[n.id] = 'su'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); };
+      br.onclick = function () { etat.auto[n.id] = 'revoir'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); };
+      auto.appendChild(bs); auto.appendChild(br);
+      d.appendChild(auto);
+    }
+  }
+
+  else { // reconstruire
+    if (etat.places[n.id]) {
+      form.innerHTML = M(n.f);
+      d.classList.add('place');
+      d.style.cursor = 'default';
+      d.removeAttribute('role'); d.removeAttribute('tabindex');
+    } else {
+      form.innerHTML = '<span class="trou"></span>';
+      d.classList.add('vide');
+      d.setAttribute('aria-label', 'Case vide : ' + n.lab.replace(/\$/g, ''));
+      activer(d, function () { deposer(n, d); });
+    }
+  }
+  d.style.setProperty('--c', n.b.c);
+  d.style.setProperty('--cf', n.b.cf);
+  return d;
+}
+
+function activer(el, fn) {
+  el.addEventListener('click', fn);
+  el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+}
+
+/* ---------- liens courbes centre → branches ---------- */
+function tracerLiens() {
+  var svg = carte.querySelector('svg.liens');
+  var centre = carte.querySelector('.centre');
+  if (!svg || !centre || getComputedStyle(svg).display === 'none') return;
+  var r0 = carte.getBoundingClientRect(), rc = centre.getBoundingClientRect();
+  var s = '';
+  carte.querySelectorAll('.branche').forEach(function (br) {
+    var t = br.querySelector('.tete').getBoundingClientRect();
+    var gauche = br.classList.contains('gauche');
+    var x1 = (gauche ? rc.left + 8 : rc.right - 8) - r0.left, y1 = rc.top + rc.height / 2 - r0.top;
+    var x2 = (gauche ? t.right : t.left) - r0.left, y2 = t.top + t.height / 2 - r0.top;
+    var dx = (x2 - x1) * 0.55;
+    s += '<path d="M' + x1 + ' ' + y1 + ' C' + (x1 + dx) + ' ' + y1 + ' ' + (x2 - dx) + ' ' + y2 + ' ' + x2 + ' ' + y2 +
+         '" fill="none" stroke="' + getComputedStyle(br).getPropertyValue('--c') + '" stroke-width="4" stroke-linecap="round"/>';
+  });
+  svg.innerHTML = s;
+}
+window.addEventListener('resize', tracerLiens);
+if (window.ResizeObserver) new ResizeObserver(function () { tracerLiens(); }).observe(carte);
+
+/* ================= Barre d'outils selon le mode ================= */
+function rendreOutils() {
+  outils.innerHTML = ''; bac.innerHTML = ''; dire('');
+  if (etat.mode === 'explorer') {
+    bouton('Tout déplier', function () { FORMULES.forEach(function (n) { etat.ouverts[n.id] = true; }); rendreCarte(); });
+    bouton('Tout replier', function () { etat.ouverts = {}; rendreCarte(); });
+  } else if (etat.mode === 'reviser') {
+    outils.appendChild(h('span', 'compteur', '')).id = 'compteur';
+    bouton('Tout recacher', function () { etat.vus = {}; rendreCarte(); compter(); });
+    bouton('Recacher seulement les « à revoir »', function () {
+      etat.vus = {};
+      FORMULES.forEach(function (n) { if (etat.auto[n.id] !== 'revoir') etat.vus[n.id] = true; });
+      rendreCarte(); compter();
+    });
+    bouton('Effacer mon auto-évaluation', function () { etat.auto = {}; sauver(); rendreCarte(); compter(); });
+    compter();
+  } else {
+    outils.appendChild(h('span', 'compteur', '')).id = 'compteur';
+    bouton('Nouvelle partie', function () { nouvellePartie(); rendreCarte(); });
+    rendreBac();
+    compter();
+  }
+}
+function bouton(txt, fn) { var b = h('button', null, txt); b.type = 'button'; b.onclick = fn; outils.appendChild(b); }
+
+function compter() {
+  var c = document.getElementById('compteur');
+  if (!c) return;
+  if (etat.mode === 'reviser') {
+    var vus = FORMULES.filter(function (n) { return etat.vus[n.id]; }).length;
+    var su = FORMULES.filter(function (n) { return etat.auto[n.id] === 'su'; }).length;
+    var rv = FORMULES.filter(function (n) { return etat.auto[n.id] === 'revoir'; }).length;
+    c.innerHTML = 'Révélées : <b>' + vus + ' / ' + FORMULES.length + '</b> · sues : <b>' + su + '</b> · à revoir : <b>' + rv + '</b>';
+  } else {
+    var p = Object.keys(etat.places).length;
+    c.innerHTML = 'Placées : <b>' + p + ' / ' + FORMULES.length + '</b> · erreurs : <b>' + etat.erreurs + '</b>';
+  }
+}
+
+/* ================= Mode Reconstruire ================= */
+function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+function nouvellePartie() {
+  etat.places = {}; etat.choix = null; etat.erreurs = 0;
+  var leurres = melanger(LEURRES.slice()).slice(0, 3);
+  etat.bac = melanger(FORMULES.map(function (n) { return { f: n.f, id: n.id }; })
+    .concat(leurres.map(function (l) { return { f: l.f, msg: l.msg }; })));
+  rendreBac(); compter();
+  dire('Choisis une carte, puis clique sur la case où elle va.');
+}
+function rendreBac() {
+  bac.innerHTML = '';
+  etat.bac.forEach(function (c, k) {
+    var b = h('button', 'puce' + (etat.choix === k ? ' choisie' : ''), M(c.f));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', etat.choix === k);
+    b.onclick = function () {
+      etat.choix = etat.choix === k ? null : k;
+      rendreBac();
+      carte.classList.toggle('attente', etat.choix !== null);
+      dire(etat.choix === null ? '' : 'Clique maintenant sur la case où va cette formule.');
+    };
+    bac.appendChild(b);
+  });
+}
+function deposer(n, el) {
+  if (etat.choix === null) { dire('Choisis d\'abord une carte dans le bac.', 'warn'); return; }
+  var c = etat.bac[etat.choix];
+  var puce = bac.children[etat.choix];
+  if (c.id === n.id || (c.f === n.f)) {
+    etat.places[n.id] = true;
+    etat.bac.splice(etat.choix, 1);
+    etat.choix = null;
+    el.replaceWith(rendreNoeud(n));
+    carte.classList.remove('attente');
+    rendreBac(); compter();
+    dire('Bien placé !', 'ok');
+    if (Object.keys(etat.places).length === FORMULES.length) fin();
+    requestAnimationFrame(tracerLiens);
+  } else {
+    etat.erreurs++;
+    compter();
+    if (puce) { puce.classList.remove('secoue'); void puce.offsetWidth; puce.classList.add('secoue'); }
+    dire(c.msg ? c.msg + ' Cette carte ne va nulle part.' : 'Pas dans cette case : relis bien l\'intitulé de la case.', 'ko');
+  }
+}
+function fin() {
+  var restes = etat.bac.filter(function (c) { return c.msg; });
+  var html = '<div class="bilan">Carte reconstruite avec ' + etat.erreurs + ' erreur' + (etat.erreurs > 1 ? 's' : '') + '. ' +
+    (etat.erreurs === 0 ? 'Parfait !' : 'Recommence une partie pour viser zéro erreur.') +
+    (restes.length ? '<br>Les cartes restantes étaient des pièges :<ul>' + restes.map(function (c) { return '<li>' + M(c.f) + ' — ' + M(c.msg) + '</li>'; }).join('') + '</ul>' : '') +
+    '</div>';
+  bac.innerHTML = '';
+  etat.bac = [];
+  message.className = 'message';
+  message.innerHTML = html;
+}
+
+/* ================= Changement de mode ================= */
+var boutonsMode = document.querySelectorAll('.modes button');
+function changerMode(m) {
+  etat.mode = m;
+  boutonsMode.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === m); });
+  if (m === 'reviser') etat.vus = {};
+  if (m === 'reconstruire') nouvellePartie();
+  rendreOutils();
+  rendreCarte();
+  if (m === 'reconstruire') dire('Choisis une carte, puis clique sur la case où elle va.');
+}
+boutonsMode.forEach(function (b) { b.onclick = function () { changerMode(b.dataset.mode); }; });
+
+function lancer() { changerMode('explorer'); }
+if (window.katex) lancer();
+else window.addEventListener('load', lancer);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(tracerLiens);
+})();
+</script>
+</body>
+</html>
