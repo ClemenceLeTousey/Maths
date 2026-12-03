@@ -522,7 +522,11 @@
         var cadreDessin = el('div', 'cg-ardoise-feuille');
         var toile = el('canvas'); toile.setAttribute('aria-label', 'Zone d\'écriture à la main');
         cadreDessin.appendChild(toile);
-        boite.appendChild(barre); boite.appendChild(cadreDessin);
+        var poignee = el('div', 'cg-ardoise-poignee');
+        poignee.setAttribute('role', 'separator'); poignee.setAttribute('aria-label', 'Tirer pour agrandir ou réduire la zone');
+        poignee.title = 'Tirer vers le bas ou vers le haut pour agrandir ou réduire la zone';
+        poignee.innerHTML = '<span></span>';
+        boite.appendChild(barre); boite.appendChild(cadreDessin); boite.appendChild(poignee);
         function bouton(html, titre, action, classe) {
             var b = el('button', classe || null); b.type = 'button'; b.innerHTML = html; b.title = titre; b.setAttribute('aria-label', titre);
             b.onclick = action; barre.appendChild(b); return b;
@@ -585,6 +589,24 @@
             var c = encre();
             traits.forEach(function (t) { for (var k = 0; k < t.p.length; k += 3) segment(t, k, c); });
         }
+        // poignée : hauteur réglée ligne par ligne en tirant (stylet, doigt, souris)
+        (function () {
+            var depart = null, h0 = 0, idP = null;
+            poignee.addEventListener('pointerdown', function (e) {
+                e.preventDefault(); idP = e.pointerId; depart = e.clientY; h0 = hauteur;
+                try { poignee.setPointerCapture(e.pointerId); } catch (x) {}
+                poignee.classList.add('actif');
+            });
+            poignee.addEventListener('pointermove', function (e) {
+                if (e.pointerId !== idP) return;
+                var voulu = h0 + Math.round((e.clientY - depart) / echelle / 50) * 50;
+                voulu = Math.max(Math.max(hauteurMin, basEcrit()), Math.min(3000, voulu));
+                if (voulu !== hauteur) { hauteur = voulu; dimensionner(); }
+            });
+            function lacher(e) { if (e.pointerId !== idP) return; idP = null; poignee.classList.remove('actif'); }
+            poignee.addEventListener('pointerup', lacher);
+            poignee.addEventListener('pointercancel', lacher);
+        })();
         function majReduire() { bReduire.disabled = hauteur - 50 < Math.max(hauteurMin, basEcrit()); }
         function changer() { majReduire(); if (opts.surChangement) opts.surChangement(traits); }
 
