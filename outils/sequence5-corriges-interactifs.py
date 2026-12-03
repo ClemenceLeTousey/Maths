@@ -1,6 +1,5 @@
-"""Génère les corrigés interactifs (HTML) des Feuilles d'exercices 8 et 9 et des
-exercices du manuel de la Séquence 5 (Ensembles de nombres) à partir des sources
-LaTeX : énoncés et corrigés courts (« Feuille d'exercices 8/9 - commun.tex »,
+"""Génère les corrigés interactifs (HTML) des Feuilles d'exercices 8 à 11 (manuel compris) de la Séquence 5 (Ensembles de nombres) à partir des sources
+LaTeX : énoncés et corrigés courts (« Feuilles d'exercices - commun.tex »,
 « Exercices manuel - commun.tex » et « Exercices manuel - corrigés.tex »), corrigés détaillés
 (« Séquence 5 - Corrigés interactifs - détails.tex »), objectifs (fichiers des
 feuilles) et rubriques en classe / maison / approfondissement (plan de travail).
@@ -15,10 +14,13 @@ MODELE = os.path.join(SITE, "sequence3-correction-feuille4.html")
 # Pages web : les noms de fichiers (feuille7/feuille8) sont gardés pour ne pas casser
 # les liens déjà publiés, même si les feuilles s'appellent désormais 8 et 9.
 FEUILLES = {
-    "8": ("Ensembles de nombres et intervalles", "Séquence 5 - Feuille d'exercices 8 - Ensembles de nombres et intervalles.tex", "sequence5-correction-feuille7.html"),
-    "9": ("Intersection, réunion, valeur absolue et encadrements", "Séquence 5 - Feuille d'exercices 9 - Intersection, réunion, valeur absolue et encadrements.tex", "sequence5-correction-feuille8.html"),
-    "manuel": ("Ensembles de nombres (p. 16 et 18)", "Séquence 5 - Exercices manuel.tex", "sequence5-correction-exercices-manuel.html"),
+    "8": ("Ensembles de nombres", "Séquence 5 - Feuille d'exercices 8 - Ensembles de nombres.tex", "sequence5-correction-feuille7.html"),
+    "9": ("Droite numérique et intervalles", "Séquence 5 - Feuille d'exercices 9 - Droite numérique et intervalles.tex", "sequence5-correction-feuille8.html"),
+    "10": ("Intersection et réunion ; encadrement et arrondi", "Séquence 5 - Feuille d'exercices 10 - Intersection et réunion, encadrement et arrondi.tex", "sequence5-correction-feuille10.html"),
+    "11": ("Distance et valeur absolue", "Séquence 5 - Feuille d'exercices 11 - Distance et valeur absolue.tex", "sequence5-correction-feuille11.html"),
 }
+# Depuis le 02/12/2026, les exercices du manuel sont intégrés aux Feuilles 8 et 9
+# (\ExoManuel{clé}{n° manuel}) : plus de page « Exercices du manuel » séparée.
 
 def N(s): return unicodedata.normalize("NFC", s)
 def chemin(nom):
@@ -64,7 +66,7 @@ def sans_commentaires(s):
     return re.sub(r"(?<!\\)%[^\n]*", "", s)
 
 # ---------------------------------------------------------------- données
-COMMUN = (lire("Séquence 5 - Feuille d'exercices 8 - commun.tex") + lire("Séquence 5 - Feuille d'exercices 9 - commun.tex")
+COMMUN = (lire("Séquence 5 - Feuilles d'exercices - commun.tex")
           + sans_commentaires(lire("Séquence 5 - Exercices manuel - commun.tex"))
           + sans_commentaires(lire("Séquence 5 - Exercices manuel - corrigés.tex")))
 EXOS, CORRS = {}, {}
@@ -77,6 +79,17 @@ for m in re.finditer(r"\\DefCorr\{", COMMUN):
     i = m.end() - 1
     num, i = arg(COMMUN, i); corps, i = arg(COMMUN, i)
     CORRS[num.strip()] = sans_commentaires(corps)
+# Exercices du manuel repris dans les feuilles : \ExoManuel{clé}{n° manuel}.
+for m in re.finditer(r"\\ExoManuel\{([\w-]+)\}\{(\d+)\}", sans_commentaires(COMMUN)):
+    k, n = m.groups()
+    e = dict(EXOS[n]); e["source"] = f"Manuel {n} p. {e['page']}"; e["page"] = ""
+    EXOS[k] = e
+    if n in CORRS: CORRS[k] = CORRS[n]
+# Énoncés remplacés dans les feuilles : \CorpsExo{clé}{énoncé} (ex. Python sans Scratch).
+_c = sans_commentaires(COMMUN)
+for m in re.finditer(r"\\CorpsExo\{(f\d+-\d+)\}", _c):
+    corps_, _ = arg(_c, m.end())
+    EXOS[m.group(1)]["corps"] = corps_
 DET = lire("Séquence 5 - Corrigés interactifs - détails.tex")
 DETAILS = {}
 for m in re.finditer(r"\\DefDetail\{", DET):
@@ -98,8 +111,8 @@ for m in re.finditer(r"\\SectionExos(?:\[\w+\])?\{([^}]*)\}|\\SiTemps|\\ExoCorr(
         _r = "temps"
     elif _r and m.group(2) not in RUB:
         RUB[m.group(2)] = _r
-# Exercices du manuel absents du plan : Python en salle informatique (18, 19), le 17 en entraînement.
-RUB.setdefault("18", "info"); RUB.setdefault("19", "info"); RUB.setdefault("17", "plus")
+
+
 
 # ---------------------------------------------------------------- texte brut (schémas SVG)
 SUB = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
@@ -505,8 +518,7 @@ def compiler_figures():
     doc = ("\\documentclass[10pt,a4paper]{article}\n"
            "\\input{Séquence 5 - Exercices manuel - commun.tex}\n"
            "\\input{Séquence 5 - Exercices manuel - corrigés.tex}\n"
-           "\\input{Séquence 5 - Feuille d'exercices 8 - commun.tex}\n"
-           "\\input{Séquence 5 - Feuille d'exercices 9 - commun.tex}\n"
+           "\\input{Séquence 5 - Feuilles d'exercices - commun.tex}\n"
            "\\usepackage[active,tightpage]{preview}\\setlength{\\PreviewBorder}{2pt}\n"
            "\\pagestyle{empty}\\begin{document}\n" + corps + "\n\\end{document}\n")
     tmp = os.path.join(SEQ, "zz-figures-web.tex")
@@ -644,7 +656,9 @@ def page(fn, theme, nom_feuille, sortie):
             corps.append(
                 f'<article class="exo" id="ex{n}"><div class="exo-h"><span class="pill{coul}">{etiquette}</span>'
                 f'{etoiles(e["niv"])}{temps}{maison}<span class="comp"><span class="objn">Objectif {obj_exo.get(k, "?")}</span> · {esc(e["comp"])}</span></div>'
-                f'<div class="exo-b"><div class="consigne">{conv(e["corps"])}</div>{corr_html}</div></article>')
+                f'<div class="exo-b"><div class="consigne">{conv(e["corps"])}</div>'
+                + (f'<p class="aide" style="text-align:right;font-style:italic">{esc(e["source"])}</p>' if e.get("source") else "")
+                + f'{corr_html}</div></article>')
     nav_css = (".exnav a.nb { flex: none; border: 1px solid var(--sky); background: var(--paper); color: var(--sky); border-radius: 6px; padding: 3px 10px; text-decoration: none; font-weight: 500; font-size: 15px; }\n"
                ".exnav a.nb:hover { background: var(--calc-soft); }\n.exnav a.nb.red { border-color: var(--star-red); color: var(--star-red); }\n.exnav a.nb.gris { border-color: #868E96; color: #868E96; }\n.exnav a.nb.maison { border-color: #E8A200; color: #9C6B00; }\n")
     doc = f"""<!doctype html>
@@ -652,6 +666,8 @@ def page(fn, theme, nom_feuille, sortie):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
 <title>{nom_page} – Corrigé</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

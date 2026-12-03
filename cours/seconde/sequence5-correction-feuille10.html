@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Feuille 10 – Corrigé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
+<style>
+/* Même habillage que la page de remédiation DS1 : une colonne de lecture, thème clair fixe (projection en classe). */
+:root {
+  color-scheme: light;
+  --bg: #F5F7FA;
+  --paper: #FFFFFF;
+  --ink: #1D2733;
+  --muted: #5B6878;
+  --line: #DCE3EB;
+  --calc: #1C7ED6;        /* bleu « Rappel » des feuilles LaTeX */
+  --calc-soft: #EAF3FC;
+  --sky: #339AF0;         /* pastille d'exercice */
+  --obj: #F76707;         /* objectifs de la feuille */
+  --green: #2F9E44;
+  --green-soft: #EBF7EE;
+  --star-green: #40C057;
+  --star-blue: #228BE6;
+  --star-red: #FA5252;
+  --red: #E03131;
+  --red-soft: #FDEEEE;
+  --amber-soft: #FFF8E6;
+  --f-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  --f-cursive: "Playwrite FR Moderne", "Segoe Script", "Apple Chancery", cursive;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* sinon display:grid (rappel, entraînement) l’emporte sur hidden */
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 17px; line-height: 1.5; }
+.wrap { max-width: 920px; margin: 0 auto; padding-inline: 16px; }
+main.wrap { padding-bottom: 64px; }
+b, strong { font-weight: 500; }
+h1, h2, h3 { font-weight: 500; text-wrap: balance; margin: 0; }
+button { font: inherit; }
+a { color: var(--calc); }
+:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+
+/* En-tête collant : titre + boutons d'exercices */
+.top { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.top .wrap { display: grid; gap: 8px; padding-block: 10px; }
+.brand { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font-size: 15px; color: var(--muted); }
+.brand b { color: var(--ink); font-size: 17px; }
+.brand a { margin-left: auto; font-size: 14px; text-decoration: none; }
+.exnav { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.exnav button { flex: none; border: 1px solid var(--sky); background: var(--paper); color: var(--sky); border-radius: 6px; padding: 4px 12px; cursor: pointer; font-weight: 500; font-size: 15px; }
+.exnav button:hover { background: var(--calc-soft); }
+.exnav button.on { background: var(--sky); color: #fff; }
+
+/* Exercice */
+.obj { margin: 24px 0 6px; color: var(--obj); font-size: 18px; }
+.obj b { font-weight: 600; }
+.exo { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.exo-h { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pill { background: var(--sky); color: #fff; border-radius: 4px; padding: 1px 10px; font-weight: 500; }
+.stars { letter-spacing: 1px; }
+.comp { margin-left: auto; font-family: var(--f-cursive); color: var(--sky); font-size: 15px; }
+.exo-b { padding: 12px 16px 16px; display: grid; gap: 14px; }
+.consigne { margin: 0; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--calc); background: var(--paper); color: var(--calc); border-radius: 6px; padding: 5px 14px; cursor: pointer; font-size: 15px; font-weight: 500; }
+.btn:hover { background: var(--calc-soft); }
+.btn.solid { background: var(--calc); color: #fff; }
+.btn.solid:hover { background: #1971C2; }
+.btn.ghost { border-color: var(--line); color: var(--ink); }
+.btn.green { border-color: var(--green); color: var(--green); }
+.btn.green:hover { background: var(--green-soft); }
+.btn.on { background: var(--calc); color: #fff; }
+.btn.green.on { background: var(--green); color: #fff; }
+.btn.sm { font-size: 14px; padding: 3px 10px; }
+
+.rappel { background: var(--calc-soft); border-left: 3px solid var(--calc); padding: 14px 16px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.rappel > div { min-width: 0; overflow-x: auto; }
+.rappel h3 { font-size: 16px; color: var(--calc); margin-bottom: 4px; }
+.rappel p { margin: 0 0 6px; }
+.rappel .att h3 { color: var(--red); }
+
+h2.part { font-size: 19px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+h2.part small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.items { display: grid; gap: 10px; }
+.item { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
+.item.open { border-color: var(--calc); }
+.item .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.item .q { min-width: 0; overflow-x: auto; font-size: 18px; }
+.item .row .btn { margin-left: auto; }
+.res { display: inline-block; border: 1px solid var(--green); background: var(--green-soft); border-radius: 4px; padding: 0 8px; overflow-x: auto; max-width: 100%; }
+.item .resline { display: none; }
+.showres .sheet .item .resline, .item.raw .resline { display: block; }
+
+/* Réponse de l'élève (entraînement avec nouvelles valeurs) */
+.aide { margin: 0; font-size: 15px; color: var(--muted); }
+.aide code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.answer { display: grid; gap: 6px; min-width: 0; }
+.ans-row, .ab { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; min-width: 0; }
+.ans-row label, .ab label { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 260px; max-width: 480px; }
+.ab label { flex: 0 1 180px; }
+.answer input[type="text"] { font: inherit; font-size: 17px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); min-width: 0; width: 100%; }
+.answer input[type="text"]:focus { outline: none; border-color: var(--calc); box-shadow: 0 0 0 2px var(--calc-soft); }
+.ans-prev { min-height: 1.5em; color: var(--muted); font-size: 15px; overflow-x: auto; }
+.choices { display: flex; gap: 8px; flex-wrap: wrap; }
+.choices label { display: flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid var(--line); border-radius: 6px; padding: 3px 10px; background: var(--paper); }
+.choices label:has(input:checked) { border-color: var(--calc); background: var(--calc-soft); }
+.ans-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.fb { border-radius: 4px; padding: 6px 12px; font-size: 15px; overflow-x: auto; }
+.fb.ok { background: var(--green-soft); border-left: 3px solid var(--green); }
+.fb.warn { background: var(--amber-soft); border-left: 3px solid #F59F00; }
+.fb.ko { background: var(--red-soft); border-left: 3px solid var(--red); }
+.train .item.good { border-color: var(--green); }
+.qfig { overflow-x: auto; }
+.qfig svg, .fig svg { display: block; max-width: none; }
+
+.steps { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.step { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px 0; border-top: 1px dashed var(--line); }
+.step .n { width: 26px; height: 26px; border-radius: 50%; background: var(--calc); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 500; }
+.step .m { overflow-x: auto; min-width: 0; }
+.step .m mjx-container[display="true"] { margin: 2px 0 !important; text-align: left !important; }
+.step .x { color: var(--muted); font-size: 15px; }
+.step .x em { font-style: normal; color: var(--ink); }
+.step .h { min-width: 0; overflow-x: auto; }
+.step .fig { overflow-x: auto; margin: 2px 0 6px; }
+/* Tableau de double distributivité (Ex. 4) : termes de la 1re parenthèse en colonnes, de la 2de en lignes */
+.tdd { border-collapse: collapse; margin: 4px 0 6px; }
+.tdd th, .tdd td { border: 1px solid var(--line); padding: 4px 14px; text-align: center; min-width: 56px; }
+.tdd th { background: var(--bg); font-weight: 400; }
+.tdd th.coin { color: var(--muted); }
+.step-ctrl { display: flex; gap: 8px; flex-wrap: wrap; }
+.concl { background: var(--green-soft); border-left: 3px solid var(--green); padding: 6px 12px; overflow-x: auto; }
+.piege { background: var(--red-soft); border-left: 3px solid var(--red); padding: 6px 12px; font-size: 15px; }
+.piege b { color: var(--red); }
+
+.train { border-top: 2px dashed var(--line); padding-top: 14px; display: grid; gap: 12px; }
+.train h2 { color: var(--green); }
+.train .item { border-color: #CFE8D5; background: #FBFEFB; }
+.train .item.open { border-color: var(--green); }
+
+.foot { margin-top: 18px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .comp { margin-left: 0; }
+  .item .row .btn { margin-left: 0; }
+}
+
+.rub { margin: 22px 0 6px; font-size: 17px; color: var(--calc); border-bottom: 1px solid #CFE2F7; padding-bottom: 2px; }
+.rub.red { color: var(--red); border-color: #F8C9C9; }
+.objs { margin: 26px 0 4px; background: var(--calc-soft); border-left: 3px solid var(--calc); padding: 8px 14px; border-radius: 0 8px 8px 0; display: grid; gap: 2px; }
+.objs b { color: var(--calc); font-weight: 600; }
+.pill.red { background: var(--star-red); }
+.pill.gris { background: #868E96; }
+.graph { max-width: 620px; margin: 6px auto; }
+.graph97 { max-width: 560px; margin: 8px auto; font-size: 13px; }
+.g97-t { color: var(--ink); margin-bottom: 6px; line-height: 1.35; }
+.g97-c { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.leg97 { display: grid; gap: 2px; }
+.leg97 i { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+.graph img { width: 100%; margin: 0; }
+.leg61 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 2px 14px; font-size: 13px; color: var(--ink); margin-top: 6px; padding-left: 8%; }
+.leg61 i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.codes { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0; }
+.codeb { flex: 1 1 240px; min-width: 0; }
+.codeb-t { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+.codeb pre.code { margin: 0; font-size: 15px; line-height: 1.45; }
+.temps { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.objn { font-family: var(--f-body); font-size: 14px; font-weight: 600; color: var(--calc); }
+.pill.maison { background: #E8A200; color: #1D2733; }
+.legende { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-top: 10px; align-items: center; }
+.legende span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--c); }
+.blk { border-radius: 0 8px 8px 0; padding: 6px 12px; margin: 8px 0; border-left: 3px solid; overflow-x: auto; }
+.blk-t { font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+.blk-c ul, .blk-c ol { margin: 2px 0; }
+.blk.rep { background: #FFF4E6; border-color: #F76707; } .blk.rep .blk-t { color: #D9480F; }
+.blk.form { background: #F3F0FF; border-color: #7048E8; } .blk.form .blk-t { color: #6741D9; }
+.blk.calc { background: #fff; border-color: #ADB5BD; } .blk.calc .blk-t { color: #495057; }
+.blk.conc { background: #EBFBEE; border-color: #2F9E44; } .blk.conc .blk-t { color: #2B8A3E; }
+.blk.pg { background: #FFF5F5; border-color: #E03131; } .blk.pg .blk-t { color: #C92A2A; }
+.qq { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; margin: 10px 0; background: #fff; }
+.qq-n { font-weight: 600; color: var(--calc); margin-bottom: 2px; }
+.corr-b { background: #F8F9FA; border-left-color: var(--green); }
+.exo { margin-top: 12px; scroll-margin-top: 110px; }
+.exo-b img { max-width: 100%; height: auto; display: block; margin: 4px auto; }
+.exo-b ol, .exo-b ul { margin: 4px 0; padding-left: 24px; }
+.exo-b li { margin: 2px 0; }
+.c { text-align: center; }
+.c > * { margin-inline: auto; }
+.tw { overflow-x: auto; }
+table.t { border-collapse: collapse; margin: 6px auto; font-size: 15px; }
+table.t td { border: 1px solid var(--line); padding: 3px 10px; text-align: center; }
+table.t td.hd { background: #FFE8CC; font-weight: 500; }
+.nc { color: var(--calc); font-weight: 500; margin-right: 2px; }
+.cm { font-family: var(--f-body); }
+.fbox { border: 1px solid var(--ink); padding: 1px 6px; }
+pre.code { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font-size: 14px; overflow-x: auto; margin: 6px 0; }
+details.corr { border-top: 1px dashed var(--line); padding-top: 10px; }
+details.corr > summary { list-style: none; cursor: pointer; display: inline-block; border: 1px solid var(--green); color: var(--green); border-radius: 6px; padding: 4px 14px; font-weight: 500; font-size: 15px; }
+details.corr > summary::-webkit-details-marker { display: none; }
+details.corr[open] > summary { background: var(--green); color: #fff; }
+.corr-b { margin-top: 10px; background: var(--green-soft); border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 0 8px 8px 0; overflow-x: auto; }
+.avec { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.avec > div:first-child { flex: 1 1 280px; min-width: 0; }
+.figs { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.figs.c { margin-top: 6px; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.fig svg { display: block; max-width: none; }
+.toutes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+
+.tikz { display: inline-block; max-width: 100%; vertical-align: middle; }
+.tikz img { max-width: 100%; height: auto; display: inline-block; margin: 2px 0; }
+.exo-b ol[type="a"] { list-style-type: lower-alpha; }
+.exnav a.nb { flex: none; border: 1px solid var(--sky); background: var(--paper); color: var(--sky); border-radius: 6px; padding: 3px 10px; text-decoration: none; font-weight: 500; font-size: 15px; }
+.exnav a.nb:hover { background: var(--calc-soft); }
+.exnav a.nb.red { border-color: var(--star-red); color: var(--star-red); }
+.exnav a.nb.gris { border-color: #868E96; color: #868E96; }
+.exnav a.nb.maison { border-color: #E8A200; color: #9C6B00; }
+</style>
+<script src="../../barre.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><b>Séquence 5 — Feuille 10 — Corrigé</b><span>Intersection et réunion ; encadrement et arrondi</span><a href="../../seconde/">Page des Secondes</a></div>
+    <nav class="exnav" aria-label="Exercices"><a class="nb" href="#ex2">2</a><a class="nb" href="#ex3">3</a><a class="nb" href="#ex5">5</a><a class="nb" href="#ex9">9</a><a class="nb" href="#ex11">11</a><a class="nb" href="#ex12">12</a><a class="nb" href="#ex13">13</a><a class="nb" href="#ex14">14</a><a class="nb gris" href="#ex4">4</a><a class="nb gris" href="#ex7">7</a><a class="nb gris" href="#ex10">10</a><a class="nb gris" href="#ex15">15</a><a class="nb gris" href="#ex18">18</a><a class="nb maison" href="#ex1">1</a><a class="nb maison" href="#ex6">6</a><a class="nb maison" href="#ex16">16</a><a class="nb maison" href="#ex17">17</a><a class="nb red" href="#ex8">8</a><a class="nb red" href="#ex19">19</a><a class="nb red" href="#ex20">20</a></nav>
+  </div>
+</header>
+<main class="wrap">
+<div class="legende"><span style="--c:#339AF0">en classe</span><span style="--c:#868E96">si le temps le permet</span><span style="--c:#E8A200">à la maison</span><span style="--c:#FA5252">approfondissement</span></div>
+<div class="toutes"><button class="btn green" id="tout">Afficher tous les corrigés</button><button class="btn ghost" id="rien">Masquer tous les corrigés</button></div>
+<div class="objs"><div><b>Objectif 5&nbsp;:</b> Déterminer l'intersection et la réunion d'intervalles</div><div><b>Objectif 8&nbsp;:</b> Encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté</div></div><h2 class="rub">En classe</h2><article class="exo" id="ex2"><div class="exo-h"><span class="pill">Exercice 2</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 5 min</span><span class="comp"><span class="objn">Objectif 5</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+Compléter avec \(\cap\) ou \(\cup\).
+<ol><li> \([1~;~5]\ \dots\ [3~;~8]=[3~;~5]\)
+</li><li> \([1~;~5]\ \dots\ [3~;~8]=[1~;~8]\)
+</li><li> \(]{-\infty}~;~2]\ \dots\ [0~;~+\infty[\;=\mathbb{R}\)
+</li><li> \(]{-\infty}~;~2]\ \dots\ [0~;~+\infty[\;=[0~;~2]\)
+</li><li> \([-3~;~0[\ \dots\ [0~;~4]=[-3~;~4]\)
+</li><li> \([-3~;~0[\ \dots\ [0~;~4]=\emptyset\)
+</li></ol>
+</div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Propriété utilisée</div><div class="blk-c">\(I\cap J\) est inclus dans \(I\) et dans \(J\)&nbsp;; \(I\cup J\) contient \(I\) et \(J\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><span class="nc">①</span> \(\cap\)  (\([3~;~5]\) est la partie commune) &emsp; <span class="nc">②</span> \(\cup\)<br>
+<span class="nc">③</span> \(\cup\) &emsp; <span class="nc">④</span> \(\cap\) &emsp; <span class="nc">⑤</span> \(\cup\) &emsp; <span class="nc">⑥</span> \(\cap\)</div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Au <span class="nc">⑥</span>, \(0\notin[-3~;~0[\) (crochet ouvert)&nbsp;: les deux intervalles n'ont aucun point commun, leur intersection est vide.</div></div></div></details></div></article><article class="exo" id="ex3"><div class="exo-h"><span class="pill">Exercice 3</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="comp"><span class="objn">Objectif 5</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+On considère les intervalles \(I=[-3~;~5]\), \(J=\,]0~;~+\infty[\) et \(K=\,]{-\infty}~;~-1]\).
+<ol><li> Déterminer \(I\cap J\), \(I\cap K\) et \(J\cap K\).
+</li><li> Déterminer \(I\cup K\) et \(J\cup K\).
+</li><li> Le nombre \(-0{,}5\) appartient-il à \(J\cup K\)&nbsp;? Et à \(I\)&nbsp;?
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="c">
+<span class="tikz"><img src="img-sequence5/fig-bf92c8112a.svg" alt="" loading="lazy"></span><br>
+\(I\),  \(J\),  \(K\)
+</div>
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(I\cap J=\,]0~;~5]\)&nbsp;;  \(I\cap K=[-3~;~-1]\)&nbsp;;  \(J\cap K=\emptyset\).</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(I\cup K=\,]{-\infty}~;~5]\)&nbsp;;  \(J\cup K=\,]{-\infty}~;~-1]\cup\,]0~;~+\infty[\).</div></div></div>
+<div class="qq"><div class="qq-n">Question 3</div><div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(-1&lt;-0{,}5\leqslant0\)&nbsp;: \(-0{,}5\) n'est ni dans \(J\) ni dans \(K\), donc \(-0{,}5\notin J\cup K\). En revanche \(-3\leqslant-0{,}5\leqslant5\), donc \(-0{,}5\in I\).</div></div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">\(J\cup K\) n'est pas un intervalle&nbsp;: il y a un « trou » entre \(-1\) et \(0\).</div></div></div></details></div></article><article class="exo" id="ex5"><div class="exo-h"><span class="pill">Exercice 5</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 10 min</span><span class="comp"><span class="objn">Objectif 5</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+Écrire chaque condition sous forme d'intersection et trouver l'ensemble des réels \(a\) appartenant à cette intersection.
+
+<ol><li> \(a&lt;3\) et \(a&gt;-6\)
+</li><li> \(a\geqslant-5\) et \(-a\geqslant-7\)
+</li><li> \(2a+1&lt;3\) et \(3a-1\geqslant0\)
+</li><li> \(3(2-a)&lt;3\) et \(a-1\geqslant2\)
+</li></ol>
+</div><p class="aide" style="text-align:right;font-style:italic">Manuel 21 p. 18</p><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">« et » donne l'<b>intersection</b> \(\cap\)&nbsp;: on garde les réels qui vérifient les deux conditions à la fois.</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><span class="nc">①</span> \(]{-\infty}~;~3[\,\cap\,]{-6}~;~+\infty[\;=\;]{-6}~;~3[\).<br>
+<span class="nc">②</span> \(-a\geqslant-7\Longleftrightarrow a\leqslant7\)&nbsp;: \([-5~;~+\infty[\,\cap\,]{-\infty}~;~7]=[-5~;~7]\).<br>
+<span class="nc">③</span> \(2a&lt;2\Longleftrightarrow a&lt;1\)&nbsp;; \(3a\geqslant1\Longleftrightarrow a\geqslant\dfrac13\)&nbsp;: \(]{-\infty}~;~1[\,\cap\left[\dfrac13~;~+\infty\right[\;=\left[\dfrac13~;~1\right[\).<br>
+<span class="nc">④</span> \(3(2-a)&lt;3\Longleftrightarrow2-a&lt;1\Longleftrightarrow a&gt;1\)&nbsp;; \(a-1\geqslant2\Longleftrightarrow a\geqslant3\)&nbsp;: \(]1~;~+\infty[\,\cap[3~;~+\infty[\;=[3~;~+\infty[\).</div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Au <span class="nc">②</span>, on multiplie par \(-1\)&nbsp;: \(\geqslant\) devient \(\leqslant\).</div></div></div></details></div></article><article class="exo" id="ex9"><div class="exo-h"><span class="pill">Exercice 9</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="comp"><span class="objn">Objectif 8</span> · Calculer</span></div><div class="exo-b"><div class="consigne">
+À l'aide de la calculatrice, pour chacun des nombres suivants, donner un encadrement d'amplitude \(10^{-2}\) puis l'arrondi au centième.
+
+<ol><li> \(\sqrt7\)
+</li><li> \(\dfrac{22}{7}\)
+</li><li> \(\pi^2\)
+</li><li> \(\dfrac53\)
+</li></ol>
+</div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">L'encadrement d'amplitude \(10^{-2}\) s'obtient en gardant deux décimales (borne inférieure) puis en ajoutant \(0{,}01\). L'arrondi au centième est la borne la plus proche.</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><span class="nc">①</span> \(\sqrt7\approx2{,}645\,8\)&nbsp;: \(2{,}64&lt;\sqrt7&lt;2{,}65\)&nbsp;; arrondi \(2{,}65\).<br>
+<span class="nc">②</span> \(\frac{22}{7}\approx3{,}142\,9\)&nbsp;: \(3{,}14&lt;\frac{22}{7}&lt;3{,}15\)&nbsp;; arrondi \(3{,}14\).<br>
+<span class="nc">③</span> \(\pi^2\approx9{,}869\,6\)&nbsp;: \(9{,}86&lt;\pi^2&lt;9{,}87\)&nbsp;; arrondi \(9{,}87\).<br>
+<span class="nc">④</span> \(\frac53\approx1{,}666\,7\)&nbsp;: \(1{,}66&lt;\frac53&lt;1{,}67\)&nbsp;; arrondi \(1{,}67\).</div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">L'arrondi n'est pas toujours la borne inférieure&nbsp;: on regarde la troisième décimale.</div></div></div></details></div></article><article class="exo" id="ex11"><div class="exo-h"><span class="pill">Exercice 11</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="comp"><span class="objn">Objectif 8</span> · Calculer</span></div><div class="exo-b"><div class="consigne">
+<ol><li> Donner le nombre de chiffres significatifs de&nbsp;:<br>
+\(3{,}07\)&nbsp;;&emsp; \(0{,}045\,0\)&nbsp;;&emsp; \(1\,200{,}5\)&nbsp;;&emsp; \(6{,}02\times10^{23}\).
+</li><li> Arrondir avec \(2\) chiffres significatifs&nbsp;:<br>
+\(0{,}004\,638\)&nbsp;;&emsp; \(7\,382\)&nbsp;;&emsp; \(\pi\)&nbsp;;&emsp; \(\dfrac23\).
+</li><li> Arrondir avec \(3\) chiffres significatifs&nbsp;:<br>
+\(12{,}345\,6\)&nbsp;;&emsp; \(0{,}098\,76\)&nbsp;;&emsp; \(\sqrt2\).
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Propriété utilisée</div><div class="blk-c">Les chiffres significatifs sont tous les chiffres à partir du premier chiffre non nul (les zéros de tête ne comptent pas, ceux de fin comptent).</div></div>
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(3{,}07\)&nbsp;: \(3\)  ;  \(0{,}045\,0\)&nbsp;: \(3\) (\(4\), \(5\), \(0\))  ;  \(1\,200{,}5\)&nbsp;: \(5\)  ;  \(6{,}02\times10^{23}\)&nbsp;: \(3\).</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(0{,}004\,638\approx0{,}004\,6\)  ;  \(7\,382\approx7\,400\)  ;  \(\pi\approx3{,}1\)  ;  \(\frac23\approx0{,}67\).</div></div></div>
+<div class="qq"><div class="qq-n">Question 3</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(12{,}345\,6\approx12{,}3\)  ;  \(0{,}098\,76\approx0{,}098\,8\)  ;  \(\sqrt2\approx1{,}41\).</div></div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Pour \(7\,382\) avec \(2\) chiffres significatifs, on garde l'ordre de grandeur&nbsp;: \(7\,400\), pas \(74\).</div></div></div></details></div></article><article class="exo" id="ex12"><div class="exo-h"><span class="pill">Exercice 12</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="comp"><span class="objn">Objectif 8</span> · Calculer</span></div><div class="exo-b"><div class="consigne">
+Donner un encadrement des nombres suivants à \(10^{-3}\) près.
+
+<ol><li> \(\dfrac17\)
+</li><li> \(0{,}758\,6\)
+</li><li> \(\sqrt{17}\)
+</li><li> \(2{,}356\times10^{-3}\)
+</li></ol>
+</div><p class="aide" style="text-align:right;font-style:italic">Manuel 30 p. 18</p><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">« À \(10^{-3}\) près »&nbsp;: on encadre par deux décimaux à trois décimales qui se suivent (amplitude \(0{,}001\)).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><span class="nc">①</span> \(\dfrac17\approx0{,}142\,857\)&nbsp;: \(0{,}142&lt;\dfrac17&lt;0{,}143\).<br>
+<span class="nc">②</span> \(0{,}758&lt;0{,}758\,6&lt;0{,}759\).<br>
+<span class="nc">③</span> \(\sqrt{17}\approx4{,}123\,1\)&nbsp;: \(4{,}123&lt;\sqrt{17}&lt;4{,}124\).<br>
+<span class="nc">④</span> \(2{,}356\times10^{-3}=0{,}002\,356\)&nbsp;: \(0{,}002&lt;0{,}002\,356&lt;0{,}003\).</div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Au <span class="nc">④</span>, on écrit d'abord le nombre en écriture décimale.</div></div></div></details></div></article><article class="exo" id="ex13"><div class="exo-h"><span class="pill">Exercice 13</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="comp"><span class="objn">Objectif 8</span> · Calculer</span></div><div class="exo-b"><div class="consigne">
+Donner un encadrement d'amplitude \(10^{-2}\) des nombres suivants.
+
+<ol><li> \(-327{,}426\)
+</li><li> \(\dfrac58\)
+</li><li> \(\sqrt2\)
+</li><li> \(4{,}526\,86\times10^{2}\)
+</li></ol>
+</div><p class="aide" style="text-align:right;font-style:italic">Manuel 31 p. 18</p><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">« Amplitude \(10^{-2}\) »&nbsp;: les deux bornes ont deux décimales et diffèrent de \(0{,}01\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><span class="nc">①</span> \(-327{,}43&lt;-327{,}426&lt;-327{,}42\).<br>
+<span class="nc">②</span> \(\dfrac58=0{,}625\)&nbsp;: \(0{,}62&lt;\dfrac58&lt;0{,}63\).<br>
+<span class="nc">③</span> \(\sqrt2\approx1{,}414\)&nbsp;: \(1{,}41&lt;\sqrt2&lt;1{,}42\).<br>
+<span class="nc">④</span> \(4{,}526\,86\times10^2=452{,}686\)&nbsp;: \(452{,}68&lt;452{,}686&lt;452{,}69\).</div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Au <span class="nc">①</span>, le nombre est négatif&nbsp;: la borne de gauche est \(-327{,}43\) (plus petit que \(-327{,}42\)).</div></div></div></details></div></article><article class="exo" id="ex14"><div class="exo-h"><span class="pill">Exercice 14</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 10 min</span><span class="comp"><span class="objn">Objectif 8</span> · Modéliser</span></div><div class="exo-b"><div class="consigne">
+Dans chaque cas, faire le calcul puis donner un résultat avec un nombre de chiffres significatifs adapté aux données.
+<ol><li> Un rectangle mesure \(4{,}2\)&nbsp;cm sur \(3{,}1\)&nbsp;cm. Calculer son aire et la longueur de sa diagonale.
+</li><li> Un cycliste parcourt \(42{,}5\)&nbsp;km en \(1{,}75\)&nbsp;h. Calculer sa vitesse moyenne.
+</li><li> Léa affirme que l'aire d'un disque de rayon \(3{,}0\)&nbsp;cm vaut \(28{,}274\,333\)&nbsp;cm\(^2\). Commenter.
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">On fait le calcul exact, puis on arrondit le résultat avec autant de chiffres significatifs que la donnée la moins précise.</div></div>
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">Aire&nbsp;: \(4{,}2\times3{,}1=13{,}02\)&nbsp;cm\(^2\).<br>
+Diagonale (Pythagore)&nbsp;: \(\sqrt{4{,}2^2+3{,}1^2}=\sqrt{27{,}25}\approx5{,}220\,2\)&nbsp;cm.</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Données à \(2\) chiffres significatifs&nbsp;: aire \(\approx13\)&nbsp;cm\(^2\), diagonale \(\approx5{,}2\)&nbsp;cm.</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(v=\dfrac{42{,}5}{1{,}75}\approx24{,}285\,7\)&nbsp;km/h.</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Données à \(3\) chiffres significatifs&nbsp;: \(v\approx24{,}3\)&nbsp;km/h.</div></div></div>
+<div class="qq"><div class="qq-n">Question 3</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(\pi\times3{,}0^2\approx28{,}274\,3\)&nbsp;cm\(^2\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Le calcul est juste, mais le rayon n'a que \(2\) chiffres significatifs&nbsp;: on écrit \(\mathcal A\approx28\)&nbsp;cm\(^2\). Les autres décimales n'ont pas de sens.</div></div></div></div></details></div></article><article class="exo" id="ex4"><div class="exo-h"><span class="pill gris">Exercice 4</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 12 min</span><span class="comp"><span class="objn">Objectif 5</span> · Représenter</span></div><div class="exo-b"><div class="consigne">
+Chaque assertion suivante est supposée vraie. Dans chaque cas, écrire, sous forme d'intervalle ou de réunion d'intervalles, le plus petit ensemble auquel appartient \(x\).
+
+<ol><li> \(x\geqslant3\) ou \(x\leqslant0\)
+</li><li> \(x-6&gt;0\) ou \(5x\leqslant5\)
+</li><li> \(x\leqslant2\) ou \(-4x\leqslant-20\)
+</li><li> \(x\geqslant3\) ou \(3x\geqslant12\)
+</li><li> \(7x-4\geqslant3\) ou \(1-x&gt;0\)
+</li><li> \(1-x&gt;-3\) ou \(2x+1\leqslant7\)
+</li></ol>
+</div><p class="aide" style="text-align:right;font-style:italic">Manuel 20 p. 18</p><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">On résout chaque inégalité, puis « ou » donne la <b>réunion</b> \(\cup\)&nbsp;: on garde les réels qui vérifient au moins une des deux conditions.</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c"><span class="nc">①</span> \(x\geqslant3\) ou \(x\leqslant0\)&nbsp;: \(]{-\infty}~;~0]\cup[3~;~+\infty[\).<br>
+<span class="nc">②</span> \(x&gt;6\) ou \(x\leqslant1\)&nbsp;: \(]{-\infty}~;~1]\cup\,]6~;~+\infty[\).<br>
+<span class="nc">③</span> \(-4x\leqslant-20\Longleftrightarrow x\geqslant5\) (on divise par \(-4\))&nbsp;: \(x\leqslant2\) ou \(x\geqslant5\)&nbsp;: \(]{-\infty}~;~2]\cup[5~;~+\infty[\).<br>
+<span class="nc">④</span> \(x\geqslant3\) ou \(x\geqslant4\)&nbsp;: \([3~;~+\infty[\), car \([4~;~+\infty[\,\subset[3~;~+\infty[\).<br>
+<span class="nc">⑤</span> \(7x\geqslant7\Longleftrightarrow x\geqslant1\)&nbsp;; \(1-x&gt;0\Longleftrightarrow x&lt;1\)&nbsp;: tout réel vérifie l'une des deux&nbsp;: \(\mathbb{R}\).<br>
+<span class="nc">⑥</span> \(1-x&gt;-3\Longleftrightarrow x&lt;4\)&nbsp;; \(2x\leqslant6\Longleftrightarrow x\leqslant3\)&nbsp;: \(]{-\infty}~;~4[\).</div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Au <span class="nc">⑥</span>, la réunion de \(]{-\infty}~;~4[\) et de \(]{-\infty}~;~3]\) est le plus grand des deux&nbsp;: \(]{-\infty}~;~4[\).</div></div></div></details></div></article><article class="exo" id="ex7"><div class="exo-h"><span class="pill gris">Exercice 7</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="comp"><span class="objn">Objectif 5</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+<b>Logique&nbsp;: «&nbsp;et&nbsp;», «&nbsp;ou&nbsp;», «&nbsp;non&nbsp;».</b> La négation de «&nbsp;\(P\) et \(Q\)&nbsp;» est «&nbsp;non \(P\) ou non \(Q\)&nbsp;».
+<ol><li> Écrire à l'aide d'intervalles l'ensemble des réels \(x\) tels que&nbsp;:<br>
+<div class="tw"><table class="t"><tr><td>(a) \(x\notin[2~;~5]\)</td><td>(b) non \((-1&lt;x&lt;3)\)</td></tr><tr><td>(c) \(x&lt;0\) ou \(x\geqslant4\)</td><td>(d) \(x\geqslant-2\) et \(x&lt;7\)</td></tr></table></div>
+</li><li> Le <b>complémentaire</b> de \(I\) est l'ensemble des réels qui ne sont pas dans \(I\). Donner celui de \(]{-\infty}~;~1]\), de \([0~;~+\infty[\) et de \(]{-3}~;~3[\).
+</li><li> Écrire la négation de «&nbsp;\(x&lt;-1\) ou \(x&gt;2\)&nbsp;» avec un intervalle.
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<span class="nc">①</span>  (a) \(]{-\infty}~;~2[\,\cup\,]5~;~+\infty[\) &emsp; (b) \(]{-\infty}~;~-1]\cup[3~;~+\infty[\)<br>
+(c) \(]{-\infty}~;~0[\,\cup\,[4~;~+\infty[\) &emsp; (d) \([-2~;~7[\)<br>
+<span class="nc">②</span>  \(]1~;~+\infty[\)&nbsp;;  \(]{-\infty}~;~0[\)&nbsp;;  \(]{-\infty}~;~-3]\cup[3~;~+\infty[\).<br>
+<span class="nc">③</span>  «&nbsp;\(x\geqslant-1\) <b>et</b> \(x\leqslant2\)&nbsp;», soit \(x\in[-1~;~2]\).
+ La négation échange «&nbsp;et&nbsp;» et «&nbsp;ou&nbsp;», et retourne les inégalités (\(&lt;\) devient \(\geqslant\)).</div></details></div></article><article class="exo" id="ex10"><div class="exo-h"><span class="pill gris">Exercice 10</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="comp"><span class="objn">Objectif 8</span> · Calculer</span></div><div class="exo-b"><div class="consigne">
+Ranger dans l'ordre croissant les nombres suivants, après en avoir donné un encadrement d'amplitude suffisamment petite.<br>
+ \(\pi\)&nbsp;;&emsp; \(\dfrac{22}{7}\)&nbsp;;&emsp; \(\sqrt{10}\)&nbsp;;&emsp; \(3{,}14\)&nbsp;;&emsp; \(\dfrac{355}{113}\)</div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(\pi\approx3{,}141\,592\,65\) &emsp; \(\dfrac{355}{113}\approx3{,}141\,592\,92\) &emsp; \(\dfrac{22}{7}\approx3{,}142\,857\) &emsp; \(\sqrt{10}\approx3{,}162\,28\)</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(3{,}14&lt;\pi&lt;\dfrac{355}{113}&lt;\dfrac{22}{7}&lt;\sqrt{10}\).</div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">À \(10^{-4}\) près, \(\pi\) et \(\frac{355}{113}\) ont le même encadrement \([3{,}1415~;~3{,}1416]\)&nbsp;: il faut aller jusqu'à la septième décimale pour les départager.</div></div></div></details></div></article><article class="exo" id="ex15"><div class="exo-h"><span class="pill gris">Exercice 15</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="comp"><span class="objn">Objectif 8</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+<ol><li> Un nombre \(x\) a pour arrondi au dixième \(3{,}7\). À quel intervalle appartient \(x\)&nbsp;?
+</li><li> En déduire que \(|x-3{,}7|\leqslant0{,}05\).
+</li><li> Une longueur \(L\), mesurée au millimètre près, vaut \(12{,}4\)&nbsp;cm. Encadrer \(L\).
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">Les nombres dont l'arrondi au dixième est \(3{,}7\) vont de \(3{,}65\) (inclus) à \(3{,}75\) (exclu).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(x\in[3{,}65~;~3{,}75[\).</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\([3{,}65~;~3{,}75[\,\subset[3{,}7-0{,}05~;~3{,}7+0{,}05]\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Donc \(|x-3{,}7|\leqslant0{,}05\)&nbsp;: un arrondi au dixième est à une distance au plus \(0{,}05\) du nombre.</div></div></div>
+<div class="qq"><div class="qq-n">Question 3</div><div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(12{,}35\leqslant L&lt;12{,}45\).</div></div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">À partir de \(3{,}75\), l'arrondi au dixième est \(3{,}8\)&nbsp;: la borne \(3{,}75\) est exclue.</div></div></div></details></div></article><article class="exo" id="ex18"><div class="exo-h"><span class="pill gris">Exercice 18</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="comp"><span class="objn">Objectif 8</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+<b>Le piège de l'arrondi d'arrondi.</b>
+<ol><li> Arrondir \(2{,}4449\) au millième, puis ce résultat au centième, puis au dixième.
+</li><li> Arrondir directement \(2{,}4449\) au dixième. Conclure.
+</li><li> D'où vient l'écart&nbsp;? Quelle règle en tirer&nbsp;?
+</li><li> Trouver un autre nombre qui «&nbsp;piège&nbsp;» ainsi.
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<span class="nc">①</span>  \(2{,}4449\to2{,}445\to2{,}45\to2{,}5\).<br>
+<span class="nc">②</span>  \(2{,}4449\approx2{,}4\) au dixième (le chiffre des centièmes est \(4\))&nbsp;: les deux résultats diffèrent.<br>
+<span class="nc">③</span>  Chaque arrondi déplace un peu le nombre&nbsp;; ici les arrondis successifs l'ont poussé au-delà de \(2{,}45\). Règle&nbsp;: on arrondit <b>toujours</b> à partir de la valeur exacte (ou de la valeur complète de la calculatrice), jamais à partir d'une valeur déjà arrondie.<br>
+<span class="nc">④</span>  Par exemple \(1{,}349\)&nbsp;: \(1{,}35\) puis \(1{,}4\), alors que l'arrondi direct au dixième est \(1{,}3\).</div></details></div></article><h2 class="rub">À la maison</h2><article class="exo" id="ex1"><div class="exo-h"><span class="pill maison">Exercice 1</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 8 min</span> 🏠<span class="comp"><span class="objn">Objectif 5</span> · Représenter</span></div><div class="exo-b"><div class="consigne">
+Dans chaque cas, représenter \(I\) et \(J\) sur une même droite graduée avec deux couleurs, puis déterminer \(I\cap J\) et \(I\cup J\).
+
+<ol><li> \(I=[-2~;~4]\) et \(J=\,]1~;~7]\)
+</li><li> \(I=\,]{-\infty}~;~3[\) et \(J=[0~;~+\infty[\)
+</li><li> \(I=[-5~;~-1]\) et \(J=\,]2~;~6]\)
+</li><li> \(I=[1~;~8]\) et \(J=[3~;~5]\)
+</li></ol>
+</div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">On représente \(I\) et \(J\) sur la même droite avec deux couleurs. \(I\cap J\)&nbsp;: là où il y a <b>les deux</b> couleurs&nbsp;; \(I\cup J\)&nbsp;: là où il y a <b>au moins une</b> couleur.</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(I\) en bleu, \(J\) en rouge.<br>
+<span class="nc">①</span> <span class="tikz"><img src="img-sequence5/fig-a96dcba8ee.svg" alt="" loading="lazy"></span><br>
+<span class="nc">②</span> <span class="tikz"><img src="img-sequence5/fig-0c853ea616.svg" alt="" loading="lazy"></span><br>
+<span class="nc">③</span> <span class="tikz"><img src="img-sequence5/fig-a44ee523ad.svg" alt="" loading="lazy"></span><br>
+<span class="nc">④</span> <span class="tikz"><img src="img-sequence5/fig-2e5fbbb228.svg" alt="" loading="lazy"></span></div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Au <span class="nc">③</span>, les deux intervalles n'ont aucun point commun&nbsp;: \(I\cap J=\emptyset\), et la réunion n'est pas un intervalle. Au <span class="nc">④</span>, \(J\subset I\).</div></div></div></details></div></article><article class="exo" id="ex6"><div class="exo-h"><span class="pill maison">Exercice 6</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span> 🏠<span class="comp"><span class="objn">Objectif 5</span> · Modéliser</span></div><div class="exo-b"><div class="consigne">
+Dans la boîte de nuit le Macumba, il faut avoir strictement plus de \(32\) ans pour entrer. Dans la boîte de nuit la Playa, il faut avoir au plus \(40\) ans.
+<ol><li> Dans quel intervalle d'âge doit se situer une personne qui veut pouvoir rentrer dans les deux boîtes de nuit&nbsp;?
+</li><li> Dans quel ensemble doit se situer l'âge d'une personne qui veut pouvoir entrer dans l'une des deux boîtes de nuit&nbsp;?
+</li></ol></div><p class="aide" style="text-align:right;font-style:italic">Manuel 32 p. 18</p><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li> Macumba&nbsp;: âge \(&gt;32\)&nbsp;: \(]32~;~+\infty[\).
+</li><li> Playa&nbsp;: âge \(\leqslant40\) (et un âge est positif)&nbsp;: \([0~;~40]\).</li></ul></div></div>
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">« Dans les deux »&nbsp;: intersection.</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(]32~;~+\infty[\,\cap[0~;~40]=\,]32~;~40]\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Il faut avoir strictement plus de \(32\) ans et au plus \(40\) ans.</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">« Dans l'une des deux » (au moins)&nbsp;: réunion.</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\([0~;~40]\cup\,]32~;~+\infty[\;=[0~;~+\infty[\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Tout le monde peut entrer dans au moins une des deux boîtes de nuit.</div></div></div>
+<div class="blk pg"><div class="blk-t">Attention</div><div class="blk-c">Si on comprend « dans une seule des deux exactement »&nbsp;: \([0~;~32]\cup\,]40~;~+\infty[\).</div></div></div></details></div></article><article class="exo" id="ex16"><div class="exo-h"><span class="pill maison">Exercice 16</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span> 🏠<span class="comp"><span class="objn">Objectif 8</span> · Modéliser</span></div><div class="exo-b"><div class="consigne">
+La distance moyenne entre la Terre et le Soleil est \(d=1{,}496\times10^{8}\)&nbsp;km et la lumière se déplace à la vitesse \(c=3{,}00\times10^{5}\)&nbsp;km/s.
+<ol><li> Calculer la durée mise par la lumière du Soleil pour nous parvenir, avec un nombre de chiffres significatifs adapté.
+</li><li> Convertir cette durée en minutes et secondes.
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="blk rep"><div class="blk-t">On repère</div><div class="blk-c"><ul><li> \(d=1{,}496\times10^8\)&nbsp;km (\(4\) chiffres significatifs)&nbsp;; \(c=3{,}00\times10^5\)&nbsp;km/s (\(3\) chiffres significatifs).</li></ul></div></div>
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk form"><div class="blk-t">Propriété utilisée</div><div class="blk-c">Durée \(=\dfrac{\text{distance}}{\text{vitesse}}\).</div></div>
+<div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(t=\dfrac{1{,}496\times10^8}{3{,}00\times10^5}=\dfrac{1{,}496}{3{,}00}\times10^3\approx498{,}67\)&nbsp;s.</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Avec \(3\) chiffres significatifs&nbsp;: \(t\approx499\)&nbsp;s, soit \(4{,}99\times10^2\)&nbsp;s.</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(499=8\times60+19\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">La lumière du Soleil met environ \(8\)&nbsp;min \(19\)&nbsp;s pour nous parvenir.</div></div></div></div></details></div></article><article class="exo" id="ex17"><div class="exo-h"><span class="pill maison">Exercice 17</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 15 min</span> 🏠<span class="comp"><span class="objn">Objectif 8</span> · Calculer</span></div><div class="exo-b"><div class="consigne">
+<b>Python – algorithme de balayage.</b> On considère la fonction suivante, où \(n\) est un entier naturel.
+<pre class="code">def balayage(n):
+    pas = 10**(-n)
+    x = 1
+    while (x + pas)**2 &lt;= 2:
+        x = x + pas
+    return x, x + pas</pre>
+<ol><li> On appelle <code>balayage(1)</code>. Donner les valeurs successives prises par <code>x</code>, puis ce que renvoie la fonction.
+</li><li> Quel encadrement de \(\sqrt2\) obtient-on&nbsp;? Quelle est son amplitude&nbsp;?
+</li><li> Python affiche en réalité <code>(1.4000000000000004, 1.5000000000000004)</code>. Pourquoi, à votre avis&nbsp;?
+</li><li> Que renvoie <code>balayage(3)</code>&nbsp;? Combien de fois la boucle est-elle parcourue&nbsp;?
+</li><li> Modifier la fonction pour qu'elle donne un encadrement de \(\sqrt{a}\) pour un réel \(a\geqslant0\) quelconque.
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(x=1\), puis \(1{,}1\)&nbsp;; \(1{,}2\)&nbsp;; \(1{,}3\)&nbsp;; \(1{,}4\). On s'arrête car \((1{,}4+0{,}1)^2=2{,}25&gt;2\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">La fonction renvoie \((1{,}4~;~1{,}5)\).</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">\(1{,}4\leqslant\sqrt2\leqslant1{,}5\)&nbsp;: encadrement d'amplitude \(10^{-1}\).</div></div></div>
+<div class="qq"><div class="qq-n">Question 3</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">L'ordinateur écrit les nombres en binaire&nbsp;; \(0{,}1\) n'a pas d'écriture binaire finie&nbsp;: il est stocké de façon approchée, et les petites erreurs s'additionnent à chaque passage.</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Les nombres de la machine ne sont pas les nombres réels.</div></div></div>
+<div class="qq"><div class="qq-n">Question 4</div><div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c"><code>balayage(3)</code> renvoie \((1{,}414~;~1{,}415)\)&nbsp;: \(1{,}414\leqslant\sqrt2\leqslant1{,}415\). La boucle est parcourue \(414\) fois.</div></div></div>
+<div class="qq"><div class="qq-n">Question 5</div><div class="blk form"><div class="blk-t">Méthode</div><div class="blk-c">On remplace \(2\) par <code>a</code> et on part de \(0\) (pour que tout \(a\geqslant0\) convienne).</div></div>
+<pre class="code">def balayage(a, n):
+    pas = 10**(-n)
+    x = 0
+    while (x + pas)**2 &lt;= a:
+        x = x + pas
+    return x, x + pas
+
+print(balayage(3, 2))</pre>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Résultat&nbsp;: \(1{,}73\leqslant\sqrt3\leqslant1{,}74\).</div></div></div></div></details></div></article><h2 class="rub red">Approfondissement</h2><article class="exo" id="ex8"><div class="exo-h"><span class="pill red">Exercice 8</span><span class="stars" style="color:var(--star-red)">★★★<span style="color:#CED4DA"></span></span><span class="temps">⏱ 15 min</span><span class="comp"><span class="objn">Objectif 5</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+<ol><li> \(I\) et \(J\) sont deux intervalles. <b>Vrai ou faux&nbsp;?</b> Justifier par une preuve ou un contre-exemple.<br>
+(a) \(I\cap J\subset I\cup J\). &emsp; (b) Si \(I\cap J=I\), alors \(I\subset J\).<br>
+(c) Si \(I\cup J=\mathbb{R}\), alors \(I=\mathbb{R}\) ou \(J=\mathbb{R}\).<br>
+(d) La réunion de deux intervalles est toujours un intervalle.
+</li><li> Soit \(a\) un réel. On pose \(K=[a~;~a+2]\) et \(L=[1~;~5]\). Déterminer les valeurs de \(a\) pour lesquelles&nbsp;:<br>
+(a) \(K\cap L=\emptyset\)&nbsp;; &emsp; (b) \(K\cap L\) contient un seul nombre&nbsp;; &emsp; (c) \(K\subset L\).
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<span class="nc">①</span>  (a) Vrai&nbsp;: si \(x\in I\cap J\), alors \(x\in I\), donc \(x\in I\cup J\).<br>
+(b) Vrai&nbsp;: tout \(x\) de \(I\) est dans \(I\cap J\), donc dans \(J\).<br>
+(c) Faux&nbsp;: \(]{-\infty}~;~1]\cup[0~;~+\infty[\,=\mathbb{R}\).<br>
+(d) Faux&nbsp;: \([0~;~1]\cup[2~;~3]\) a un «&nbsp;trou&nbsp;».<br>
+<span class="nc">②</span>  (a) \(a+2&lt;1\) ou \(a&gt;5\), soit \(a&lt;-1\) ou \(a&gt;5\).<br>
+(b) \(a+2=1\) (\(K\cap L=\{1\}\)) ou \(a=5\) (\(K\cap L=\{5\}\))&nbsp;: \(a=-1\) ou \(a=5\).<br>
+(c) \(1\leqslant a\) et \(a+2\leqslant5\)&nbsp;: \(a\in[1~;~3]\).</div></details></div></article><article class="exo" id="ex19"><div class="exo-h"><span class="pill red">Exercice 19</span><span class="stars" style="color:var(--star-red)">★★★<span style="color:#CED4DA"></span></span><span class="temps">⏱ 15 min</span><span class="comp"><span class="objn">Objectif 8</span> · Chercher</span></div><div class="exo-b"><div class="consigne">
+<b>Dichotomie.</b> On sait que \(\sqrt2\in[1~;~2]\). À chaque étape, on coupe l'intervalle en son milieu \(m\) et on garde la moitié qui contient \(\sqrt2\) (on compare \(m^2\) à \(2\)).
+<ol><li> Effectuer les quatre premières étapes en donnant chaque fois l'intervalle obtenu et son amplitude.
+</li><li> Combien d'étapes faut-il pour obtenir une amplitude inférieure ou égale à \(10^{-3}\)&nbsp;?
+</li><li> Comparer avec l'algorithme de balayage de l'exercice précédent.
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<div class="qq"><div class="qq-n">Question 1</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">\(m=1{,}5\)&nbsp;: \(1{,}5^2=2{,}25&gt;2\)&nbsp;: on garde \([1~;~1{,}5]\) (amplitude \(0{,}5\)).<br>
+\(m=1{,}25\)&nbsp;: \(1{,}562\,5&lt;2\)&nbsp;: \([1{,}25~;~1{,}5]\) (\(0{,}25\)).<br>
+\(m=1{,}375\)&nbsp;: \(1{,}890\,6&lt;2\)&nbsp;: \([1{,}375~;~1{,}5]\) (\(0{,}125\)).<br>
+\(m=1{,}437\,5\)&nbsp;: \(2{,}066\,4&gt;2\)&nbsp;: \([1{,}375~;~1{,}437\,5]\) (\(0{,}062\,5\)).</div></div></div>
+<div class="qq"><div class="qq-n">Question 2</div><div class="blk calc"><div class="blk-t">Calculs</div><div class="blk-c">L'amplitude est divisée par \(2\) à chaque étape&nbsp;: après \(n\) étapes, elle vaut \(\dfrac{1}{2^n}\). Or \(2^9=512&lt;1\,000\leqslant2^{10}=1\,024\).</div></div>
+<div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Il faut \(10\) étapes.</div></div></div>
+<div class="qq"><div class="qq-n">Question 3</div><div class="blk conc"><div class="blk-t">Conclusion</div><div class="blk-c">Le balayage demande \(414\) passages pour la même précision&nbsp;: la dichotomie est beaucoup plus rapide.</div></div></div></div></details></div></article><article class="exo" id="ex20"><div class="exo-h"><span class="pill red">Exercice 20</span><span class="stars" style="color:var(--star-red)">★★★<span style="color:#CED4DA"></span></span><span class="temps">⏱ 15 min</span><span class="comp"><span class="objn">Objectif 8</span> · Raisonner</span></div><div class="exo-b"><div class="consigne">
+<b>Démonstration&nbsp;: encadrer par les carrés.</b> Deux nombres <b>positifs</b> sont rangés dans le même ordre que leurs carrés.
+<ol><li> Sans calculatrice, calculer \(1{,}414^2\) et \(1{,}415^2\). En déduire que \(1{,}414&lt;\sqrt2&lt;1{,}415\).
+</li><li> On admet que \(1{,}732&lt;\sqrt3&lt;1{,}733\). Encadrer \(\sqrt2+\sqrt3\), puis \(\sqrt2\times\sqrt3=\sqrt6\).
+</li><li> Un élève écrit \(1{,}732-1{,}414&lt;\sqrt3-\sqrt2&lt;1{,}733-1{,}415\). Pourquoi est-ce impossible&nbsp;? Encadrer correctement \(\sqrt3-\sqrt2\).
+</li></ol></div><details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">
+<span class="nc">①</span>  \(1{,}414^2=1{,}999\,396&lt;2\) et \(1{,}415^2=2{,}002\,225&gt;2\). Comme \(1{,}414^2&lt;\left(\sqrt2\right)^2&lt;1{,}415^2\) et que ces nombres sont positifs, \(1{,}414&lt;\sqrt2&lt;1{,}415\).<br>
+<span class="nc">②</span>  On additionne&nbsp;: \(3{,}146&lt;\sqrt2+\sqrt3&lt;3{,}148\).<br>
+On multiplie (tout est positif)&nbsp;: \(1{,}414\times1{,}732&lt;\sqrt6&lt;1{,}415\times1{,}733\), soit \(2{,}449\,048&lt;\sqrt6&lt;2{,}452\,195\).<br>
+<span class="nc">③</span>  Il obtient \(0{,}318&lt;\sqrt3-\sqrt2&lt;0{,}318\)&nbsp;: impossible. Pour une différence, on associe la plus petite valeur de \(\sqrt3\) à la plus <b>grande</b> de \(\sqrt2\)&nbsp;:<br>
+\(1{,}732-1{,}415&lt;\sqrt3-\sqrt2&lt;1{,}733-1{,}414\), soit \(0{,}317&lt;\sqrt3-\sqrt2&lt;0{,}319\).</div></details></div></article>
+</main>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], packages: { '[+]': ['color'] } }, svg: { fontCache: 'global' } };
+document.getElementById('tout').onclick = () => document.querySelectorAll('details.corr').forEach(d => d.open = true);
+document.getElementById('rien').onclick = () => document.querySelectorAll('details.corr').forEach(d => d.open = false);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js"></script>
+</body>
+</html>
