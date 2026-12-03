@@ -8,16 +8,17 @@
     <link rel="manifest" href="../manifest.json">
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="interactif.css?v=20261201">
-    <link rel="stylesheet" href="cours-gc.css?v=20261203h">
+    <link rel="stylesheet" href="interactif.css?v=20261203">
+    <link rel="stylesheet" href="cours-gc.css?v=20261203i">
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
     <script src="moteur.js?v=20261201b"></script>
     <script src="soutien.js"></script>
-    <script src="cartes.js?v=20261130b"></script>
+    <script src="cartes.js?v=20261203"></script>
     <script src="logique.js?v=20261129e"></script>
-    <script src="cours-gc.js?v=20261203h"></script>
+    <script src="cours-gc.js?v=20261203i"></script>
+    <script src="exercices-gc.js?v=20261203i"></script>
     <script src="sondage.js?v=20261118d"></script>
     <script src="strikes.js?v=20261122b"></script>
     <style>
@@ -46,6 +47,8 @@
         }
         .interactif .onglets button:focus-visible { outline: 2px solid var(--c-seconde); outline-offset: -2px; }
         .soutien h2, h2.section { font-size: 1.2rem; margin-bottom: 6px; }
+        .preparer-titre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 6px; }
+        .preparer-titre h2 { margin: 0 8px 0 0; }
         .soutien-semaine { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-bottom: 10px; }
         .soutien-semaine h3 { margin: 0 0 4px; font-size: 1rem; }
         .soutien-semaine label { display: flex; align-items: center; gap: 10px; padding: 4px 0; cursor: pointer; }
@@ -258,6 +261,7 @@
             <button type="button" role="tab" id="onglet-reviser" aria-controls="panneau-reviser" data-onglet="reviser" data-niveau="seconde" hidden>Réviser</button>
             <button type="button" role="tab" id="onglet-automatismes" aria-controls="panneau-automatismes" data-onglet="automatismes">Automatismes</button>
             <button type="button" role="tab" id="onglet-cours" aria-controls="panneau-cours" data-onglet="cours" data-niveau="seconde" hidden>Cours</button>
+            <button type="button" role="tab" id="onglet-exercices" aria-controls="panneau-exercices" data-onglet="exercices" data-niveau="seconde" hidden>Exercices</button>
             <button type="button" role="tab" id="onglet-tp" aria-controls="panneau-tp" data-onglet="tp" data-niveau="seconde premiere" hidden>Python</button>
             <button type="button" role="tab" id="onglet-evaluations" aria-controls="panneau-evaluations" data-onglet="evaluations" data-niveau="seconde" hidden>Évaluations</button>
             <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien" data-niveau="seconde" hidden>Soutien</button>
@@ -270,9 +274,12 @@
 
         <div class="panneau" role="tabpanel" id="panneau-reviser" aria-labelledby="onglet-reviser" hidden>
         <section class="soutien">
-            <h2>👉 Préparer l'interrogation 6</h2>
+            <div class="preparer-titre">
+                <h2>👉 Préparer l'interrogation 6</h2>
+                <a class="bouton" href="../entrainement-seconde/evolutions.html">Exercices d'entraînement</a>
+                <button type="button" class="bouton" id="cartes-interro" data-theme="Évolutions" hidden>Cartes mémoire</button>
+            </div>
             <p class="aide">Évolutions</p>
-            <p><a class="bouton" href="../entrainement-seconde/evolutions.html">Exercices d'entraînement</a></p>
         </section>
         </div>
 
@@ -407,6 +414,10 @@
 
         <div class="panneau" role="tabpanel" id="panneau-cours" aria-labelledby="onglet-cours" hidden>
             <section id="cours-zone"></section>
+        </div>
+
+        <div class="panneau" role="tabpanel" id="panneau-exercices" aria-labelledby="onglet-exercices" hidden>
+            <section id="exercices-zone"></section>
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-logique" aria-labelledby="onglet-logique" hidden>
@@ -1232,13 +1243,16 @@
             document.querySelectorAll('.panneau [data-niveau]').forEach(function (e) { e.hidden = !!niv && !pourNiveau(e); });
             if (!window.CARTES || !CARTES.visible(s)) document.getElementById('onglet-cartes').hidden = true;
             if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : comptes de LOGIQUE.comptes seulement (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
+            document.getElementById('cartes-interro').hidden = document.getElementById('onglet-cartes').hidden;   // bouton « Cartes mémoire » de Réviser : seulement si l'onglet Cartes est visible
             if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
+            if (!window.EXOS_GC || !EXOS_GC.visible(s)) document.getElementById('onglet-exercices').hidden = true;   // corrigés d'exercices GC (exercices-gc.js), mêmes comptes
             document.getElementById('onglet-tp').firstChild.textContent = niv === 'premiere' ? 'Activités' : 'Python';
             if (s) ouvrirOnglet(location.hash.slice(1));   // déconnecté : on garde #evaluations… pour après la connexion
             afficher(null);
             soutien(s);
             if (window.CARTES) CARTES.eleve(CARTES.visible(s) ? s : null);
             if (window.COURS_GC) COURS_GC.eleve(COURS_GC.visible(s) ? s : null);
+            if (window.EXOS_GC) EXOS_GC.eleve(EXOS_GC.visible(s) ? s : null);
             if (window.LOGIQUE) LOGIQUE.eleve(LOGIQUE.visible(s) ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)
@@ -1278,6 +1292,10 @@
             };
         });
         window.addEventListener('hashchange', function () { ouvrirOnglet(location.hash.slice(1)); });
+        document.getElementById('cartes-interro').onclick = function () {   // Réviser → onglet Cartes filtré sur le thème de l'interro
+            if (window.CARTES && CARTES.filtrer) CARTES.filtrer(this.dataset.theme);
+            ouvrirOnglet('cartes');
+        };
 
         Interactif.bandeau(document.getElementById('bandeau'), charger);
         charger(Interactif.session());

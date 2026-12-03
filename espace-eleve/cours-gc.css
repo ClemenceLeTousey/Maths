@@ -220,3 +220,53 @@ body.cg-clavier-ouvert { padding-bottom: 300px; }
 .cg-ardoise-poignee span { width: 70px; height: 7px; border-radius: 999px; background: #8a94a8; box-shadow: 0 -5px 0 -2px transparent; }
 .cg-ardoise-poignee:hover span, .cg-ardoise-poignee.actif span { background: var(--c-seconde); }
 .cg-ardoise-poignee.actif { background: var(--bleu-doux); }
+
+/* ---------- Corrigés d'exercices en grands caractères (exercices-gc.js, seconde/exercices/) ---------- */
+.corriges { display: block; min-width: 0; --rep: #d9480f; --form: #6741d9; --calc: #495057; --conc: #2b8a3e; --pg: #c92a2a; }
+:root[data-theme="dark"] .corriges { --rep: #ffa94d; --form: #b197fc; --calc: #ced4da; --conc: #69db7c; --pg: #ff8787; }
+.corriges h2 { border-bottom: 3px solid var(--c-seconde, #2979cc); padding-bottom: 4px; }
+.corriges .exo { margin: 28px 0 40px; padding-top: 6px; scroll-margin-top: 12px; }
+.corriges .exo-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 8px; }
+.corriges .exo-tete h3 { margin: 0; font-size: 1.25em; }
+.corriges .etoiles { letter-spacing: 2px; font-size: 1.1em; }
+.corriges .etoiles.vert { color: #2f9e44; } .corriges .etoiles.bleu { color: #1c7ed6; } .corriges .etoiles.rouge { color: #e03131; }
+.corriges .etoiles .vide { color: #adb5bd; }
+.corriges .exo-obj { color: var(--muted); font-size: 0.85em; }
+.corriges .consigne { border: 2px solid var(--line); border-radius: 12px; padding: 10px 16px; background: var(--surface); }
+.corriges .consigne ol { margin: 0.3em 0; padding-left: 1.6em; }
+.corriges .blk { border-left: 6px solid var(--k); background: color-mix(in srgb, var(--k) 8%, transparent); padding: 8px 14px; margin: 12px 0; border-radius: 0 10px 10px 0; overflow-x: auto; }
+.corriges .blk-t { color: var(--k); font-weight: 700; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.04em; }
+.corriges .blk-c { line-height: 1.7; }
+.corriges .blk-c .katex, .corriges .consigne .katex { display: inline-block; margin: .2em 0; }
+.corriges .blk-c ul { padding-left: 1.3em; }
+.corriges .blk.repere { --k: var(--rep); } .corriges .blk.form { --k: var(--form); } .corriges .blk.calc { --k: var(--calc); }
+.corriges .blk.conc { --k: var(--conc); } .corriges .blk.pg { --k: var(--pg); }
+.corriges .qq { border: 2px solid var(--line); border-radius: 12px; padding: 6px 14px; margin: 16px 0; }
+.corriges .qq-n { font-weight: 700; color: var(--c-seconde, #2979cc); }
+.corriges .avec { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: flex-start; }
+.corriges .avec > div:first-child { flex: 1 1 18em; min-width: 0; }
+.corriges .figs { display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 0 1 auto; max-width: 100%; }
+.corriges .figs { min-width: 0; }
+.corriges .fig { display: block; max-width: 100%; }
+.corriges .fig svg { display: block; width: min(16em, 100%); height: auto; }
+.corriges .fig.sch2 svg, .corriges .fig.sch3 svg { width: min(22em, 100%); }
+.corriges .exo, .corriges .corr, .corriges .qq, .corriges .blk { min-width: 0; max-width: 100%; }
+@media (max-width: 600px) { .corriges { font-size: 1.25rem; } .corriges .blk, .corriges .qq, .corriges .consigne { padding-left: 10px; padding-right: 10px; } }
+.corriges .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); column-gap: 1em; }
+.corriges .tw { overflow-x: auto; }
+.corriges table.t { border-collapse: collapse; margin: 8px auto; }
+.corriges table.t td { border: 1.5px solid var(--line); padding: 6px 14px; text-align: center; }
+.corriges table.t td.hd { background: color-mix(in srgb, var(--rep) 15%, transparent); font-weight: 600; }
+:root[data-theme="dark"] .corriges svg text[fill="#1D2733"] { fill: var(--text); }
+.cg-sommaire { border: 2px solid var(--line); border-radius: 14px; padding: 6px 18px 12px; background: var(--surface); }
+.cg-sommaire h2 { border: 0; margin-bottom: 0.2em; }
+.cg-seance { margin: 8px 0; }
+.cg-seance-titre { font-weight: 700; }
+.cg-exos { margin: 4px 0; }
+.cg-exos li { margin: 4px 0; }
+.cg-retour-sommaire { display: inline-block; margin-top: 8px; font-size: 0.8em; }
+.cg-carte-exos { max-width: 40rem; font-size: 1.15rem; }
+.cg-carte-exos .cg-carte-titre { color: var(--text); }
+.cg-carte-exos .cg-seance-titre { color: var(--text); }
+.cg-carte-exos ul { padding-left: 1.3em; }
+.cg-carte-exos ul li::marker { content: "⋆  "; }

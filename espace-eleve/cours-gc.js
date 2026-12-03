@@ -214,12 +214,15 @@
                 if (x.sep === ',') virgule = true;
                 if ((x.a === -Infinity && x.g === '[') || (x.b === Infinity && x.d === ']')) crochetInfini = true;
             }
+            // la virgule à la place du « ; » est signalée en plus de l'autre erreur éventuelle
+            var pv = virgule ? ' Et on sépare les bornes par un point-virgule « ; ».' : '';
             if (memesBornes && memesCrochets && !virgule) bilan = R.ok();
             else if (memesBornes && memesCrochets && virgule) bilan = R.presque('Erreur de notation : on sépare les bornes par un point-virgule « ; ».');
-            else if (memesBornes && crochetInfini) bilan = R.presque('Le crochet est toujours ouvert du côté de ∞ (∞ n\'est pas un nombre).');
-            else if (memesBornes) bilan = R.presque('Les bornes sont bonnes : vérifie le sens des crochets (borne comprise ou exclue ?).');
-            else if (ordre) bilan = R.presque('La plus petite borne s\'écrit à gauche.');
-            else if (signes && bilan.etat === 'faux') bilan = R.presque('Vérifie le signe des bornes (il manque ou il y a en trop un signe moins).');
+            else if (memesBornes && crochetInfini) bilan = R.presque('Le crochet est toujours ouvert du côté de ∞ (∞ n\'est pas un nombre).' + pv);
+            else if (memesBornes) bilan = R.presque('Les bornes sont bonnes : vérifie le sens des crochets (borne comprise ou exclue ?).' + pv);
+            else if (ordre) bilan = R.presque('La plus petite borne s\'écrit à gauche.' + pv);
+            else if (signes && bilan.etat === 'faux') bilan = R.presque('Vérifie le signe des bornes (il manque ou il y a en trop un signe moins).' + pv);
+            else if (virgule && bilan.etat === 'faux') bilan = R.faux('Pas encore. Attention aussi : on sépare les bornes par un point-virgule « ; ».');
         });
         return bilan;
     }

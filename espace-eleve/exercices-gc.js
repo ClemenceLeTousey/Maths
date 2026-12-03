@@ -1,0 +1,90 @@
+/* ==========================================================================
+   Onglet « Exercices » de l'espace élève : corrigés des exercices en grands caractères,
+   rangés par séquence puis par séance (« Correction des exercices pour le 03/12 »).
+   Mêmes comptes que l'onglet « Cours » (COURS_GC.comptes, cours-gc.js).
+
+   Pour ajouter une séance : une <section class="seance" id="s-AAAA-MM-JJ"> en haut de la page
+   de la séquence (un <article class="exo" id="…"> par exercice), puis la séance en tête de
+   « seances » ci-dessous, avec les mêmes id.
+   ========================================================================== */
+var EXOS_GC = (function () {
+    var CORRIGES = [
+        {
+            id: 'seconde-s4', niveau: 'seconde', sequence: 'Séquence 4', titre: 'Information chiffrée',
+            url: 'seconde/exercices/sequence4.html',
+            seances: [
+                {
+                    id: '2026-12-03', titre: 'Correction des exercices pour le 03/12',
+                    exos: [
+                        { id: 'ex33', titre: 'Exercice 33 p. 259' },
+                        { id: 'f7-ex1', titre: 'Feuille 7 · Exercice 1' },
+                        { id: 'f7-ex2', titre: 'Feuille 7 · Exercice 2' },
+                        { id: 'f7-ex4', titre: 'Feuille 7 · Exercice 4' },
+                        { id: 'ex84', titre: 'Exercice 84 p. 265' }
+                    ]
+                }
+            ]
+        }
+    ];
+
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function visible(s) { return !!(window.COURS_GC && COURS_GC.visible(s)); }
+    function trouver(id) { return CORRIGES.filter(function (c) { return c.id === id; })[0]; }
+
+    // liste des séances d'une séquence ; base = chemin vers la page (vide sur la page elle-même)
+    function liste(c, base) {
+        var d = el('div', 'cg-seances');
+        c.seances.forEach(function (s) {
+            var b = el('div', 'cg-seance');
+            var h = el('a', 'cg-seance-titre', s.titre);
+            h.href = base + '#s-' + s.id;
+            b.appendChild(h);
+            var ul = el('ul', 'cg-exos');
+            s.exos.forEach(function (x) {
+                var li = el('li'), a = el('a', null, x.titre);
+                a.href = base + '#' + x.id;
+                li.appendChild(a); ul.appendChild(li);
+            });
+            b.appendChild(ul);
+            d.appendChild(b);
+        });
+        return d;
+    }
+
+    /* ---------- Onglet de l'espace élève ---------- */
+    function eleve(s, zoneId) {
+        var zone = document.getElementById(zoneId || 'exercices-zone');
+        if (!zone) return;
+        zone.innerHTML = '';
+        if (!s) return;
+        zone.appendChild(el('h2', null, 'Corrigés des exercices'));
+        zone.appendChild(el('p', 'aide', 'Les corrigés des exercices faits en classe, en grands caractères, rangés par séance.'));
+        CORRIGES.forEach(function (c) {
+            var bloc = el('div', 'cg-carte cg-carte-exos');
+            bloc.appendChild(el('span', 'cg-carte-seq', c.sequence + ' · ' + c.titre));
+            var t = el('a', 'cg-carte-titre', 'Corrigé des exercices');
+            t.href = c.url;
+            bloc.appendChild(t);
+            bloc.appendChild(liste(c, c.url));
+            zone.appendChild(bloc);
+        });
+    }
+
+    /* ---------- Page des corrigés d'une séquence ---------- */
+    function page(opts) {
+        var c = trouver(opts.id), zone = document.getElementById('corriges');
+        if (!zone) return;
+        if (window.COURS_GC) zone.querySelectorAll('.consigne, .corr').forEach(function (e) { e.innerHTML = COURS_GC.rendreMaths(e.innerHTML); });
+        var som = document.getElementById('sommaire');
+        if (som && c) { som.appendChild(el('h2', null, 'Sommaire')); som.appendChild(liste(c, '')); }
+        zone.querySelectorAll('article.exo').forEach(function (a) {
+            var r = el('a', 'cg-retour-sommaire', '↑ Retour au sommaire');
+            r.href = '#sommaire';
+            a.appendChild(r);
+        });
+        // l'ancre (#ex33…) est posée avant le rendu des maths : on y retourne une fois la page en place
+        if (location.hash) { var cible = document.getElementById(location.hash.slice(1)); if (cible) setTimeout(function () { cible.scrollIntoView(); }, 50); }
+    }
+
+    return { corriges: CORRIGES, visible: visible, eleve: eleve, page: page };
+})();
