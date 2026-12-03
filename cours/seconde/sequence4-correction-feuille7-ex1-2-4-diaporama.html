@@ -103,9 +103,99 @@ table.t td.hd { background: #FFE8CC; font-weight: 500; }
 .blk.autre .de { position: absolute; top: .35em; right: .5em; font: inherit; font-size: .6em; font-weight: 600; color: #1864AB; background: #fff; border: 1px solid #74C0FC; border-radius: 999px; padding: .2em .8em; cursor: pointer; }
 .blk.autre .de:hover { background: #D0EBFF; }
 .blk.autre .blk-t { min-height: 1.9em; }
+
+/* ---- Mode Synthèse ---- */
+body.mode-synth .stage { display: none; }
+body.mode-detail #synth { display: none; }
+#synth { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 1400px; margin: 0 auto; padding: 14px 20px 10px; display: flex; flex-direction: column; gap: .6em; }
+.sy-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 16px; }
+.sy-bar h1 { font-size: 18px; font-weight: 600; margin: 0 .5em 0 0; color: var(--muted); }
+.sy-bar button, .controls #sy-retour, .controls #tout { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: .45em 1em; cursor: pointer; white-space: nowrap; }
+.sy-bar button:hover { border-color: var(--sky); }
+.sy-bar button:focus-visible, button.rp:focus-visible, button.lien:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+#sy-tabs { display: flex; gap: 6px; }
+#sy-tabs button { border-radius: 999px; padding: .25em 1.1em; }
+#sy-tabs button[aria-current="true"] { background: #E8A200; border-color: #E8A200; color: #1D2733; }
+.sy-bar .droite { margin-left: auto; display: flex; gap: 10px; }
+.sy-ex { display: flex; flex-direction: column; gap: .6em; }
+.sy-ex .consigne ol { margin: .2em 0; }
+table.t.sy td.lab { text-align: left; }
+table.t.sy td.rpc { padding: 0; }
+button.rp { font: inherit; display: block; width: 100%; min-width: 4.5em; border: 0; margin: 0; padding: .35em .8em; cursor: pointer; color: #1864AB; font-weight: 600; background: #E7F5FF; white-space: nowrap; }
+button.rp:hover { background: #D0EBFF; }
+button.rp[aria-pressed="true"] { background: #1C7ED6; color: #fff; }
+button.rp.cache .rp-r { display: none; }
+button.rp:not(.cache) .rp-q { display: none; }
+button.rp .rp-q { display: inline-block; min-width: 1.6em; font-size: 1.15em; font-weight: 700; color: #1864AB; }
+button.rp.cache { background: repeating-linear-gradient(135deg, #E7F5FF 0 10px, #DBEEFE 10px 20px); }
+button.rp.cache:hover { background: #D0EBFF; }
+button.rp:not(.cache) .rp-r { animation: appear .25s ease; display: inline-block; }
+table.t.q8 { width: 100%; }
+table.t.q8 td.lab { line-height: 1.5; }
+.xp-zone { margin-top: .5em; }
+.xp-vide { color: var(--muted); font-style: italic; font-size: .8em; text-align: center; }
+.xp { background: #fff; border: 1px solid var(--line); border-left: 4px solid #1C7ED6; border-radius: 0 10px 10px 0; padding: .35em 1em .5em; line-height: 1.9; animation: appear .25s ease; }
+.xp-t { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; color: #1864AB; }
+.xp mjx-container { display: inline-block; margin: .15em 0 !important; }
+.xp .avec > div:first-child { flex: 1 1 16em; }
+.sy-t { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: .2em; }
+.sy-corr { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid #2F9E44; border-radius: 0 12px 12px 0; padding: .6em 1em; }
+.sy-corr .sy-t { color: #2B8A3E; }
+.sy-det { text-align: right; }
+.meth3.m2 { grid-template-columns: 1fr 1fr; }
+.xp .meth3 .ex8 { gap: .6em; flex-wrap: nowrap; }
+.xp .meth3 .ex8 > div:first-child { flex: 1 1 auto; }
+.xp .meth3 svg.sch-tri { width: 11.5em; flex: 0 0 11.5em; }
+table.t.tpp { margin: .3em 0 .4em; }
+table.t.tpp td { min-width: 4em; }
+.inc { color: #6741D9; font-weight: 600; }
+.meth3 svg.frac-fl { display: block; width: 15em; max-width: 100%; height: auto; margin: .2em 0; }
+.sy-q { font-weight: 600; font-size: .7em; color: var(--muted); margin: .4em 0 0; }
+.xp svg.sch-tri { display: block; width: 12em; max-width: 100%; height: auto; flex: 0 1 12em; }
+.xp svg.sch-ch { display: block; width: 26em; max-width: 100%; height: auto; flex: 0 1 26em; }
+.xp svg.barre-pt { display: block; width: 25em; max-width: 100%; height: auto; flex: 0 1 25em; }
+
+.sy-eh { display: flex; align-items: center; gap: .6em; }
+.sy-eh .sy-t { margin: 0; }
+.sy-btns { margin-left: auto; display: flex; gap: .5em; }
+.sy-btns button { font: inherit; font-size: .62em; font-weight: 600; color: #1864AB; background: #fff; border: 1px solid #74C0FC; border-radius: 999px; padding: .25em .9em; cursor: pointer; }
+.sy-btns button:hover { background: #D0EBFF; }
+.sy-btns button:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+.sy-ex.autre .consigne { background: #F3F9FF; border-color: #A5D8FF; }
+
+.xp .ex8 { display: flex; gap: 1.5em; align-items: center; flex-wrap: wrap; }
+.xp .ex8 > div:first-child { flex: 1 1 18em; }
+.xp svg.sch-cours { display: block; width: 27em; max-width: 100%; height: auto; flex: 0 1 27em; }
+.meth3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: .7em; margin-top: .3em; }
+.meth3 > div { border: 1px solid var(--line); border-radius: 10px; padding: .3em .7em .4em; background: #FAFBFC; }
+.meth3 .mt { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; color: #6741D9; }
+.meth3 svg.barre2 { display: block; width: 100%; max-width: 20em; height: auto; margin: .1em auto; }
+@media (max-width: 1000px) { .meth3 { grid-template-columns: 1fr; } }
+
+button.lien { font: inherit; font-size: .8em; font-weight: 600; color: var(--calc); background: none; border: 0; cursor: pointer; padding: .2em 0; text-decoration: underline; text-underline-offset: 3px; }
+.controls #sy-retour { font-size: 16px; }
 </style>
 </head>
 <body>
+<script>document.body.className = /^#detail-\d+$/.test(location.hash) ? 'mode-detail' : 'mode-synth';</script>
+<main id="synth">
+<div class="sy-bar"><h1>Corrigé Feuille 7</h1><div id="sy-tabs"><button type="button">Exercice 1</button><button type="button">Exercice 2</button><button type="button">Exercice 4</button></div><div class="droite"><button type="button" id="sy-detail">Version détaillée</button><button type="button" id="sy-fs">Plein écran</button></div></div>
+<section class="sy-ex" hidden data-sygen="e1" data-syinit>
+<div class="exo-h"><span class="pill">Exercice 1</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="comp"><span class="objn">Objectif 1</span> · Représenter</span></div>
+<div class="consigne"><div class="sy-eh"><span class="sy-t">Énoncé</span><span class="sy-btns"><button type="button" class="sy-orig" hidden>↺ Énoncé de la feuille</button><button type="button" class="sy-new" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button></span></div><div class="sy-en"></div></div>
+<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw sy-co"></div><div class="xp-zone"><div class="xp-vide">👆 Clique sur une case en couleur pour voir le détail du calcul.</div><div class="sy-xps"></div></div></div>
+<span data-diapo="0" hidden></span></section>
+<section class="sy-ex" hidden data-sygen="e2" data-syinit>
+<div class="exo-h"><span class="pill">Exercice 2</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="comp"><span class="objn">Objectif 2</span> · Calculer</span></div>
+<div class="consigne"><div class="sy-eh"><span class="sy-t">Énoncé</span><span class="sy-btns"><button type="button" class="sy-orig" hidden>↺ Énoncé de la feuille</button><button type="button" class="sy-new" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button></span></div><div class="sy-en"></div></div>
+<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw sy-co"></div><div class="xp-zone"><div class="xp-vide">👆 Clique sur une case en couleur pour voir le détail du calcul.</div><div class="sy-xps"></div></div></div>
+<span data-diapo="2" hidden></span></section>
+<section class="sy-ex" hidden data-sygen="e4" data-syinit>
+<div class="exo-h"><span class="pill">Exercice 4</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="comp"><span class="objn">Objectif 3</span> · Modéliser</span></div>
+<div class="consigne"><div class="sy-eh"><span class="sy-t">Énoncé</span><span class="sy-btns"><button type="button" class="sy-orig" hidden>↺ Énoncé de la feuille</button><button type="button" class="sy-new" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button></span></div><div class="sy-en"></div></div>
+<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw sy-co"></div><div class="xp-zone"><div class="xp-vide">👆 Clique sur une case en couleur pour voir le détail du calcul.</div><div class="sy-xps"></div></div></div>
+<span data-diapo="5" hidden></span></section>
+</main>
 <div class="stage">
 <section class="slide" id="ex1-q1" data-dot="Ex 1 · Q1" hidden>
 <div class="exo-h"><span class="pill">Exercice 1</span><span class="stars" style="color:var(--star-green)">★<span style="color:#CED4DA">★★</span></span><span class="temps">⏱ 6 min</span><span class="qq-n">Question 1</span><span class="comp"><span class="objn">Objectif 1</span> · Représenter</span></div>
@@ -203,9 +293,11 @@ table.t td.hd { background: #FFE8CC; font-weight: 500; }
 </div><div class="figs"><span class="fig sch2"><svg viewBox="0 0 548 150" width="548" height="150" font-family="Source Sans 3, sans-serif" role="img" aria-label="Schéma proportion de proportion"><defs><marker id="fl-e4q3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D2733"/></marker></defs><rect x="6" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="74" y="54" text-anchor="middle" font-size="17" fill="#1D2733">élèves</text><rect x="206" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="274" y="54" text-anchor="middle" font-size="17" fill="#1D2733">garçons</text><rect x="406" y="20" width="136" height="56" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="474" y="44" text-anchor="middle" font-size="16" fill="#1D2733">garçons</text><text x="474" y="64" text-anchor="middle" font-size="16" fill="#1D2733">inscrits à l'AS</text><line x1="144" y1="48" x2="204" y2="48" stroke="#1D2733" stroke-width="1.4" marker-end="url(#fl-e4q3)"/><text x="174" y="40" text-anchor="middle" font-size="15">×0,55</text><line x1="344" y1="48" x2="404" y2="48" stroke="#1D2733" stroke-width="1.4" marker-end="url(#fl-e4q3)"/><text x="374" y="40" text-anchor="middle" font-size="15">×0,50</text><path d="M74,78 Q274,150 474,78" fill="none" stroke="#339AF0" stroke-width="2.2" marker-end="url(#fl-e4q3)"/><text x="274" y="140" text-anchor="middle" font-size="16" fill="#1C7ED6" font-weight="600">×0,275</text></svg></span></div></div></div>
 </section>
   <div class="controls">
+    <button id="sy-retour">← Synthèse</button>
     <button id="prev" aria-label="Étape précédente">←</button>
     <span class="progress" id="progress"></span>
     <div class="dots" id="dots"></div>
+    <button id="tout">Tout afficher</button>
     <button id="fs">Plein écran</button>
     <button id="next" class="primary">Suivant →</button>
   </div>
@@ -251,7 +343,7 @@ table.t td.hd { background: #FFE8CC; font-weight: 500; }
     progEl.textContent = 'étape ' + step + ' / ' + d.steps.length;
     prevBtn.disabled = (cur === 0 && step === 0);
     nextBtn.disabled = (cur === slides.length - 1 && step === d.steps.length);
-    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (err) {}
+    if (document.body.classList.contains('mode-detail')) try { history.replaceState(null, '', '#detail-' + (cur + 1)); } catch (err) {}
   }
   function next() {
     if (step < data[cur].steps.length) step++;
@@ -270,6 +362,7 @@ table.t td.hd { background: #FFE8CC; font-weight: 500; }
     try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
   });
   document.addEventListener('keydown', function (e) {
+    if (!document.body.classList.contains('mode-detail')) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); prev(); }
     else if (e.key === 'Home') { e.preventDefault(); cur = 0; step = 0; render(); }
@@ -277,7 +370,10 @@ table.t td.hd { background: #FFE8CC; font-weight: 500; }
   // Nouvel énoncé tiré : on recache sa réponse.
   window.diapoCacherReponse = function (blk) { var k = data[cur].steps.indexOf(blk); if (k >= 0 && step > k + 1) { step = k + 1; render(); } };
   // « …diaporama.html#3 » ouvre directement la 3e diapositive.
-  var start = parseInt(location.hash.slice(1), 10);
+  window.diapoAller = function (i) { cur = i; step = 0; render(); };
+  window.diapoCourante = function () { return cur; };
+  window.diapoToutAfficher = function () { step = data[cur].steps.length; render(); };
+  var start = parseInt((/^#detail-(\d+)$/.exec(location.hash) || [])[1], 10);
   if (start >= 1 && start <= slides.length) cur = start - 1;
   render();
 })();
@@ -462,10 +558,393 @@ table.t td.hd { background: #FFE8CC; font-weight: 500; }
   });
   // Touche N : nouvel énoncé sur la diapo affichée.
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'n' && e.key !== 'N') return;
+    if ((e.key !== 'n' && e.key !== 'N') || !document.body.classList.contains('mode-detail')) return;
     var sl = document.querySelector('.slide:not([hidden])'), blk = sl && sl.querySelector('.blk.autre[data-gen]');
     if (blk) { e.preventDefault(); nouveau(blk); }
   });
+})();
+</script>
+<script>
+/* Mode Synthèse du corrigé Feuille 7 (Séquence 4), exercices 1, 2 et 4 — inséré dans la page par
+   sequence4-correction-feuille7-diaporama.py (ajouter_synthese). Chaque générateur GEN.eX(fixe) renvoie
+   { en: énoncé, co: corrigé (cases .rp), xps: détails au clic (.xp) } ; fixe = true : énoncé de la feuille,
+   sinon valeurs tirées au hasard (« Nouvel énoncé »). Figures reprises du cours : triangle magique,
+   barre partie / tout, chaîne de la proportion de proportion. */
+(function () {
+  'use strict';
+  function ent(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function choix(t) { return t[Math.floor(Math.random() * t.length)]; }
+  function mult(step, a, b) { return step * ent(Math.ceil(a / step), Math.floor(b / step)); }
+  function arr(x) { return Math.round(x * 1e9) / 1e9; }
+  function fr(x) {
+    x = arr(x);
+    var neg = x < 0, s = String(Math.abs(x)), p = s.split('.');
+    var e = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+    return (neg ? '-' : '') + e + (p[1] ? '{,}' + p[1] : '');
+  }
+  function m(t) { return '\\(' + t + '\\)'; }
+  function pc(x) { return fr(x) + '\\,\\%'; }
+  function dec(p) { return fr(p / 100); }
+  function pgcd(a, b) { while (b) { var t = b; b = a % b; a = t; } return a; }
+  function dfrac(n, d) { return '\\dfrac{' + n + '}{' + d + '}'; }
+  function nb(h) { return '<span style="white-space:nowrap">' + h + '</span>'; }
+  function txt(l) { return l.replace(/\\,/g, ' ').replace(/\{,\}/g, ',').replace(/\\%/g, '%'); }
+  var Q = '&nbsp;?', uid = 0;
+
+  // Nouvel énoncé : la réponse est cachée derrière un « ? » ; le clic la révèle, avec le calcul en dessous
+  // (énoncé de la feuille : réponses visibles).
+  var cacher = false;
+  function rp(key, c) {
+    if (!cacher) return '<td class="rpc"><button type="button" class="rp" data-x="' + key + '" aria-pressed="false">' + c + '</button></td>';
+    return '<td class="rpc"><button type="button" class="rp cache" data-x="' + key + '" aria-pressed="false" aria-label="Voir la réponse et son calcul">' +
+      '<span class="rp-q" aria-hidden="true">?</span><span class="rp-r">' + c + '</span></button></td>';
+  }
+  function xp(key, titre, c) { return '<div class="xp" data-x="' + key + '" hidden><div class="xp-t">' + titre + '</div>' + c + '</div>'; }
+  function fig(t, f) { return '<div class="ex8"><div>' + t + '</div>' + f + '</div>'; }
+  function table(head, rows, cls) {
+    var h = '<table class="t' + (cls || '') + '"><tr>' + head.map(function (e) { return '<td class="hd">' + e + '</td>'; }).join('') + '</tr>';
+    rows.forEach(function (l) {
+      h += '<tr>' + l.map(function (c, j) {
+        if (c.indexOf('<td') === 0) return c;
+        return '<td' + (j === 0 && c && c.indexOf('\\(') !== 0 ? ' class="lab" style="text-align:left"' : '') + '>' + c + '</td>';
+      }).join('') + '</tr>';
+    });
+    return h + '</table>';
+  }
+
+  /* ---------- Figures (comme dans le cours) ---------- */
+  var SERIF = 'Latin Modern Roman, Times New Roman, serif', ROSE = '#E64980', VI = '#6741D9', K = '#1D2733', BLEU = '#1C7ED6';
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (o.sz || 16) + '" fill="' + (o.c || K) + '"' +
+      (o.f ? ' font-family="' + o.f + '"' : '') + (o.it ? ' font-style="italic"' : '') + (o.w ? ' font-weight="' + o.w + '"' : '') + '>' + s + '</text>';
+  }
+  function accolade(x1, x2, y, haut) {
+    var a = Math.min(6, (x2 - x1) / 4), mi = (x1 + x2) / 2, d = haut ? -1 : 1, y1 = y + d * a, y2 = y + 2 * d * a;
+    var P = function (x, yy) { return x.toFixed(1) + ',' + yy.toFixed(1); };
+    return '<path d="M' + P(x1, y) + ' Q' + P(x1, y1) + ' ' + P(x1 + a, y1) + ' L' + P(mi - a, y1) + ' Q' + P(mi, y1) + ' ' + P(mi, y2) +
+      ' Q' + P(mi, y1) + ' ' + P(mi + a, y1) + ' L' + P(x2 - a, y1) + ' Q' + P(x2, y1) + ' ' + P(x2, y) + '" fill="none" stroke="' + K + '" stroke-width="1.3"/>';
+  }
+  // Triangle magique : n en haut, p × N en bas ; « ? » (violet) = ce qu'on cherche, qu'on cache.
+  function triangle(n, p, N) {
+    function c(v) { return v === '?' ? VI : K; }
+    return '<svg class="sch-tri" viewBox="0 0 300 215" font-family="Source Sans 3, sans-serif" role="img" aria-label="Triangle magique">' +
+      '<path d="M20,205 L280,205 L150,12 z" fill="#fff" stroke="' + ROSE + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<line x1="78.6" y1="118" x2="221.4" y2="118" stroke="' + ROSE + '" stroke-width="2"/>' +
+      T(150, 80, 'n', { f: SERIF, it: 1, sz: 24, c: c(n) }) + T(150, 108, n, { f: SERIF, sz: 24, c: c(n) }) +
+      T(96, 156, 'p', { f: SERIF, it: 1, sz: 24, c: c(p) }) + T(96, 188, p, { f: SERIF, sz: 24, c: c(p) }) +
+      T(204, 156, 'N', { f: SERIF, it: 1, sz: 24, c: c(N) }) + T(204, 188, N, { f: SERIF, sz: 24, c: c(N) }) +
+      T(150, 180, '×', { sz: 30, c: ROSE }) + '</svg>';
+  }
+  // Barre partie / tout.
+  function barrePT(n, N, P) {
+    var x0 = 20, W = 480, wp = W * P / 100;
+    return '<svg class="barre-pt" viewBox="0 0 520 150" font-family="Source Sans 3, sans-serif" role="img" aria-label="Partie et tout">' +
+      '<rect x="' + x0 + '" y="62" width="' + W + '" height="36" fill="#E6F6F4" stroke="#0B7285" stroke-width="1.5"/>' +
+      '<rect x="' + x0 + '" y="62" width="' + wp.toFixed(1) + '" height="36" fill="#38A89D" stroke="#0B7285" stroke-width="1.5"/>' +
+      (wp > 55 ? T(x0 + wp / 2, 87, txt(pc(P)), { c: '#fff', w: 700, sz: 20 }) : '') +
+      accolade(x0, x0 + wp, 56, true) + T(x0 + Math.max(wp / 2, 75), 28, 'partie : n = ' + n, { sz: 20 }) +
+      accolade(x0, x0 + W, 104, false) + T(x0 + W / 2, 143, 'tout : N = ' + N, { sz: 20 }) + '</svg>';
+  }
+  // Proportion de proportion : trois cadres (effectif + nom), flèches × p1, × p2 et flèche bleue globale × p.
+  function chaine(vals, labs, m1, m2, mg) {
+    var id = 'fch' + (++uid), xs = [10, 230, 450], w = 140, y = 22, h = 90;
+    var s = '<svg class="sch-ch" viewBox="0 0 600 210" font-family="Source Sans 3, sans-serif" role="img" aria-label="Proportion de proportion">' +
+      '<defs><marker id="' + id + '" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L12,6 L0,12 L3,6 z" fill="' + K + '"/></marker>' +
+      '<marker id="' + id + 'b" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L12,6 L0,12 L3,6 z" fill="' + BLEU + '"/></marker></defs>';
+    xs.forEach(function (x, i) {
+      s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="#fff" stroke="' + K + '" stroke-width="1.6"/>';
+      s += T(x + w / 2, y + 36, vals[i], { f: SERIF, sz: 27, c: vals[i] === '?' ? VI : K });
+      labs[i].forEach(function (l, k) { s += T(x + w / 2, y + 60 + k * 18, l, { sz: 15, c: '#5B6878' }); });
+    });
+    s += '<line x1="152" y1="67" x2="226" y2="67" stroke="' + K + '" stroke-width="2" marker-end="url(#' + id + ')"/>' + T(190, 56, '× ' + m1, { f: SERIF, sz: 21 });
+    s += '<line x1="372" y1="67" x2="446" y2="67" stroke="' + K + '" stroke-width="2" marker-end="url(#' + id + ')"/>' + T(410, 56, '× ' + m2, { f: SERIF, sz: 21 });
+    s += '<path d="M80,116 Q300,222 520,116" fill="none" stroke="' + BLEU + '" stroke-width="2.4" marker-end="url(#' + id + 'b)"/>' +
+      T(300, 200, '× ' + mg, { f: SERIF, sz: 23, c: BLEU, w: 600 });
+    return s + '</svg>';
+  }
+
+  var GEN = {};
+
+  /* ===== Ex 1 : fraction / décimal / pourcentage, puis une proportion ===== */
+  function pool(dens) {
+    var t = [];
+    dens.forEach(function (d) { for (var n = 1; n < d; n++) if (pgcd(n, d) === 1) t.push([n, d]); });
+    return t;
+  }
+  var CTX12 = [
+    function (N, n) { return 'Un lycée compte ' + m(fr(N)) + ' élèves, dont ' + m(fr(n)) + ' en Seconde. Calculer la proportion d\'élèves de Seconde dans ce lycée.'; },
+    function (N, n) { return 'Un club de sport compte ' + m(fr(N)) + ' adhérents, dont ' + m(fr(n)) + ' ont moins de ' + m('12') + '&nbsp;ans. Calculer la proportion d\'adhérents de moins de ' + m('12') + '&nbsp;ans.'; },
+    function (N, n) { return 'Une commune compte ' + m(fr(N)) + ' habitants, dont ' + m(fr(n)) + ' ont plus de ' + m('65') + '&nbsp;ans. Calculer la proportion d\'habitants de plus de ' + m('65') + '&nbsp;ans.'; },
+    function (N, n) { return 'Un cinéma a vendu ' + m(fr(N)) + ' places cette semaine, dont ' + m(fr(n)) + ' à tarif réduit. Calculer la proportion de places vendues à tarif réduit.'; },
+    function (N, n) { return 'Une entreprise compte ' + m(fr(N)) + ' salariés, dont ' + m(fr(n)) + ' travaillent à temps partiel. Calculer la proportion de salariés à temps partiel.'; }
+  ];
+  // Écriture décimale -> fraction décimale -> fraction irréductible.
+  // Fraction égale de dénominateur 100 (ou 1 000) : flèches « × k » au numérateur et au dénominateur.
+  function fracFleches(n, d, k, N, D, suite) {
+    var id = 'ffl' + (++uid), x1 = 45, x2 = 175, xs = 222;
+    function frac(x, a, b) {
+      var w = Math.max(String(a).length, String(b).length) * 15 + 12;
+      return T(x, 62, a, { f: SERIF, sz: 28 }) + '<line x1="' + (x - w / 2) + '" y1="73" x2="' + (x + w / 2) + '" y2="73" stroke="' + K + '" stroke-width="1.6"/>' +
+        T(x, 103, b, { f: SERIF, sz: 28 });
+    }
+    function fl(y0, yc, yl) {
+      return '<path d="M' + (x1 + 16) + ',' + y0 + ' Q' + ((x1 + x2) / 2) + ',' + yc + ' ' + (x2 - 18) + ',' + y0 + '" fill="none" stroke="' + BLEU + '" stroke-width="2" marker-end="url(#' + id + ')"/>' +
+        T((x1 + x2) / 2, yl, '× ' + k, { f: SERIF, sz: 22, c: BLEU });
+    }
+    return '<svg class="frac-fl" viewBox="0 0 400 160" font-family="Source Sans 3, sans-serif" role="img" aria-label="Fraction égale en centièmes">' +
+      '<defs><marker id="' + id + '" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L12,6 L0,12 L3,6 z" fill="' + BLEU + '"/></marker></defs>' +
+      frac(x1, n, d) + T(110, 83, '=', { f: SERIF, sz: 28 }) + frac(x2, N, D) +
+      fl(40, 2, 18) + fl(112, 150, 152) +
+      '<text x="' + xs + '" y="83" font-family="' + SERIF + '" font-size="28" fill="' + K + '">' + suite + '</text></svg>';
+  }
+  // Fraction -> décimal : deux méthodes (fraction en centièmes, puis division).
+  function deuxMethodes(n, d) {
+    var v = arr(n / d), D = 100 % d === 0 ? 100 : 1000 % d === 0 ? 1000 : 0, div = nb(m(dfrac(n, d) + '=' + n + '\\div' + d + '=' + fr(v)));
+    if (!D || d === D || d === 10) return div;
+    var k = D / d;
+    return '<div class="meth3 m2"><div><div class="mt">Fraction égale en ' + (D === 100 ? 'centièmes' : 'millièmes') + '</div>' +
+      fracFleches(n, d, k, n * k, txt(fr(D)), '= ' + txt(fr(v))) + '</div>' +
+      '<div><div class="mt">Avec la division</div>' + div + '</div></div>';
+  }
+  function versFraction(nn, dd) {
+    var v = arr(nn / dd), mm = (String(v).split('.')[1] || '').length, D = Math.pow(10, mm), Kk = Math.round(v * D), g = D / dd;
+    return fr(v) + '=' + dfrac(Kk, fr(D)) + (g > 1 ? '=' + dfrac(Kk + '\\div' + g, fr(D) + '\\div' + g) + '=' + dfrac(nn, dd) : '');
+  }
+  GEN.e1 = function (fixe) {
+    cacher = !fixe;
+    var cols, vals, f, N, n, ctx;
+    if (fixe) {
+      cols = [[3, 4, 'f'], [7, 20, 'd'], [1, 8, 'p'], [2, 25, 'f'], [1, 25, 'p']]; N = 1250; n = 375; ctx = CTX12[0];
+    } else {
+      do {
+        cols = [choix(pool([4, 5, 20, 25, 50])).concat('f'), choix(pool([4, 5, 10, 20, 25])).concat('d'), choix(pool([8, 40])).concat('p'),
+                choix(pool([8, 20, 25, 50])).concat('f'), choix(pool([10, 20, 25, 50])).concat('p')];
+        vals = cols.map(function (c) { return arr(c[0] / c[1]); });
+      } while (vals.some(function (v, i) { return vals.indexOf(v) !== i; }));
+      f = choix(pool([4, 5, 8, 10, 20, 25, 40]));
+      var step = f[1] * 50 / pgcd(f[1], 50);
+      if (step < 100 && f[1] % 4 === 0) step = 100;
+      N = mult(step, 200, 2400); n = N * f[0] / f[1]; ctx = choix(CTX12.slice(1));
+    }
+    var lignes = [['Fraction', 'f'], ['Décimal', 'd'], ['Pourcentage', 'p']], NOM = { f: 'fraction', d: 'décimal', p: 'pourcentage' };
+    function ecr(c, t) { var v = c[0] / c[1]; return t === 'f' ? dfrac(c[0], c[1]) : t === 'd' ? fr(v) : pc(v * 100); }
+    function tab(co) {
+      var h = '<table class="t' + (co ? ' sy' : '') + '">';
+      lignes.forEach(function (l) {
+        h += '<tr><td class="hd">' + l[0] + '</td>';
+        cols.forEach(function (c, i) {
+          if (c[2] === l[1]) h += '<td>' + m(ecr(c, l[1])) + '</td>';
+          else h += co ? rp('n1c' + i + l[1], m(ecr(c, l[1]))) : '<td></td>';
+        });
+        h += '</tr>';
+      });
+      return h + '</table>';
+    }
+    var xps = [];
+    cols.forEach(function (c, i) {
+      var v = c[0] / c[1], P = arr(v * 100);
+      ['f', 'd', 'p'].forEach(function (t) {
+        if (t === c[2]) return;
+        var e;
+        if (t === 'p') e = fr(v) + '=' + dfrac(fr(P), 100) + '=' + pc(P);
+        else if (t === 'd') e = c[2] === 'f' ? null : pc(P) + '=' + dfrac(fr(P), 100) + '=' + fr(v);
+        else e = versFraction(c[0], c[1]);
+        xps.push(xp('n1c' + i + t, 'Colonne ' + (i + 1) + ' · ' + NOM[t], e === null ? deuxMethodes(c[0], c[1]) : nb(m(e))));
+      });
+    });
+    var g = pgcd(n, N), a = n / g, b = N / g, p = arr(n / N), P = arr(p * 100);
+    xps.push(xp('n1qf', 'Question 2 · fraction', fig(nb(m('p=\\dfrac{n}{N}=' + dfrac(fr(n), fr(N)) + '=' + dfrac(a, b))), barrePT(txt(fr(n)), txt(fr(N)), P))));
+    xps.push(xp('n1qd', 'Question 2 · décimal', deuxMethodes(a, b)));
+    xps.push(xp('n1qp', 'Question 2 · pourcentage', nb(m(fr(p) + '=' + dfrac(fr(P), 100) + '=' + pc(P)))));
+    return {
+      en: '<ol><li>Compléter le tableau (fractions irréductibles).<div class="tw">' + tab(false) + '</div></li><li>' + ctx(N, n) +
+          ' L\'écrire sous forme de fraction irréductible, de nombre décimal et de pourcentage.</li></ol>',
+      co: '<div class="sy-q">Question 1</div>' + tab(true) + '<div class="sy-q">Question 2</div>' +
+          table(['', 'Fraction', 'Décimal', 'Pourcentage'], [['Proportion', rp('n1qf', m(dfrac(a, b))), rp('n1qd', m(fr(p))), rp('n1qp', m(pc(P)))]], ' sy'),
+      xps: xps.join('')
+    };
+  };
+
+  /* ===== Ex 2 : trouver la partie ou le tout ===== */
+  var C21 = [   // [N(), énoncé(p, N), libellé, unité]
+    [function () { return 80; }, function (p, N) { return 'Le forfait mobile de Léa comprend ' + m(fr(N)) + '&nbsp;Go. Elle en a déjà utilisé ' + m(pc(p)) + '. Combien de Go a-t-elle utilisés' + Q; }, 'Go utilisés', 'Go'],
+    [function () { return mult(20, 200, 1000); }, function (p, N) { return 'Le disque dur de Tom a une capacité de ' + m(fr(N)) + '&nbsp;Go. ' + m(pc(p)) + ' de cet espace est occupé. Combien de Go sont occupés' + Q; }, 'Go occupés', 'Go'],
+    [function () { return mult(20, 400, 2000); }, function (p, N) { return 'Inès a un budget vacances de ' + m(fr(N)) + '&nbsp;€. Elle consacre ' + m(pc(p)) + ' de ce budget au logement. Quelle somme consacre-t-elle au logement' + Q; }, 'Somme pour le logement', '€'],
+    [function () { return mult(20, 120, 600); }, function (p, N) { return 'Un roman compte ' + m(fr(N)) + ' pages. Jade en a lu ' + m(pc(p)) + '. Combien de pages Jade a-t-elle lues' + Q; }, 'Pages lues', 'pages'],
+    [function () { return choix([40, 60, 80]); }, function (p, N) { return 'Le réservoir d\'une voiture a une capacité de ' + m(fr(N)) + '&nbsp;L. Il est rempli à ' + m(pc(p)) + '. Combien de litres contient-il' + Q; }, 'Litres dans le réservoir', 'L']
+  ];
+  var C22 = [   // [pas, min, max, énoncé(p, n), libellé, unité]
+    [100, 1000, 20000, function (p, n) { return 'Dans une commune, ' + m(pc(p)) + ' des habitants ont moins de ' + m('15') + '&nbsp;ans, soit ' + m(fr(n)) + ' personnes. Combien d\'habitants compte cette commune' + Q; }, 'Habitants de la commune', 'habitants'],
+    [20, 100, 600, function (p, n) { return 'Dans un club de tennis, ' + m(pc(p)) + ' des adhérents sont des enfants, soit ' + m(fr(n)) + ' enfants. Combien d\'adhérents compte ce club' + Q; }, 'Adhérents du club', 'adhérents'],
+    [20, 600, 2000, function (p, n) { return 'Dans un lycée, ' + m(pc(p)) + ' des élèves sont externes, soit ' + m(fr(n)) + ' élèves. Combien d\'élèves compte ce lycée' + Q; }, 'Élèves du lycée', 'élèves'],
+    [20, 100, 800, function (p, n) { return 'Pendant les soldes, un magasin a vendu ' + m(fr(n)) + ' jeans, soit ' + m(pc(p)) + ' de son stock. Combien de jeans y avait-il en stock' + Q; }, 'Jeans en stock', 'jeans']
+  ];
+  function unite(u) { return u ? '&nbsp;' + u : ''; }
+  GEN.e2 = function (fixe) {
+    cacher = !fixe;
+    var c1, p1, N1, c2, p2, N2, p3, N3;
+    if (fixe) { c1 = C21[0]; p1 = 35; N1 = 80; c2 = C22[0]; p2 = 18; N2 = 7500; p3 = 42; N3 = 150; }
+    else {
+      c1 = choix(C21.slice(1)); N1 = c1[0](); p1 = mult(5, 5, 95);
+      c2 = choix(C22); N2 = mult(c2[0], c2[1], c2[2]); p2 = mult(5, 5, 95);
+      p3 = mult(5, 5, 95); N3 = mult(20, 40, 980);
+    }
+    var n1 = arr(p1 * N1 / 100), n2 = arr(p2 * N2 / 100), n3 = arr(p3 * N3 / 100);
+    var qs = [c1[1](p1, N1), c2[3](p2, n2), m(pc(p3)) + ' d\'un nombre est égal à ' + m(fr(n3)) + '. Quel est ce nombre' + Q];
+    var rows = [['1. ' + c1[2], rp('n2q1', m(fr(n1)) + unite(c1[3]))],
+                ['2. ' + c2[4], rp('n2q2', m(fr(N2)))],
+                ['3. Nombre cherché', rp('n2q3', m(fr(N3)))]];
+    // Méthode 1 : formule (et triangle magique) ; méthode 2 : tableau de proportionnalité (produit en croix).
+    function deux(formule, tri, p, n, N, lab, cherche) {
+      var q = '<span class="inc">?</span>', cn = cherche === 'n' ? q : m(fr(n)), cN = cherche === 'N' ? q : m(fr(N));
+      var tab = '<table class="t tpp"><tr><td class="hd">Pourcentage</td><td>' + m(fr(p)) + '</td><td>' + m('100') + '</td></tr>' +
+        '<tr><td class="hd">' + lab + '</td><td>' + cn + '</td><td>' + cN + '</td></tr></table>';
+      var croix = cherche === 'n' ? m('?=\\dfrac{' + fr(N) + '\\times' + fr(p) + '}{100}=' + fr(n)) : m('?=\\dfrac{' + fr(n) + '\\times100}{' + fr(p) + '}=' + fr(N));
+      return '<div class="meth3 m2"><div><div class="mt">Avec la formule</div>' + fig(nb(m(formule)), tri) + '</div>' +
+        '<div><div class="mt">Avec un tableau de proportionnalité</div>' + tab + 'Produit en croix&nbsp;: ' + nb(croix) + '</div></div>';
+    }
+    function lab(u) { return u ? u.charAt(0).toUpperCase() + u.slice(1) : 'Quantité'; }
+    var xps = [
+      xp('n2q1', 'Question 1 · on cherche la partie ' + m('n'), deux('n=p\\times N=' + dec(p1) + '\\times' + fr(N1) + '=' + fr(n1),
+        triangle('?', txt(dec(p1)), txt(fr(N1))), p1, n1, N1, lab(c1[3]), 'n')),
+      xp('n2q2', 'Question 2 · on cherche le tout ' + m('N'), deux('N=\\dfrac{n}{p}=' + dfrac(fr(n2), dec(p2)) + '=' + fr(N2),
+        triangle(txt(fr(n2)), txt(dec(p2)), '?'), p2, n2, N2, lab(c2[5]), 'N')),
+      xp('n2q3', 'Question 3 · on cherche le tout ' + m('N'), deux('N=\\dfrac{n}{p}=' + dfrac(fr(n3), dec(p3)) + '=' + fr(N3),
+        triangle(txt(fr(n3)), txt(dec(p3)), '?'), p3, n3, N3, 'Nombre', 'N'))];
+    return { en: '<ol>' + qs.map(function (q) { return '<li>' + q + '</li>'; }).join('') + '</ol>', co: table(['', 'Réponse'], rows, ' sy'), xps: xps.join('') };
+  };
+
+  /* ===== Ex 4 : proportion de proportion ===== */
+  var C4 = [
+    { intro: function (N, a, b) { return 'Dans un lycée de ' + m(fr(N)) + ' élèves, ' + m(pc(a)) + ' des élèves sont des filles. Parmi les filles, ' + m(pc(b)) + ' sont inscrites à l\'association sportive (AS).'; },
+      q1: 'Quelle proportion des élèves du lycée sont des filles inscrites à l\'AS' + Q + ' Donner le résultat en pourcentage.',
+      q2: 'Combien de filles sont inscrites à l\'AS' + Q,
+      q3: function (d) { return 'Parmi les garçons, ' + m(pc(d)) + ' sont inscrits à l\'AS. Quelle proportion des élèves du lycée sont inscrits à l\'AS' + Q; },
+      l: ['Filles inscrites à l\'AS (proportion)', 'Filles inscrites à l\'AS (nombre)', 'Élèves inscrits à l\'AS (proportion)'],
+      tout: ['élèves'], A: ['filles'], AC: ['filles', 'inscrites à l\'AS'], B: ['garçons'], BC: ['garçons', 'inscrits à l\'AS'], nB: 'Garçons' },
+    { intro: function (N, a, b) { return 'Une entreprise compte ' + m(fr(N)) + ' salariés. ' + m(pc(a)) + ' des salariés travaillent à l\'atelier et, parmi eux, ' + m(pc(b)) + ' travaillent de nuit.'; },
+      q1: 'Quelle proportion des salariés de l\'entreprise travaillent à l\'atelier de nuit' + Q + ' Donner le résultat en pourcentage.',
+      q2: 'Combien de salariés travaillent à l\'atelier de nuit' + Q,
+      q3: function (d) { return 'Parmi les autres salariés (ceux qui travaillent dans les bureaux), ' + m(pc(d)) + ' travaillent de nuit. Quelle proportion des salariés de l\'entreprise travaillent de nuit' + Q; },
+      l: ['Atelier, de nuit (proportion)', 'Atelier, de nuit (nombre)', 'Salariés de nuit (proportion)'],
+      tout: ['salariés'], A: ['atelier'], AC: ['atelier', 'de nuit'], B: ['bureaux'], BC: ['bureaux', 'de nuit'], nB: 'Bureaux', Nmax: 4000 },
+    { intro: function (N, a, b) { return 'Un club sportif compte ' + m(fr(N)) + ' licenciés. ' + m(pc(a)) + ' des licenciés sont des adultes et, parmi eux, ' + m(pc(b)) + ' font de la compétition.'; },
+      q1: 'Quelle proportion des licenciés du club sont des adultes qui font de la compétition' + Q + ' Donner le résultat en pourcentage.',
+      q2: 'Combien d\'adultes font de la compétition' + Q,
+      q3: function (d) { return 'Parmi les autres licenciés (les jeunes), ' + m(pc(d)) + ' font de la compétition. Quelle proportion des licenciés du club font de la compétition' + Q; },
+      l: ['Adultes en compétition (proportion)', 'Adultes en compétition (nombre)', 'Licenciés en compétition (proportion)'],
+      tout: ['licenciés'], A: ['adultes'], AC: ['adultes', 'en compétition'], B: ['jeunes'], BC: ['jeunes', 'en compétition'], nB: 'Jeunes', Nmax: 2000 },
+    { intro: function (N, a, b) { return 'Un collège compte ' + m(fr(N)) + ' élèves. ' + m(pc(a)) + ' des élèves sont demi-pensionnaires et, parmi eux, ' + m(pc(b)) + ' prennent le bus scolaire.'; },
+      q1: 'Quelle proportion des élèves du collège sont des demi-pensionnaires qui prennent le bus' + Q + ' Donner le résultat en pourcentage.',
+      q2: 'Combien de demi-pensionnaires prennent le bus' + Q,
+      q3: function (d) { return 'Parmi les autres élèves (les externes), ' + m(pc(d)) + ' prennent le bus. Quelle proportion des élèves du collège prennent le bus' + Q; },
+      l: ['Demi-pensionnaires en bus (proportion)', 'Demi-pensionnaires en bus (nombre)', 'Élèves en bus (proportion)'],
+      tout: ['élèves'], A: ['demi-', 'pensionnaires'], AC: ['demi-pens.', 'en bus'], B: ['externes'], BC: ['externes', 'en bus'], nB: 'Externes', Nmax: 1200 }
+  ];
+  GEN.e4 = function (fixe) {
+    cacher = !fixe;
+    var c, N, a, b, d;
+    if (fixe) { c = C4[0]; N = 1200; a = 45; b = 40; d = 50; }
+    else { c = choix(C4.slice(1)); N = mult(400, 400, c.Nmax); a = mult(5, 20, 80); b = mult(5, 10, 90); do { d = mult(5, 5, 90); } while (d === b); }
+    var r = arr(a * b / 100), nA = arr(N * a / 100), nAC = arr(nA * b / 100), ab = 100 - a, r2 = arr(ab * d / 100),
+        nB = arr(N * ab / 100), nBC = arr(nB * d / 100), tot = arr(r + r2);
+    var rows = [['1. ' + c.l[0], rp('n4q1', m(pc(r)))], ['2. ' + c.l[1], rp('n4q2', m(fr(nAC)))], ['3. ' + c.l[2], rp('n4q3', m(pc(tot)))]];
+    var xps = [
+      xp('n4q1', 'Question 1 · proportion de proportion', fig(nb(m('p=p_1\\times p_2=' + dec(a) + '\\times' + dec(b) + '=' + dec(r) + '=' + pc(r))),
+        chaine([txt(fr(N)), txt(fr(nA)), cacher ? '?' : txt(fr(nAC))], [c.tout, c.A, c.AC], txt(dec(a)), txt(dec(b)), txt(dec(r))))),
+      xp('n4q2', 'Question 2 · on cherche la partie ' + m('n'), fig(nb(m('n=p\\times N=' + dec(r) + '\\times' + fr(N) + '=' + fr(nAC))),
+        triangle('?', txt(dec(r)), txt(fr(N))))),
+      xp('n4q3', 'Question 3 · deux sous-groupes', fig(c.nB + '&nbsp;: ' + nb(m('100\\,\\%-' + pc(a) + '=' + pc(ab))) + '<br>' +
+        nb(m('p\'=' + dec(ab) + '\\times' + dec(d) + '=' + dec(r2))) + '<br>' + nb(m('p=' + dec(r) + '+' + dec(r2) + '=' + dec(tot) + '=' + pc(tot))),
+        chaine([txt(fr(N)), txt(fr(nB)), txt(fr(nBC))], [c.tout, c.B, c.BC], txt(dec(ab)), txt(dec(d)), txt(dec(r2)))))];
+    return { en: c.intro(N, a, b) + '<ol><li>' + c.q1 + '</li><li>' + c.q2 + '</li><li>' + c.q3(d) + '</li></ol>',
+             co: table(['', 'Réponse'], rows, ' sy'), xps: xps.join('') };
+  };
+
+  window.SYNTH_GEN = GEN;
+  // Énoncé de la feuille construit ici (avant la mise en forme MathJax de la page).
+  Array.prototype.forEach.call(document.querySelectorAll('.sy-ex[data-syinit]'), function (ex) {
+    var r = GEN[ex.getAttribute('data-sygen')](true);
+    ex.querySelector('.sy-en').innerHTML = r.en;
+    ex.querySelector('.sy-co').innerHTML = r.co;
+    ex.querySelector('.sy-xps').innerHTML = r.xps;
+  });
+})();
+</script>
+<script>
+/* Mode Synthèse : onglets par exercice, cases réponse cliquables, passage à la version détaillée. */
+(function () {
+  var body = document.body, tabs = Array.prototype.slice.call(document.querySelectorAll('#sy-tabs button')),
+      exs = Array.prototype.slice.call(document.querySelectorAll('.sy-ex')), ix = 0;
+  function mode(m) { body.classList.toggle('mode-synth', m === 's'); body.classList.toggle('mode-detail', m !== 's'); }
+  function fermer() {
+    Array.prototype.forEach.call(document.querySelectorAll('button.rp[aria-pressed="true"]'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.xp'), function (x) { x.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll('.xp-vide'), function (x) { x.hidden = false; });
+  }
+  function montrer(i) {
+    ix = i; fermer();
+    exs.forEach(function (e, k) { e.hidden = (k !== i); });
+    tabs.forEach(function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    document.getElementById('synth').scrollTop = 0;
+    try { history.replaceState(null, '', '#synthese-' + (i + 1)); } catch (err) {}
+  }
+  tabs.forEach(function (b, k) { b.addEventListener('click', function () { montrer(k); }); });
+  document.getElementById('synth').addEventListener('click', function (e) {
+    var b = e.target.closest('button.rp');
+    if (!b) return;
+    var on = b.getAttribute('aria-pressed') === 'true', ex = b.closest('.sy-ex');
+    fermer();
+    if (on) return;
+    b.setAttribute('aria-pressed', 'true');
+    if (b.classList.contains('cache')) { b.classList.remove('cache'); b.removeAttribute('aria-label'); }
+    var x = ex.querySelector('.xp[data-x="' + b.getAttribute('data-x') + '"]');
+    x.hidden = false; ex.querySelector('.xp-vide').hidden = true;
+    if (x.scrollIntoView) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  // Nouvel énoncé (valeurs tirées au hasard) / retour à l'énoncé de la feuille.
+  var parties = ['.sy-en', '.sy-co', '.sy-xps'];
+  exs.forEach(function (ex) {
+    var g = ex.getAttribute('data-sygen');
+    if (!g || !window.SYNTH_GEN) return;
+    var orig = parties.map(function (q) { return ex.querySelector(q).innerHTML; }), bo = ex.querySelector('.sy-orig'), t = ex.querySelector('.sy-eh .sy-t');
+    function poser(html, autre) {
+      fermer();
+      parties.forEach(function (q, k) { ex.querySelector(q).innerHTML = html[k]; });
+      ex.classList.toggle('autre', autre); bo.hidden = !autre;
+      t.textContent = autre ? 'Autre énoncé' : 'Énoncé';
+      ex.querySelector('.xp-vide').textContent = autre ? '👆 Clique sur un « ? » pour voir la réponse, et en dessous le calcul qui permet de la trouver.'
+                                                       : '👆 Clique sur une case en couleur pour voir le détail du calcul.';
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([ex]);
+    }
+    ex.nouveau = function () { var r = window.SYNTH_GEN[g](); poser([r.en, r.co, r.xps], true); };
+    ex.querySelector('.sy-new').addEventListener('click', function () { ex.nouveau(); this.blur(); });
+    bo.addEventListener('click', function () { poser(orig, false); this.blur(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-diapo]'), function (b) {
+    b.addEventListener('click', function () { mode('d'); window.diapoAller(+b.getAttribute('data-diapo')); });
+  });
+  document.getElementById('sy-detail').addEventListener('click', function () { mode('d'); window.diapoAller(+exs[ix].querySelector('[data-diapo]').getAttribute('data-diapo')); });
+  document.getElementById('sy-retour').addEventListener('click', function (e) {
+    e.stopPropagation(); mode('s');
+    var d = window.diapoCourante ? window.diapoCourante() : 0, k = 0;
+    exs.forEach(function (ex, j) { if (+ex.querySelector('[data-diapo]').getAttribute('data-diapo') <= d) k = j; });
+    montrer(k);
+  });
+  document.getElementById('tout').addEventListener('click', function (e) { e.stopPropagation(); window.diapoToutAfficher(); this.blur(); });
+  document.getElementById('sy-fs').addEventListener('click', function () {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!body.classList.contains('mode-synth')) return;
+    if (e.key === 'ArrowRight' && ix < exs.length - 1) { e.preventDefault(); montrer(ix + 1); }
+    else if (e.key === 'ArrowLeft' && ix > 0) { e.preventDefault(); montrer(ix - 1); }
+    else if (e.key === 'Escape') fermer();
+    else if ((e.key === 'n' || e.key === 'N') && exs[ix].nouveau) { e.preventDefault(); exs[ix].nouveau(); }
+  });
+  var m = /^#synthese-(\d+)$/.exec(location.hash);
+  if (body.classList.contains('mode-synth')) montrer(m && +m[1] >= 1 && +m[1] <= exs.length ? +m[1] - 1 : 0);
 })();
 </script>
 <script>

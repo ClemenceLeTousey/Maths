@@ -211,4 +211,13 @@ tail = tail.replace('<script>\nwindow.MathJax', '<script>\n' + GENJS + '</script
 assert 'GEN.e4q3' in tail
 html = head + '<body>\n<div class="stage">\n' + ''.join(out) + tail
 open(OUT, 'w', encoding='utf-8').write(html)
-print('ok', len(html))
+
+# ================= Synthèse (vue par défaut) : énoncé + corrigé + détail au clic =================
+# Contenu construit par sequence4-correction-feuille7-ex1-2-4-synthese.js (énoncé de la feuille et « Nouvel énoncé »).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sequence4_feuille7_diapo as D
+sy = [D.synth_ex(D.entete(1, 'vert', '6 min', 1, 'Représenter'), '', '', [], None, 0, 'e1', True),
+      D.synth_ex(D.entete(2, 'vert', '6 min', 2, 'Calculer'), '', '', [], None, 2, 'e2', True),
+      D.synth_ex(D.entete(4, 'bleu', '8 min', 3, 'Modéliser'), '', '', [], None, 5, 'e4', True)]
+D.ajouter_synthese(OUT, 'Corrigé Feuille 7', ['Exercice 1', 'Exercice 2', 'Exercice 4'], sy,
+                   'sequence4-correction-feuille7-ex1-2-4-synthese.js')

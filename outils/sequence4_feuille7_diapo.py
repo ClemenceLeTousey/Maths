@@ -144,13 +144,14 @@ def xp(key, titre, contenu):
     return '<div class="xp" data-x="' + key + '" hidden><div class="xp-t">' + titre + '</div>' + contenu + '</div>'
 
 
-def synth_ex(hdr, enonce, corrige, expls, diapo, premiere=None, gen=None):
+def synth_ex(hdr, enonce, corrige, expls, diapo, premiere=None, gen=None, init=False):
+    """init : énoncé, corrigé et détails construits par le générateur JS (GEN[gen](true)) au chargement."""
     """premiere : diapo ouverte par « Version détaillée » quand il n'y a pas de lien (diapo=None)."""
     """hdr : entete(...) ; enonce, corrige : HTML ; expls : liste de xp(...) (formule + application numérique) ;
     diapo : indice (0…) de la première diapo détaillée de l'exercice."""
     btn = ('<span class="sy-btns"><button type="button" class="sy-orig" hidden>↺ Énoncé de la feuille</button>'
            '<button type="button" class="sy-new" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button></span>') if gen else ''
-    return ('<section class="sy-ex" hidden' + (' data-sygen="' + gen + '"' if gen else '') + '>\n' + hdr +
+    return ('<section class="sy-ex" hidden' + (' data-sygen="' + gen + '"' if gen else '') + (' data-syinit' if init else '') + '>\n' + hdr +
             '<div class="consigne"><div class="sy-eh"><span class="sy-t">Énoncé</span>' + btn + '</div><div class="sy-en">' + enonce + '</div></div>\n'
             '<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw sy-co">' + corrige + '</div>'
             '<div class="xp-zone"><div class="xp-vide">👆 Clique sur une case en couleur pour voir le détail du calcul.</div>'
@@ -200,6 +201,19 @@ table.t.q8 td.lab { line-height: 1.5; }
 .sy-corr { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid #2F9E44; border-radius: 0 12px 12px 0; padding: .6em 1em; }
 .sy-corr .sy-t { color: #2B8A3E; }
 .sy-det { text-align: right; }
+.meth3.m2 { grid-template-columns: 1fr 1fr; }
+.xp .meth3 .ex8 { gap: .6em; flex-wrap: nowrap; }
+.xp .meth3 .ex8 > div:first-child { flex: 1 1 auto; }
+.xp .meth3 svg.sch-tri { width: 11.5em; flex: 0 0 11.5em; }
+table.t.tpp { margin: .3em 0 .4em; }
+table.t.tpp td { min-width: 4em; }
+.inc { color: #6741D9; font-weight: 600; }
+.meth3 svg.frac-fl { display: block; width: 15em; max-width: 100%; height: auto; margin: .2em 0; }
+.sy-q { font-weight: 600; font-size: .7em; color: var(--muted); margin: .4em 0 0; }
+.xp svg.sch-tri { display: block; width: 12em; max-width: 100%; height: auto; flex: 0 1 12em; }
+.xp svg.sch-ch { display: block; width: 26em; max-width: 100%; height: auto; flex: 0 1 26em; }
+.xp svg.barre-pt { display: block; width: 25em; max-width: 100%; height: auto; flex: 0 1 25em; }
+
 .sy-eh { display: flex; align-items: center; gap: .6em; }
 .sy-eh .sy-t { margin: 0; }
 .sy-btns { margin-left: auto; display: flex; gap: .5em; }
@@ -265,7 +279,7 @@ SYNTH_JS = """<script>
       t.textContent = autre ? 'Autre énoncé' : 'Énoncé';
       ex.querySelector('.xp-vide').textContent = autre ? '👆 Clique sur un « ? » pour voir la réponse, et en dessous le calcul qui permet de la trouver.'
                                                        : '👆 Clique sur une case en couleur pour voir le détail du calcul.';
-      if (autre && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([ex]);
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([ex]);
     }
     ex.nouveau = function () { var r = window.SYNTH_GEN[g](); poser([r.en, r.co, r.xps], true); };
     ex.querySelector('.sy-new').addEventListener('click', function () { ex.nouveau(); this.blur(); });
@@ -305,8 +319,12 @@ def page_synth(src, out, exos, genjs, script, slides, titre, onglets, sections, 
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         page(src, out, exos, genjs, script, slides)
-    html = open(out, encoding='utf-8').read()
+    ajouter_synthese(out, titre, onglets, sections, synthjs)
 
+
+def ajouter_synthese(out, titre, onglets, sections, synthjs=None):
+    """Ajoute le mode Synthèse (vue par défaut) à un diaporama de correction déjà écrit dans out."""
+    html = open(out, encoding='utf-8').read()
     def rep(old, new):
         nonlocal html
         assert html.count(old) == 1, old
