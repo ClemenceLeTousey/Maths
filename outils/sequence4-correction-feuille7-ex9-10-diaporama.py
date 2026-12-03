@@ -120,3 +120,9 @@ out.append(slide('ex10-q3', 'Ex 10 · Q3', hdr(3), consigne('', E10, 3), corps, 
 
 page(sys.argv[1], sys.argv[2], 'exercices 9 et 10', 'sequence4-correction-feuille7-ex9-10-generateurs.js',
      os.path.basename(__file__), out)
+
+# ================= Synthèse (vue par défaut) : énoncé + corrigé + détail au clic =================
+# Contenu construit par sequence4-correction-feuille7-ex9-10-synthese.js (énoncé de la feuille et « Nouvel énoncé »).
+sy = [synth_ex(entete(9, 'bleu', '10 min', 7, 'Raisonner'), '', '', [], None, 0, 'e9', True),
+      synth_ex(entete(10, 'bleu', '8 min', 8, 'Calculer'), '', '', [], None, 4, 'e10', True)]
+ajouter_synthese(sys.argv[2], 'Corrigé Feuille 7', ['Exercice 9', 'Exercice 10'], sy, 'sequence4-correction-feuille7-ex9-10-synthese.js')

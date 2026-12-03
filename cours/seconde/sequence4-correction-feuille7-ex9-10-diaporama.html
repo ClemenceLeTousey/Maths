@@ -109,9 +109,98 @@ table.t td { padding: .35em .8em; }
 .fig.schcm svg { width: 16em; max-width: 100%; }
 .fig.schch svg { width: 22em; max-width: 100%; }
 .tables2 { display: flex; gap: 1.5em; flex-wrap: wrap; justify-content: center; }
+
+/* ---- Mode Synthèse ---- */
+body.mode-synth .stage { display: none; }
+body.mode-detail #synth { display: none; }
+#synth { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 1400px; margin: 0 auto; padding: 14px 20px 10px; display: flex; flex-direction: column; gap: .6em; }
+.sy-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 16px; }
+.sy-bar h1 { font-size: 18px; font-weight: 600; margin: 0 .5em 0 0; color: var(--muted); }
+.sy-bar button, .controls #sy-retour, .controls #tout { font: inherit; font-weight: 600; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: .45em 1em; cursor: pointer; white-space: nowrap; }
+.sy-bar button:hover { border-color: var(--sky); }
+.sy-bar button:focus-visible, button.rp:focus-visible, button.lien:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+#sy-tabs { display: flex; gap: 6px; }
+#sy-tabs button { border-radius: 999px; padding: .25em 1.1em; }
+#sy-tabs button[aria-current="true"] { background: #E8A200; border-color: #E8A200; color: #1D2733; }
+.sy-bar .droite { margin-left: auto; display: flex; gap: 10px; }
+.sy-ex { display: flex; flex-direction: column; gap: .6em; }
+.sy-ex .consigne ol { margin: .2em 0; }
+table.t.sy td.lab { text-align: left; }
+table.t.sy td.rpc { padding: 0; }
+button.rp { font: inherit; display: block; width: 100%; min-width: 4.5em; border: 0; margin: 0; padding: .35em .8em; cursor: pointer; color: #1864AB; font-weight: 600; background: #E7F5FF; white-space: nowrap; }
+button.rp:hover { background: #D0EBFF; }
+button.rp[aria-pressed="true"] { background: #1C7ED6; color: #fff; }
+button.rp.cache .rp-r { display: none; }
+button.rp:not(.cache) .rp-q { display: none; }
+button.rp .rp-q { display: inline-block; min-width: 1.6em; font-size: 1.15em; font-weight: 700; color: #1864AB; }
+button.rp.cache { background: repeating-linear-gradient(135deg, #E7F5FF 0 10px, #DBEEFE 10px 20px); }
+button.rp.cache:hover { background: #D0EBFF; }
+button.rp:not(.cache) .rp-r { animation: appear .25s ease; display: inline-block; }
+table.t.q8 { width: 100%; }
+table.t.q8 td.lab { line-height: 1.5; }
+.xp-zone { margin-top: .5em; }
+.xp-vide { color: var(--muted); font-style: italic; font-size: .8em; text-align: center; }
+.xp { background: #fff; border: 1px solid var(--line); border-left: 4px solid #1C7ED6; border-radius: 0 10px 10px 0; padding: .35em 1em .5em; line-height: 1.9; animation: appear .25s ease; }
+.xp-t { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; color: #1864AB; }
+.xp mjx-container { display: inline-block; margin: .15em 0 !important; }
+.xp .avec > div:first-child { flex: 1 1 16em; }
+.sy-t { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-bottom: .2em; }
+.sy-corr { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid #2F9E44; border-radius: 0 12px 12px 0; padding: .6em 1em; }
+.sy-corr .sy-t { color: #2B8A3E; }
+.sy-det { text-align: right; }
+.meth3.m2 { grid-template-columns: 1fr 1fr; }
+.xp .meth3 .ex8 { gap: .6em; flex-wrap: nowrap; }
+.xp .meth3 .ex8 > div:first-child { flex: 1 1 auto; }
+.xp .meth3 svg.sch-tri { width: 11.5em; flex: 0 0 11.5em; }
+table.t.tpp { margin: .3em 0 .4em; }
+table.t.tpp td { min-width: 4em; }
+.inc { color: #6741D9; font-weight: 600; }
+.meth3 svg.frac-fl { display: block; width: 15em; max-width: 100%; height: auto; margin: .2em 0; }
+.xp svg.sch-su { display: block; max-width: 100%; height: auto; flex: 0 1 auto; }
+.xp svg.sch-re { display: block; width: 19em; max-width: 100%; height: auto; flex: 0 0 19em; }
+.meth3 > div { min-width: 0; overflow-x: auto; }
+.xp .sy-l { margin-bottom: .4em; }
+.sy-q { font-weight: 600; font-size: .7em; color: var(--muted); margin: .4em 0 0; }
+.xp svg.sch-tri { display: block; width: 12em; max-width: 100%; height: auto; flex: 0 1 12em; }
+.xp svg.sch-ch { display: block; width: 26em; max-width: 100%; height: auto; flex: 0 1 26em; }
+.xp svg.barre-pt { display: block; width: 25em; max-width: 100%; height: auto; flex: 0 1 25em; }
+
+.sy-eh { display: flex; align-items: center; gap: .6em; }
+.sy-eh .sy-t { margin: 0; }
+.sy-btns { margin-left: auto; display: flex; gap: .5em; }
+.sy-btns button { font: inherit; font-size: .62em; font-weight: 600; color: #1864AB; background: #fff; border: 1px solid #74C0FC; border-radius: 999px; padding: .25em .9em; cursor: pointer; }
+.sy-btns button:hover { background: #D0EBFF; }
+.sy-btns button:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+.sy-ex.autre .consigne { background: #F3F9FF; border-color: #A5D8FF; }
+
+.xp .ex8 { display: flex; gap: 1.5em; align-items: center; flex-wrap: wrap; }
+.xp .ex8 > div:first-child { flex: 1 1 18em; }
+.xp svg.sch-cours { display: block; width: 27em; max-width: 100%; height: auto; flex: 0 1 27em; }
+.meth3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: .7em; margin-top: .3em; }
+.meth3 > div { border: 1px solid var(--line); border-radius: 10px; padding: .3em .7em .4em; background: #FAFBFC; }
+.meth3 .mt { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; color: #6741D9; }
+.meth3 svg.barre2 { display: block; width: 100%; max-width: 20em; height: auto; margin: .1em auto; }
+@media (max-width: 1000px) { .meth3 { grid-template-columns: 1fr; } }
+
+button.lien { font: inherit; font-size: .8em; font-weight: 600; color: var(--calc); background: none; border: 0; cursor: pointer; padding: .2em 0; text-decoration: underline; text-underline-offset: 3px; }
+.controls #sy-retour { font-size: 16px; }
 </style>
 </head>
 <body>
+<script>document.body.className = /^#detail-\d+$/.test(location.hash) ? 'mode-detail' : 'mode-synth';</script>
+<main id="synth">
+<div class="sy-bar"><h1>Corrigé Feuille 7</h1><div id="sy-tabs"><button type="button">Exercice 9</button><button type="button">Exercice 10</button></div><div class="droite"><button type="button" id="sy-detail">Version détaillée</button><button type="button" id="sy-fs">Plein écran</button></div></div>
+<section class="sy-ex" hidden data-sygen="e9" data-syinit>
+<div class="exo-h"><span class="pill">Exercice 9</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 10 min</span><span class="comp"><span class="objn">Objectif 7</span> · Raisonner</span></div>
+<div class="consigne"><div class="sy-eh"><span class="sy-t">Énoncé</span><span class="sy-btns"><button type="button" class="sy-orig" hidden>↺ Énoncé de la feuille</button><button type="button" class="sy-new" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button></span></div><div class="sy-en"></div></div>
+<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw sy-co"></div><div class="xp-zone"><div class="xp-vide">👆 Clique sur une case en couleur pour voir le détail du calcul.</div><div class="sy-xps"></div></div></div>
+<span data-diapo="0" hidden></span></section>
+<section class="sy-ex" hidden data-sygen="e10" data-syinit>
+<div class="exo-h"><span class="pill">Exercice 10</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 8 min</span><span class="comp"><span class="objn">Objectif 8</span> · Calculer</span></div>
+<div class="consigne"><div class="sy-eh"><span class="sy-t">Énoncé</span><span class="sy-btns"><button type="button" class="sy-orig" hidden>↺ Énoncé de la feuille</button><button type="button" class="sy-new" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button></span></div><div class="sy-en"></div></div>
+<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw sy-co"></div><div class="xp-zone"><div class="xp-vide">👆 Clique sur une case en couleur pour voir le détail du calcul.</div><div class="sy-xps"></div></div></div>
+<span data-diapo="4" hidden></span></section>
+</main>
 <div class="stage">
 <section class="slide" id="ex9-q1" data-dot="Ex 9 · Q1" hidden>
 <div class="exo-h"><span class="pill">Exercice 9</span><span class="stars" style="color:var(--star-blue)">★★<span style="color:#CED4DA">★</span></span><span class="temps">⏱ 10 min</span><span class="qq-n">Question 1</span><span class="comp"><span class="objn">Objectif 7</span> · Raisonner</span></div>
@@ -202,9 +291,11 @@ table.t td { padding: .35em .8em; }
 </div><div class="figs"><span class="fig schcm"><svg viewBox="0 0 330 150" width="330" height="150" font-family="Source Sans 3, sans-serif" role="img" aria-label="Schéma de l'évolution"><defs><marker id="fl-r3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D2733"/></marker></defs><rect x="6" y="36" width="92" height="40" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><rect x="232" y="36" width="92" height="40" rx="6" fill="#fff" stroke="#1D2733" stroke-width="1.4"/><text x="52" y="26" text-anchor="middle" font-size="14" fill="#5B6878">v₁</text><text x="278" y="26" text-anchor="middle" font-size="14" fill="#5B6878">v₂</text><text x="52" y="62" text-anchor="middle" font-size="19" fill="#1D2733"></text><text x="278" y="62" text-anchor="middle" font-size="19" fill="#1D2733"></text><path d="M100,46 Q165,10 230,46" fill="none" stroke="#1D2733" stroke-width="1.5" marker-end="url(#fl-r3)"/><text x="165" y="20" text-anchor="middle" font-size="17" fill="#1C7ED6">×0,9</text><path d="M230,80 Q165,124 100,80" fill="none" stroke="#E8590C" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#fl-r3)"/><text x="165" y="134" text-anchor="middle" font-size="17" fill="#E8590C">×1,111 1</text></svg></span></div></div></div>
 </section>
   <div class="controls">
+    <button id="sy-retour">← Synthèse</button>
     <button id="prev" aria-label="Étape précédente">←</button>
     <span class="progress" id="progress"></span>
     <div class="dots" id="dots"></div>
+    <button id="tout">Tout afficher</button>
     <button id="fs">Plein écran</button>
     <button id="next" class="primary">Suivant →</button>
   </div>
@@ -250,7 +341,7 @@ table.t td { padding: .35em .8em; }
     progEl.textContent = 'étape ' + step + ' / ' + d.steps.length;
     prevBtn.disabled = (cur === 0 && step === 0);
     nextBtn.disabled = (cur === slides.length - 1 && step === d.steps.length);
-    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (err) {}
+    if (document.body.classList.contains('mode-detail')) try { history.replaceState(null, '', '#detail-' + (cur + 1)); } catch (err) {}
   }
   function next() {
     if (step < data[cur].steps.length) step++;
@@ -269,6 +360,7 @@ table.t td { padding: .35em .8em; }
     try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
   });
   document.addEventListener('keydown', function (e) {
+    if (!document.body.classList.contains('mode-detail')) return;
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); prev(); }
     else if (e.key === 'Home') { e.preventDefault(); cur = 0; step = 0; render(); }
@@ -276,7 +368,10 @@ table.t td { padding: .35em .8em; }
   // Nouvel énoncé tiré : on recache sa réponse.
   window.diapoCacherReponse = function (blk) { var k = data[cur].steps.indexOf(blk); if (k >= 0 && step > k + 1) { step = k + 1; render(); } };
   // « …diaporama.html#3 » ouvre directement la 3e diapositive.
-  var start = parseInt(location.hash.slice(1), 10);
+  window.diapoAller = function (i) { cur = i; step = 0; render(); };
+  window.diapoCourante = function () { return cur; };
+  window.diapoToutAfficher = function () { step = data[cur].steps.length; render(); };
+  var start = parseInt((/^#detail-(\d+)$/.exec(location.hash) || [])[1], 10);
   if (start >= 1 && start <= slides.length) cur = start - 1;
   render();
 })();
@@ -416,10 +511,326 @@ table.t td { padding: .35em .8em; }
     blk.querySelector('button.de').addEventListener('click', function (e) { e.stopPropagation(); nouveau(blk); this.blur(); });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key !== 'n' && e.key !== 'N') return;
+    if ((e.key !== 'n' && e.key !== 'N') || !document.body.classList.contains('mode-detail')) return;
     var sl = document.querySelector('.slide:not([hidden])'), blk = sl && sl.querySelector('.blk.autre[data-gen]');
     if (blk) { e.preventDefault(); nouveau(blk); }
   });
+})();
+</script>
+<script>
+/* Mode Synthèse du corrigé Feuille 7 (Séquence 4), exercices 9 et 10 — inséré dans la page par
+   sequence4-correction-feuille7-ex9-10-diaporama.py (ajouter_synthese). GEN.eX(fixe) renvoie
+   { en: énoncé, co: corrigé (cases .rp), xps: détails au clic (.xp) } ; fixe = true : énoncé de la feuille,
+   sinon « Nouvel énoncé » (réponses cachées derrière « ? »). Schémas du cours (ellipses v1 → v2 → v3,
+   flèche globale ; réciproque) ; CM -> taux : barre / formule / retour à la définition. */
+(function () {
+  'use strict';
+  function ent(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+  function choix(t) { return t[Math.floor(Math.random() * t.length)]; }
+  function mult(step, a, b) { return step * ent(Math.ceil(a / step), Math.floor(b / step)); }
+  function arr(x) { return Math.round(x * 1e9) / 1e9; }
+  function entier(x) { return Math.abs(x - Math.round(x)) < 1e-9; }
+  function r(x, n) { var k = Math.pow(10, n); return Math.round(x * k) / k; }
+  function exact(x, n) { return entier(arr(x * Math.pow(10, n))); }
+  // Écriture française ; partie décimale groupée par 3 (1,157 625).
+  function fr(x) {
+    x = arr(x);
+    var neg = x < 0, s = String(Math.abs(x)), p = s.split('.');
+    var e = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+    var d = p[1] ? p[1].replace(/(\d{3})(?=\d)/g, '$1\\,') : '';
+    return (neg ? '-' : '') + e + (d ? '{,}' + d : '');
+  }
+  function eur(x) { return entier(x) ? fr(x) : fr(Math.round(x * 100) / 100).replace(/\{,\}(\d)$/, function (_, d) { return '{,}' + d + '0'; }); }
+  function m(t) { return '\\(' + t + '\\)'; }
+  function pc(x) { return fr(x) + '\\,\\%'; }
+  function dfrac(n, d) { return '\\dfrac{' + n + '}{' + d + '}'; }
+  function nb(h) { return '<span style="white-space:nowrap">' + h + '</span>'; }
+  function txt(l) { return l.replace(/\\,/g, ' ').replace(/\{,\}/g, ',').replace(/\\%/g, '%'); }
+  function cm(t) { return arr(1 + t / 100); }
+  function cmCalc(nom, t) { return nb(m(nom + '=1' + (t > 0 ? '+' : '-') + dfrac(fr(Math.abs(t)), 100) + '=' + fr(cm(t)))); }
+  function evo(t, env) { return (t > 0 ? 'hausse' : 'baisse') + (env ? ' d\'environ ' : ' de ') + m(pc(Math.abs(t))); }
+  var CMg = '\\CM_g', CMr = '\\CM_{\\text{rec}}', Q = '&nbsp;?', uid = 0;
+
+  var cacher = false;
+  function rp(key, c) {
+    if (!cacher) return '<td class="rpc"><button type="button" class="rp" data-x="' + key + '" aria-pressed="false">' + c + '</button></td>';
+    return '<td class="rpc"><button type="button" class="rp cache" data-x="' + key + '" aria-pressed="false" aria-label="Voir la réponse et son calcul">' +
+      '<span class="rp-q" aria-hidden="true">?</span><span class="rp-r">' + c + '</span></button></td>';
+  }
+  function xp(key, titre, c) { return '<div class="xp" data-x="' + key + '" hidden><div class="xp-t">' + titre + '</div>' + c + '</div>'; }
+  function fig(t, f) { return '<div class="ex8"><div>' + t + '</div>' + f + '</div>'; }
+  function table(head, rows) {
+    var h = '<table class="t sy"><tr>' + head.map(function (e) { return '<td class="hd">' + e + '</td>'; }).join('') + '</tr>';
+    rows.forEach(function (l) { h += '<tr><td class="lab" style="text-align:left">' + l[0] + '</td>' + l[1] + '</tr>'; });
+    return h + '</table>';
+  }
+
+  /* ---------- Figures ---------- */
+  var SERIF = 'Latin Modern Roman, Times New Roman, serif', VI = '#6741D9', K = '#1D2733', BLEU = '#1C7ED6';
+  function T(x, y, s, o) {
+    o = o || {};
+    return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (o.sz || 16) + '" fill="' + (o.c || K) + '"' +
+      (o.f ? ' font-family="' + o.f + '"' : '') + (o.it ? ' font-style="italic"' : '') + (o.w ? ' font-weight="' + o.w + '"' : '') + '>' + s + '</text>';
+  }
+  function marker(id, col) {
+    return '<marker id="' + id + '" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L12,6 L0,12 L3,6 z" fill="' + col + '"/></marker>';
+  }
+  function noeud(cx, cy, i, v) {
+    var s = '<ellipse cx="' + cx + '" cy="' + cy + '" rx="60" ry="42" fill="#fff" stroke="' + K + '" stroke-width="2"/>';
+    var nom = '<tspan>v</tspan><tspan font-size="16" dy="6" font-style="normal">' + i + '</tspan>';
+    if (v === '' || v === undefined) return s + T(cx, cy + 8, nom, { f: 'Times New Roman, serif', it: 1, sz: 26 });
+    return s + T(cx, cy - 6, nom, { f: 'Times New Roman, serif', it: 1, sz: 22 }) + T(cx, cy + 28, v, { f: SERIF, sz: 25, c: v === '?' ? VI : K });
+  }
+  // Évolutions successives (comme le cours) : v1 → v2 → … ; flèches « × CM » ; flèche globale « × CM_g » en dessous.
+  function successives(vals, fl, glob) {
+    var id = 'fsu' + (++uid), n = vals.length, dx = 215, x0 = 75, cy = 70, W = x0 * 2 + dx * (n - 1);
+    var s = '<svg class="sch-su" viewBox="0 0 ' + W + ' 210" font-family="Source Sans 3, sans-serif" role="img" aria-label="Évolutions successives" style="width:' + (n * 8.5) + 'em">' +
+      '<defs>' + marker(id, K) + marker(id + 'b', BLEU) + '</defs>';
+    vals.forEach(function (v, i) { s += noeud(x0 + i * dx, cy, i + 1, v); });
+    fl.forEach(function (f, i) {
+      var a = x0 + i * dx + 62, b = x0 + (i + 1) * dx - 64;
+      s += '<line x1="' + a + '" y1="' + cy + '" x2="' + b + '" y2="' + cy + '" stroke="' + K + '" stroke-width="2" marker-end="url(#' + id + ')"/>' +
+        T((a + b) / 2, cy - 14, '× ' + f, { f: SERIF, sz: 21, c: f === '?' ? VI : K });
+    });
+    var xa = x0, xb = x0 + (n - 1) * dx;
+    s += '<path d="M' + xa + ',' + (cy + 44) + ' Q' + ((xa + xb) / 2) + ',' + (cy + 150) + ' ' + xb + ',' + (cy + 44) + '" fill="none" stroke="' + BLEU + '" stroke-width="2.4" marker-end="url(#' + id + 'b)"/>' +
+      T((xa + xb) / 2, cy + 132, '× ' + glob, { f: SERIF, sz: 23, c: glob.indexOf('?') >= 0 ? VI : BLEU, w: 600 });
+    return s + '</svg>';
+  }
+  // Évolution réciproque (comme le cours) : arc « × CM » au-dessus, arc « × CM_rec » en dessous.
+  function reciproque(c, crec) {
+    var id = 'fre' + (++uid);
+    return '<svg class="sch-re" viewBox="0 0 470 230" font-family="Source Sans 3, sans-serif" role="img" aria-label="Évolution réciproque">' +
+      '<defs>' + marker(id, K) + marker(id + 'b', BLEU) + '</defs>' + noeud(80, 115, 1, '') + noeud(390, 115, 2, '') +
+      '<path d="M100,75 Q235,-5 370,75" fill="none" stroke="' + K + '" stroke-width="2" marker-end="url(#' + id + ')"/>' + T(235, 30, '× ' + c, { f: SERIF, sz: 27 }) +
+      '<path d="M370,155 Q235,235 100,155" fill="none" stroke="' + BLEU + '" stroke-width="2.4" marker-end="url(#' + id + 'b)"/>' +
+      T(235, 224, '× ' + crec, { f: SERIF, sz: 27, c: crec.indexOf('?') >= 0 ? VI : BLEU, w: 600 }) + '</svg>';
+  }
+  // Barre de l'activité (départ 100 %, part ajoutée verte / retirée rouge).
+  function accolade(x1, x2, y, haut) {
+    var a = Math.min(5, (x2 - x1) / 4), mi = (x1 + x2) / 2, d = haut ? -1 : 1, y1 = y + d * a, y2 = y + 2 * d * a;
+    var P = function (x, yy) { return x.toFixed(1) + ',' + yy.toFixed(1); };
+    return '<path d="M' + P(x1, y) + ' Q' + P(x1, y1) + ' ' + P(x1 + a, y1) + ' L' + P(mi - a, y1) + ' Q' + P(mi, y1) + ' ' + P(mi, y2) +
+      ' Q' + P(mi, y1) + ' ' + P(mi + a, y1) + ' L' + P(x2 - a, y1) + ' Q' + P(x2, y1) + ' ' + P(x2, y) + '" fill="none" stroke="#1D2733" stroke-width="1.2"/>';
+  }
+  function barreCm(c, env) {
+    var P = arr(c * 100), hausse = P > 100, ecart = arr(Math.abs(P - 100)), vis = Math.max(ecart, 12),
+        fin = hausse ? 100 + vis : 100, k = 290 / Math.max(fin, 112), yb = 62, hb = 26;
+    function X(v) { return 20 + v * k; }
+    function t(x, y, s, col, sz) { return '<text x="' + x.toFixed(1) + '" y="' + y + '" text-anchor="middle" font-size="' + (sz || 13) + '" fill="' + (col || '#1D2733') + '">' + s + '</text>'; }
+    function rect(x0, w, f, st) { return '<rect x="' + X(x0).toFixed(1) + '" y="' + yb + '" width="' + (w * k).toFixed(1) + '" height="' + hb + '" fill="' + f + '" stroke="' + st + '" stroke-width="1.5"/>'; }
+    var W = X(fin) + 20, s = '<svg class="barre2" viewBox="0 0 ' + W.toFixed(0) + ' 152" font-family="Source Sans 3, sans-serif" role="img" aria-label="Barre des pourcentages">';
+    var e = txt(fr(env ? r(ecart, 2) : ecart)), arrivee = 'arrivée : ' + txt(fr(c)) + ' = ' + txt(fr(P)) + ' %';
+    if (hausse) {
+      s += rect(0, 100, '#E3F4F7', '#0B7285') + rect(100, vis, '#E6F9EE', '#2F9E44');
+      s += accolade(X(0), X(100), yb - 4, true) + t(X(50), yb - 18, 'départ : 100 %');
+      s += accolade(X(100), X(fin), yb - 4, true) + t((X(100) + X(fin)) / 2, yb - 18, (env ? '≈ +' : '+') + e + ' %', '#2B8A3E', 14);
+      s += accolade(X(0), X(fin), yb + hb + 4, false) + t((X(0) + X(fin)) / 2, yb + hb + 30, arrivee);
+    } else {
+      var g = 100 - vis;
+      s += rect(0, g, '#E3F4F7', '#0B7285') + rect(g, vis, '#FFF0F0', '#C2255C');
+      s += accolade(X(0), X(100), yb - 30, true) + t(X(50), yb - 44, 'départ : 100 %');
+      s += accolade(X(g), X(100), yb - 4, true) + t((X(g) + X(100)) / 2, yb - 18, (env ? '≈ −' : '−') + e + ' %', '#C2255C', 14);
+      s += accolade(X(0), X(g), yb + hb + 4, false) + t((X(0) + X(g)) / 2, yb + hb + 30, arrivee);
+    }
+    if (ecart < 12) s += t(W / 2, 146, '(petite part agrandie : pas à l’échelle)', '#868E96', 11);
+    return s + '</svg>';
+  }
+  // CM -> taux : barre / formule / retour à la définition. env : taux arrondi au centième.
+  function troisMethodes(c, nomCM, envForce) {
+    var t = arr((c - 1) * 100), arrondi = !exact(t, 2), env = arrondi || !!envForce, tr = r(t, 2), h = t > 0, s = h ? '+' : '-',
+        cl = fr(c), P = fr(arr(c * 100)), ta = fr(Math.abs(t)), ec = fr(arr(Math.abs(c - 1))),
+        fin = arrondi ? '\\approx' + fr(Math.abs(tr)) + '\\,\\%' : '', nom = nomCM || '\\CM', long = cl.length > 9;
+    // Nombres longs (1,157 625) : on va à la ligne avant « ≈ » pour rester dans le cadre.
+    function fn(x) { return long && fin ? nb(m(x)) + '<br>' + nb(m(fin)) : nb(m(x + fin)); }
+    var m1 = '<div><div class="mt">Avec la barre</div>' + barreCm(c, arrondi) + nb(m(cl + '=' + P + '\\,\\%')) + ' de la valeur de départ&nbsp;: ' +
+      (h ? fn(P + '\\,\\%-100\\,\\%=' + ta + '\\,\\%') + ' en plus.' : fn('100\\,\\%-' + P + '\\,\\%=' + ta + '\\,\\%') + ' en moins.') + '</div>';
+    var m2 = '<div><div class="mt">Avec la formule</div>' + nb(m('t=(' + nom + '-1)\\times100')) + '<br>' +
+      (long ? nb(m('t=(' + cl + '-1)\\times100')) + '<br>' + nb(m('\\phantom{t}=' + fr(t) + (arrondi ? '\\approx' + fr(tr) : '')))
+            : nb(m('t=(' + cl + '-1)\\times100=' + fr(t) + (arrondi ? '\\approx' + fr(tr) : '')))) + '<br>' +
+      nb(m('t' + (h ? '>' : '<') + '0')) + '&nbsp;: ' + evo(tr, env) + '.</div>';
+    var m3 = '<div><div class="mt">Retour à la définition</div>' + nb(m(cl + (h ? '>' : '<') + '1')) + '&nbsp;: c\'est une ' + (h ? 'hausse' : 'baisse') +
+      ',<br>' + nb('on l\'écrit ' + m('1' + s + '\\dots')) + '&nbsp;:<br>' + (cl.length > 9 ? nb(m(cl + '=1' + s + ec)) + '<br>' + nb(m('\\phantom{' + cl + '}=1' + s + dfrac(ta, 100)))
+                     : nb(m(cl + '=1' + s + ec + '=1' + s + dfrac(ta, 100)))) + '<br>donc une ' + evo(tr, env) + '.</div>';
+    return '<div class="meth3">' + m1 + m2 + m3 + '</div>';
+  }
+  function bloc(t, f) { return '<div class="sy-l">' + fig(t, f) + '</div>'; }
+
+  var GEN = {};
+
+  /* ===== Ex 9 : évolutions successives ===== */
+  var OBJ9 = ['d\'une console', 'd\'un vélo', 'd\'un manteau', 'd\'une trottinette', 'd\'un téléviseur', 'd\'un casque audio'];
+  var CTX94 = [['La population d\'une ville', 'par an', 'ans'], ['Le nombre d\'abonnés d\'une salle de sport', 'par an', 'ans'],
+               ['Le prix d\'un abonnement', 'par an', 'ans'], ['Le chiffre d\'affaires d\'une entreprise', 'par mois', 'mois']];
+  function phrase(t) { return (t > 0 ? 'augmente' : 'baisse') + ' de ' + m(pc(Math.abs(t))); }
+  GEN.e9 = function (fixe) {
+    cacher = !fixe;
+    var obj, t1, t2, v1, t, n, ctx;
+    if (fixe) { obj = 'd\'une console'; t1 = 15; t2 = -20; v1 = 400; t = 5; n = 3; ctx = CTX94[0]; }
+    else {
+      var g0, v3;
+      do {
+        t1 = choix([-1, 1]) * mult(5, 5, 50); t2 = (t1 > 0 ? -1 : 1) * mult(5, 5, 40);
+        g0 = arr(cm(t1) * cm(t2)); v1 = mult(20, 100, 1200); v3 = arr(v1 * g0);
+      } while (g0 === 1 || !exact(v3, 2) || !exact(v1 * cm(t1), 2));
+      obj = choix(OBJ9);
+      do { t = choix([-1, 1, 1]) * choix([2, 3, 4, 5, 6, 8, 10, 12]); n = choix([2, 3, 4]); } while (exact((Math.pow(cm(t), n) - 1) * 100, 2));
+      ctx = choix(CTX94);
+    }
+    var c1 = cm(t1), c2 = cm(t2), g = arr(c1 * c2), tg = arr((g - 1) * 100), v2 = arr(v1 * c1), v3b = arr(v1 * g);
+    var c = cm(t), G = arr(Math.pow(c, n)), TG = (G - 1) * 100, nom = ['', '', 'deux', 'trois', 'quatre'][n];
+    var bas = t1 < 0 ? 'baisse' : 'hausse', haut = t1 < 0 ? 'hausse' : 'baisse';
+    var qs = ['Le prix ' + obj + ' ' + phrase(t1) + ', puis ' + phrase(t2) + '. Calculer le coefficient multiplicateur global et en déduire l\'évolution globale du prix.',
+      'Au départ, son prix était de ' + m(fr(v1)) + '&nbsp;€. Quel est son prix après les deux évolutions' + Q,
+      'Le résultat change-t-il si la ' + haut + ' a lieu avant la ' + bas + Q + ' Justifier.',
+      ctx[0] + ' ' + (t > 0 ? 'augmente' : 'baisse') + ' de ' + m(pc(Math.abs(t))) + ' ' + ctx[1] + ' pendant ' + nom + ' ' + ctx[2] +
+        '. Calculer le taux d\'évolution global, arrondi au centième de pourcent. Est-ce ' + m(pc(n * Math.abs(t))) + Q];
+    if (fixe) qs[1] = 'La console coûtait ' + m(fr(v1)) + '&nbsp;€ au départ. Combien coûte-t-elle après les deux évolutions' + Q;
+    var prod = []; for (var i = 0; i < n; i++) prod.push(fr(c));
+    var rows = [
+      ['1. Coefficient multiplicateur global', rp('n9a', m(fr(g)))],
+      ['1. Évolution globale', rp('n9b', evo(tg))],
+      ['2. Prix après les deux évolutions', rp('n9c', m(eur(v3b)) + '&nbsp;€')],
+      ['3. Dans l\'autre ordre', rp('n9d', 'Non, même résultat')],
+      ['4. Taux d\'évolution global', rp('n9e', evo(r(TG, 2), true) + ', pas ' + m(pc(n * Math.abs(t))))]];
+    var xps = [
+      xp('n9a', 'Question 1 · coefficient global', fig(cmCalc('\\CM_1', t1) + '<br>' + cmCalc('\\CM_2', t2) + '<br>' +
+        nb(m(CMg + '=\\CM_1\\times\\CM_2=' + fr(c1) + '\\times' + fr(c2) + '=' + fr(g))), successives(['', '', ''], [txt(fr(c1)), txt(fr(c2))], txt(fr(g))))),
+      xp('n9b', 'Question 1 · ' + m(CMg + '=' + fr(g)) + '&nbsp;: trois façons de trouver l\'évolution', troisMethodes(g, CMg)),
+      xp('n9c', 'Question 2 · on cherche ' + m('v_3'), fig(nb(m('v_3=v_1\\times' + CMg + '=' + fr(v1) + '\\times' + fr(g) + '=' + eur(v3b))),
+        successives([txt(fr(v1)), txt(eur(v2)), '?'], [txt(fr(c1)), txt(fr(c2))], txt(fr(g))))),
+      xp('n9d', 'Question 3 · l\'ordre ne compte pas', fig(nb(m(CMg + '=' + fr(c2) + '\\times' + fr(c1) + '=' + fr(g))) + '<br>' +
+        nb(m(fr(c2) + '\\times' + fr(c1) + '=' + fr(c1) + '\\times' + fr(c2))) + '&nbsp;: on obtient la même ' + evo(tg) + '.',
+        successives(['', '', ''], [txt(fr(c2)), txt(fr(c1))], txt(fr(g))))),
+      xp('n9e', 'Question 4 · ' + nom + ' évolutions identiques', fig(cmCalc('\\CM', t) + '<br>' +
+        nb(m(CMg + '=' + prod.join('\\times') + '=' + fr(c) + '^' + n + '=' + fr(G))),
+        successives(prod.map(function () { return ''; }).concat(['']), prod.map(txt), txt(fr(G)))) +
+        troisMethodes(G, CMg))];
+    return { en: '<ol>' + qs.map(function (q) { return '<li>' + q + '</li>'; }).join('') + '</ol>', co: table(['', 'Réponse'], rows), xps: xps.join('') };
+  };
+
+  /* ===== Ex 10 : évolution réciproque ===== */
+  function rec(t) { var c = cm(t), rc = 1 / c, ex = exact(rc, 4); return { c: c, ex: ex, rca: ex ? arr(rc) : r(rc, 4) }; }
+  function recCalc(t) {
+    var R = rec(t);
+    return cmCalc('\\CM', t) + '<br>' + nb(m(CMr + '=\\dfrac{1}{\\CM}=' + dfrac(1, fr(R.c)) + (R.ex ? '=' : '\\approx') + fr(R.rca)));
+  }
+  GEN.e10 = function (fixe) {
+    cacher = !fixe;
+    var t1, t2, t3, en1, en2, qui;
+    if (fixe) {
+      t1 = 25; t2 = -40; t3 = -10; qui = 'Tom';
+      en1 = 'Le prix d\'un article augmente de ' + m(pc(25)) + '. Quelle évolution faut-il ensuite appliquer pour revenir au prix initial' + Q;
+      en2 = 'Pendant les soldes, un manteau est vendu avec une remise de ' + m(pc(40)) + '. De quel pourcentage faudrait-il augmenter le prix soldé pour retrouver le prix initial' + Q + ' Arrondir au centième.';
+    } else {
+      t1 = choix([25, 60, 100, 150, 300, 400, -20, -50, -60, -75, -80]);
+      do { t2 = choix([-1, -1, 1]) * choix([10, 15, 30, 35, 40, 45, 70]); } while (rec(t2).ex);
+      t3 = choix([-1, 1]) * choix([5, 10, 20, 30, 40, 50]);
+      qui = choix(['Léa', 'Yanis', 'Inès', 'Noah']);
+      en1 = 'Le prix ' + choix(['d\'un article', 'd\'un billet de train', 'd\'un forfait', 'd\'une action en bourse']) + ' ' + phrase(t1) + '. Quelle évolution faut-il ensuite appliquer pour revenir au prix initial' + Q;
+      en2 = (t2 < 0 ? 'Pendant les soldes, un ' + choix(['manteau', 'blouson', 'sac']) + ' est vendu avec une remise de ' + m(pc(-t2)) + '. De quel pourcentage faudrait-il augmenter le prix soldé pour retrouver le prix initial' + Q
+                     : 'Le prix d\'un ' + choix(['abonnement', 'forfait', 'billet']) + ' augmente de ' + m(pc(t2)) + '. De quel pourcentage faudrait-il baisser le nouveau prix pour retrouver le prix initial' + Q) + ' Arrondir au centième.';
+    }
+    var en3 = qui + ' affirme&nbsp;: «&nbsp;après une ' + evo(t3) + ', il suffit d\'une ' + evo(-t3) + ' pour revenir au départ&nbsp;». A-t-' + (/^(Léa|Inès)$/.test(qui) ? 'elle' : 'il') + ' raison' + Q;
+    var R1 = rec(t1), R2 = rec(t2), R3 = rec(t3), c3 = cm(t3), c3b = cm(-t3), p3 = arr(c3 * c3b);
+    function tauxRec(R) { var tt = arr((R.rca - 1) * 100); return { t: r(tt, 2), env: !R.ex || !exact(tt, 2) }; }
+    var T1 = tauxRec(R1), T2 = tauxRec(R2), T3 = tauxRec(R3);
+    var rows = [['1. Évolution pour revenir au prix initial', rp('n10a', evo(T1.t, T1.env))],
+                ['2. Évolution pour retrouver le prix initial', rp('n10b', evo(T2.t, T2.env))],
+                ['3. ' + qui + ' a-t-' + (/^(Léa|Inès)$/.test(qui) ? 'elle' : 'il') + ' raison&nbsp;?', rp('n10c', 'Non&nbsp;: ' + evo(T3.t, T3.env))]];
+    function detail(key, titre, t, R, avant) {
+      return xp(key, titre, bloc((avant || '') + recCalc(t), reciproque(txt(fr(R.c)), txt(fr(R.rca)))) + troisMethodes(R.rca, CMr, !R.ex));
+    }
+    var xps = [
+      detail('n10a', 'Question 1 · évolution réciproque', t1, R1),
+      detail('n10b', 'Question 2 · évolution réciproque', t2, R2),
+      detail('n10c', 'Question 3 · ' + evo(t3) + ' puis ' + evo(-t3), t3, R3,
+        nb(m(fr(c3) + '\\times' + fr(c3b) + '=' + fr(p3) + '\\neq1')) + '&nbsp;: on ne revient pas au départ.<br>')];
+    return { en: '<ol><li>' + en1 + '</li><li>' + en2 + '</li><li>' + en3 + '</li></ol>', co: table(['', 'Réponse'], rows), xps: xps.join('') };
+  };
+
+  window.SYNTH_GEN = GEN;
+  Array.prototype.forEach.call(document.querySelectorAll('.sy-ex[data-syinit]'), function (ex) {
+    var res = GEN[ex.getAttribute('data-sygen')](true);
+    ex.querySelector('.sy-en').innerHTML = res.en;
+    ex.querySelector('.sy-co').innerHTML = res.co;
+    ex.querySelector('.sy-xps').innerHTML = res.xps;
+  });
+})();
+</script>
+<script>
+/* Mode Synthèse : onglets par exercice, cases réponse cliquables, passage à la version détaillée. */
+(function () {
+  var body = document.body, tabs = Array.prototype.slice.call(document.querySelectorAll('#sy-tabs button')),
+      exs = Array.prototype.slice.call(document.querySelectorAll('.sy-ex')), ix = 0;
+  function mode(m) { body.classList.toggle('mode-synth', m === 's'); body.classList.toggle('mode-detail', m !== 's'); }
+  function fermer() {
+    Array.prototype.forEach.call(document.querySelectorAll('button.rp[aria-pressed="true"]'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.xp'), function (x) { x.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll('.xp-vide'), function (x) { x.hidden = false; });
+  }
+  function montrer(i) {
+    ix = i; fermer();
+    exs.forEach(function (e, k) { e.hidden = (k !== i); });
+    tabs.forEach(function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    document.getElementById('synth').scrollTop = 0;
+    try { history.replaceState(null, '', '#synthese-' + (i + 1)); } catch (err) {}
+  }
+  tabs.forEach(function (b, k) { b.addEventListener('click', function () { montrer(k); }); });
+  document.getElementById('synth').addEventListener('click', function (e) {
+    var b = e.target.closest('button.rp');
+    if (!b) return;
+    var on = b.getAttribute('aria-pressed') === 'true', ex = b.closest('.sy-ex');
+    fermer();
+    if (on) return;
+    b.setAttribute('aria-pressed', 'true');
+    if (b.classList.contains('cache')) { b.classList.remove('cache'); b.removeAttribute('aria-label'); }
+    var x = ex.querySelector('.xp[data-x="' + b.getAttribute('data-x') + '"]');
+    x.hidden = false; ex.querySelector('.xp-vide').hidden = true;
+    if (x.scrollIntoView) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  // Nouvel énoncé (valeurs tirées au hasard) / retour à l'énoncé de la feuille.
+  var parties = ['.sy-en', '.sy-co', '.sy-xps'];
+  exs.forEach(function (ex) {
+    var g = ex.getAttribute('data-sygen');
+    if (!g || !window.SYNTH_GEN) return;
+    var orig = parties.map(function (q) { return ex.querySelector(q).innerHTML; }), bo = ex.querySelector('.sy-orig'), t = ex.querySelector('.sy-eh .sy-t');
+    function poser(html, autre) {
+      fermer();
+      parties.forEach(function (q, k) { ex.querySelector(q).innerHTML = html[k]; });
+      ex.classList.toggle('autre', autre); bo.hidden = !autre;
+      t.textContent = autre ? 'Autre énoncé' : 'Énoncé';
+      ex.querySelector('.xp-vide').textContent = autre ? '👆 Clique sur un « ? » pour voir la réponse, et en dessous le calcul qui permet de la trouver.'
+                                                       : '👆 Clique sur une case en couleur pour voir le détail du calcul.';
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([ex]);
+    }
+    ex.nouveau = function () { var r = window.SYNTH_GEN[g](); poser([r.en, r.co, r.xps], true); };
+    ex.querySelector('.sy-new').addEventListener('click', function () { ex.nouveau(); this.blur(); });
+    bo.addEventListener('click', function () { poser(orig, false); this.blur(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-diapo]'), function (b) {
+    b.addEventListener('click', function () { mode('d'); window.diapoAller(+b.getAttribute('data-diapo')); });
+  });
+  document.getElementById('sy-detail').addEventListener('click', function () { mode('d'); window.diapoAller(+exs[ix].querySelector('[data-diapo]').getAttribute('data-diapo')); });
+  document.getElementById('sy-retour').addEventListener('click', function (e) {
+    e.stopPropagation(); mode('s');
+    var d = window.diapoCourante ? window.diapoCourante() : 0, k = 0;
+    exs.forEach(function (ex, j) { if (+ex.querySelector('[data-diapo]').getAttribute('data-diapo') <= d) k = j; });
+    montrer(k);
+  });
+  document.getElementById('tout').addEventListener('click', function (e) { e.stopPropagation(); window.diapoToutAfficher(); this.blur(); });
+  document.getElementById('sy-fs').addEventListener('click', function () {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!body.classList.contains('mode-synth')) return;
+    if (e.key === 'ArrowRight' && ix < exs.length - 1) { e.preventDefault(); montrer(ix + 1); }
+    else if (e.key === 'ArrowLeft' && ix > 0) { e.preventDefault(); montrer(ix - 1); }
+    else if (e.key === 'Escape') fermer();
+    else if ((e.key === 'n' || e.key === 'N') && exs[ix].nouveau) { e.preventDefault(); exs[ix].nouveau(); }
+  });
+  var m = /^#synthese-(\d+)$/.exec(location.hash);
+  if (body.classList.contains('mode-synth')) montrer(m && +m[1] >= 1 && +m[1] <= exs.length ? +m[1] - 1 : 0);
 })();
 </script>
 <script>
