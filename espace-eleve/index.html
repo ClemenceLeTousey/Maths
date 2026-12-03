@@ -253,6 +253,7 @@
         <div id="bandeau"></div>
         <div id="contenu" hidden>
         <div class="onglets" role="tablist" aria-label="Rubriques de l'espace élève">
+            <button type="button" role="tab" id="onglet-reviser" aria-controls="panneau-reviser" data-onglet="reviser" data-niveau="seconde" hidden>Réviser</button>
             <button type="button" role="tab" id="onglet-automatismes" aria-controls="panneau-automatismes" data-onglet="automatismes">Automatismes</button>
             <button type="button" role="tab" id="onglet-tp" aria-controls="panneau-tp" data-onglet="tp" data-niveau="seconde premiere" hidden>Python</button>
             <button type="button" role="tab" id="onglet-evaluations" aria-controls="panneau-evaluations" data-onglet="evaluations" data-niveau="seconde" hidden>Évaluations</button>
@@ -262,6 +263,14 @@
             <button type="button" role="tab" id="onglet-appreciations" aria-controls="panneau-appreciations" data-onglet="appreciations" data-niveau="terminale" hidden>Appréciations</button>
             <button type="button" role="tab" id="onglet-echange" aria-controls="panneau-echange" data-onglet="echange">Messages</button>
             <button type="button" role="tab" id="onglet-remediation" aria-controls="panneau-remediation" data-onglet="remediation" data-niveau="seconde" hidden>Remédiation</button>
+        </div>
+
+        <div class="panneau" role="tabpanel" id="panneau-reviser" aria-labelledby="onglet-reviser" hidden>
+        <section class="soutien">
+            <h2>👉 Préparer l'interrogation 6</h2>
+            <p class="aide">Évolutions</p>
+            <p><a class="bouton" href="../entrainement-seconde/evolutions.html">Exercices d'entraînement</a></p>
+        </section>
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-automatismes" aria-labelledby="onglet-automatismes">
@@ -1233,10 +1242,12 @@
             });
         }
 
-        /* ---------- Onglets : Automatismes par défaut ; #tp, #evaluations, #echange, #soutien ou #cartes dans l'adresse ouvre l'onglet voulu ---------- */
+        /* ---------- Onglets : Réviser par défaut (Secondes), sinon Automatismes ; #automatismes, #tp, #evaluations, #echange, #soutien ou #cartes dans l'adresse ouvre l'onglet voulu ---------- */
         var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglets [role="tab"]'));
         function ouvrirOnglet(nom, focus) {
-            if (!onglets.some(function (o) { return o.dataset.onglet === nom && !o.hidden; })) nom = 'automatismes';
+            function visible(n) { return onglets.some(function (o) { return o.dataset.onglet === n && !o.hidden; }); }
+            var parDefaut = visible('reviser') ? 'reviser' : 'automatismes';
+            if (!visible(nom)) nom = parDefaut;
             onglets.forEach(function (o) {
                 var actif = o.dataset.onglet === nom;
                 o.setAttribute('aria-selected', actif ? 'true' : 'false');
@@ -1245,7 +1256,7 @@
                 if (actif && focus) o.focus();
             });
             if (nom === 'echange' && typeof marquerLus === 'function') marquerLus();
-            try { history.replaceState(null, '', nom === 'automatismes' ? location.pathname + location.search : '#' + nom); } catch (e) {}
+            try { history.replaceState(null, '', nom === parDefaut ? location.pathname + location.search : '#' + nom); } catch (e) {}
         }
         onglets.forEach(function (o) {
             o.onclick = function () { ouvrirOnglet(o.dataset.onglet); };

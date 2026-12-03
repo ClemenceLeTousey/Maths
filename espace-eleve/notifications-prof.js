@@ -8,7 +8,7 @@
 (function () {
     var $ = function (id) { return document.getElementById(id); };
     var donnees = null, lance = false;
-    var LIENS = [['espace-eleve/', 'Espace élève · Automatismes'], ['espace-eleve/#evaluations', 'Espace élève · Évaluations'],
+    var LIENS = [['espace-eleve/#automatismes', 'Espace élève · Automatismes'], ['espace-eleve/', 'Espace élève · Réviser (Secondes)'], ['espace-eleve/#evaluations', 'Espace élève · Évaluations'],
                  ['espace-eleve/#soutien', 'Espace élève · Soutien'], ['espace-eleve/#echange', 'Espace élève · Messages'], ['./', 'Accueil du site']];
     var NIVEAUX = { seconde: 'Seconde', premiere: 'Première', terminale: 'TST2S' };
     // mêmes catégories que maj-push-categories.sql et que la cloche (site.js) ; « prof » ne peut pas être coupée
@@ -103,11 +103,11 @@
             $('nt-titre').value = '📆 Interro demain';
             $('nt-texte').value = 'N\'oublie pas : interrogation demain. Le sujet d\'entraînement est dans l\'onglet Évaluations.';
         } else if (type === 'dispo') {
-            $('nt-rappel').checked = false; $('nt-categorie').value = 'serie'; $('nt-lien').value = 'espace-eleve/';
+            $('nt-rappel').checked = false; $('nt-categorie').value = 'serie'; $('nt-lien').value = 'espace-eleve/#automatismes';
             $('nt-titre').value = '📅 ' + s + ' disponible';
             $('nt-texte').value = 'Les automatismes de la semaine sont en ligne : 3 jours à faire.';
         } else {
-            $('nt-rappel').checked = true; $('nt-categorie').value = 'rappel'; $('nt-lien').value = 'espace-eleve/';
+            $('nt-rappel').checked = true; $('nt-categorie').value = 'rappel'; $('nt-lien').value = 'espace-eleve/#automatismes';
             $('nt-titre').value = '⏰ Automatismes - ' + s;
             $('nt-texte').value = 'La série n\'est pas finie. Date limite : vendredi soir.';
         }
