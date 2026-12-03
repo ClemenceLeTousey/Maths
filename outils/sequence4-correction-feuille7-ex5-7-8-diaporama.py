@@ -4,6 +4,7 @@ Usage : python3 sequence4-correction-feuille7-ex5-7-8-diaporama.py <diaporama mo
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sequence4_feuille7_diapo import *   # page(), blk(), gen(), entete(), consigne(), slide(), table(), schema()
+from sequence4_feuille7_diapo import _fr
 
 out = []
 
@@ -103,5 +104,90 @@ corps = (blk('rep', 'On repère',
          + gen('e8q3'))
 out.append(slide('ex8-q3', 'Ex 8 · Q3', hdr(3), consigne('', E8, 3), corps, schema('q3', '650', '676', '× ?')))
 
-page(sys.argv[1], sys.argv[2], 'exercices 5, 7 et 8', 'sequence4-correction-feuille7-ex5-7-8-generateurs.js',
-     os.path.basename(__file__), out)
+# ================= Synthèse (vue par défaut) : énoncé + tableau réponse cliquable =================
+NB = lambda x: '<span style="white-space:nowrap">' + x + '</span>'
+sy = []
+
+# --- Ex 5 ---
+X5 = [  # (clé, libellé, v2, v1, variation, résultat exact, taux)
+    ('a', 'Abonnés', '15\\,000', '12\\,500', '2\\,500', '=0{,}2=20\\,\\%', '\\(+20\\,\\%\\)'),
+    ('b', 'Ticket de bus', '1{,}80', '1{,}60', '0{,}20', '=0{,}125=12{,}5\\,\\%', '\\(+12{,}5\\,\\%\\)'),
+    ('c', 'Habitants', '798', '840', '-42', '=-0{,}05=-5\\,\\%', '\\(-5\\,\\%\\)'),
+    ('d', 'Note d\'Inès', '13', '12', '1', '\\approx0{,}0833\\approx8{,}33\\,\\%', '\\(\\approx+8{,}33\\,\\%\\)'),
+]
+lig5, xp5 = [], []
+for (k, lab, v2, v1, va, res, tx), l in zip(X5, L5):
+    vac = '\\(' + ('+' if not va.startswith('-') else '') + va + '\\)' + ('&nbsp;€' if k == 'b' else '')
+    lig5.append(l + [rp('e5' + k + 'v', vac), rp('e5' + k + 't', tx)])
+    xp5.append(xp('e5' + k + 'v', lab + ' · variation absolue', NB('\\(v_2-v_1=' + v2 + '-' + v1 + '=' + va + '\\)')))
+    xp5.append(xp('e5' + k + 't', lab + ' · taux d\'évolution',
+                  NB('\\(t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + v2 + '-' + v1 + '}{' + v1 + '}' + res + '\\)')))
+sy.append(synth_ex(entete(5, 'vert', '8 min', 4, 'Calculer'),
+                   'Compléter le tableau. Arrondir les taux au centième si besoin.<div class="tw">' + table([l + ['', ''] for l in L5], H5) + '</div>',
+                   stable(H5, lig5), xp5, None, 0))
+
+# --- Ex 7 ---
+CMa = [('1{,}07', '+', '7'), ('0{,}82', '-', '18'), ('2{,}2', '+', '120'), ('0{,}975', '-', '2{,}5')]
+EVb = [('hausse de \\(35\\,\\%\\)', '1{,}35', '35'), ('baisse de \\(40\\,\\%\\)', '0{,}6', '-40'),
+       ('hausse de \\(100\\,\\%\\)', '2', '100'), ('baisse de \\(0{,}5\\,\\%\\)', '0{,}995', '-0{,}5')]
+la, lb, xp7 = [], [], []
+for i, (e, (c, sg, t)) in enumerate(zip(EV7, CMa), 1):
+    la.append([e, rp('e7a%d' % i, '\\(' + c + '\\)')])
+    xp7.append(xp('e7a%d' % i, e, NB('\\(\\CM=1' + sg + '\\dfrac{t}{100}=1' + sg + '\\dfrac{' + t + '}{100}=' + c + '\\)')))
+# CM -> taux : trois méthodes (barre de l'activité, formule, retour à la définition 1 ± t/100)
+EVb3 = [  # (évolution, CM, t, CM en nombre, écart décimal, t sans signe)
+    ('hausse de \\(35\\,\\%\\)', '1{,}35', '35', 1.35, '0{,}35', '35'),
+    ('baisse de \\(40\\,\\%\\)', '0{,}6', '-40', 0.6, '0{,}4', '40'),
+    ('hausse de \\(100\\,\\%\\)', '2', '100', 2, '1', '100'),
+    ('baisse de \\(0{,}5\\,\\%\\)', '0{,}995', '-0{,}5', 0.995, '0{,}005', '0{,}5')]
+def trois_methodes(ev, c, t, cv, ec, ta):
+    """CM -> taux : barre de l'activité, formule, retour à la définition (1 ± t/100)."""
+    h = cv > 1
+    P = _fr(cv * 100).replace(',', '{,}')
+    m1 = ('<div><div class="mt">Avec la barre</div>' + barre_cm(cv) +
+          NB('\\(' + c + '=' + P + '\\,\\%\\)') + ' de la valeur de départ&nbsp;: '
+          + (NB('\\(' + P + '\\,\\%-100\\,\\%=' + ta + '\\,\\%\\)') + ' en plus.' if h else
+             NB('\\(100\\,\\%-' + P + '\\,\\%=' + ta + '\\,\\%\\)') + ' en moins.') + '</div>')
+    m2 = ('<div><div class="mt">Avec la formule</div>'
+          + NB('\\(t=(\\CM-1)\\times100\\)') + '<br>' + NB('\\(t=(' + c + '-1)\\times100=' + t + '\\)') + '<br>'
+          + NB('\\(t' + ('>' if h else '<') + '0\\)') + '&nbsp;: ' + ev + '.</div>')
+    m3 = ('<div><div class="mt">Retour à la définition</div>'
+          + NB('\\(' + c + ('>' if h else '<') + '1\\)') + '&nbsp;: c\'est une ' + ('hausse' if h else 'baisse')
+          + ',<br>' + NB('on l\'écrit \\(1' + ('+' if h else '-') + '\\dots\\)') + '&nbsp;:<br>'
+          + NB('\\(' + c + '=1' + ('+' if h else '-') + ec + '=1' + ('+' if h else '-') + '\\dfrac{' + ta + '}{100}\\)') + '<br>'
+          + 'donc une ' + ev + '.</div>')
+    return '<div class="meth3">' + m1 + m2 + m3 + '</div>'
+
+
+for i, (ev, c, t, cv, ec, ta) in enumerate(EVb3, 1):
+    lb.append([rp('e7b%d' % i, ev), '\\(' + c + '\\)'])
+    xp7.append(xp('e7b%d' % i, '\\(\\CM=' + c + '\\)&nbsp;: trois façons de trouver l\'évolution',
+                  trois_methodes(ev, c, t, cv, ec, ta)))
+sy.append(synth_ex(entete(7, 'vert', '6 min', 6, 'Calculer'),
+                   'Compléter les tableaux.<div class="tw tables2">' + table([[e, ''] for e in EV7], H7) + table([['', c] for c in CM7], H7) + '</div>',
+                   '<div class="tables2">' + stable(H7, la) + stable(H7, lb) + '</div>', xp7, None, 1))
+
+# --- Ex 8 ---
+R8 = [['1. Nouveau prix du vélo', rp('e8q1', '\\(1\\,276\\)&nbsp;€')],
+      ['2. Prix avant la hausse', rp('e8q2', '\\(35\\)&nbsp;€')],
+      ['3. Coefficient multiplicateur', rp('e8q3a', '\\(1{,}04\\)')],
+      ['3. Taux d\'évolution du loyer', rp('e8q3b', 'hausse de \\(4\\,\\%\\)')]]
+ex8 = lambda txt, fig: '<div class="ex8"><div>' + txt + '</div>' + fig + '</div>'
+xp8 = [xp('e8q1', 'Question 1 · on cherche \\(v_2\\)', ex8(
+           NB('\\(\\CM=1-\\dfrac{12}{100}=0{,}88\\)') + '<br>' + NB('\\(v_2=v_1\\times\\CM=1\\,450\\times0{,}88=1\\,276\\)'),
+           schema_cours('q1', '1 450', '0,88', '?'))),
+       xp('e8q2', 'Question 2 · on cherche \\(v_1\\)', ex8(
+           NB('\\(\\CM=1+\\dfrac{8}{100}=1{,}08\\)') + '<br>' + NB('\\(v_2=v_1\\times\\CM\\)') + '&nbsp;donc&nbsp;'
+           + NB('\\(v_1=\\dfrac{v_2}{\\CM}=\\dfrac{37{,}80}{1{,}08}=35\\)'),
+           schema_cours('q2', '?', '1,08', '37,80'))),
+       xp('e8q3a', 'Question 3 · on cherche le coefficient', ex8(
+           NB('\\(\\CM=\\dfrac{v_2}{v_1}=\\dfrac{676}{650}=1{,}04\\)'),
+           schema_cours('q3a', '650', '?', '676'))),
+       xp('e8q3b', 'Question 3 · \\(\\CM=1{,}04\\)&nbsp;: trois façons de trouver le taux',
+          trois_methodes('hausse de \\(4\\,\\%\\)', '1{,}04', '4', 1.04, '0{,}04', '4'))]
+sy.append(synth_ex(entete(8, 'bleu', '10 min', 6, 'Calculer'),
+                   '<ol>' + ''.join('<li>' + q + '</li>' for q in E8) + '</ol>',
+                   stable(['', 'Réponse'], R8), xp8, None, 3))
+
+page_synth(sys.argv[1], sys.argv[2], 'exercices 5, 7 et 8', 'sequence4-correction-feuille7-ex5-7-8-generateurs.js',
+           os.path.basename(__file__), out, 'Corrigé Feuille 7', ['Exercice 5', 'Exercice 7', 'Exercice 8'], sy)
