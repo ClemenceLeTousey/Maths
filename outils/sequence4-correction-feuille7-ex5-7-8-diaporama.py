@@ -124,7 +124,7 @@ for (k, lab, v2, v1, va, res, tx), l in zip(X5, L5):
                   NB('\\(t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + v2 + '-' + v1 + '}{' + v1 + '}' + res + '\\)')))
 sy.append(synth_ex(entete(5, 'vert', '8 min', 4, 'Calculer'),
                    'Compléter le tableau. Arrondir les taux au centième si besoin.<div class="tw">' + table([l + ['', ''] for l in L5], H5) + '</div>',
-                   stable(H5, lig5), xp5, None, 0))
+                   stable(H5, lig5), xp5, None, 0, 'e5'))
 
 # --- Ex 7 ---
 CMa = [('1{,}07', '+', '7'), ('0{,}82', '-', '18'), ('2{,}2', '+', '120'), ('0{,}975', '-', '2{,}5')]
@@ -165,7 +165,7 @@ for i, (ev, c, t, cv, ec, ta) in enumerate(EVb3, 1):
                   trois_methodes(ev, c, t, cv, ec, ta)))
 sy.append(synth_ex(entete(7, 'vert', '6 min', 6, 'Calculer'),
                    'Compléter les tableaux.<div class="tw tables2">' + table([[e, ''] for e in EV7], H7) + table([['', c] for c in CM7], H7) + '</div>',
-                   '<div class="tables2">' + stable(H7, la) + stable(H7, lb) + '</div>', xp7, None, 1))
+                   '<div class="tables2">' + stable(H7, la) + stable(H7, lb) + '</div>', xp7, None, 1, 'e7'))
 
 # --- Ex 8 ---
 R8 = [['1. Nouveau prix du vélo', rp('e8q1', '\\(1\\,276\\)&nbsp;€')],
@@ -187,7 +187,8 @@ xp8 = [xp('e8q1', 'Question 1 · on cherche \\(v_2\\)', ex8(
           trois_methodes('hausse de \\(4\\,\\%\\)', '1{,}04', '4', 1.04, '0{,}04', '4'))]
 sy.append(synth_ex(entete(8, 'bleu', '10 min', 6, 'Calculer'),
                    '<ol>' + ''.join('<li>' + q + '</li>' for q in E8) + '</ol>',
-                   stable(['', 'Réponse'], R8), xp8, None, 3))
+                   stable(['', 'Réponse'], R8), xp8, None, 3, 'e8'))
 
 page_synth(sys.argv[1], sys.argv[2], 'exercices 5, 7 et 8', 'sequence4-correction-feuille7-ex5-7-8-generateurs.js',
-           os.path.basename(__file__), out, 'Corrigé Feuille 7', ['Exercice 5', 'Exercice 7', 'Exercice 8'], sy)
+           os.path.basename(__file__), out, 'Corrigé Feuille 7', ['Exercice 5', 'Exercice 7', 'Exercice 8'], sy,
+           'sequence4-correction-feuille7-ex5-7-8-synthese.js')

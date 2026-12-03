@@ -144,15 +144,17 @@ def xp(key, titre, contenu):
     return '<div class="xp" data-x="' + key + '" hidden><div class="xp-t">' + titre + '</div>' + contenu + '</div>'
 
 
-def synth_ex(hdr, enonce, corrige, expls, diapo, premiere=None):
+def synth_ex(hdr, enonce, corrige, expls, diapo, premiere=None, gen=None):
     """premiere : diapo ouverte par « Version détaillée » quand il n'y a pas de lien (diapo=None)."""
     """hdr : entete(...) ; enonce, corrige : HTML ; expls : liste de xp(...) (formule + application numérique) ;
     diapo : indice (0…) de la première diapo détaillée de l'exercice."""
-    return ('<section class="sy-ex" hidden>\n' + hdr +
-            '<div class="consigne"><div class="sy-t">Énoncé</div>' + enonce + '</div>\n'
-            '<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw">' + corrige + '</div>'
+    btn = ('<span class="sy-btns"><button type="button" class="sy-orig" hidden>↺ Énoncé de la feuille</button>'
+           '<button type="button" class="sy-new" title="Nouvel énoncé (touche N)">🎲 Nouvel énoncé</button></span>') if gen else ''
+    return ('<section class="sy-ex" hidden' + (' data-sygen="' + gen + '"' if gen else '') + '>\n' + hdr +
+            '<div class="consigne"><div class="sy-eh"><span class="sy-t">Énoncé</span>' + btn + '</div><div class="sy-en">' + enonce + '</div></div>\n'
+            '<div class="sy-corr"><div class="sy-t">Corrigé</div><div class="tw sy-co">' + corrige + '</div>'
             '<div class="xp-zone"><div class="xp-vide">👆 Clique sur une case en couleur pour voir le détail du calcul.</div>'
-            + ''.join(expls) + '</div></div>\n'
+            '<div class="sy-xps">' + ''.join(expls) + '</div></div></div>\n'
             + ('<div class="sy-det"><button type="button" class="lien" data-diapo="' + str(diapo) + '">'
                'Correction détaillée pas à pas (et autre énoncé) →</button></div>\n' if diapo is not None else
                '<span data-diapo="' + str(premiere) + '" hidden></span>') +
@@ -180,6 +182,12 @@ table.t.sy td.rpc { padding: 0; }
 button.rp { font: inherit; display: block; width: 100%; min-width: 4.5em; border: 0; margin: 0; padding: .35em .8em; cursor: pointer; color: #1864AB; font-weight: 600; background: #E7F5FF; white-space: nowrap; }
 button.rp:hover { background: #D0EBFF; }
 button.rp[aria-pressed="true"] { background: #1C7ED6; color: #fff; }
+button.rp.cache .rp-r { display: none; }
+button.rp:not(.cache) .rp-q { display: none; }
+button.rp .rp-q { display: inline-block; min-width: 1.6em; font-size: 1.15em; font-weight: 700; color: #1864AB; }
+button.rp.cache { background: repeating-linear-gradient(135deg, #E7F5FF 0 10px, #DBEEFE 10px 20px); }
+button.rp.cache:hover { background: #D0EBFF; }
+button.rp:not(.cache) .rp-r { animation: appear .25s ease; display: inline-block; }
 table.t.q8 { width: 100%; }
 table.t.q8 td.lab { line-height: 1.5; }
 .xp-zone { margin-top: .5em; }
@@ -192,6 +200,14 @@ table.t.q8 td.lab { line-height: 1.5; }
 .sy-corr { background: var(--paper); border: 1px solid var(--line); border-left: 4px solid #2F9E44; border-radius: 0 12px 12px 0; padding: .6em 1em; }
 .sy-corr .sy-t { color: #2B8A3E; }
 .sy-det { text-align: right; }
+.sy-eh { display: flex; align-items: center; gap: .6em; }
+.sy-eh .sy-t { margin: 0; }
+.sy-btns { margin-left: auto; display: flex; gap: .5em; }
+.sy-btns button { font: inherit; font-size: .62em; font-weight: 600; color: #1864AB; background: #fff; border: 1px solid #74C0FC; border-radius: 999px; padding: .25em .9em; cursor: pointer; }
+.sy-btns button:hover { background: #D0EBFF; }
+.sy-btns button:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+.sy-ex.autre .consigne { background: #F3F9FF; border-color: #A5D8FF; }
+
 .xp .ex8 { display: flex; gap: 1.5em; align-items: center; flex-wrap: wrap; }
 .xp .ex8 > div:first-child { flex: 1 1 18em; }
 .xp svg.sch-cours { display: block; width: 27em; max-width: 100%; height: auto; flex: 0 1 27em; }
@@ -224,16 +240,36 @@ SYNTH_JS = """<script>
     try { history.replaceState(null, '', '#synthese-' + (i + 1)); } catch (err) {}
   }
   tabs.forEach(function (b, k) { b.addEventListener('click', function () { montrer(k); }); });
-  Array.prototype.forEach.call(document.querySelectorAll('button.rp'), function (b) {
-    b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') === 'true', ex = b.closest('.sy-ex');
+  document.getElementById('synth').addEventListener('click', function (e) {
+    var b = e.target.closest('button.rp');
+    if (!b) return;
+    var on = b.getAttribute('aria-pressed') === 'true', ex = b.closest('.sy-ex');
+    fermer();
+    if (on) return;
+    b.setAttribute('aria-pressed', 'true');
+    if (b.classList.contains('cache')) { b.classList.remove('cache'); b.removeAttribute('aria-label'); }
+    var x = ex.querySelector('.xp[data-x="' + b.getAttribute('data-x') + '"]');
+    x.hidden = false; ex.querySelector('.xp-vide').hidden = true;
+    if (x.scrollIntoView) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  // Nouvel énoncé (valeurs tirées au hasard) / retour à l'énoncé de la feuille.
+  var parties = ['.sy-en', '.sy-co', '.sy-xps'];
+  exs.forEach(function (ex) {
+    var g = ex.getAttribute('data-sygen');
+    if (!g || !window.SYNTH_GEN) return;
+    var orig = parties.map(function (q) { return ex.querySelector(q).innerHTML; }), bo = ex.querySelector('.sy-orig'), t = ex.querySelector('.sy-eh .sy-t');
+    function poser(html, autre) {
       fermer();
-      if (on) return;
-      b.setAttribute('aria-pressed', 'true');
-      var x = ex.querySelector('.xp[data-x="' + b.getAttribute('data-x') + '"]');
-      x.hidden = false; ex.querySelector('.xp-vide').hidden = true;
-      if (x.scrollIntoView) x.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
+      parties.forEach(function (q, k) { ex.querySelector(q).innerHTML = html[k]; });
+      ex.classList.toggle('autre', autre); bo.hidden = !autre;
+      t.textContent = autre ? 'Autre énoncé' : 'Énoncé';
+      ex.querySelector('.xp-vide').textContent = autre ? '👆 Clique sur un « ? » pour voir la réponse, et en dessous le calcul qui permet de la trouver.'
+                                                       : '👆 Clique sur une case en couleur pour voir le détail du calcul.';
+      if (autre && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([ex]);
+    }
+    ex.nouveau = function () { var r = window.SYNTH_GEN[g](); poser([r.en, r.co, r.xps], true); };
+    ex.querySelector('.sy-new').addEventListener('click', function () { ex.nouveau(); this.blur(); });
+    bo.addEventListener('click', function () { poser(orig, false); this.blur(); });
   });
   Array.prototype.forEach.call(document.querySelectorAll('button[data-diapo]'), function (b) {
     b.addEventListener('click', function () { mode('d'); window.diapoAller(+b.getAttribute('data-diapo')); });
@@ -254,6 +290,7 @@ SYNTH_JS = """<script>
     if (e.key === 'ArrowRight' && ix < exs.length - 1) { e.preventDefault(); montrer(ix + 1); }
     else if (e.key === 'ArrowLeft' && ix > 0) { e.preventDefault(); montrer(ix - 1); }
     else if (e.key === 'Escape') fermer();
+    else if ((e.key === 'n' || e.key === 'N') && exs[ix].nouveau) { e.preventDefault(); exs[ix].nouveau(); }
   });
   var m = /^#synthese-(\\d+)$/.exec(location.hash);
   if (body.classList.contains('mode-synth')) montrer(m && +m[1] >= 1 && +m[1] <= exs.length ? +m[1] - 1 : 0);
@@ -262,7 +299,7 @@ SYNTH_JS = """<script>
 """
 
 
-def page_synth(src, out, exos, genjs, script, slides, titre, onglets, sections):
+def page_synth(src, out, exos, genjs, script, slides, titre, onglets, sections, synthjs=None):
     """Comme page(), avec la synthèse ouverte par défaut (onglets = libellés, sections = synth_ex(...))."""
     import io, contextlib
     buf = io.StringIO()
@@ -297,7 +334,10 @@ def page_synth(src, out, exos, genjs, script, slides, titre, onglets, sections):
         "  window.diapoCourante = function () { return cur; };\n"
         "  window.diapoToutAfficher = function () { step = data[cur].steps.length; render(); };\n"
         "  var start = parseInt((/^#detail-(\\d+)$/.exec(location.hash) || [])[1], 10);")
-    rep('<script>\nwindow.MathJax', SYNTH_JS + '<script>\nwindow.MathJax')
+    js = ''
+    if synthjs:
+        js = '<script>\n' + open(os.path.join(os.path.dirname(os.path.abspath(__file__)), synthjs), encoding='utf-8').read() + '</script>\n'
+    rep('<script>\nwindow.MathJax', js + SYNTH_JS + '<script>\nwindow.MathJax')
     open(out, 'w', encoding='utf-8').write(html)
     print('ok', len(html))
 
