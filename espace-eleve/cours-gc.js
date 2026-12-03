@@ -135,7 +135,7 @@
             .replace(/\.\.\./g, '…').replace(/[−–—]/g, '-').replace(/~/g, '≈')
             .replace(/\s+/g, '').replace(/ /g, '')
             .replace(/<=|=</g, '≤').replace(/>=|=>/g, '≥').replace(/⩽/g, '≤').replace(/⩾/g, '≥')
-            .replace(/\*/g, '×').replace(/÷/g, '/')
+            .replace(/\*/g, '×').replace(/÷/g, '/').replace(/²/g, '^2').replace(/³/g, '^3')
             .replace(/infini|inf/gi, '∞').replace(/racine/gi, '√').replace(/pi/gi, 'π')
             .replace(/[Øø]|\{\}/g, '∅')
             .replace(/\./g, ',')
@@ -442,6 +442,388 @@
         try { var g = groupe(); while (i < s.length) { i++; g = g.concat(groupe()); } return rendu(g); } catch (e) { return ''; }
     }
 
+    /* ---------- Champ maths : saisie « comme sur le papier » ----------
+       Fraction empilée, racine dont la barre s'étire, exposant surélevé, valeur absolue, cases vides en
+       pointillés ; curseur au clic, flèches ←→↑↓, ⌫. La valeur reste du texte ((3)/(4), √(2), 10^(n), |x|),
+       compris par la vérification, l'enregistrement et la vue prof comme avant.
+       Modèle : ligne = [élément] ; élément = { c: '3' } ou { k: 'frac'|'sqrt'|'pow'|'abs', s: [ligne…] }. */
+    var CM_OPS = '+-×=<>≤≥≈≠±⟺⟹∈∉⊂∪∩';
+    var CM_REL = '=<>≤≥≈≠⟺⟹∈∉⊂';
+    function cmOperande(it) { return it && (it.k ? it.k !== 'pow' : /[\w,.π∞]/.test(it.c)); }
+    // début de l'opérande juste avant l'indice i (numérateur pris par « / »)
+    function cmDebutOperande(row, i) {
+        var j = i;
+        while (j > 0 && row[j - 1].k === 'pow') j--;
+        if (j > 0 && row[j - 1].c === ')') {              // groupe entre parenthèses
+            var prof = 0;
+            for (var m = j - 1; m >= 0; m--) {
+                if (row[m].c === ')') prof++;
+                else if (row[m].c === '(' && --prof === 0) return m;
+            }
+            return j;
+        }
+        if (j > 0 && row[j - 1].k) return j - 1;
+        while (j > 0 && cmOperande(row[j - 1]) && !row[j - 1].k) j--;
+        return j;
+    }
+    // texte -> modèle (accepte aussi les anciennes saisies : 3/4, (2x+1)/(3), √2, 10^(-3), x², |x|)
+    function cmLire(s) {
+        s = String(s || '').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\*/g, '×').replace(/[−–]/g, '-');
+        var i = 0;
+        function suite(stop) {
+            var row = [];
+            while (i < s.length && stop.indexOf(s[i]) < 0) {
+                var c = s[i];
+                if (c === '(') { i++; var g = suite(')'); if (s[i] === ')') i++; row.push({ k: 'grp', s: [g] }); }
+                else if (c === '√') { i++; row.push({ k: 'sqrt', s: [operande()] }); }
+                else if (c === '^') { i++; row.push({ k: 'pow', s: [operande()] }); }
+                else if (c === '²' || c === '³') { i++; row.push({ k: 'pow', s: [[{ c: c === '²' ? '2' : '3' }]] }); }
+                else if (c === '|') { i++; var a = suite('|)'); if (s[i] === '|') i++; row.push({ k: 'abs', s: [a] }); }
+                else if (c === '/') {
+                    i++;
+                    var j = row.length;
+                    while (j > 0 && row[j - 1].k === 'pow') j--;
+                    if (j > 0 && (row[j - 1].k === 'grp' || row[j - 1].k)) j--;
+                    else while (j > 0 && !row[j - 1].k && cmOperande(row[j - 1])) j--;
+                    var num = row.splice(j);
+                    if (num.length === 1 && num[0].k === 'grp') num = num[0].s[0];
+                    var den = operande();
+                    while (s[i] === '^' || s[i] === '²' || s[i] === '³') {
+                        if (s[i] === '^') { i++; den.push({ k: 'pow', s: [operande()] }); }
+                        else { den.push({ k: 'pow', s: [[{ c: s[i] === '²' ? '2' : '3' }]] }); i++; }
+                    }
+                    row.push({ k: 'frac', s: [num, den] });
+                }
+                else { row.push({ c: c }); i++; }
+            }
+            return row;
+        }
+        function operande() {
+            var m;
+            if (s[i] === '(') { i++; var g = suite(')'); if (s[i] === ')') i++; return g; }
+            if (s[i] === '√') { i++; return [{ k: 'sqrt', s: [operande()] }]; }
+            if ((m = /^-?[\d,.]+/.exec(s.slice(i))) || (m = /^[a-zA-Zπ]/.exec(s.slice(i)))) {
+                i += m[0].length; return m[0].split('').map(function (c) { return { c: c }; });
+            }
+            return [];
+        }
+        function aplatir(row) {
+            var out = [];
+            row.forEach(function (it) {
+                if (it.k === 'grp') { out.push({ c: '(' }); out = out.concat(aplatir(it.s[0])); out.push({ c: ')' }); }
+                else { if (it.k) it.s = it.s.map(aplatir); out.push(it); }
+            });
+            return out;
+        }
+        var row = suite('');
+        while (i < s.length) { row.push({ c: s[i] }); i++; row = row.concat(suite('')); }
+        return aplatir(row);
+    }
+    function cmEcrire(row) {
+        return row.map(function (it) {
+            if (!it.k) return it.c;
+            var a = cmEcrire(it.s[0]);
+            if (it.k === 'frac') return '(' + a + ')/(' + cmEcrire(it.s[1]) + ')';
+            if (it.k === 'sqrt') return '√(' + a + ')';
+            if (it.k === 'pow') return '^(' + a + ')';
+            return '|' + a + '|';
+        }).join('');
+    }
+
+    // opts.texte : zone de rédaction (phrases, espaces, retours à la ligne, maths au milieu du texte)
+    function champMaths(valeurInitiale, opts) {
+        var prose = !!(opts && opts.texte);
+        var racine = cmLire(valeurInitiale), cur = { row: racine, i: racine.length }, actif = false, texte = cmEcrire(racine);
+        var boite = el('span', 'cg-champ cm-champ' + (prose ? ' cm-texte' : ''));
+        var saisie = el('input', 'cm-saisie');
+        saisie.type = 'text'; saisie.autocomplete = 'off'; saisie.spellcheck = false;
+        saisie.setAttribute('autocapitalize', 'off'); saisie.setAttribute('autocorrect', 'off');
+        var vue = el('span', 'cm-vue'); vue.setAttribute('aria-hidden', 'true');
+        boite.appendChild(vue); boite.appendChild(saisie);
+        Object.defineProperty(boite, 'value', { get: function () { return texte; },
+            set: function (v) { racine = cmLire(v); cur = { row: racine, i: racine.length }; texte = cmEcrire(racine); dessiner(); } });
+        boite.focus = function () { saisie.focus(); };
+        boite.blur = function () { saisie.blur(); };
+
+        // parent d'une ligne : { row, it, s } (recalculé à chaque dessin)
+        function parent(row) { return row.par || null; }
+        function indice(p) { return p.row.indexOf(p.it); }
+        function vide(it) { return it.s.every(function (r) { return !r.length; }); }
+
+        function changer() {
+            var t = cmEcrire(racine);
+            dessiner();
+            if (t !== texte) { texte = t; boite.dispatchEvent(new Event('input', { bubbles: true })); }
+        }
+        function inserer(it) { cur.row.splice(cur.i, 0, it); cur.i++; }
+        function noeud(k, n) {
+            var it = { k: k, s: [] };
+            for (var m = 0; m < n; m++) it.s.push([]);
+            cur.row.splice(cur.i, 0, it);
+            cur = { row: it.s[0], i: 0 };
+            return it;
+        }
+        function fraction(prendre) {
+            var j = prendre ? cmDebutOperande(cur.row, cur.i) : cur.i;
+            var num = cur.row.splice(j, cur.i - j);
+            if (num.length > 1 && num[0].c === '(' && num[num.length - 1].c === ')') num = num.slice(1, -1);
+            cur.i = j;
+            var it = noeud('frac', 2);
+            it.s[0] = num;
+            cur = num.length ? { row: it.s[1], i: 0 } : { row: it.s[0], i: 0 };
+        }
+        function car(c) {
+            if (c === '/' || c === '÷') return fraction(true);
+            if (c === '^') return noeud('pow', 1);
+            if (c === '²' || c === '³') return inserer({ k: 'pow', s: [[{ c: c === '²' ? '2' : '3' }]] });
+            if (c === '√') return noeud('sqrt', 1);
+            if (c === '|') return noeud('abs', 1);
+            if (c === '*') c = '×';
+            if (c === '−' || c === '–') c = '-';
+            if (c === '\r') return;
+            if (prose) { if (c === '\t') c = ' '; }
+            else { if (c === '.') c = ','; if (/\s/.test(c)) return; }
+            inserer({ c: c });
+        }
+        function sortir(apres) {
+            var p = parent(cur.row);
+            if (!p) return false;
+            cur = { row: p.row, i: indice(p) + (apres ? 1 : 0) };
+            return true;
+        }
+        function gauche() {
+            if (cur.i > 0) {
+                var it = cur.row[cur.i - 1];
+                if (it.k) { var r = it.s[it.s.length - 1]; cur = { row: r, i: r.length }; } else cur.i--;
+                return;
+            }
+            var p = parent(cur.row);
+            if (p && p.s > 0) { var r2 = p.it.s[p.s - 1]; cur = { row: r2, i: r2.length }; }
+            else sortir(false);
+        }
+        function droite() {
+            if (cur.i < cur.row.length) {
+                var it = cur.row[cur.i];
+                if (it.k) cur = { row: it.s[0], i: 0 }; else cur.i++;
+                return;
+            }
+            var p = parent(cur.row);
+            if (p && p.s < p.it.s.length - 1) cur = { row: p.it.s[p.s + 1], i: 0 };
+            else sortir(true);
+        }
+        function vertical(haut) {
+            for (var r = cur.row; r && r.par; r = r.par.row) {
+                var p = r.par;
+                if (p.it.k === 'frac' && p.s === (haut ? 1 : 0)) {
+                    var dest = p.it.s[haut ? 0 : 1];
+                    cur = { row: dest, i: Math.min(dest.length, r === cur.row ? cur.i : dest.length) };
+                    return true;
+                }
+            }
+            return false;
+        }
+        function effacer() {
+            if (cur.i > 0) {
+                var it = cur.row[cur.i - 1];
+                if (!it.k || vide(it)) { cur.row.splice(cur.i - 1, 1); cur.i--; }
+                else gauche();
+                return;
+            }
+            var p = parent(cur.row);
+            if (!p) return;
+            var j = indice(p), n = p.it;
+            if (vide(n)) { p.row.splice(j, 1); cur = { row: p.row, i: j }; return; }
+            if (p.s > 0) { var r = n.s[p.s - 1]; cur = { row: r, i: r.length }; return; }
+            // début de la première case : on défait l'élément en gardant son contenu (fraction : si une seule case est remplie)
+            if (n.k === 'frac' && n.s[0].length && n.s[1].length) { cur = { row: p.row, i: j }; return; }
+            var contenu = n.s[0].concat(n.s[1] || []);
+            p.row.splice.apply(p.row, [j, 1].concat(contenu));
+            cur = { row: p.row, i: j };
+        }
+        function supprimer() {
+            if (cur.i < cur.row.length) {
+                var it = cur.row[cur.i];
+                if (!it.k || vide(it)) cur.row.splice(cur.i, 1); else droite();
+            }
+        }
+        // case vide suivante (fraction, racine, exposant…), sinon la fin
+        function caseSuivante() {
+            var arrets = [];
+            (function parcourir(row) {
+                for (var j = 0; j <= row.length; j++) {
+                    arrets.push({ row: row, i: j });
+                    if (j < row.length && row[j].k) row[j].s.forEach(parcourir);
+                }
+            })(racine);
+            var k = arrets.findIndex(function (a) { return a.row === cur.row && a.i === cur.i; });
+            for (var n = 1; n <= arrets.length; n++) {
+                var a = arrets[(k + n) % arrets.length];
+                if (!a.row.length && a.row !== cur.row) { cur = a; return; }
+            }
+            cur = { row: racine, i: racine.length };
+        }
+
+        // touche du clavier maths
+        boite.touche = function (k) {
+            if (k.a === 'gauche') gauche();
+            else if (k.a === 'droite') droite();
+            else if (k.a === 'case') caseSuivante();
+            else if (k.a === 'efface') effacer();
+            else if (k.a === 'tout') { racine.length = 0; cur = { row: racine, i: 0 }; }
+            else if (k.t === '()/()') fraction(false);
+            else if (k.t === '√()') noeud('sqrt', 1);
+            else if (k.t === '^()') noeud('pow', 1);
+            else if (k.t === '||') noeud('abs', 1);
+            else if (k.t === '()') { inserer({ c: '(' }); cur.row.splice(cur.i, 0, { c: ')' }); }
+            else String(k.t).split('').forEach(car);
+            changer();
+        };
+
+        // ---- dessin ----
+        var curseurEl = null;
+        function lettre(it) { return it && !it.k && /[A-Za-zÀ-ÖØ-öø-ÿœŒæÆ'’]/.test(it.c); }
+        function espace(it) { return !it || (!it.k && /\s/.test(it.c)); }
+        // racine en mode rédaction : mots insécables, retour à la ligne aux espaces
+        function ligne(row, classe, enProse) {
+            var sp = el('span', 'cm-ligne' + (classe ? ' ' + classe : '') + (enProse ? ' cm-prose' : '') + (row.length ? '' : ' cm-vide'));
+            sp._row = row;
+            var elems = [], mot = null;
+            row.forEach(function (it, j) {
+                var e, prec = row[j - 1], suiv = row[j + 1];
+                if (it.k) it.s.forEach(function (r, s) { r.par = { row: row, it: it, s: s }; });
+                if (!it.k) {
+                    var c = it.c;
+                    if (c === '\n') e = el('br');
+                    else {
+                        e = el('span', 'cm-c', c === '-' ? '−' : c);
+                        if (c === ' ') e.className += ' cm-espace';
+                        else if (/[a-zA-Z]/.test(c)) {
+                            if (!enProse || (!lettre(prec) && !lettre(suiv))) e.className += c === 'x' ? ' cm-x' : ' cm-var';
+                        }
+                        else if (c === '(' || c === ')') e.className += ' cm-par';
+                        else if (c === ';') e.className += enProse ? '' : ' cm-pv';
+                        else if (CM_OPS.indexOf(c) >= 0 && !(enProse && (espace(prec) || espace(suiv)))) {
+                            var unaire = !prec || (!prec.k && (CM_OPS.indexOf(prec.c) >= 0 || '([;'.indexOf(prec.c) >= 0));
+                            if (CM_REL.indexOf(c) >= 0) e.className += prec ? ' cm-rel' : '';
+                            else if (!unaire) e.className += ' cm-bin';
+                        }
+                    }
+                } else if (it.k === 'frac') {
+                    e = el('span', 'cm-frac');
+                    e.appendChild(ligne(it.s[0], 'cm-num')); e.appendChild(ligne(it.s[1], 'cm-den'));
+                } else if (it.k === 'sqrt') {
+                    e = el('span', 'cm-rac');
+                    e.innerHTML = '<svg class="cm-rac-signe" viewBox="0 0 10 30" preserveAspectRatio="none" aria-hidden="true">' +
+                        '<path d="M0.5,18 L2.6,16 L5.4,28.5 L9.6,1 L10,1" vector-effect="non-scaling-stroke"/></svg>';
+                    e.appendChild(ligne(it.s[0], 'cm-rac-contenu'));
+                } else if (it.k === 'pow') {
+                    e = el('span', 'cm-exp');
+                    e.appendChild(ligne(it.s[0]));
+                } else {
+                    e = el('span', 'cm-abs');
+                    e.appendChild(ligne(it.s[0]));
+                }
+                e._i = j;
+                elems.push(e);
+                if (enProse && !it.k && /\s/.test(it.c)) { mot = null; sp.appendChild(e); }
+                else if (enProse) { if (!mot) { mot = el('span', 'cm-mot'); sp.appendChild(mot); } mot.appendChild(e); }
+                else sp.appendChild(e);
+            });
+            sp._elems = elems;
+            if (actif && cur.row === row) {
+                curseurEl = el('span', 'cm-curseur');
+                var apres = elems[cur.i], dernier = elems[elems.length - 1];
+                if (apres) apres.parentNode.insertBefore(curseurEl, apres);
+                else if (dernier && dernier.tagName !== 'BR') dernier.parentNode.appendChild(curseurEl);
+                else sp.appendChild(curseurEl);
+                sp.classList.add('cm-ici');
+            }
+            return sp;
+        }
+        function dessiner() {
+            curseurEl = null;
+            racine.par = null;
+            vue.innerHTML = '';
+            vue.appendChild(ligne(racine, 'cm-racine', prose));
+            boite.classList.toggle('cm-rempli', racine.length > 0);
+            ajusterParentheses();
+            if (curseurEl) { curseurEl.style.animation = 'none'; void curseurEl.offsetWidth; curseurEl.style.animation = ''; }
+        }
+        // parenthèses aussi hautes que ce qu'elles entourent (une fraction, par exemple)
+        function ajusterParentheses() {
+            vue.querySelectorAll('.cm-ligne').forEach(function (sp) {
+                var pile = [], enfants = sp._elems || [];
+                enfants.forEach(function (e, n) {
+                    if (!e.classList.contains('cm-par')) return;
+                    if (e.textContent === '(') { pile.push(n); return; }
+                    if (!pile.length) return;
+                    var a = pile.pop(), h = 0;
+                    [enfants[a], e].forEach(function (p) { p.style.transform = ''; p.classList.remove('cm-grande'); });
+                    var base = e.getBoundingClientRect().height;
+                    for (var m = a + 1; m < n; m++) h = Math.max(h, enfants[m].getBoundingClientRect().height);
+                    if (base && h > base * 1.15) {
+                        var f = Math.min(3.2, h / base * 1.02);
+                        [enfants[a], e].forEach(function (p) { p.style.transform = 'scaleY(' + f.toFixed(2) + ')'; p.classList.add('cm-grande'); });
+                    }
+                });
+            });
+        }
+
+        // ---- souris, doigt, stylet : curseur à l'endroit touché ----
+        function placer(ev) {
+            var cible = ev.target, sp = null;
+            for (var n = cible; n && n !== boite; n = n.parentNode) if (n._row) { sp = n; break; }
+            if (!sp) sp = vue.firstChild;
+            var els = (sp._elems || []).filter(function (e) { return e.tagName !== 'BR'; });
+            if (!els.length) { cur = { row: sp._row, i: sp._row.length }; return; }
+            var rects = els.map(function (e) { return e.getBoundingClientRect(); }), y = ev.clientY;
+            // la ligne visée : celle qui contient le clic, sinon la plus proche
+            var ref = -1, dmin = Infinity;
+            rects.forEach(function (r, k) {
+                var d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+                if (d < dmin) { dmin = d; ref = k; }
+            });
+            var milieu = (rects[ref].top + rects[ref].bottom) / 2;
+            var ligneEls = [];
+            els.forEach(function (e, k) { if (rects[k].top <= milieu && rects[k].bottom >= milieu) ligneEls.push(k); });
+            var i = els[ligneEls[ligneEls.length - 1]]._i + 1;
+            for (var m = 0; m < ligneEls.length; m++) {
+                var r = rects[ligneEls[m]];
+                if (ev.clientX < r.left + r.width / 2) { i = els[ligneEls[m]]._i; break; }
+            }
+            cur = { row: sp._row, i: i };
+        }
+        boite.addEventListener('mousedown', function (ev) { if (ev.target !== saisie) ev.preventDefault(); });
+        boite.addEventListener('click', function (ev) { placer(ev); if (document.activeElement !== saisie) saisie.focus(); dessiner(); });
+
+        // ---- clavier de l'ordinateur ou de la tablette ----
+        function lireSaisie() {
+            var v = saisie.value;
+            saisie.value = '';
+            if (!v) return;
+            Array.from(v).forEach(car);
+            changer();
+        }
+        saisie.addEventListener('input', function (ev) { ev.stopPropagation(); if (!ev.isComposing) lireSaisie(); });
+        saisie.addEventListener('compositionend', lireSaisie);
+        saisie.addEventListener('keydown', function (ev) {
+            var t = { ArrowLeft: gauche, ArrowRight: droite, Backspace: effacer, Delete: supprimer,
+                ArrowUp: function () { vertical(true); }, ArrowDown: function () { vertical(false); },
+                Home: function () { cur = { row: racine, i: 0 }; }, End: function () { cur = { row: racine, i: racine.length }; } }[ev.key];
+            if (prose && ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); ev.stopPropagation(); car('\n'); changer(); return; }
+            if (!t || ev.isComposing) return;
+            ev.preventDefault();
+            t(); changer();
+        });
+        saisie.addEventListener('focus', function () { actif = true; boite.classList.add('cm-actif'); dessiner(); boite.dispatchEvent(new Event('focus')); });
+        saisie.addEventListener('blur', function () { actif = false; boite.classList.remove('cm-actif'); dessiner(); boite.dispatchEvent(new Event('blur')); });
+
+        // mesuré seulement une fois affiché (sous-onglet caché, champ pas encore dans la page)
+        if (window.ResizeObserver) new ResizeObserver(function () { if (boite.offsetWidth) ajusterParentheses(); }).observe(boite);
+        dessiner();
+        return boite;
+    }
+
     /* ---------- Clavier maths ancré en bas de l'écran ----------
        Trois onglets : « Pour cette réponse » (touches adaptées au trou), « Symboles », « Lettres ».
        Touche { t, c } : t inséré, curseur placé à c caractères du début (cases à remplir) ; une sélection
@@ -515,6 +897,7 @@
             var c = cible;
             if (!c || c.disabled) return;
             if (k.a === 'valider') { c.dispatchEvent(new CustomEvent('cg-valider')); return; }
+            if (c.touche) { c.touche(k); c.focus(); return; }
             var v = c.value, a = c.selectionStart, b = c.selectionEnd;
             if (a == null || (document.activeElement !== c && a === 0 && b === 0)) a = b = v.length;
             if (k.a === 'gauche') a = b = Math.max(0, a === b ? a - 1 : a);
@@ -547,7 +930,7 @@
             document.body.classList.toggle('cg-clavier-ouvert', ouvrir);
             bouton.setAttribute('aria-expanded', String(ouvrir));
             bouton.hidden = ouvrir;
-            if (TACTILE) document.querySelectorAll('.cg-champ, .cg-texte textarea').forEach(function (c) { c.inputMode = ouvrir ? 'none' : ''; });
+            if (TACTILE) document.querySelectorAll('.cg-champ, .cm-saisie, .cg-texte textarea').forEach(function (c) { c.inputMode = ouvrir ? 'none' : ''; });
             if (ouvrir && cible) { if (TACTILE) cible.blur(); cible.focus(); visible(); }
         }
         // le champ visé ne doit pas rester caché derrière le clavier
@@ -917,12 +1300,11 @@
                 bloc.appendChild(groupe);
                 if (etat.v[id] != null) groupe.querySelectorAll('.cg-option').forEach(function (x) { if (x.dataset.val === etat.v[id]) x.setAttribute('aria-pressed', 'true'); });
             } else if (type === 'texte') {
-                var zone = el('textarea', 'cg-texte');
-                zone.rows = Number(t.dataset.lignes || 2);
-                zone.setAttribute('aria-label', 'Réponse à rédiger');
+                var zone = champMaths(etat.v[id] || '', { texte: true });
+                zone.style.minHeight = (1.6 * Number(t.dataset.lignes || 2) + 0.5) + 'em';
+                zone.querySelector('.cm-saisie').setAttribute('aria-label', 'Réponse à rédiger');
                 zone.dataset.clavier = 'texte';
                 zone.classList.add('cg-champ-texte');
-                zone.value = etat.v[id] || '';
                 zone.addEventListener('focus', function () { if (clavier) clavier.viser(zone); });
                 zone.addEventListener('input', function () { etat.v[id] = zone.value; enregistrerEtat(false); });
                 var b = el('button', 'cg-fini', LIB.comparer); b.type = 'button';
@@ -954,15 +1336,11 @@
                 if (etat.s[id]) afficher({ etat: etat.s[id] }, true);
                 return;
             } else {
-                var champ = el('input', 'cg-champ');
-                champ.type = 'text';
-                champ.autocomplete = 'off'; champ.spellcheck = false;
-                champ.setAttribute('autocapitalize', 'off');
+                var champ = champMaths(etat.v[id] || '');
                 champ.dataset.clavier = t.dataset.clavier || type;
                 var longueur = Math.max(t.dataset.rep.split('|')[0].length, 3);
-                champ.style.width = 'calc(' + Math.min(longueur + 3, 24) + 'ch + 20px)';
-                champ.setAttribute('aria-label', t.dataset.aria || 'Réponse à compléter');
-                champ.value = etat.v[id] || '';
+                champ.style.minWidth = 'calc(' + Math.min(longueur + 2, 20) + 'ch + 16px)';
+                champ.querySelector('.cm-saisie').setAttribute('aria-label', t.dataset.aria || 'Réponse à compléter');
                 var derniere = null;
                 function valider() {
                     var v = champ.value;
@@ -978,15 +1356,6 @@
                 champ.addEventListener('blur', function () { if (champ.value.trim()) valider(); });
                 champ.addEventListener('cg-valider', valider);
                 bloc.appendChild(champ);
-                var apercu = el('span', 'cg-apercu'); apercu.setAttribute('aria-hidden', 'true');
-                function majApercu() {
-                    var v = champ.value, montrer = /[\/^√²³|∞]|\(\)/.test(v);
-                    apercu.hidden = !montrer;
-                    if (montrer) apercu.innerHTML = tex(versTex(v));
-                }
-                champ.addEventListener('input', majApercu);
-                majApercu();
-                bloc.appendChild(apercu);
                 var bStylet = el('button', 'cg-stylet', '✏️'); bStylet.type = 'button';
                 bStylet.title = 'Écrire cette réponse à la main (stylet, doigt ou souris)';
                 bStylet.setAttribute('aria-label', bStylet.title);
@@ -1317,7 +1686,9 @@
         eleve: eleve,
         page: page,
         droite: droite,
-        versTex: versTex, lireTrous: lireTrous, dessinerTraits: dessinerTraits, rendreMaths: rendreMaths,
+        versTex: versTex, champMaths: champMaths,
+        // écriture d'un élève affichée en maths (vue prof) : HTML statique
+        ecritureHtml: function (v, texte) { return '<span class="cm-lecture">' + champMaths(v, { texte: !!texte }).querySelector('.cm-vue').outerHTML + '</span>'; }, lireTrous: lireTrous, dessinerTraits: dessinerTraits, rendreMaths: rendreMaths,
         cleCours: cleCours, codeSession: codeSession,
         _verifier: verifier, _valeur: valeur, _classer: classer, _verifEnsembles: verifEnsembles
     };

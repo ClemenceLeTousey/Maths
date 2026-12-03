@@ -129,7 +129,7 @@ var CoursProf = (function () {
                 '<div class="cp-contexte">' + COURS_GC.rendreMaths(t.contexte) + '</div>' +
                 '<div class="cp-ligne"><span class="cp-lab">Attendu</span><span class="vert">' + (t.type === 'placer' ? 'abscisse ' + esc(t.rep) : COURS_GC.rendreMaths(t.rep)) + '</span></div>';
             if (v[t.id] != null && v[t.id] !== '') {
-                var tape = t.type === 'placer' ? 'placé en ' + v[t.id] : t.type === 'choix' || t.type === 'ensnb' || t.type === 'texte' ? esc(v[t.id]) : esc(v[t.id]) + ' &nbsp; <span class="cp-apercu">' + COURS_GC.rendreMaths('$' + COURS_GC.versTex(v[t.id]) + '$') + '</span>';
+                var tape = t.type === 'placer' ? 'placé en ' + v[t.id] : t.type === 'choix' || t.type === 'ensnb' ? esc(v[t.id]) : COURS_GC.ecritureHtml(v[t.id], t.type === 'texte');
                 html += '<div class="cp-ligne"><span class="cp-lab">Tapé</span><span>' + tape + '</span></div>';
             }
             carte.innerHTML = html;

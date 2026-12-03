@@ -78,6 +78,7 @@
 .cg-trou.cg-texte { display: flex; flex-direction: column; align-items: stretch; width: 100%; margin: 6px 0; }
 .cg-texte textarea { font: inherit; font-size: 0.95em; width: 100%; padding: 6px 10px; border: 2px solid #8a94a8; border-radius: 8px; background: var(--surface); color: var(--text); resize: vertical; }
 .cg-trou.fait textarea { border-color: var(--cg-ok); }
+.cg-trou.fait .cm-texte { border-color: var(--cg-ok); }
 .interactif button.cg-fini, .interactif button.cg-verifier { align-self: flex-start; font-size: 1.05rem; padding: 8px 14px; }
 .interactif button.cg-verifier { display: block; margin: 14px 0 0; }
 .cg-comparaison { display: block; padding: 6px 10px; border-left: 4px solid var(--cg-vert); background: color-mix(in srgb, var(--cg-vert) 7%, transparent); }
@@ -158,10 +159,58 @@ body.cg-clavier-ouvert { padding-bottom: 300px; }
 .aide-champ code { font-size: 0.95em; }
 .interactif button.cg-option .katex { font-size: 1.35em; }
 .cours .katex .mrel { font-size: 1.12em; }
-/* aperçu de la saisie (fraction, racine, puissance) */
-.cg-apercu { display: inline-block; padding: 0 10px; border-left: 3px solid var(--c-seconde); background: var(--bleu-doux); border-radius: 6px; line-height: 1.3; }
-.cg-apercu .katex { font-size: 1.05em; }
-.cg-apercu .katex-display { margin: 0; }
+/* champ maths : saisie écrite comme sur le papier (fraction, racine, exposant) */
+.cm-champ { position: relative; display: inline-flex; align-items: center; min-height: 1.9em; padding: 3px 10px; cursor: text; line-height: 1.2; font-variant-numeric: lining-nums; }
+.cm-champ.cm-actif { outline: 3px solid var(--c-seconde); outline-offset: 1px; }
+.cm-saisie { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; pointer-events: none; }
+.cm-vue { display: inline-flex; align-items: center; white-space: nowrap; }
+.cm-ligne { display: inline-flex; align-items: center; }
+.cm-racine { min-width: 0.6em; min-height: 1.25em; }
+.cm-c { display: inline-block; }
+.cm-var { font-style: italic; }
+.cm-x { font-family: KaTeX_Math, "Times New Roman", serif; font-style: italic; font-size: 1.12em; }
+.cm-bin { margin: 0 0.22em; }
+.cm-rel { margin: 0 0.3em; }
+.cm-pv { margin-right: 0.25em; }
+.cm-par { line-height: 1; transform-origin: 50% 52%; }
+.cm-par.cm-grande { margin: 0 0.06em; font-weight: 300; }
+/* case vide à remplir */
+.cm-ligne.cm-vide:not(.cm-racine) { min-width: 0.75em; min-height: 1.05em; border: 1.5px dashed color-mix(in srgb, var(--text) 40%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--c-seconde) 6%, transparent); }
+.cm-ligne.cm-vide.cm-ici:not(.cm-racine) { border-color: var(--c-seconde); background: color-mix(in srgb, var(--c-seconde) 14%, transparent); }
+/* fraction */
+.cm-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.12em; font-size: 0.94em; }
+.cm-frac > .cm-ligne { justify-content: center; padding: 0 0.15em; }
+.cm-num { padding-bottom: 0.1em !important; }
+.cm-den { padding-top: 0.12em !important; border-top: 0.09em solid currentColor; align-self: stretch; }
+.cm-frac > .cm-vide { margin: 0.12em auto; }
+.cm-frac > .cm-den.cm-vide { border-top-style: dashed; }
+.cm-frac .cm-frac { font-size: 0.9em; }
+/* racine carrée : le signe s'étire avec son contenu */
+.cm-rac { display: inline-flex; align-items: stretch; margin: 0 0.06em; }
+.cm-rac-signe { width: 0.62em; min-height: 1.2em; flex: none; overflow: visible; }
+.cm-rac-signe path { fill: none; stroke: currentColor; stroke-width: 1.8px; stroke-linejoin: round; stroke-linecap: round; }
+.cm-rac-contenu { border-top: 1.8px solid currentColor; padding: 0.12em 0.12em 0 0.08em; margin-top: 1px; }
+.cm-rac-contenu.cm-vide { border-top-style: solid; margin: 1px 0 0.1em; }
+/* exposant */
+.cm-exp { display: inline-flex; align-self: flex-start; font-size: 0.68em; margin: -0.1em 0.04em 0 0.02em; position: relative; top: -0.15em; }
+.cm-exp .cm-vide { min-width: 0.6em; }
+/* valeur absolue */
+.cm-abs { display: inline-flex; align-items: center; border-left: 1.8px solid currentColor; border-right: 1.8px solid currentColor; padding: 0.05em 0.2em; margin: 0 0.12em; }
+/* zone de rédaction : texte et maths mêlés, retour à la ligne aux espaces */
+.cm-champ.cm-texte { display: block; width: 100%; box-sizing: border-box; padding: 6px 10px; line-height: 1.6; }
+.cm-texte .cm-vue, .cm-lecture .cm-vue { display: inline; white-space: normal; }
+.cm-prose { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cm-texte .cm-prose { min-height: 1.4em; }
+.cm-mot { white-space: nowrap; }
+.cm-prose .cm-c { display: inline; }
+.cm-prose .cm-c.cm-par { display: inline-block; }
+.cm-prose .cm-frac, .cm-prose .cm-rac, .cm-prose .cm-abs { vertical-align: middle; }
+.cm-prose .cm-exp { vertical-align: 0.55em; }
+.cm-lecture { display: inline-block; line-height: 1.5; }
+/* curseur */
+.cm-curseur { display: inline-block; width: 0; height: 1.15em; margin: 0 -1px; border-left: 2px solid var(--c-seconde); animation: cm-clignote 1.06s steps(1) infinite; }
+.cm-vide > .cm-curseur { margin: 0 auto; }
+@keyframes cm-clignote { 50% { opacity: 0; } }
 /* onglets du clavier, touches « à cases » */
 .cg-pave-onglets { max-width: 1000px; margin: 0 auto 8px; display: flex; flex-wrap: wrap; gap: 6px; }
 .cg-pave button.cg-pave-onglet { min-height: 40px; font-size: 1rem; padding: 0 14px; border-radius: 999px; }
