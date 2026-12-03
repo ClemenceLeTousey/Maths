@@ -516,7 +516,7 @@
     var styletVu = false;
     function ardoise(opts) {
         var traits = (opts.traits || []).slice();
-        var hauteur = opts.hauteur || 150, epaisseur = 3, outil = 'stylo';
+        var hauteur = opts.hauteur || 150, hauteurMin = hauteur, epaisseur = 3, outil = 'stylo';
         var boite = el('div', 'cg-ardoise');
         var barre = el('div', 'cg-ardoise-outils');
         var cadreDessin = el('div', 'cg-ardoise-feuille');
@@ -535,7 +535,17 @@
         });
         bouton('↶ Annuler', 'Annuler le dernier trait', function () { traits.pop(); dessiner(); changer(); });
         bouton('Tout effacer', 'Effacer toute la zone', function () { if (traits.length && confirm('Effacer tout ce que tu as écrit dans cette zone ?')) { traits = []; dessiner(); changer(); } });
-        bouton('＋ Agrandir', 'Agrandir la zone d\'écriture', function () { hauteur += 100; dimensionner(); });
+        bouton('＋ Agrandir', 'Agrandir la zone d\'écriture', function () { hauteur += 50; dimensionner(); });
+        // plus bas possible : taille de départ, sans couper ce qui est écrit
+        function basEcrit() {
+            var b = 0;
+            traits.forEach(function (t) { for (var k = 1; k < t.p.length; k += 3) b = Math.max(b, t.p[k]); });
+            return Math.ceil((b + 20) / 50) * 50;
+        }
+        var bReduire = bouton('− Réduire', 'Réduire la zone d\'écriture (sans couper ce qui est écrit)', function () {
+            var mini = Math.max(hauteurMin, basEcrit());
+            if (hauteur - 50 >= mini) { hauteur -= 50; dimensionner(); }
+        });
         var statut = el('span', 'cg-ardoise-statut'); statut.setAttribute('aria-live', 'polite');
         barre.appendChild(statut);
         function majBarre() {
@@ -556,6 +566,7 @@
             toile.width = Math.round(l * dpr); toile.height = Math.round(hauteur * echelle * dpr);
             ctx.setTransform(dpr * echelle, 0, 0, dpr * echelle, 0, 0);
             cadreDessin.style.backgroundSize = '100% ' + (50 * echelle) + 'px';
+            majReduire();
             dessiner();
         }
         function encre() { return getComputedStyle(boite).getPropertyValue('--bic').trim() || '#1f3aa6'; }
@@ -574,7 +585,8 @@
             var c = encre();
             traits.forEach(function (t) { for (var k = 0; k < t.p.length; k += 3) segment(t, k, c); });
         }
-        function changer() { if (opts.surChangement) opts.surChangement(traits); }
+        function majReduire() { bReduire.disabled = hauteur - 50 < Math.max(hauteurMin, basEcrit()); }
+        function changer() { majReduire(); if (opts.surChangement) opts.surChangement(traits); }
 
         var enCours = null, gommer = false, idPointeur = null;
         function pos(e) {
