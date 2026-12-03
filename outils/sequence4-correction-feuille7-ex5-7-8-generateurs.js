@@ -15,6 +15,7 @@
     return (neg ? '-' : '') + e + (p[1] ? '{,}' + p[1] : '');
   }
   function eur(x) { return entier(x) ? fr(x) : fr(Math.round(x * 100) / 100).replace(/\{,\}(\d)$/, function (_, d) { return '{,}' + d + '0'; }); }   // 37,8 -> 37,80
+  function centimes(x) { return fr(Math.floor(x)) + '{,}' + String(Math.round(x * 100) % 100 + 100).slice(1); }   // 1 -> 1,00
   function sg(v, x) { return (v > 0 ? '+' : '') + x; }                  // signe + explicite si v > 0 ; x : écriture LaTeX
   function m(t) { return '\\(' + t + '\\)'; }
   function pc(x) { return fr(x) + '\\,\\%'; }
@@ -50,10 +51,10 @@
     function tab(plein) {
       var h = '<div class="tw"><table class="t"><tr><td class="hd"></td><td class="hd">\\(v_1\\)</td><td class="hd">\\(v_2\\)</td><td class="hd">Variation absolue</td><td class="hd">Taux d\'évolution</td></tr>';
       L.forEach(function (l) {
-        var va = arr(l.v2 - l.v1), tx = arr(va / l.v1 * 100), ex = entier(arr(tx * 100)), f = l.eu ? eur : fr;
+        var va = arr(l.v2 - l.v1), tx = arr(va / l.v1 * 100), ex = entier(arr(tx * 100)), f = l.eu ? centimes : fr;
         h += '<tr><td style="text-align:left">' + l.lab + '</td><td>' + m(f(l.v1)) + '</td><td>' + m(f(l.v2)) + '</td>';
         if (plein) {
-          h += '<td>' + m(sg(va, f(va))) + (l.eu ? '&nbsp;€' : '') + '</td><td>' + m(dfrac(f(va), f(l.v1)) + (ex ? '=' + sg(tx, pc(tx)) : '\\approx' + sg(tx, pc(Math.round(tx * 100) / 100)))) + '</td>';
+          h += '<td>' + m(sg(va, f(va))) + (l.eu ? '&nbsp;€' : '') + '</td><td>' + m(dfrac(f(l.v2) + '-' + f(l.v1), f(l.v1)) + (ex ? '=' + sg(tx, pc(tx)) : '\\approx' + sg(tx, pc(Math.round(tx * 100) / 100)))) + '</td>';
         } else h += '<td></td><td></td>';
         h += '</tr>';
       });

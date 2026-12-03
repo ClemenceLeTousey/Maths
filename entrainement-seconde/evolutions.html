@@ -506,7 +506,7 @@ function etapesTaux(s) {
             { a: tp, mode: 'pct', dec: s.dec, mot: s.mot, w: 5, pieges: [{ v: -tp, msg: 'Attention au signe : une baisse donne un taux négatif.' }] }],
     aide: T`On divise la variation absolue par la valeur <i>initiale</i>, puis on multiplie par $100$ pour obtenir un pourcentage.<br>Une hausse donne un taux positif, une baisse un taux négatif.` +
       (exact ? '' : ' Pour le nombre décimal, garde au moins 4 chiffres après la virgule.'),
-    copie: '<span class="num">3</span>Taux d\'évolution : $t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + fr(d) + '}{' + fr(s.v1) + '}' + (exact ? '=' : '\\approx') + fr(tA) + '$, soit une ' +
+    copie: '<span class="num">3</span>Taux d\'évolution : $t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + fr(s.v2) + '-' + fr(s.v1) + '}{' + fr(s.v1) + '}=\\dfrac{' + fr(d) + '}{' + fr(s.v1) + '}' + (exact ? '=' : '\\approx') + fr(tA) + '$, soit une ' +
       (exact ? evoTxt(tpA) : evoEnviron(tpA)) + '.' + (s.phrase ? '<br>' + s.phrase : '')
   });
   return L;
@@ -775,7 +775,7 @@ var THEMES = [
       [bon('La variation absolue s\'exprime en euros ; le taux d\'évolution n\'a pas d\'unité.'),
        non('La variation absolue et le taux d\'évolution s\'expriment en euros.', 'Le taux d\'évolution n\'a pas d\'unité (il s\'écrit souvent en pourcentage).'),
        non('La variation absolue s\'exprime en pourcentage.', 'La variation absolue a la même unité que la quantité : ici, des euros.')],
-      T`Variation absolue : $50-40=10$ € (même unité que le prix). Taux : $\dfrac{10}{40}=0{,}25$, soit $25\,\%$ (pas d'unité).`),
+      T`Variation absolue : $50-40=10$ € (même unité que le prix). Taux : $\dfrac{50-40}{40}=\dfrac{10}{40}=0{,}25$, soit $25\,\%$ (pas d'unité).`),
     qc(T`Un taux d'évolution de $-0{,}08$ signifie :`,
       [bon(T`une baisse de $8\,\%$`), non(T`une hausse de $8\,\%$`, 'Le taux est négatif : la quantité diminue.'),
        non(T`une baisse de $0{,}08\,\%$`, T`$-0{,}08=-\dfrac{8}{100}=-8\,\%$.`)],
@@ -783,13 +783,13 @@ var THEMES = [
     qc('Deux prix augmentent de $10$ € : un jean passe de $50$ € à $60$ €, une voiture de $15\\,000$ € à $15\\,010$ €. Pour savoir laquelle des deux hausses est la plus importante, on compare :',
       [bon('les taux d\'évolution'), non('les variations absolues', 'Elles sont égales ($10$ €) : elles ne permettent pas de comparer.'),
        non('les valeurs finales', 'Ce sont des prix d\'objets très différents : il faut rapporter la hausse au prix de départ.')],
-      T`On compare les taux : $\dfrac{10}{50}=20\,\%$ pour le jean, $\dfrac{10}{15\,000}\approx0{,}07\,\%$ pour la voiture.`)
+      T`On compare les taux : $\dfrac{60-50}{50}=\dfrac{10}{50}=20\,\%$ pour le jean, $\dfrac{15\,010-15\,000}{15\,000}=\dfrac{10}{15\,000}\approx0{,}07\,\%$ pour la voiture.`)
   ]),
   { titre: 'Exemples du cours' },
   { exemple: { source: 'Cours', enonce: T`Le prix d'un smartphone passe de $560$ € à $590$ €.`,
-    etapes: [T`Variation absolue : $590-560=30$ €.`, T`Taux d'évolution : $t=\dfrac{30}{560}\approx0{,}054$, soit une hausse d'environ $5{,}4\,\%$.`] } },
+    etapes: [T`Variation absolue : $590-560=30$ €.`, T`Taux d'évolution : $t=\dfrac{590-560}{560}=\dfrac{30}{560}\approx0{,}054$, soit une hausse d'environ $5{,}4\,\%$.`] } },
   { exemple: { source: 'Cours', enonce: T`La population d'une ville passe de $25\,000$ à $23\,500$ habitants.`,
-    etapes: [T`Variation absolue : $23\,500-25\,000=-1\,500$ habitants.`, T`Taux d'évolution : $t=\dfrac{-1\,500}{25\,000}=-0{,}06$, soit une baisse de $6\,\%$.`] } },
+    etapes: [T`Variation absolue : $23\,500-25\,000=-1\,500$ habitants.`, T`Taux d'évolution : $t=\dfrac{23\,500-25\,000}{25\,000}=\dfrac{-1\,500}{25\,000}=-0{,}06$, soit une baisse de $6\,\%$.`] } },
   { titre: 'Exercices' },
   { exo: { num: 1, niv: 1, comp: 'Calculer', enonce: T`Le prix d'un casque audio passe de $60$ € à $69$ €. Calculer la variation absolue, puis le taux d'évolution de ce prix, en pourcentage.`,
     parts: [{ type: 'taux', v1: 60, v2: 69, u: ' €' }] } },
@@ -804,7 +804,7 @@ var THEMES = [
         gabarit: T`Premier : $t=$ {f:0:1} $=$ {2} $\,\%$<br>Second : $t=$ {f:3:4} $=$ {5} $\,\%$`,
         specs: [{ a: 3, w: 4 }, { a: 12, w: 4, msg: 'En bas, le prix de départ du premier abonnement.', pieges: [{ v: 15, msg: 'On divise par la valeur initiale.' }] }, { a: 25, mode: 'pct', w: 4 },
                 { a: 3, w: 4 }, { a: 40, w: 4, msg: 'En bas, le prix de départ du second abonnement.', pieges: [{ v: 43, msg: 'On divise par la valeur initiale.' }] }, { a: 7.5, mode: 'pct', w: 4 }],
-        modele: T`Premier : $t=\dfrac{3}{12}=0{,}25=25\,\%$. Second : $t=\dfrac{3}{40}=0{,}075=7{,}5\,\%$.` },
+        modele: T`Premier : $t=\dfrac{15-12}{12}=\dfrac{3}{12}=0{,}25=25\,\%$. Second : $t=\dfrac{43-40}{40}=\dfrac{3}{40}=0{,}075=7{,}5\,\%$.` },
       qc('La plus forte hausse, en proportion, est celle :', [bon('du premier abonnement'), non('du second abonnement', 'Compare les taux : $7{,}5\\,\\%<25\\,\\%$.'), non('des deux, à égalité', 'Même variation absolue, mais pas le même taux.')],
         T`Le premier : $+25\,\%$ contre $+7{,}5\,\%$. La même variation absolue pèse plus lourd sur un petit prix.`)
     ] }] } }
@@ -1013,7 +1013,7 @@ function sujetAleatoire() {
       { kind: 'champs', pts: 1, titre: 'Taux d\'évolution, en pourcentage (négatif pour une baisse) :', gabarit: T`{0} $\,\%$`,
         specs: [{ a: t, mode: 'pct', w: 5, pieges: [{ v: -t, msg: 'Attention au signe : une hausse donne un taux positif, une baisse un taux négatif.' },
                                                    { v: net(d / v2 * 100), msg: 'Tu as divisé par la valeur finale : on divise par la valeur initiale.' }] }],
-        modele: '$t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + fr(d) + '}{' + fr(v1) + '}=' + fr(t / 100) + '$, soit une ' + evoTxt(t) + '.' }
+        modele: '$t=\\dfrac{v_2-v_1}{v_1}=\\dfrac{' + fr(v2) + '-' + fr(v1) + '}{' + fr(v1) + '}=\\dfrac{' + fr(d) + '}{' + fr(v1) + '}=' + fr(t / 100) + '$, soit une ' + evoTxt(t) + '.' }
     ] }] });
   // Exercice 2 (3 points) : coefficient multiplicateur
   var a = pick([3, 4, 6, 8, 12, 15, 18, 35]), b = pick([5, 15, 25, 35, 45, 55, 65]), c = pick([100, 150, 200, 300]), k = pick([0.97, 0.94, 0.92, 0.88, 0.96, 0.85]);
