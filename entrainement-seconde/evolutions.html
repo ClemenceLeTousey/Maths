@@ -59,7 +59,18 @@
 
   details.rappel { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
                    border-radius: 8px; padding: 10px 16px; margin: 8px 0 16px; }
-  details.rappel summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+  details.rappel summary { cursor: pointer; color: var(--accent); font-weight: 500; list-style: none;
+                           display: flex; align-items: center; gap: 10px; user-select: none; }
+  details.rappel summary::-webkit-details-marker { display: none; }
+  details.rappel summary::before { content: "+"; flex: none; width: 26px; height: 26px; border-radius: 50%;
+                           background: var(--accent); color: #fff; font-size: 20px; line-height: 25px; text-align: center;
+                           font-weight: 600; transition: transform .2s; }
+  details.rappel[open] summary::before { content: "\2212"; }
+  details.rappel summary::after { content: "Afficher"; margin-left: auto; font-size: 0.8em; font-weight: 400;
+                           color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+  details.rappel[open] summary::after { content: "Masquer"; }
+  details.rappel summary:hover::after { border-color: var(--accent); color: var(--accent); }
+  details.rappel[open] summary { margin-bottom: 8px; }
   .encadre { border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--accent-doux); }
   .attention { border-left: 4px solid var(--warn); background: #fff4e6; padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
   .rappel-flex { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
@@ -1130,7 +1141,7 @@ THEMES.forEach(function (t) {
   s.appendChild(h('h2', null, t.titre));
   if (t.obj) s.appendChild(h('p', 'objectif', M(t.obj)));
   if (t.interro) { construireInterro(s); app.appendChild(s); return; }
-  var d = h('details', 'rappel'); d.open = true;
+  var d = h('details', 'rappel');
   d.appendChild(h('summary', null, 'Rappel du cours'));
   d.appendChild(h('div', null, M(t.rappel)));
   s.appendChild(d);
