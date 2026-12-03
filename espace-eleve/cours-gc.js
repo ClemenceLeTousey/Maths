@@ -16,20 +16,35 @@
           liste      : éléments séparés par « ; » (ou « aucun »)
           regex      : data-regex (ok), data-presque + data-msg (presque), sans ^ ni $ (le $ gênerait KaTeX)
           texte      : réponse rédigée, l'élève compare avec la réponse du cours (autovalidée)
+          ensembles  : boutons ℕ ℤ 𝔻 ℚ ℝ à cocher (plusieurs), data-rep="ZDQR" ; vérifiés par « Vérifier »
+          critere    : un nombre au choix, dans data-dans et pas dans data-pas (ex. data-dans="Q" data-pas="N")
       - <div class="placer" data-min data-max data-points="A:1.414:\\sqrt2;…" data-fixes="E:-1.5">
         droite graduée où l'élève place des points (un trou par point) ;
       - <div class="droite" data-d='{…}'> : droite graduée dessinée (voir droite()) ; les tracés « rep »
         n'apparaissent qu'en version complétée ou quand les trous listés dans data-apres sont justes.
    Les maths s'écrivent entre $…$ ou $$…$$ (KaTeX), avec \N \Z \D \Q \R ; le x est un « x rond ».
-   Progression : localStorage (« cours-gc:CODE:id ») + table des résultats (exercice « cours:id »). */
+   Progression : localStorage (« cours-gc:CODE:id ») + table des résultats (exercice « cours:id »).
+   3. Feuille d'exercices à compléter (seconde/exercices/sequenceN-feuilleM.html) : même page, avec
+      COURS_GC.page({ id, feuille: true }) : une <section class="partie"> par exercice (data-court, data-niveau
+      vert|bleu|rouge, data-objectif), libellés « corrigé » et « Exercice n », vignettes compactes. */
 (function () {
     'use strict';
 
     var COURS = [
-        { id: 'seconde-s5', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Ensembles de nombres', url: 'seconde/cours/sequence5.html' }
+        { id: 'seconde-s5', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Ensembles de nombres', url: 'seconde/cours/sequence5.html' },
+        // feuilles d'exercices à compléter : onglet « Exercices » (exercices-gc.js), pas dans l'onglet « Cours »
+        { id: 'seconde-s5-f8', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 8 · Ensembles de nombres', url: 'seconde/exercices/sequence5-feuille8.html' }
     ];
     // comptes qui voient l'onglet Cours (prototype : Sahëll + professeure)
     var COMPTES = ['2H-TARTAGLIA', 'PROF-2NDE'];
+
+    var LIBS = {
+        cours: { complet: 'Voir la version complétée', comparer: 'J\'ai écrit : comparer avec le cours', dans: 'Dans le cours :', relis: 'relis le cours, ou ouvre la version complétée en bas du cadre',
+            verifier: 'Vérifier ce cadre', partie: 'Partie', raz: 'cette partie', razConfirm: 'de la partie', unite: 'trous complétés' },
+        feuille: { complet: 'Voir le corrigé', comparer: 'J\'ai écrit : comparer avec le corrigé', dans: 'Dans le corrigé :', relis: 'relis la consigne et le cours, ou ouvre le corrigé en bas de l\'exercice',
+            verifier: 'Vérifier mes réponses', partie: 'Exercice', raz: 'cet exercice', razConfirm: 'de l\'exercice', unite: 'réponses complétées' }
+    };
+    var LIB = LIBS.cours;
 
     var MACROS = { '\\N': '\\mathbb{N}', '\\Z': '\\mathbb{Z}', '\\D': '\\mathbb{D}', '\\Q': '\\mathbb{Q}', '\\R': '\\mathbb{R}' };
 
@@ -153,7 +168,7 @@
     var R = {
         ok: function (msg) { return { etat: 'ok', msg: msg || '' }; },
         presque: function (msg) { return { etat: 'presque', msg: msg }; },
-        faux: function (msg) { return { etat: 'faux', msg: msg || 'Pas encore : relis le cours, ou ouvre la version complétée en bas du cadre.' }; }
+        faux: function (msg) { return { etat: 'faux', msg: msg || 'Pas encore : ' + LIB.relis + '.' }; }
     };
 
     function verifNombre(v, t) {
@@ -310,8 +325,40 @@
         return R.faux();
     }
 
+    // plus petit ensemble (N Z D Q R) d'un nombre tapé ; null si illisible
+    var ORDRE = 'NZDQR', NOMS_ENS = { N: 'ℕ', Z: 'ℤ', D: '𝔻', Q: 'ℚ', R: 'ℝ' };
+    function classer(s) {
+        var n = norm(s), v = valeur(s);
+        if (isNaN(v) || !isFinite(v)) return null;
+        var entier = Math.abs(v - Math.round(v)) < 1e-9;
+        if (entier) return Math.round(v) >= 0 ? 'N' : 'Z';
+        var racines = n.match(/√\(?(\d+(?:[.,]\d+)?)/g) || [];
+        var irr = /π/.test(n) || racines.some(function (r) { var x = Number(r.replace(/[√(]/g, '').replace(',', '.')); return Math.abs(Math.sqrt(x) - Math.round(Math.sqrt(x) * 1e6) / 1e6) > 1e-12; });
+        if (irr) return 'R';
+        for (var k = 1; k <= 9; k++) { var w = v * Math.pow(10, k); if (Math.abs(w - Math.round(w)) < 1e-6) return 'D'; }
+        return 'Q';
+    }
+    function dans(c, ens) { return ORDRE.indexOf(c) <= ORDRE.indexOf(ens); }
+    function verifCritere(v, t) {
+        var c = classer(v);
+        if (!c) return R.faux('Je n\'arrive pas à lire ton nombre : utilise le clavier maths (fraction /, √, π).');
+        var d = t.dataset.dans, p = t.dataset.pas;
+        if (!dans(c, d)) return R.faux('Ce nombre n\'appartient pas à ' + NOMS_ENS[d] + '.');
+        if (p && dans(c, p)) return R.presque('Ce nombre appartient à ' + NOMS_ENS[p] + ' : il en faut un qui n\'y soit pas.');
+        return R.ok();
+    }
+    function verifEnsembles(v, rep) {
+        v = v || '';
+        if (!v) return R.faux('Choisis au moins un ensemble.');
+        var faux = v.split('').filter(function (x) { return rep.indexOf(x) < 0; });
+        if (faux.length) return R.faux('Ce nombre n\'appartient pas à ' + NOMS_ENS[faux[0]] + '.');
+        if (v !== rep) return R.presque('C\'est juste, mais il en manque : les ensembles sont emboîtés (ℕ ⊂ ℤ ⊂ 𝔻 ⊂ ℚ ⊂ ℝ).');
+        return R.ok();
+    }
+
     function verifier(v, t) {
         switch (t.dataset.type) {
+            case 'critere': return verifCritere(v, t);
             case 'nombre': return verifNombre(v, t);
             case 'intervalle': return verifIntervalle(v, t);
             case 'inegalite': return verifInegalite(v, t);
@@ -675,7 +722,9 @@
 
     /* ---------- Page d'un cours ---------- */
     function page(opts) {
+        LIB = opts.feuille ? LIBS.feuille : LIBS.cours;
         var racine = document.getElementById('cours');
+        if (opts.feuille) document.body.classList.add('cg-mode-feuille');
         var s = window.Interactif ? Interactif.session() : null;
         var code = codeSession(s);
         var cle = cleCours(code, opts.id);
@@ -756,7 +805,7 @@
                     pl.parentNode.replaceChild(dv, pl);
                 });
                 var det = el('details', 'cg-corrige');
-                var sum = el('summary', null, 'Voir la version complétée');
+                var sum = el('summary', null, LIB.complet);
                 det.appendChild(sum);
                 var contenu = el('div', 'cg-corrige-contenu');
                 while (copie.firstChild) contenu.appendChild(copie.firstChild);
@@ -772,10 +821,15 @@
             });
             // bouton « Vérifier » de chaque cadre qui contient des champs à taper
             sec.querySelectorAll('.cadre').forEach(function (cadre) {
-                var champs = Array.prototype.filter.call(cadre.querySelectorAll('.cg-champ'), function (c) { return !c.closest('.cg-corrige'); });
+                var champs = Array.prototype.filter.call(cadre.querySelectorAll('.cg-champ, .cg-multi'), function (c) { return !c.closest('.cg-corrige'); });
                 if (!champs.length) return;
-                var b = el('button', 'cg-verifier', 'Vérifier ce cadre'); b.type = 'button';
-                b.onclick = function () { champs.forEach(function (c) { if (c.value.trim()) c.dispatchEvent(new CustomEvent('cg-valider')); }); };
+                var b = el('button', 'cg-verifier', LIB.verifier); b.type = 'button';
+                b.onclick = function () {
+                    champs.forEach(function (c) {
+                        var rempli = c.classList.contains('cg-multi') ? !!c.querySelector('[aria-pressed="true"]') : !!c.value.trim();
+                        if (rempli) c.dispatchEvent(new CustomEvent('cg-valider'));
+                    });
+                };
                 var det = cadre.querySelector(':scope > .cg-corrige');
                 cadre.insertBefore(b, det);
             });
@@ -808,7 +862,28 @@
             }
             trou.afficher = afficher;
 
-            if (type === 'choix' || type === 'ensnb') {
+            if (type === 'ensembles') {
+                var multi = el('span', 'cg-choix cg-multi'); multi.setAttribute('role', 'group'); multi.setAttribute('aria-label', 'Ensembles auxquels le nombre appartient');
+                'NZDQR'.split('').forEach(function (o) {
+                    var b = el('button', 'cg-option'); b.type = 'button';
+                    b.innerHTML = tex('\\' + o);
+                    b.dataset.val = o;
+                    b.setAttribute('aria-pressed', (etat.v[id] || '').indexOf(o) >= 0 ? 'true' : 'false');
+                    b.onclick = function () {
+                        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+                        etat.v[id] = Array.prototype.filter.call(multi.querySelectorAll('.cg-option'), function (x) { return x.getAttribute('aria-pressed') === 'true'; }).map(function (x) { return x.dataset.val; }).join('');
+                        if (etat.s[id]) { delete etat.s[id]; afficher(null); }
+                        enregistrerEtat(true);
+                    };
+                    multi.appendChild(b);
+                });
+                multi.addEventListener('cg-valider', function () {
+                    var r = verifEnsembles(etat.v[id], t.dataset.rep);
+                    etat.s[id] = r.etat; afficher(r); enregistrerEtat(true);
+                });
+                bloc.appendChild(multi);
+                if (etat.s[id]) afficher(verifEnsembles(etat.v[id], t.dataset.rep), true);
+            } else if (type === 'choix' || type === 'ensnb') {
                 var opts = type === 'ensnb' ? ['N', 'Z', 'D', 'Q', 'R'] : t.dataset.options.split('|');
                 var groupe = el('span', 'cg-choix'); groupe.setAttribute('role', 'group');
                 opts.forEach(function (o) {
@@ -841,9 +916,9 @@
                 zone.value = etat.v[id] || '';
                 zone.addEventListener('focus', function () { if (clavier) clavier.viser(zone); });
                 zone.addEventListener('input', function () { etat.v[id] = zone.value; enregistrerEtat(false); });
-                var b = el('button', 'cg-fini', 'J\'ai écrit : comparer avec le cours'); b.type = 'button';
+                var b = el('button', 'cg-fini', LIB.comparer); b.type = 'button';
                 var comparaison = el('span', 'cg-comparaison');
-                comparaison.innerHTML = '<span class="cg-comparaison-titre">Dans le cours :</span> <span class="vert">' + reponseHtml + '</span>';
+                comparaison.innerHTML = '<span class="cg-comparaison-titre">' + LIB.dans + '</span> <span class="vert">' + reponseHtml + '</span>';
                 comparaison.hidden = true;
                 var ard = null, bMain = el('button', 'cg-main-bouton', '✏️ Écrire à la main'); bMain.type = 'button';
                 bMain.title = 'Écrire au stylet, au doigt ou à la souris';
@@ -914,9 +989,9 @@
                         zoneM = el('div', 'cg-main-zone cg-main-champ');
                         var ard2 = ardoise({ traits: dessins[id], hauteur: 150, surChangement: function (tr) { ecrireDessin(id, tr); } });
                         ardoises[id] = ard2; statutInitial(id);
-                        var bFin = el('button', 'cg-fini', 'J\'ai écrit : comparer avec le cours'); bFin.type = 'button';
+                        var bFin = el('button', 'cg-fini', LIB.comparer); bFin.type = 'button';
                         var comp = el('span', 'cg-comparaison');
-                        comp.innerHTML = '<span class="cg-comparaison-titre">Dans le cours :</span> <span class="vert">' + reponseHtml + '</span>';
+                        comp.innerHTML = '<span class="cg-comparaison-titre">' + LIB.dans + '</span> <span class="vert">' + reponseHtml + '</span>';
                         comp.hidden = true;
                         bFin.onclick = function () {
                             if (ard2.vide()) return;
@@ -940,7 +1015,7 @@
             }
             bloc.appendChild(retour);
             t.parentNode.replaceChild(bloc, t);
-            if (etat.s[id] && type !== 'nombre' && !bloc.querySelector('.cg-champ')) {
+            if (etat.s[id] && type !== 'nombre' && type !== 'ensembles' && !bloc.querySelector('.cg-champ')) {
                 // choix : réafficher l'état enregistré
                 var o = etat.v[id], r2;
                 if (o === t.dataset.rep) r2 = R.ok(); else r2 = { etat: etat.s[id], msg: etat.s[id] === 'presque' ? 'Ce n\'est pas le plus petit ensemble.' : 'Non : réessaie.' };
@@ -1026,24 +1101,30 @@
         // 4. sous-onglets + avancement
         var nav = document.getElementById('parties');
         var barreG = document.getElementById('avancement');
+        var objectifPrec = null;
         parties.forEach(function (p) {
             var b = el('button', 'cg-onglet'); b.type = 'button'; b.setAttribute('role', 'tab');
-            b.innerHTML = '<span class="cg-onglet-num">' + p.num + '</span><span class="cg-onglet-titre">' + p.court + '</span><span class="cg-onglet-av"></span><span class="cg-onglet-barre"><span></span></span>';
+            var niv = p.el.dataset.niveau, nEt = { vert: 1, bleu: 2, rouge: 3 }[niv] || 0;
+            var etoiles = nEt ? '<span class="cg-onglet-etoiles ' + niv + '" aria-hidden="true">' + '★★★'.slice(0, nEt) + '<span class="vide">' + '★★★'.slice(nEt) + '</span></span>' : '';
+            b.innerHTML = '<span class="cg-onglet-num">' + p.num + '</span><span class="cg-onglet-titre">' + (opts.feuille ? etoiles : p.court) + '</span><span class="cg-onglet-av"></span><span class="cg-onglet-barre"><span></span></span>';
+            if (opts.feuille) { b.title = 'Exercice ' + p.num + ' : ' + p.court + (nEt ? ' (' + nEt + ' étoile' + (nEt > 1 ? 's' : '') + ')' : ''); b.setAttribute('aria-label', b.title); }
             b.onclick = function () { ouvrir(p.num, true); };
             p.bouton = b;
+            var obj = p.el.dataset.objectif;
+            if (obj && obj !== objectifPrec) { objectifPrec = obj; nav.appendChild(el('span', 'cg-parties-objectif', obj)); }
             nav.appendChild(b);
             // bas de partie : navigation
             var pied = el('div', 'cg-pied');
             var suiv = parties.length > p.num;
-            if (p.num > 1) { var bp = el('button', 'cg-nav', '← Partie ' + (p.num - 1)); bp.type = 'button'; bp.onclick = function () { ouvrir(p.num - 1, true); }; pied.appendChild(bp); }
-            var raz = el('button', 'cg-raz lien', 'Effacer mes réponses de cette partie'); raz.type = 'button';
+            if (p.num > 1) { var bp = el('button', 'cg-nav', '← ' + LIB.partie + ' ' + (p.num - 1)); bp.type = 'button'; bp.onclick = function () { ouvrir(p.num - 1, true); }; pied.appendChild(bp); }
+            var raz = el('button', 'cg-raz lien', 'Effacer mes réponses de ' + LIB.raz); raz.type = 'button';
             raz.onclick = function () {
-                if (!confirm('Effacer toutes tes réponses de la partie ' + p.num + ' ?')) return;
+                if (!confirm('Effacer toutes tes réponses ' + LIB.razConfirm + ' ' + p.num + ' ?')) return;
                 p.trous.forEach(function (tr) { delete etat.v[tr.id]; delete etat.s[tr.id]; });
                 enregistrerEtat(true); location.reload();
             };
             pied.appendChild(raz);
-            if (suiv) { var bs = el('button', 'cg-nav suivant', 'Partie ' + (p.num + 1) + ' →'); bs.type = 'button'; bs.onclick = function () { ouvrir(p.num + 1, true); }; pied.appendChild(bs); }
+            if (suiv) { var bs = el('button', 'cg-nav suivant', LIB.partie + ' ' + (p.num + 1) + ' →'); bs.type = 'button'; bs.onclick = function () { ouvrir(p.num + 1, true); }; pied.appendChild(bs); }
             p.el.appendChild(pied);
         });
 
@@ -1060,7 +1141,7 @@
                 p.bouton.classList.toggle('fini', c.total > 0 && c.faits === c.total);
             });
             barreG.querySelector('.cg-barre span').style.width = (T ? 100 * F / T : 0) + '%';
-            barreG.querySelector('.cg-compte').textContent = F + ' / ' + T + ' trous complétés';
+            barreG.querySelector('.cg-compte').textContent = F + ' / ' + T + ' ' + LIB.unite;
             etat.score = F; etat.total = T;
         }
         function ouvrir(n, defiler) {
@@ -1142,7 +1223,7 @@
         var liste = el('div', 'cg-liste');
         zone.appendChild(liste);
         var cartes = {};
-        COURS.forEach(function (c) {
+        COURS.filter(function (c) { return c.type !== 'feuille'; }).forEach(function (c) {
             var a = el('a', 'cg-carte');
             a.href = c.url;
             a.innerHTML = '<span class="cg-carte-seq">' + c.sequence + '</span><span class="cg-carte-titre">' + c.titre + '</span>' +
@@ -1158,6 +1239,7 @@
         }
         if (window.Interactif) Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
             COURS.forEach(function (c) {
+                if (!cartes[c.id]) return;
                 var r = (l || []).filter(function (x) { return x.exercice === 'cours:' + c.id; })[0];
                 var loc = lireLocal(cleCours(code, c.id));
                 if (r && r.total && (!loc || !loc.t || (r.details && r.details.t > loc.t))) majCarte(cartes[c.id], r.score, r.total);
@@ -1227,6 +1309,7 @@
         page: page,
         droite: droite,
         versTex: versTex, lireTrous: lireTrous, dessinerTraits: dessinerTraits, rendreMaths: rendreMaths,
-        _verifier: verifier, _valeur: valeur
+        cleCours: cleCours, codeSession: codeSession,
+        _verifier: verifier, _valeur: valeur, _classer: classer, _verifEnsembles: verifEnsembles
     };
 })();

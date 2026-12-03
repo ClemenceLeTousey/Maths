@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Onglet « Exercices » de l'espace élève : corrigés des exercices en grands caractères,
-   rangés par séquence puis par séance (« Correction des exercices pour le 03/12 »).
+   Onglet « Exercices » de l'espace élève, deux sections :
+   - « Correction » : corrigés des exercices en grands caractères, par séquence puis par séance (« Séance du 03/12 ») ;
+   - « Feuilles » : feuilles d'exercices à compléter (entrées type: 'feuille' de COURS_GC.cours, cours-gc.js),
+     avec leur avancement.
    Mêmes comptes que l'onglet « Cours » (COURS_GC.comptes, cours-gc.js).
 
    Pour ajouter une séance : une <section class="seance" id="s-AAAA-MM-JJ"> en haut de la page
@@ -14,7 +16,7 @@ var EXOS_GC = (function () {
             url: 'seconde/exercices/sequence4.html',
             seances: [
                 {
-                    id: '2026-12-03', titre: 'Correction des exercices pour le 03/12',
+                    id: '2026-12-03', titre: 'Séance du 03/12',
                     exos: [
                         { id: 'ex33', titre: 'Exercice 33 p. 259' },
                         { id: 'f7-ex1', titre: 'Feuille 7 · Exercice 1' },
@@ -57,8 +59,10 @@ var EXOS_GC = (function () {
         if (!zone) return;
         zone.innerHTML = '';
         if (!s) return;
-        zone.appendChild(el('h2', null, 'Corrigés des exercices'));
+        // Correction
+        zone.appendChild(el('h2', null, 'Correction'));
         zone.appendChild(el('p', 'aide', 'Les corrigés des exercices faits en classe, en grands caractères, rangés par séance.'));
+        var lc = el('div', 'cg-liste');
         CORRIGES.forEach(function (c) {
             var bloc = el('div', 'cg-carte cg-carte-exos');
             bloc.appendChild(el('span', 'cg-carte-seq', c.sequence + ' · ' + c.titre));
@@ -66,8 +70,39 @@ var EXOS_GC = (function () {
             t.href = c.url;
             bloc.appendChild(t);
             bloc.appendChild(liste(c, c.url));
-            zone.appendChild(bloc);
+            lc.appendChild(bloc);
         });
+        zone.appendChild(lc);
+
+        // Feuilles à compléter
+        var feuilles = window.COURS_GC ? COURS_GC.cours.filter(function (c) { return c.type === 'feuille'; }) : [];
+        if (!feuilles.length) return;
+        zone.appendChild(el('h2', null, 'Feuilles'));
+        zone.appendChild(el('p', 'aide', 'Les feuilles d\'exercices à compléter : choisis l\'exercice, réponds au clavier ou à la main. Ton avancement est enregistré.'));
+        var lf = el('div', 'cg-liste'), cartes = {}, code = COURS_GC.codeSession(s);
+        function majCarte(a, f, n) {
+            a.querySelector('.cg-carte-barre span').style.width = (n ? 100 * f / n : 0) + '%';
+            a.querySelector('.cg-carte-av').textContent = f === n ? '✓ Terminée (' + n + ' réponses)' : f + ' / ' + n + ' réponses complétées';
+        }
+        function lire(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
+        feuilles.forEach(function (c) {
+            var a = el('a', 'cg-carte');
+            a.href = c.url;
+            a.innerHTML = '<span class="cg-carte-seq">' + c.sequence + '</span><span class="cg-carte-titre">' + c.titre + '</span>' +
+                '<span class="cg-carte-barre"><span></span></span><span class="cg-carte-av">Pas encore commencée</span>';
+            lf.appendChild(a);
+            cartes[c.id] = a;
+            var loc = lire(COURS_GC.cleCours(code, c.id));
+            if (loc && loc.total) majCarte(a, loc.score, loc.total);
+        });
+        zone.appendChild(lf);
+        if (window.Interactif) Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
+            feuilles.forEach(function (c) {
+                var r = (l || []).filter(function (x) { return x.exercice === 'cours:' + c.id; })[0];
+                var loc = lire(COURS_GC.cleCours(code, c.id));
+                if (r && r.total && (!loc || !loc.t || (r.details && r.details.t > loc.t))) majCarte(cartes[c.id], r.score, r.total);
+            });
+        }, function () {});
     }
 
     /* ---------- Page des corrigés d'une séquence ---------- */

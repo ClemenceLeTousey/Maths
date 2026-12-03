@@ -270,3 +270,30 @@ body.cg-clavier-ouvert { padding-bottom: 300px; }
 .cg-carte-exos .cg-seance-titre { color: var(--text); }
 .cg-carte-exos ul { padding-left: 1.3em; }
 .cg-carte-exos ul li::marker { content: "⋆  "; }
+
+/* ---------- Feuille d'exercices à compléter (COURS_GC.page({ feuille: true })) ---------- */
+.cg-mode-feuille .cg-parties { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+.cg-mode-feuille .interactif button.cg-onglet, .interactif .cg-mode-feuille button.cg-onglet { padding: 8px 10px; }
+.cg-mode-feuille .cg-onglet-num { width: 34px; height: 34px; }
+.cg-parties-objectif { grid-column: 1 / -1; font-weight: 700; color: var(--muted); margin: 6px 0 -2px; font-size: 1rem; }
+.cg-onglet-etoiles { letter-spacing: 1px; font-size: 1.05rem; }
+.cg-onglet-etoiles.vert, .cours .exo.vert .cadre-titre::after { color: #2f9e44; }
+.cg-onglet-etoiles.bleu, .cours .exo.bleu .cadre-titre::after { color: #1c7ed6; }
+.cg-onglet-etoiles.rouge, .cours .exo.rouge .cadre-titre::after { color: #e03131; }
+.cg-onglet-etoiles .vide { color: #adb5bd; }
+.cadre.exo { --c: var(--c-seconde, #2979cc); }
+.cadre.exo.vert { --c: #2f9e44; } .cadre.exo.bleu { --c: #1c7ed6; } .cadre.exo.rouge { --c: #e03131; }
+.cadre.exo .cadre-titre { font-size: 1.15em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.cadre.exo.vert .cadre-titre::after { content: "★☆☆"; } .cadre.exo.bleu .cadre-titre::after { content: "★★☆"; } .cadre.exo.rouge .cadre-titre::after { content: "★★★ approfondissement"; font-size: 0.8em; }
+.exo-comp { font-weight: 400; font-style: italic; color: var(--muted); font-size: 0.85em; }
+.exo-manuel { font-weight: 400; color: var(--muted); font-size: 0.8em; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 10px; }
+.exo-objectif { color: var(--muted); font-size: 0.85em; margin: 0 0 -6px; }
+.feuille ol > li { margin: 0.9em 0; }
+.feuille .ligne-ex { margin: 0.4em 0; }
+.cours .rep-note { display: none; }
+.cg-corrige-contenu .rep-note { display: block; color: var(--cg-vert); font-style: italic; font-size: 0.9em; }
+.cg-corrige-contenu li .rep-note { display: inline; }
+.feuille table.ens { border-collapse: collapse; }
+.feuille table.ens td, .feuille table.ens th { border: 1.5px solid var(--line); padding: 6px 12px; }
+.feuille table.ens td:first-child { text-align: center; min-width: 5em; }
+pre.code-py { font-size: 0.75em; background: var(--surface); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 12px; overflow-x: auto; white-space: pre; color: var(--text); }
