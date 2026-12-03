@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="interactif.css?v=20261201">
+    <link rel="stylesheet" href="cours-gc.css?v=20261203d">
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
@@ -16,6 +17,7 @@
     <script src="soutien.js"></script>
     <script src="cartes.js?v=20261130b"></script>
     <script src="logique.js?v=20261129e"></script>
+    <script src="cours-gc.js?v=20261203d"></script>
     <script src="sondage.js?v=20261118d"></script>
     <script src="strikes.js?v=20261122b"></script>
     <style>
@@ -255,6 +257,7 @@
         <div class="onglets" role="tablist" aria-label="Rubriques de l'espace élève">
             <button type="button" role="tab" id="onglet-reviser" aria-controls="panneau-reviser" data-onglet="reviser" data-niveau="seconde" hidden>Réviser</button>
             <button type="button" role="tab" id="onglet-automatismes" aria-controls="panneau-automatismes" data-onglet="automatismes">Automatismes</button>
+            <button type="button" role="tab" id="onglet-cours" aria-controls="panneau-cours" data-onglet="cours" data-niveau="seconde" hidden>Cours</button>
             <button type="button" role="tab" id="onglet-tp" aria-controls="panneau-tp" data-onglet="tp" data-niveau="seconde premiere" hidden>Python</button>
             <button type="button" role="tab" id="onglet-evaluations" aria-controls="panneau-evaluations" data-onglet="evaluations" data-niveau="seconde" hidden>Évaluations</button>
             <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien" data-niveau="seconde" hidden>Soutien</button>
@@ -400,6 +403,10 @@
 
         <div class="panneau" role="tabpanel" id="panneau-cartes" aria-labelledby="onglet-cartes" hidden>
             <section id="cartes-zone"></section>
+        </div>
+
+        <div class="panneau" role="tabpanel" id="panneau-cours" aria-labelledby="onglet-cours" hidden>
+            <section id="cours-zone"></section>
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-logique" aria-labelledby="onglet-logique" hidden>
@@ -1225,11 +1232,13 @@
             document.querySelectorAll('.panneau [data-niveau]').forEach(function (e) { e.hidden = !!niv && !pourNiveau(e); });
             if (!window.CARTES || !CARTES.visible(s)) document.getElementById('onglet-cartes').hidden = true;
             if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : comptes de LOGIQUE.comptes seulement (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
+            if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
             document.getElementById('onglet-tp').firstChild.textContent = niv === 'premiere' ? 'Activités' : 'Python';
             if (s) ouvrirOnglet(location.hash.slice(1));   // déconnecté : on garde #evaluations… pour après la connexion
             afficher(null);
             soutien(s);
             if (window.CARTES) CARTES.eleve(CARTES.visible(s) ? s : null);
+            if (window.COURS_GC) COURS_GC.eleve(COURS_GC.visible(s) ? s : null);
             if (window.LOGIQUE) LOGIQUE.eleve(LOGIQUE.visible(s) ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)

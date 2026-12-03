@@ -60,7 +60,7 @@
         var chemin = location.pathname.replace(/^.*\/espace-eleve\//, '') + location.search;
         if (/(^|\/)(index\.html)?$/.test(location.pathname.replace(/^.*\/espace-eleve/, ''))) {
             var onglet = (location.hash || '').replace('#', '');
-            var ONGLETS = { automatismes: 'Automatismes', tp: 'Python', evaluations: 'Évaluations', soutien: 'Soutien', echange: 'Messages', remediation: 'Remédiation' };
+            var ONGLETS = { automatismes: 'Automatismes', tp: 'Python', evaluations: 'Évaluations', soutien: 'Soutien', echange: 'Messages', remediation: 'Remédiation', cours: 'Cours' };
             return 'Espace élève · ' + (ONGLETS[onglet] || 'Automatismes');
         }
         var cat = (window.INTERACTIF_CATALOGUE || []).filter(function (x) { return x.url === chemin; })[0];

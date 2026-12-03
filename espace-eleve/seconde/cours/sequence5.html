@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours · Séquence 5 · Ensembles de nombres</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../img/favicon-32.png">
+    <link rel="manifest" href="../../../manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+    <link rel="stylesheet" href="../../../style.css">
+    <link rel="stylesheet" href="../../interactif.css?v=20261201">
+    <link rel="stylesheet" href="../../cours-gc.css?v=20261203d">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="../../../site.js"></script>
+    <script src="../../config.js"></script>
+    <script src="../../expr.js?v=20261026"></script>
+    <script src="../../moteur.js?v=20261201b"></script>
+    <script src="../../cours-gc.js?v=20261203d"></script>
+</head>
+<body class="cours-page">
+    <nav class="navbar">
+        <div class="logo"><a href="../../../index.html">Année 2026-2027 - Lycée Lebrun</a></div>
+        <ul class="nav-links">
+            <li><a href="../../../index.html">Accueil</a></li>
+            <li><a href="../../index.html#cours">Mes cours</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Ensembles de nombres</h1>
+        <p>Nombres et calculs · Séquence 5 · cours à compléter</p>
+    </header>
+
+    <main class="interactif">
+        <div id="bandeau"></div>
+        <div class="cg-avancement" id="avancement">
+            <span>Mon avancement</span>
+            <span class="cg-barre"><span></span></span>
+            <span class="cg-compte"></span>
+        </div>
+        <p class="aide" id="etat-envoi" aria-live="polite"></p>
+        <div class="cg-parties" id="parties" role="tablist" aria-label="Parties du cours"></div>
+
+<div id="cours" class="cours">
+
+<!-- ============================================================ -->
+<section class="partie" data-court="Les ensembles de nombres">
+<h2>1. Les ensembles de nombres</h2>
+<div class="videos"><a href="https://www.youtube.com/watch?v=kL-eMNZiARM&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Tout le cours en vidéo</a></div>
+
+<h3>Les entiers : $\N$ et $\Z$</h3>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 1</p>
+<ul>
+<li>un <strong>entier naturel</strong> est un nombre entier positif ou nul. L'ensemble des entiers naturels est noté $\N$ :
+$$\N=\{0~;~1~;~2~;~3~;~4~;~\dots\}$$</li>
+<li>un <strong>entier relatif</strong> est un nombre entier positif, négatif ou nul. L'ensemble des entiers relatifs est noté $\Z$ :
+$$\Z=\{\dots~;~-2~;~-1~;~0~;~1~;~2~;~\dots\}$$</li>
+</ul>
+</div>
+
+<div class="cadre noter">
+<p class="cadre-titre">💡 À noter</p>
+<p>Pour dire qu'un nombre <strong>appartient</strong> à un ensemble, on utilise le symbole $\in$ ; sinon, $\notin$.</p>
+<p>Tout entier naturel est un entier relatif : on dit que $\N$ est <strong>inclus</strong> dans $\Z$ et on note $\N\subset\Z$.</p>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 1 <em>: compléter avec $\in$ ou $\notin$.</em></p>
+<div class="grille">
+<div>$6$ <span class="t" data-type="choix" data-options="∈|∉" data-rep="∈">$\in$</span> $\N$</div>
+<div>$-4$ <span class="t" data-type="choix" data-options="∈|∉" data-rep="∉">$\notin$</span> $\N$</div>
+<div>$-4$ <span class="t" data-type="choix" data-options="∈|∉" data-rep="∈">$\in$</span> $\Z$</div>
+<div>$\dfrac{10}{5}$ <span class="t" data-type="choix" data-options="∈|∉" data-rep="∈">$\in$</span> $\N$</div>
+<div>$2{,}5$ <span class="t" data-type="choix" data-options="∈|∉" data-rep="∉">$\notin$</span> $\Z$</div>
+</div>
+<p>Pour $\dfrac{10}{5}$ : <span class="t" data-type="texte" data-lignes="2">on simplifie d'abord, $\dfrac{10}{5}=2$, qui est un entier naturel.</span></p>
+<div class="videos"><a href="https://www.youtube.com/watch?v=HMY31orMLjs&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Reconnaître un entier naturel, un entier relatif</a></div>
+</div>
+
+<h3>Les nombres décimaux : $\D$</h3>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 2</p>
+<p>Un <strong>nombre décimal</strong> est un nombre qui peut s'écrire sous la forme $\dfrac{a}{10^n}$ avec $a\in\Z$ et $n\in\N$. Il possède un nombre <strong>fini</strong> de chiffres après la virgule. L'ensemble des nombres décimaux est noté $\D$.</p>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 2 <em>: montrer que les nombres suivants sont décimaux.</em></p>
+<p class="aide-champ">Écris chaque nombre sous la forme $\dfrac{a}{10^n}$ : par exemple <code>325/10^2</code> ou <code>325/100</code>.</p>
+<div class="ligne-ex">$3{,}25=$ <span class="t" data-type="nombre" data-forme="dec" data-rep="325/10^2">$\dfrac{325}{10^2}$</span></div>
+<div class="ligne-ex">$-0{,}7=$ <span class="t" data-type="nombre" data-forme="dec" data-rep="-7/10^1">$\dfrac{-7}{10^1}$</span></div>
+<div class="ligne-ex">$\dfrac{1}{2}=$ <span class="t" data-type="nombre" data-forme="dec" data-rep="5/10">$\dfrac{5}{10}$</span></div>
+<div class="ligne-ex">$-\dfrac{7}{4}=$ <span class="t" data-type="nombre" data-forme="dec" data-rep="-175/10^2">$\dfrac{-175}{100}=\dfrac{-175}{10^2}$</span></div>
+</div>
+
+<div class="cadre prp">
+<p class="cadre-titre">Propriété 1</p>
+<p>Le nombre $\dfrac{1}{3}$ n'est pas un nombre décimal.</p>
+</div>
+
+<div class="cadre dem">
+<p class="cadre-titre"></p>
+<p><strong>Raisonnement par l'absurde</strong> : on suppose le contraire de ce que l'on veut démontrer et on aboutit à une contradiction.</p>
+<ul>
+<li>Supposons que $\dfrac13$ soit décimal : il existe $a\in\Z$ et $n\in\N$ tels que <span class="t" data-type="egalite" data-rep="1/3=a/10^n" data-aria="égalité">$\dfrac{1}{3}=\dfrac{a}{10^n}$</span>.</li>
+<li>En multipliant les deux membres par $3\times10^n$, on obtient <span class="t" data-type="egalite" data-rep="10^n=3a" data-aria="égalité">$10^n=3a$</span>.</li>
+<li>Donc $10^n$ serait un multiple de $3$. <span class="t" data-type="texte" data-lignes="2">Or la somme des chiffres de $10^n=1\,0\dots0$ vaut $1$, qui n'est pas un multiple de 3.</span></li>
+<li><span class="t" data-type="texte" data-lignes="2">C'est une contradiction : $\dfrac13$ n'est donc pas un nombre décimal.</span></li>
+</ul>
+<div class="videos"><a href="https://www.youtube.com/watch?v=SHRo1ISyIXI&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Démonstration : 1/3 n'est pas décimal</a></div>
+</div>
+
+<h3>Les nombres rationnels : $\Q$</h3>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 3</p>
+<p>Un <strong>nombre rationnel</strong> est un nombre qui peut s'écrire sous la forme d'une fraction $\dfrac{a}{b}$ avec $a\in\Z$, $b\in\Z$ et $b\neq0$. L'ensemble des nombres rationnels est noté $\Q$.</p>
+</div>
+
+<div class="cadre prp">
+<p class="cadre-titre">Propriété 2 <em>(admise)</em></p>
+<p>Un nombre rationnel a une écriture décimale soit <strong>finie</strong>, soit <strong>illimitée périodique</strong> (une séquence de chiffres se répète indéfiniment).</p>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 3</p>
+<p class="aide-champ">Pour les points de suspension, utilise la touche « … » du clavier maths.</p>
+<div class="ligne-ex">$\dfrac{1}{3}=$ <span class="t" data-type="regex" data-rep="0,333333…" data-regex="0,3{3,}…" data-presque="0,3+(…)?" data-msg="Presque : il faut au moins trois 3, puis « … » car les 3 se répètent sans fin.">$0{,}333\,333\dots$</span></div>
+<div class="ligne-ex">$\dfrac{1}{7}=$ <span class="t" data-type="regex" data-rep="0,142857142857…" data-regex="0,(142857)+(1|14|142|1428|14285)?…" data-presque="0,14285\d*(…)?" data-msg="Presque : repère la séquence de chiffres qui se répète, écris-la en entier (au moins une fois), puis « … ». La calculatrice arrondit le dernier chiffre.">$0{,}142\,857\,142\,857\dots$</span></div>
+</div>
+
+<div class="cadre noter">
+<p class="cadre-titre">💡 À noter</p>
+<p>Tout décimal est un rationnel (par exemple $3{,}25=\dfrac{325}{100}$) et tout entier relatif $a$ est un rationnel ($a=\dfrac{a}{1}$). On a donc $\N\subset\Z\subset\D\subset\Q$.</p>
+</div>
+
+<h3>Les nombres réels : $\R$</h3>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 4</p>
+<ul>
+<li>l'ensemble de tous les nombres que l'on peut placer sur une droite graduée est l'ensemble des <strong>nombres réels</strong>, noté $\R$.</li>
+<li>un réel qui n'est pas rationnel est dit <strong>irrationnel</strong>. Par exemple $\pi$ (longueur d'un demi-cercle de rayon 1) et $\sqrt2$ (diagonale d'un carré de côté 1) sont irrationnels.</li>
+</ul>
+</div>
+
+<div class="cadre prp">
+<p class="cadre-titre">Propriété 3</p>
+<p>Le nombre $\sqrt{2}$ est irrationnel.</p>
+</div>
+
+<div class="cadre dem">
+<p class="cadre-titre"></p>
+<p>On admet que le carré d'un entier impair est impair ; donc <strong>si $p^2$ est pair, alors $p$ est pair</strong>.</p>
+<ul>
+<li>Supposons que $\sqrt2$ soit rationnel : $\sqrt2=\dfrac{p}{q}$ avec $p$, $q$ entiers naturels non nuls et la fraction <strong>irréductible</strong>.</li>
+<li>En élevant au carré : <span class="t" data-type="texte" data-lignes="2">$2=\dfrac{p^2}{q^2}$, donc $p^2=2q^2$ : $p^2$ est pair, donc $p$ est pair.</span></li>
+<li>On écrit $p=2k$ avec $k$ entier. Alors <span class="t" data-type="texte" data-lignes="2">$(2k)^2=2q^2$, soit $4k^2=2q^2$, donc $q^2=2k^2$ : $q$ est pair aussi.</span></li>
+<li><span class="t" data-type="texte" data-lignes="2">$p$ et $q$ sont tous deux pairs : la fraction $\dfrac pq$ se simplifie par 2, elle n'est pas irréductible.</span></li>
+<li><span class="t" data-type="texte" data-lignes="2">C'est une contradiction : $\sqrt2$ est donc irrationnel.</span></li>
+</ul>
+<div class="videos"><a href="https://www.youtube.com/watch?v=oRcTlNh1Sjc&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Démonstration : √2 est irrationnel</a></div>
+</div>
+
+<div class="cadre prp">
+<p class="cadre-titre">Propriété 4</p>
+<p>Les ensembles de nombres sont emboîtés :</p>
+$$\N\subset\Z\subset\D\subset\Q\subset\R$$
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 4 <em>: placer chaque nombre dans le plus petit ensemble qui le contient.</em></p>
+<div class="grille grille-ens">
+<div>$7$ : <span class="t" data-type="ensnb" data-rep="N" data-nom="v1">$\N$</span></div>
+<div>$-3$ : <span class="t" data-type="ensnb" data-rep="Z" data-nom="v2">$\Z$</span></div>
+<div>$2{,}5$ : <span class="t" data-type="ensnb" data-rep="D" data-nom="v3">$\D$</span></div>
+<div>$-\dfrac14$ : <span class="t" data-type="ensnb" data-rep="D" data-nom="v4">$\D$</span></div>
+<div>$\dfrac13$ : <span class="t" data-type="ensnb" data-rep="Q" data-nom="v5">$\Q$</span></div>
+<div>$\sqrt2$ : <span class="t" data-type="ensnb" data-rep="R" data-nom="v6">$\R$</span></div>
+<div>$\pi$ : <span class="t" data-type="ensnb" data-rep="R" data-nom="v7">$\R$</span></div>
+<div>$\sqrt{16}$ : <span class="t" data-type="ensnb" data-rep="N" data-nom="v8">$\N$</span></div>
+<div>$-\dfrac{12}{4}$ : <span class="t" data-type="ensnb" data-rep="Z" data-nom="v9">$\Z$</span></div>
+<div>$10^{-3}$ : <span class="t" data-type="ensnb" data-rep="D" data-nom="v10">$\D$</span></div>
+<div>$\dfrac{2}{7}$ : <span class="t" data-type="ensnb" data-rep="Q" data-nom="v11">$\Q$</span></div>
+<div>$\pi+1$ : <span class="t" data-type="ensnb" data-rep="R" data-nom="v12">$\R$</span></div>
+</div>
+<div class="figure-venn" data-apres="v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12">
+<svg viewBox="-6 -26 680 488" role="img" aria-label="Ensembles emboîtés N, Z, D, Q, R">
+<rect x="12" y="12" width="602" height="430" fill="none" stroke="currentColor" stroke-width="3"/>
+<rect x="55" y="55" width="494.5" height="344" fill="none" stroke="#e8740c" stroke-width="3"/>
+<rect x="98" y="98" width="387" height="258" fill="none" stroke="#1971c2" stroke-width="3"/>
+<rect x="141" y="141" width="279.5" height="172" fill="none" stroke="#e03131" stroke-width="3"/>
+<rect x="184" y="184" width="172" height="86" fill="none" stroke="#2ea043" stroke-width="3"/>
+<g transform="translate(614 12) rotate(-34)"><rect x="-16" y="-16" width="32" height="32" class="venn-fond"/><text x="0" y="9" text-anchor="middle" font-size="28" font-weight="700">ℝ</text></g>
+<g transform="translate(549.5 55) rotate(-34)"><rect x="-16" y="-16" width="32" height="32" class="venn-fond"/><text x="0" y="9" text-anchor="middle" font-size="28" font-weight="700" fill="#e8740c">ℚ</text></g>
+<g transform="translate(485 98) rotate(-34)"><rect x="-16" y="-16" width="32" height="32" class="venn-fond"/><text x="0" y="9" text-anchor="middle" font-size="28" font-weight="700" fill="#1971c2">𝔻</text></g>
+<g transform="translate(420.5 141) rotate(-34)"><rect x="-16" y="-16" width="32" height="32" class="venn-fond"/><text x="0" y="9" text-anchor="middle" font-size="28" font-weight="700" fill="#e03131">ℤ</text></g>
+<g transform="translate(356 184) rotate(-34)"><rect x="-16" y="-16" width="32" height="32" class="venn-fond"/><text x="0" y="9" text-anchor="middle" font-size="28" font-weight="700" fill="#2ea043">ℕ</text></g>
+<g class="rep vert">
+<text x="227" y="235" text-anchor="middle" fill="currentColor">7</text>
+<text x="295.8" y="235" text-anchor="middle" fill="currentColor">√16</text>
+<text x="171.1" y="295.2" text-anchor="middle" fill="currentColor">−3</text>
+<text x="381.8" y="295.2" text-anchor="middle" fill="currentColor">−12/4</text>
+<text x="141" y="342.5" text-anchor="middle" fill="currentColor">2,5</text>
+<text x="270" y="342.5" text-anchor="middle" fill="currentColor">−1/4</text>
+<text x="420.5" y="342.5" text-anchor="middle" fill="currentColor">10⁻³</text>
+<text x="141" y="385.5" text-anchor="middle" fill="currentColor">1/3</text>
+<text x="420.5" y="385.5" text-anchor="middle" fill="currentColor">2/7</text>
+<text x="98" y="428.5" text-anchor="middle" fill="currentColor">√2</text>
+<text x="270" y="428.5" text-anchor="middle" fill="currentColor">π</text>
+<text x="442" y="428.5" text-anchor="middle" fill="currentColor">π + 1</text>
+</g></svg>
+</div>
+</div>
+
+<div class="tableau objectifs">
+<table>
+<tr><th>Pour t'entraîner</th><th class="etoiles-v">★☆☆</th><th class="etoiles-b">★★☆</th><th class="etoiles-r">★★★</th></tr>
+<tr><td><strong>Objectif 1</strong> – Reconnaître les ensembles de nombres et utiliser $\in$, $\notin$, $\subset$</td><td>Feuille 8 · Ex 1 à 4</td><td>Feuille 8 · Ex 5 à 8</td><td></td></tr>
+<tr><td><strong>Objectif 2</strong> – Raisonner sur les ensembles de nombres (contre-exemple, raisonnement par l'absurde)</td><td></td><td>Feuille 8 · Ex 9 à 14</td><td>Feuille 8 · Ex 15 à 19</td></tr>
+</table>
+</div>
+<div class="videos">
+<a href="https://www.youtube.com/watch?v=pKxTaiqnyHg&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Reconnaître la nature d'un nombre</a>
+<a href="https://www.youtube.com/watch?v=IodL64OvExQ&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Exercice : démontrer qu'un nombre n'est pas décimal</a>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="partie" data-court="La droite numérique et les intervalles">
+<h2>2. La droite numérique et les intervalles</h2>
+
+<p>Sur une droite munie d'une origine $O$ (associée à $0$), d'une unité et d'un sens (de la gauche vers la droite), à chaque nombre réel correspond un unique point, et à chaque point un unique réel, appelé son <strong>abscisse</strong>. C'est la <strong>droite numérique</strong> (ou droite des réels).</p>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 5 <em>: placer les points d'abscisses $A\,(\sqrt2)$, $B\left(-\dfrac52\right)$, $C\,(\pi)$ et $D\,(-0{,}5)$, puis lire l'abscisse du point $E$.</em></p>
+<div class="placer" data-min="-4" data-max="4" data-pas="0.5" data-tol="0.2" data-points="A:1.4142:\sqrt2;B:-2.5:-\dfrac52;C:3.1416:\pi;D:-0.5:-0{,}5" data-fixes="E:-1.5"></div>
+<p>L'abscisse de $E$ est <span class="t" data-type="nombre" data-rep="-1,5">$-1{,}5$</span>.</p>
+</div>
+
+<h3>Intervalles bornés</h3>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 5 – <em>Intervalle</em></p>
+<p>Soient $a$ et $b$ deux réels tels que $a&lt;b$. L'ensemble des réels $x$ tels que $a\leqslant x\leqslant b$ est l'<strong>intervalle</strong> noté $[a~;~b]$. Les nombres $a$ et $b$ sont les <strong>bornes</strong> de l'intervalle.</p>
+</div>
+
+<p>Le crochet est comme une agrafe : s'il est tourné <strong>vers</strong> l'intervalle, la borne est <strong>comprise</strong> ; s'il est tourné vers l'extérieur, elle est <strong>exclue</strong>.</p>
+
+<div class="tableau">
+<table>
+<tr><th>Intervalle</th><th>Réels $x$ tels que</th><th>Représentation</th></tr>
+<tr><td>$[a~;~b]$ (fermé)</td><td>$a\leqslant x\leqslant b$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-1.5,"b":1.5,"ca":"[","cb":"]","la":"a","lb":"b"}]}'></div></td></tr>
+<tr><td>$]a~;~b[$ (ouvert)</td><td>$a&lt; x&lt; b$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-1.5,"b":1.5,"ca":"]","cb":"[","la":"a","lb":"b"}]}'></div></td></tr>
+<tr><td>$[a~;~b[$</td><td>$a\leqslant x&lt; b$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-1.5,"b":1.5,"ca":"[","cb":"[","la":"a","lb":"b"}]}'></div></td></tr>
+<tr><td>$]a~;~b]$</td><td>$a&lt; x\leqslant b$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-1.5,"b":1.5,"ca":"]","cb":"]","la":"a","lb":"b"}]}'></div></td></tr>
+</table>
+</div>
+
+<h3>Intervalles non bornés</h3>
+
+<div class="tableau">
+<table>
+<tr><th>Intervalle</th><th>Réels $x$ tels que</th><th>Représentation</th></tr>
+<tr><td>$[a~;~+\infty[$</td><td>$x\geqslant a$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-0.5,"b":"inf","ca":"[","la":"a"}]}'></div></td></tr>
+<tr><td>$]a~;~+\infty[$</td><td>$x&gt; a$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-0.5,"b":"inf","ca":"]","la":"a"}]}'></div></td></tr>
+<tr><td>$]{-\infty}~;~a]$</td><td>$x\leqslant a$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":"-inf","b":0.5,"cb":"]","lb":"a"}]}'></div></td></tr>
+<tr><td>$]{-\infty}~;~a[$</td><td>$x&lt; a$</td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":"-inf","b":0.5,"cb":"[","lb":"a"}]}'></div></td></tr>
+</table>
+</div>
+
+<div class="cadre noter">
+<p class="cadre-titre">💡 À noter <em>(symbole $\infty$)</em></p>
+<p>$+\infty$ et $-\infty$ ne sont <strong>pas des nombres</strong> : le crochet est <strong>toujours ouvert</strong> de leur côté. On n'écrit jamais $[a~;~+\infty]$.</p>
+</div>
+
+<p><strong>Ensembles particuliers :</strong></p>
+<ul>
+<li>$\R=\,]{-\infty}~;~+\infty[$ ;</li>
+<li>l'<strong>ensemble vide</strong>, qui ne contient aucun élément, se note $\emptyset$ ;</li>
+<li>l'ensemble qui contient seulement les réels $a$ et $b$ se note $\{a~;~b\}$ (accolades).</li>
+</ul>
+
+<div class="cadre attention">
+<p class="cadre-titre">⚠ Attention</p>
+<p>Ne pas confondre $[2~;~5]$, qui contient <strong>tous</strong> les réels entre 2 et 5 (comme $3$ ou $\pi$), et $\{2~;~5\}$, qui ne contient <strong>que</strong> les deux nombres $2$ et $5$.</p>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 6 <em>: compléter le tableau.</em></p>
+<p class="aide-champ">Exemples d'écriture : <code>[-3;1]</code>, <code>]2;+∞[</code>, <code>-1&lt;x≤2</code> (touches [ ] ; ∞ ≤ du clavier maths).</p>
+<div class="tableau">
+<table>
+<tr><th>Intervalle</th><th>Réels $x$ tels que</th><th>Représentation</th></tr>
+<tr><td>$]{-1}~;~2[$</td><td><span class="t" data-type="inegalite" data-rep="-1<x<2" data-nom="r1">$-1&lt;x&lt;2$</span></td><td><div class="droite" data-apres="r1" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-1.5,"b":1.5,"ca":"]","cb":"[","la":"−1","lb":"2","rep":true}]}'></div></td></tr>
+<tr><td><span class="t" data-type="intervalle" data-rep="[-3;1]" data-nom="r2">$[-3~;~1]$</span></td><td>$-3\leqslant x\leqslant 1$</td><td><div class="droite" data-apres="r2" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-1.5,"b":1.5,"ca":"[","cb":"]","la":"−3","lb":"1","rep":true}]}'></div></td></tr>
+<tr><td><span class="t" data-type="intervalle" data-rep="]-3/2;+∞[" data-nom="r3a">$\left]{-\dfrac32}~;~+\infty\right[$</span></td><td><span class="t" data-type="inegalite" data-rep="x>-3/2" data-nom="r3b">$x&gt;-\dfrac32$</span></td><td><div class="droite" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-0.5,"b":"inf","ca":"]","la":"−3/2"}]}'></div></td></tr>
+<tr><td>$]{-\infty}~;~4]$</td><td><span class="t" data-type="inegalite" data-rep="x≤4" data-nom="r4">$x\leqslant4$</span></td><td><div class="droite" data-apres="r4" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":"-inf","b":0.5,"cb":"]","lb":"4","rep":true}]}'></div></td></tr>
+<tr><td><span class="t" data-type="intervalle" data-rep="[0;+∞[" data-nom="r5">$[0~;~+\infty[$</span></td><td>$x\geqslant 0$</td><td><div class="droite" data-apres="r5" data-d='{"min":-3,"max":3,"largeur":420,"traits":[{"a":-0.5,"b":"inf","ca":"[","la":"0","rep":true}]}'></div></td></tr>
+</table>
+</div>
+<div class="videos"><a href="https://www.youtube.com/watch?v=9MtAK7Xzrls&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Noter les intervalles</a></div>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 7 <em>: vrai ou faux ? Justifier.</em></p>
+<div class="ligne-ex"><span class="num-cerne">1</span>$-1\in\,]{-1}~;~2]$ : <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Faux">Faux</span>
+<span class="t" data-type="texte" data-lignes="1">$-1$ est exclu.</span></div>
+<div class="ligne-ex"><span class="num-cerne">2</span>$2\in\,]{-1}~;~2]$ : <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Vrai">Vrai</span>
+<span class="t" data-type="texte" data-lignes="1">$2$ est compris.</span></div>
+<div class="ligne-ex"><span class="num-cerne">3</span>$\pi\in[3~;~3{,}1]$ : <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Faux">Faux</span>
+<span class="t" data-type="texte" data-lignes="1">$\pi\approx3{,}14&gt;3{,}1$.</span></div>
+<div class="ligne-ex"><span class="num-cerne">4</span>$10^{6}\in[0~;~+\infty[$ : <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Vrai">Vrai</span>
+<span class="t" data-type="texte" data-lignes="1">$10^6\geqslant0$.</span></div>
+<div class="videos"><a href="https://www.youtube.com/watch?v=Il_nVCMHIu8&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Appartenance à un intervalle</a></div>
+</div>
+
+<p><strong>Lien avec la Séquence 3 :</strong> l'ensemble des solutions d'une inéquation s'écrit désormais à l'aide d'un intervalle.</p>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 8 <em>: résoudre dans $\R$ l'inéquation $3x-4\geqslant 2x+1$ puis $-2x+5&gt;11$.</em></p>
+<p><span class="num-cerne">1</span>$3x-4\geqslant 2x+1$</p>
+<span class="t" data-type="texte" data-lignes="3">Soit $x$ un réel. $\quad 3x-4\geqslant 2x+1 \Longleftrightarrow 3x-2x\geqslant 1+4 \Longleftrightarrow x\geqslant 5$</span>
+<p>La solution est $S=$ <span class="t" data-type="intervalle" data-rep="[5;+∞[">$[5~;~+\infty[$</span></p>
+<p><span class="num-cerne">2</span>$-2x+5&gt;11$</p>
+<span class="t" data-type="texte" data-lignes="3">Soit $x$ un réel. $\quad -2x+5&gt;11 \Longleftrightarrow -2x&gt;6 \Longleftrightarrow x&lt;\dfrac{6}{-2}$ (on divise par $-2&lt;0$ : l'ordre change) $\Longleftrightarrow x&lt;-3$</span>
+<p>La solution est $S=$ <span class="t" data-type="intervalle" data-rep="]-∞;-3[">$]{-\infty}~;~-3[$</span></p>
+</div>
+
+<div class="tableau objectifs">
+<table>
+<tr><th>Pour t'entraîner</th><th class="etoiles-v">★☆☆</th><th class="etoiles-b">★★☆</th><th class="etoiles-r">★★★</th></tr>
+<tr><td><strong>Objectif 3</strong> – Lire et placer un nombre réel sur la droite numérique</td><td>Feuille 9 · Ex 1, 2, 3</td><td>Feuille 9 · Ex 4</td><td></td></tr>
+<tr><td><strong>Objectif 4</strong> – Représenter un intervalle, passer d'une inégalité à un intervalle, tester l'appartenance</td><td>Feuille 9 · Ex 5 à 12</td><td>Feuille 9 · Ex 13, 14, 15</td><td>Feuille 9 · Ex 16</td></tr>
+</table>
+</div>
+<div class="videos">
+<a href="https://www.youtube.com/watch?v=mvJy4LVCmRI&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Le cours : les intervalles</a>
+<a href="https://www.youtube.com/watch?v=8b-0LrjhA6s&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Exercice : utiliser les intervalles</a>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="partie" data-court="Intersection et réunion">
+<h2>3. Intersection et réunion</h2>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 9 <em>(introductif) : soient $A=\{-2~;~4~;~5~;~7~;~11\}$, $B=\{-1~;~2~;~4~;~8\}$ et $C=\{-1~;~6~;~10\}$.</em></p>
+<p class="aide-champ">Sépare les nombres par des points-virgules « ; ». S'il n'y en a aucun, écris « aucun ».</p>
+<ul>
+<li>éléments qui appartiennent à $A$ <strong>et</strong> à $B$ : <span class="t" data-type="liste" data-rep="4">uniquement $4$</span></li>
+<li>éléments qui appartiennent à $A$ <strong>ou</strong> à $B$ : <span class="t" data-type="liste" data-rep="-2;-1;2;4;5;7;8;11">$-2$ ; $-1$ ; $2$ ; $4$ ; $5$ ; $7$ ; $8$ ; $11$</span></li>
+<li>éléments qui appartiennent à $A$ <strong>et</strong> à $C$ : <span class="t" data-type="liste" data-rep="∅">aucun</span></li>
+</ul>
+</div>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 6 – <em>Intersection et réunion</em></p>
+<p>Soient deux ensembles $A$ et $B$.</p>
+<ul>
+<li>l'<strong>intersection</strong> de $A$ et $B$, notée $A\cap B$ (« $A$ inter $B$ »), est l'ensemble des éléments qui appartiennent à $A$ <strong>et</strong> à $B$ (aux deux à la fois).</li>
+<li>la <strong>réunion</strong> de $A$ et $B$, notée $A\cup B$ (« $A$ union $B$ »), est l'ensemble des éléments qui appartiennent à $A$ <strong>ou</strong> à $B$ (à au moins l'un des deux).</li>
+</ul>
+</div>
+
+<p><strong>Méthode :</strong> pour déterminer l'intersection ou la réunion de deux intervalles, on les représente sur une même droite avec deux couleurs, puis on lit : <strong>les deux couleurs</strong> pour $\cap$, <strong>au moins une couleur</strong> pour $\cup$.</p>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 10 <em>: déterminer $I\cap J$ et $I\cup J$ dans chaque cas.</em></p>
+<p class="aide-champ">Les deux intervalles apparaissent en couleur sur la droite quand tes deux réponses sont justes.</p>
+
+<p><span class="num-cerne">1</span>$I=[-3~;~5]$ et $J=[-2~;~7[$</p>
+<div class="droite" data-apres="i1 u1" data-d='{"min":-5,"max":9,"pas":1,"hauteur":120,"etiq":[0,1],"traits":[{"a":-3,"b":5,"ca":"[","cb":"]","coul":"bleu","dy":-8,"la":"−3","lb":"5","rep":true},{"a":-2,"b":7,"ca":"[","cb":"[","coul":"rouge","dy":8,"la":"−2","lb":"7","rep":true}]}'></div>
+<p>$I\cap J=$ <span class="t" data-type="intervalle" data-rep="[-2;5]" data-nom="i1">$[-2~;~5]$</span></p>
+<p>$I\cup J=$ <span class="t" data-type="intervalle" data-rep="[-3;7[" data-nom="u1">$[-3~;~7[$</span></p>
+
+<p><span class="num-cerne">2</span>$I=\,]{-\infty}~;~2]$ et $J=\,]0~;~+\infty[$</p>
+<div class="droite" data-apres="i2 u2" data-d='{"min":-5,"max":9,"pas":1,"hauteur":120,"traits":[{"a":"-inf","b":2,"cb":"]","coul":"bleu","dy":-8,"lb":"2","rep":true},{"a":0,"b":"inf","ca":"]","coul":"rouge","dy":8,"la":"0","rep":true}]}'></div>
+<p>$I\cap J=$ <span class="t" data-type="intervalle" data-rep="]0;2]" data-nom="i2">$]0~;~2]$</span></p>
+<p>$I\cup J=$ <span class="t" data-type="intervalle" data-rep="]-∞;+∞[" data-nom="u2">$]{-\infty}~;~+\infty[\;=\R$</span></p>
+
+<p><span class="num-cerne">3</span>$I=[-4~;~-1[$ et $J=[1~;~3]$</p>
+<div class="droite" data-apres="i3 u3" data-d='{"min":-5,"max":9,"pas":1,"hauteur":120,"traits":[{"a":-4,"b":-1,"ca":"[","cb":"[","coul":"bleu","dy":-8,"la":"−4","lb":"−1","rep":true},{"a":1,"b":3,"ca":"[","cb":"]","coul":"rouge","dy":8,"la":"1","lb":"3","rep":true}]}'></div>
+<p>$I\cap J=$ <span class="t" data-type="intervalle" data-rep="∅" data-nom="i3">$\emptyset$ (aucune zone commune)</span></p>
+<p>$I\cup J=$ <span class="t" data-type="intervalle" data-rep="[-4;-1[∪[1;3]" data-nom="u3">$[-4~;~-1[\,\cup\,[1~;~3]$</span></p>
+</div>
+
+<div class="videos">
+<a href="https://www.youtube.com/watch?v=8WJG_QHQs1Y&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Déterminer l'intersection d'intervalles</a>
+<a href="https://www.youtube.com/watch?v=hzINDVy0dgg&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Déterminer la réunion d'intervalles</a>
+<a href="https://www.youtube.com/watch?v=wSRDSD6-mhg&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">QCM : les intervalles</a>
+</div>
+
+<div class="tableau objectifs">
+<table>
+<tr><th>Pour t'entraîner</th><th class="etoiles-v">★☆☆</th><th class="etoiles-b">★★☆</th><th class="etoiles-r">★★★</th></tr>
+<tr><td><strong>Objectif 5</strong> – Déterminer l'intersection et la réunion d'intervalles</td><td>Feuille 10 · Ex 1</td><td>Feuille 10 · Ex 2 à 7</td><td>Feuille 10 · Ex 8</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="partie" data-court="Distance et valeur absolue">
+<h2>4. Distance et valeur absolue</h2>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 11 <em>(distance entre deux nombres) : sur la droite graduée ci-dessous, calculer les distances $AB$ et $CD$.</em></p>
+<div class="droite" data-apres="ab cd" data-d='{"min":-4,"max":8,"pas":1,"etiq":"toutes","y0":80,"hauteur":140,"points":[{"x":2.5,"nom":"A","coul":"bleu"},{"x":7,"nom":"B","coul":"bleu"},{"x":-3,"nom":"C","coul":"bleu"},{"x":1,"nom":"D","coul":"bleu"}],"fleches":[{"a":2.5,"b":7,"texte":"7 − 2,5 = 4,5","rep":true},{"a":-3,"b":1,"texte":"1 − (−3) = 4","rep":true}]}'></div>
+<p>$AB=$ <span class="t" data-type="nombre" data-rep="4,5" data-nom="ab">$7-2{,}5=4{,}5$</span> &nbsp; et &nbsp; $CD=$ <span class="t" data-type="nombre" data-rep="4" data-nom="cd">$1-(-3)=4$</span></p>
+<p>On soustrait toujours <span class="t" data-type="texte" data-lignes="1">le plus petit nombre au plus grand</span>, car une distance est positive.</p>
+</div>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 7 – <em>Valeur absolue</em></p>
+<p>La <strong>valeur absolue</strong> d'un réel $x$, notée $|x|$, est la <strong>distance</strong> entre $x$ et $0$ sur la droite numérique. C'est donc un nombre toujours positif :</p>
+$$|x|=\begin{cases} x &amp; \text{si } x\geqslant0\\ -x &amp; \text{si } x&lt;0\end{cases}$$
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 12 <em>: calculer.</em></p>
+<div class="grille">
+<div>$|-12|=$ <span class="t" data-type="nombre" data-rep="12">$12$</span></div>
+<div>$|1{,}2|=$ <span class="t" data-type="nombre" data-rep="1,2">$1{,}2$</span></div>
+<div>$\left|-\dfrac34\right|=$ <span class="t" data-type="nombre" data-rep="3/4">$\dfrac34$</span></div>
+<div>$|0|=$ <span class="t" data-type="nombre" data-rep="0">$0$</span></div>
+<div>$|3-\pi|=$ <span class="t" data-type="nombre" data-rep="π-3" data-exacte="1">$\pi-3$</span></div>
+</div>
+<p>Pour $|3-\pi|$ : <span class="t" data-type="texte" data-lignes="2">$3-\pi&lt;0$ car $\pi\approx3{,}14$, donc $|3-\pi|=-(3-\pi)=\pi-3$.</span></p>
+</div>
+<div class="videos">
+<a href="https://www.youtube.com/watch?v=5-rUuceEgAE&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Le cours : valeur absolue</a>
+<a href="https://www.youtube.com/watch?v=ejxGmpzrciA&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Comprendre la notation |…|</a>
+<a href="https://www.youtube.com/watch?v=m3htEMfDxcE&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Utiliser la valeur absolue</a>
+</div>
+
+<div class="cadre prp">
+<p class="cadre-titre">Propriété 5</p>
+<p>Pour tout réel $x$, &nbsp;<span class="encadre-formule">$\sqrt{x^2}=|x|$</span>.</p>
+</div>
+
+<div class="cadre dem">
+<p class="cadre-titre"></p>
+<p><strong>Disjonction de cas</strong> (promise dans la Séquence 1).</p>
+<ul>
+<li>si $x\geqslant0$ : <span class="t" data-type="texte" data-lignes="2">$x$ est positif et son carré vaut $x^2$, donc $\sqrt{x^2}=x=|x|$.</span></li>
+<li>si $x&lt;0$ : <span class="t" data-type="texte" data-lignes="2">$-x&gt;0$ et $(-x)^2=x^2$, donc $\sqrt{x^2}=-x=|x|$.</span></li>
+</ul>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 13</p>
+<div class="ligne-ex">$\sqrt{(-5)^2}=$ <span class="t" data-type="nombre" data-rep="5">$|-5|=5$</span></div>
+<div class="ligne-ex">$\sqrt{(1-\sqrt2)^2}=$ <span class="t" data-type="nombre" data-rep="√2-1" data-exacte="1">$|1-\sqrt2|=\sqrt2-1$ car $1-\sqrt2&lt;0$.</span></div>
+</div>
+
+<div class="cadre prp">
+<p class="cadre-titre">Propriété 6 – <em>Distance entre deux réels</em></p>
+<p>La distance entre deux réels $a$ et $b$ est égale à $|a-b|$ (ou $|b-a|$, c'est la même chose).</p>
+</div>
+
+<div class="cadre dem">
+<p class="cadre-titre"></p>
+<p><strong>Disjonction de cas.</strong> Soient $A$ et $B$ les points d'abscisses $a$ et $b$.</p>
+<ul>
+<li>si $a\geqslant b$ : <span class="t" data-type="texte" data-lignes="2">$A$ est à droite de $B$, donc $AB=a-b$ ; or $a-b\geqslant0$ donc $|a-b|=a-b=AB$.</span></li>
+<li>si $a&lt;b$ : <span class="t" data-type="texte" data-lignes="2">$A$ est à gauche de $B$, donc $AB=b-a$ ; or $a-b&lt;0$ donc $|a-b|=-(a-b)=b-a=AB$.</span></li>
+<li><span class="t" data-type="texte" data-lignes="1">Dans les deux cas, $AB=|a-b|$.</span></li>
+</ul>
+</div>
+
+<div class="cadre prp">
+<p class="cadre-titre">Propriété 7 – <em>Intervalle de centre $a$ et de rayon $r$</em></p>
+<p>Soient $a$ un réel et $r$ un réel strictement positif. Pour tout réel $x$ :</p>
+$$|x-a|\leqslant r \Longleftrightarrow a-r\leqslant x\leqslant a+r \Longleftrightarrow x\in[a-r~;~a+r]$$
+<p>Le réel $a$ est le <strong>centre</strong> et $r$ le <strong>rayon</strong> de l'intervalle.<br>Avec $&lt;$ au lieu de $\leqslant$, on obtient l'intervalle ouvert $]a-r~;~a+r[$.</p>
+<p class="centre">« la distance entre $x$ et $a$ est inférieure ou égale à $r$ »</p>
+<div class="droite" data-d='{"min":-3,"max":3,"largeur":560,"y0":70,"hauteur":125,"etiq":[{"x":0,"t":"a"}],"traits":[{"a":-2,"b":2,"ca":"[","cb":"]","la":"a − r","lb":"a + r"}],"fleches":[{"a":-2,"b":0,"texte":"r"},{"a":0,"b":2,"texte":"r"}]}'></div>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 14</p>
+<p><span class="num-cerne">1</span>Soit $x$ un réel tel que $|x-2|\leqslant5$. À quel intervalle appartient $x$ ?</p>
+<p>$x\in$ <span class="t" data-type="intervalle" data-rep="[-3;7]">$[-3~;~7]$ (centre $a=2$, rayon $r=5$ : $2-5\leqslant x\leqslant 2+5$)</span></p>
+<p><span class="num-cerne">2</span>Même question avec $|x+1|&lt;3$.</p>
+<p>$x\in$ <span class="t" data-type="intervalle" data-rep="]-4;2[">$]{-4}~;~2[$ ($|x+1|=|x-(-1)|$ : centre $a=-1$, rayon $r=3$)</span></p>
+<p><span class="num-cerne">3</span>Traduire $x\in[-3~;~8]$ à l'aide d'une valeur absolue.</p>
+<p>Centre : $a=\dfrac{-3+8}{2}$ ; rayon : $r=\dfrac{8-(-3)}{2}$. Donc $x\in[-3~;~8]\Longleftrightarrow \Big|x-$ <span class="t" data-type="nombre" data-rep="5/2">$\dfrac52$</span> $\Big|\leqslant$ <span class="t" data-type="nombre" data-rep="11/2">$\dfrac{11}{2}$</span></p>
+</div>
+<div class="videos">
+<a href="https://www.youtube.com/watch?v=FPj7S1PkNGY&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Résoudre une équation avec valeur absolue</a>
+<a href="https://www.youtube.com/watch?v=kTJ09D1Bzs0&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Résoudre une inéquation avec valeur absolue</a>
+</div>
+
+<div class="tableau objectifs">
+<table>
+<tr><th>Pour t'entraîner</th><th class="etoiles-v">★☆☆</th><th class="etoiles-b">★★☆</th><th class="etoiles-r">★★★</th></tr>
+<tr><td><strong>Objectif 6</strong> – Calculer une valeur absolue et une distance entre deux réels</td><td>Feuille 11 · Ex 1 à 6</td><td>Feuille 11 · Ex 7, 8, 9</td><td>Feuille 11 · Ex 10</td></tr>
+<tr><td><strong>Objectif 7</strong> – Caractériser un intervalle par une inégalité $|x-a|\leqslant r$</td><td>Feuille 11 · Ex 11, 12, 13</td><td>Feuille 11 · Ex 14, 15, 16</td><td>Feuille 11 · Ex 17</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section class="partie" data-court="Encadrement et arrondi">
+<h2>5. Encadrement et arrondi</h2>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 8 – <em>Encadrement décimal</em></p>
+<p>Un <strong>encadrement décimal</strong> d'un réel $x$ est une écriture $d_1\leqslant x\leqslant d_2$ (ou avec $&lt;$) où $d_1$ et $d_2$ sont deux nombres décimaux. Le nombre $d_2-d_1$ est l'<strong>amplitude</strong> de l'encadrement.</p>
+<p>Un encadrement d'amplitude $10^{-n}$ est appelé encadrement <strong>à $10^{-n}$ près</strong>.</p>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 15 <em>: à l'aide de la calculatrice, donner un encadrement :</em></p>
+<p class="aide-champ">Exemple d'écriture : <code>1,4&lt;√2&lt;1,5</code> (touches √ et &lt; du clavier maths).</p>
+<div class="ligne-ex"><span class="num-cerne">1</span>de $\sqrt2$ à $10^{-1}$ près : <span class="t" data-type="inegalite" data-var="√2" data-rep="1,4<√2<1,5|1,4≤√2≤1,5|1,4<√2≤1,5|1,4≤√2<1,5">$1{,}4&lt;\sqrt2&lt;1{,}5$</span></div>
+<div class="ligne-ex"><span class="num-cerne">2</span>de $\sqrt2$ à $10^{-3}$ près : <span class="t" data-type="inegalite" data-var="√2" data-rep="1,414<√2<1,415|1,414≤√2≤1,415|1,414<√2≤1,415|1,414≤√2<1,415">$1{,}414&lt;\sqrt2&lt;1{,}415$</span></div>
+<div class="ligne-ex"><span class="num-cerne">3</span>de $\dfrac13$ à $10^{-2}$ près : <span class="t" data-type="inegalite" data-var="1/3" data-rep="0,33<1/3<0,34|0,33≤1/3≤0,34|0,33<1/3≤0,34|0,33≤1/3<0,34">$0{,}33&lt;\dfrac13&lt;0{,}34$</span></div>
+<div class="ligne-ex"><span class="num-cerne">4</span>de $\pi$ d'amplitude $10^{-4}$ : <span class="t" data-type="inegalite" data-var="π" data-rep="3,1415<π<3,1416|3,1415≤π≤3,1416|3,1415<π≤3,1416|3,1415≤π<3,1416">$3{,}1415&lt;\pi&lt;3{,}1416$</span></div>
+</div>
+
+<div class="cadre noter">
+<p class="cadre-titre">💡 À noter</p>
+<p>L'algorithme de <strong>balayage</strong> permet d'obtenir un encadrement de $\sqrt2$ : on part de $1$ et on avance par pas de $10^{-n}$ tant que le carré du nombre reste inférieur à $2$ (voir TP Python).</p>
+</div>
+
+<div class="cadre dfn">
+<p class="cadre-titre">Définition 9 – <em>Chiffres significatifs</em></p>
+<p>Dans l'écriture décimale d'un nombre, les <strong>chiffres significatifs</strong> sont tous les chiffres à partir du premier chiffre non nul en partant de la gauche (les zéros situés à gauche ne comptent pas).</p>
+</div>
+
+<div class="cadre exemple">
+<p class="cadre-titre">Exemple 16</p>
+<p><span class="num-cerne">1</span>Nombre de chiffres significatifs :</p>
+<div class="grille">
+<div>$0{,}004\,02$ : <span class="t" data-type="nombre" data-rep="3">3</span></div>
+<div>$12{,}50$ : <span class="t" data-type="nombre" data-rep="4">4</span></div>
+<div>$7{,}1\times10^{3}$ : <span class="t" data-type="nombre" data-rep="2">2</span></div>
+</div>
+<p><span class="num-cerne">2</span>Arrondir $\dfrac23$ au centième : <span class="t" data-type="nombre" data-rep="0,67" data-proche="0.011:Presque : regarde le chiffre des millièmes pour arrondir.">$0{,}67$</span></p>
+<p>Arrondir $1\,234{,}567$ avec 3 chiffres significatifs : <span class="t" data-type="nombre" data-rep="1230" data-proche="10:Avec 3 chiffres significatifs, on garde les 3 premiers chiffres et on complète par des 0 jusqu'à la virgule.">$1\,230$</span></p>
+<p><span class="num-cerne">3</span>Un disque a un rayon mesuré de $2{,}4$ cm. Calculer son aire en donnant un résultat adapté.</p>
+<span class="t" data-type="texte" data-lignes="3">$\mathcal{A}=\pi\times2{,}4^2\approx18{,}095\,6$ cm². La mesure a 2 chiffres significatifs : on donne $\mathcal{A}\approx18$ cm².</span>
+</div>
+
+<div class="cadre noter">
+<p class="cadre-titre">💡 À noter</p>
+<p>Dans un problème, le résultat ne doit pas être donné avec plus de chiffres significatifs que les données les moins précises de l'énoncé.</p>
+</div>
+
+<div class="videos">
+<a href="https://www.youtube.com/watch?v=sJIXJT3fdcU&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Donner un encadrement d'un nombre réel</a>
+<a href="https://www.youtube.com/watch?v=53VOST9yJfg&amp;list=PLVUDmbpupCap7h5ThFaAvjh44E0gUa9Xu" target="_blank" rel="noopener">Déterminer l'arrondi d'un nombre</a>
+</div>
+
+<div class="tableau objectifs">
+<table>
+<tr><th>Pour t'entraîner</th><th class="etoiles-v">★☆☆</th><th class="etoiles-b">★★☆</th><th class="etoiles-r">★★★</th></tr>
+<tr><td><strong>Objectif 8</strong> – Encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté</td><td>Feuille 10 · Ex 9 à 13</td><td>Feuille 10 · Ex 14 à 18</td><td>Feuille 10 · Ex 19, 20</td></tr>
+</table>
+</div>
+</section>
+
+</div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Clémence Le Tousey · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+    </footer>
+
+    <script>
+        Interactif.bandeau(document.getElementById('bandeau'), function () { location.reload(); });
+        COURS_GC.page({ id: 'seconde-s5' });
+    </script>
+</body>
+</html>
