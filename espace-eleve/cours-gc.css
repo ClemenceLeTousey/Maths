@@ -207,3 +207,10 @@ body.cg-clavier-ouvert { padding-bottom: 300px; }
 .cg-ardoise-statut { margin-left: auto; align-self: center; font-size: 0.95rem; color: var(--muted); }
 .cg-ardoise-statut.ok { color: #1b8a3a; font-weight: 600; }
 .cg-ardoise-statut.erreur { color: #c06a00; }
+/* indicateur sur le bouton ✏️ : écriture enregistrée en ligne (coche verte) ou seulement sur l'appareil (point orange) */
+.cg-stylet, .cg-main-bouton { position: relative; }
+.cg-stylet[data-dessin]:not([data-dessin=""])::after, .cg-main-bouton[data-dessin]:not([data-dessin=""])::after {
+    position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; line-height: 1; }
+.cg-stylet[data-dessin="enligne"]::after, .cg-main-bouton[data-dessin="enligne"]::after { content: "✓"; background: #1b8a3a; }
+.cg-stylet[data-dessin="attente"]::after, .cg-main-bouton[data-dessin="attente"]::after { content: "•"; background: #d9822b; font-size: 18px; }

@@ -650,7 +650,15 @@
         if (!stock.d) stock = { d: stock, t: {}, p: {} };
         stock.t = stock.t || {}; stock.p = stock.p || {};
         var dessins = stock.d, minuteurDessins = null, ardoises = {};
-        function statutDessin(id, t, classe) { if (ardoises[id]) ardoises[id].statut(t, classe); }
+        var indicateurs = {};      // bouton ✏️ de chaque trou : coche verte (en ligne) ou point orange (sur l'appareil)
+        function majIndicateur(id) {
+            var b = indicateurs[id];
+            if (!b) return;
+            var etatD = !dessins[id] ? '' : stock.p[id] ? 'attente' : 'enligne';
+            b.dataset.dessin = etatD;
+            b.title = (b.dataset.titre || '') + (etatD === 'enligne' ? ' · écriture enregistrée en ligne' : etatD === 'attente' ? ' · écriture pas encore enregistrée en ligne' : '');
+        }
+        function statutDessin(id, t, classe) { if (ardoises[id]) ardoises[id].statut(t, classe); majIndicateur(id); }
         function ecrireDessin(id, traits) {
             if (traits.length) dessins[id] = traits; else delete dessins[id];
             stock.t[id] = Date.now(); stock.p[id] = true;
@@ -802,6 +810,7 @@
                 comparaison.hidden = true;
                 var ard = null, bMain = el('button', 'cg-main-bouton', '✏️ Écrire à la main'); bMain.type = 'button';
                 bMain.title = 'Écrire au stylet, au doigt ou à la souris';
+                bMain.dataset.titre = bMain.title; indicateurs[id] = bMain; majIndicateur(id);
                 var zoneMain = el('div', 'cg-main-zone');
                 function ouvrirMain() {
                     if (!ard) { ard = ardoise({ traits: dessins[id], hauteur: 50 * Math.max(3, Number(t.dataset.lignes || 2) + 1), surChangement: function (tr) { ecrireDessin(id, tr); } }); ardoises[id] = ard; zoneMain.appendChild(ard.el); statutInitial(id); }
@@ -860,6 +869,7 @@
                 var bStylet = el('button', 'cg-stylet', '✏️'); bStylet.type = 'button';
                 bStylet.title = 'Écrire cette réponse à la main (stylet, doigt ou souris)';
                 bStylet.setAttribute('aria-label', bStylet.title);
+                bStylet.dataset.titre = bStylet.title; indicateurs[id] = bStylet; majIndicateur(id);
                 bloc.appendChild(bStylet);
                 var zoneM = null;
                 bStylet.onclick = function () {
@@ -1077,6 +1087,7 @@
                 Object.keys(dessins).forEach(function (id) { if (!enLigne[id] && !stock.p[id]) stock.p[id] = true; });
                 ecrireLocal(cleDessins, stock);
                 if (change) { location.reload(); return; }
+                Object.keys(indicateurs).forEach(majIndicateur);
                 if (Object.keys(stock.p).length) envoyerDessins();
             }, function () {});
         }
