@@ -536,6 +536,8 @@
         bouton('↶ Annuler', 'Annuler le dernier trait', function () { traits.pop(); dessiner(); changer(); });
         bouton('Tout effacer', 'Effacer toute la zone', function () { if (traits.length && confirm('Effacer tout ce que tu as écrit dans cette zone ?')) { traits = []; dessiner(); changer(); } });
         bouton('＋ Agrandir', 'Agrandir la zone d\'écriture', function () { hauteur += 100; dimensionner(); });
+        var statut = el('span', 'cg-ardoise-statut'); statut.setAttribute('aria-live', 'polite');
+        barre.appendChild(statut);
         function majBarre() {
             bStylo.setAttribute('aria-pressed', outil === 'stylo' ? 'true' : 'false');
             bGomme.setAttribute('aria-pressed', outil === 'gomme' ? 'true' : 'false');
@@ -630,7 +632,8 @@
         majBarre();
         if (window.ResizeObserver) new ResizeObserver(function () { if (cadreDessin.clientWidth && Math.abs(cadreDessin.clientWidth / 1000 - echelle) > 0.001) dimensionner(); }).observe(cadreDessin);
         setTimeout(dimensionner, 0);
-        return { el: boite, vide: function () { return !traits.length; }, dimensionner: dimensionner };
+        return { el: boite, vide: function () { return !traits.length; }, dimensionner: dimensionner,
+            statut: function (t, classe) { statut.textContent = t || ''; statut.className = 'cg-ardoise-statut' + (classe ? ' ' + classe : ''); } };
     }
 
     /* ---------- Page d'un cours ---------- */
@@ -646,12 +649,19 @@
         var stock = lireLocal(cleDessins) || {};
         if (!stock.d) stock = { d: stock, t: {}, p: {} };
         stock.t = stock.t || {}; stock.p = stock.p || {};
-        var dessins = stock.d, minuteurDessins = null;
+        var dessins = stock.d, minuteurDessins = null, ardoises = {};
+        function statutDessin(id, t, classe) { if (ardoises[id]) ardoises[id].statut(t, classe); }
         function ecrireDessin(id, traits) {
             if (traits.length) dessins[id] = traits; else delete dessins[id];
             stock.t[id] = Date.now(); stock.p[id] = true;
             ecrireLocal(cleDessins, stock);
+            statutDessin(id, window.Interactif && Interactif.session() ? 'Enregistrement…' : 'Gardé sur cet appareil (connecte-toi pour l\'enregistrer en ligne)', 'attente');
             clearTimeout(minuteurDessins); minuteurDessins = setTimeout(envoyerDessins, 3000);
+        }
+        function statutInitial(id) {
+            if (!dessins[id]) return;
+            if (stock.p[id]) statutDessin(id, 'Pas encore enregistré en ligne', 'attente');
+            else statutDessin(id, '✓ Enregistré en ligne', 'ok');
         }
         function envoyerDessins() {
             clearTimeout(minuteurDessins); minuteurDessins = null;
@@ -662,8 +672,8 @@
                 var envoi = stock.t[id];
                 Interactif.rpc('cours_dessin_enregistrer', { p_jeton: se.jeton, p_cours: opts.id, p_trou: id, p_traits: traits }).then(function (maj) {
                     if (stock.t[id] === envoi) { delete stock.p[id]; stock.t[id] = Math.max(envoi, Date.parse(maj) || envoi); ecrireLocal(cleDessins, stock); }
-                    majEtatEnvoi('✓ Écriture à la main enregistrée en ligne.');
-                }, function (x) { majEtatEnvoi('Écriture à la main gardée sur cet appareil (' + x.message + ').'); });
+                    if (stock.t[id] === envoi || !stock.p[id]) statutDessin(id, '✓ Enregistré en ligne', 'ok');
+                }, function (x) { statutDessin(id, 'Gardé sur cet appareil (' + x.message + ')', 'erreur'); });
             });
         }
         var trous = [];          // { id, partie, el, type, maj(etat) }
@@ -794,7 +804,7 @@
                 bMain.title = 'Écrire au stylet, au doigt ou à la souris';
                 var zoneMain = el('div', 'cg-main-zone');
                 function ouvrirMain() {
-                    if (!ard) { ard = ardoise({ traits: dessins[id], hauteur: 50 * Math.max(3, Number(t.dataset.lignes || 2) + 1), surChangement: function (tr) { ecrireDessin(id, tr); } }); zoneMain.appendChild(ard.el); }
+                    if (!ard) { ard = ardoise({ traits: dessins[id], hauteur: 50 * Math.max(3, Number(t.dataset.lignes || 2) + 1), surChangement: function (tr) { ecrireDessin(id, tr); } }); ardoises[id] = ard; zoneMain.appendChild(ard.el); statutInitial(id); }
                     zoneMain.hidden = !zoneMain.hidden;
                     bMain.textContent = zoneMain.hidden ? '✏️ Écrire à la main' : '⌨︎ Masquer l\'écriture à la main';
                     if (!zoneMain.hidden) ard.dimensionner();
@@ -856,6 +866,7 @@
                     if (!zoneM) {
                         zoneM = el('div', 'cg-main-zone cg-main-champ');
                         var ard2 = ardoise({ traits: dessins[id], hauteur: 150, surChangement: function (tr) { ecrireDessin(id, tr); } });
+                        ardoises[id] = ard2; statutInitial(id);
                         var bFin = el('button', 'cg-fini', 'J\'ai écrit : comparer avec le cours'); bFin.type = 'button';
                         var comp = el('span', 'cg-comparaison');
                         comp.innerHTML = '<span class="cg-comparaison-titre">Dans le cours :</span> <span class="vert">' + reponseHtml + '</span>';
