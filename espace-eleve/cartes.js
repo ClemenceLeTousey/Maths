@@ -844,6 +844,12 @@ window.CARTES = (function () {
             cartesNiveau = CARTES.filter(function (c) { return !niv || !c.niveau || c.niveau === niv; });
             filtre = 'tout';
             menu();
+        },
+        // ouvre le menu des cartes filtré sur un thème (bouton « Cartes mémoire » de l'onglet Réviser)
+        filtrer: function (theme) {
+            if (!zone || !cartesNiveau.length) return;
+            filtre = cartesNiveau.some(function (c) { return c.theme === theme; }) ? theme : 'tout';
+            menu();
         }
     };
 })();
