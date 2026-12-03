@@ -13,6 +13,7 @@
      memo     : (facultatif) encadré « Pour retenir »
      analogie : (facultatif) encadré « Pour comprendre », sous « Pour retenir »
      icone    : (facultatif) emoji devant « Pour comprendre » (☕ par défaut)
+     formule  : (facultatif) formule affichée en grand en haut du dos (cartes « Formules »)
    Maths entre $…$ (KaTeX), gras entre **…**.
    Plus tard : cartes ajoutées depuis l'espace professeure (table Supabase), fusionnées via CARTES.ajouter(liste). */
 window.CARTES = (function () {
@@ -375,6 +376,68 @@ window.CARTES = (function () {
             memo: 'Le taux réciproque de ${+25\\,\\%}$ n\'est **pas** ${-25\\,\\%}$ ! Aller-retour : ${\\textsf{CM}\\times\\textsf{CM}_{\\text{rec}}=1}$.',
             icone: '💡',
             analogie: '${80}$ € → ${100}$ € : ${+20}$ € sur ${80}$ €, c\'est ${+25\\,\\%}$. Retour ${100}$ € → ${80}$ € : ${-20}$ € sur ${100}$ €, c\'est ${-20\\,\\%}$. Même variation absolue, mais on ne la rapporte pas à la même valeur de départ.'
+        },
+
+        /* ---------- Formules · Évolutions (EF 6) : recto = la formule demandée, verso = formule + à quoi elle sert ---------- */
+        {
+            id: 'formule-variation-absolue', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Variation absolue entre ${v_1}$ et ${v_2}$',
+            formule: '${v_2-v_1}$',
+            verso: ['**De combien** la quantité a changé : finale − initiale.', 'Même unité que la quantité (€, habitants…). Positive : hausse ; négative : baisse.']
+        },
+        {
+            id: 'formule-taux', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Taux d\'évolution entre ${v_1}$ et ${v_2}$',
+            formule: '${t=\\dfrac{v_2-v_1}{v_1}}$',
+            verso: ['Pour mesurer l\'évolution **par rapport au départ** : on divise toujours par la valeur **initiale** ${v_1}$. On écrit ensuite le résultat en pourcentage (ex. : ${0{,}2=20\\,\\%}$).', 'Positif : hausse ; négatif : baisse. On l\'appelle aussi variation relative.']
+        },
+        {
+            id: 'formule-cm-hausse', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Coefficient multiplicateur d\'une hausse de ${t\\,\\%}$',
+            formule: '${\\textsf{CM}=1+\\dfrac{t}{100}}$',
+            verso: ['Pour transformer une hausse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${+12\\,\\%}$ donne ${\\textsf{CM}=1{,}12}$.']
+        },
+        {
+            id: 'formule-cm-baisse', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Coefficient multiplicateur d\'une baisse de ${t\\,\\%}$',
+            formule: '${\\textsf{CM}=1-\\dfrac{t}{100}}$',
+            verso: ['Pour transformer une baisse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${-30\\,\\%}$ donne ${\\textsf{CM}=0{,}7}$ (et pas ${0{,}3}$).']
+        },
+        {
+            id: 'formule-cm-valeurs', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Coefficient multiplicateur entre ${v_1}$ et ${v_2}$',
+            formule: '${\\textsf{CM}=\\dfrac{v_2}{v_1}}$',
+            verso: ['Quand on connaît les deux valeurs : par combien a-t-on **multiplié** ${v_1}$ pour obtenir ${v_2}$ ?', '${\\textsf{CM}>1}$ : hausse ; ${\\textsf{CM}<1}$ : baisse.']
+        },
+        {
+            id: 'formule-taux-depuis-cm', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Taux d\'évolution à partir du coefficient multiplicateur',
+            formule: '${t=(\\textsf{CM}-1)\\times100}$',
+            verso: ['Pour retrouver le pourcentage d\'évolution quand on connaît ${\\textsf{CM}}$.', 'Ex. : ${\\textsf{CM}=0{,}85}$ donne ${t=-15}$ : baisse de ${15\\,\\%}$.']
+        },
+        {
+            id: 'formule-valeur-finale', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Valeur finale ${v_2}$',
+            formule: '${v_2=v_1\\times\\textsf{CM}}$',
+            verso: ['Pour appliquer une évolution : on part de ${v_1}$ et on **multiplie** par le coefficient multiplicateur.']
+        },
+        {
+            id: 'formule-valeur-initiale', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Valeur initiale ${v_1}$',
+            formule: '${v_1=\\dfrac{v_2}{\\textsf{CM}}}$',
+            verso: ['Pour retrouver la valeur **avant** l\'évolution : on **divise** la valeur finale par le coefficient multiplicateur.']
+        },
+        {
+            id: 'formule-successives', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Coefficient multiplicateur global (deux évolutions successives)',
+            formule: '${\\textsf{CM}_g=\\textsf{CM}_1\\times\\textsf{CM}_2}$',
+            verso: ['Pour enchaîner deux évolutions : on **multiplie** les coefficients multiplicateurs.', 'Les taux ne s\'additionnent pas.']
+        },
+        {
+            id: 'formule-reciproque', niveau: 'seconde', theme: 'Formules · Évolutions',
+            titre: 'Coefficient multiplicateur réciproque',
+            formule: '${\\textsf{CM}_{\\text{rec}}=\\dfrac{1}{\\textsf{CM}}}$',
+            verso: ['Pour trouver l\'évolution qui **ramène** à la valeur initiale (qui annule la première).', 'Ex. : une hausse de ${25\\,\\%}$ est annulée par une baisse de ${20\\,\\%}$.']
         }
     ];
 
@@ -786,6 +849,7 @@ window.CARTES = (function () {
         var verso = el('div', 'carte-face carte-verso', interieur);
         verso.setAttribute('aria-hidden', retournee ? 'false' : 'true');
         texte(el('h3', 'carte-titre petit', verso), c.titre);
+        if (c.formule) texte(el('div', 'carte-formule', verso), c.formule);
         var puces = null;
         (c.verso || []).forEach(function (p) {
             if (p === '@figure') { puces = null; if (FIGURES[c.figure]) el('div', 'carte-figure', verso).innerHTML = FIGURES[c.figure](); return; }
