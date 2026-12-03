@@ -265,7 +265,11 @@ function verifierCase(sp, brut) {
   });
   if (bon) return { ok: true };
   var pieges = sp.pieges || [];
-  for (var i = 0; i < pieges.length; i++) if (proche(v, pieges[i].v, 5e-3)) return { ok: false, msg: pieges[i].msg };
+  // un piège ne s'applique que si la réponse est plus proche du piège que de la bonne valeur
+  // (sinon c'est une erreur d'arrondi : ex. 0,04 pour t ≈ 0,0408, piège ≈ 0,0392)
+  var ecartBon = Math.min.apply(null, cibles.map(function (c) { return Math.abs(v - (sp.dec == null ? c : arr(c, sp.dec))); }));
+  for (var i = 0; i < pieges.length; i++)
+    if (proche(v, pieges[i].v, 5e-3) && Math.abs(v - pieges[i].v) < ecartBon) return { ok: false, msg: pieges[i].msg };
   if (sp.tolAbs != null && cibles.some(function (c) { return Math.abs(v - c) < 0.01; }))
     return { ok: false, msg: 'Presque ! Garde au moins 4 chiffres après la virgule.' };
   if (sp.dec != null && cibles.some(function (c) { return Math.abs(v - c) < Math.pow(10, 1 - sp.dec); }))
