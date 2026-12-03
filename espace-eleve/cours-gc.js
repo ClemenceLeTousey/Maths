@@ -33,6 +33,7 @@
     var COURS = [
         { id: 'seconde-s5', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Ensembles de nombres', url: 'seconde/cours/sequence5.html' },
         // feuilles d'exercices à compléter : onglet « Exercices » (exercices-gc.js), pas dans l'onglet « Cours »
+        { id: 'seconde-s4-f7', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 4', titre: 'Feuille 7 · Information chiffrée', url: 'seconde/exercices/sequence4-feuille7.html' },
         { id: 'seconde-s5-f8', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 8 · Ensembles de nombres', url: 'seconde/exercices/sequence5-feuille8.html' }
     ];
     // comptes qui voient l'onglet Cours (prototype : Sahëll + professeure)
@@ -131,7 +132,7 @@
     /* ---------- Vérification tolérante ---------- */
     function norm(s) {
         return String(s)
-            .replace(/\.\.\./g, '…').replace(/[−–—]/g, '-')
+            .replace(/\.\.\./g, '…').replace(/[−–—]/g, '-').replace(/~/g, '≈')
             .replace(/\s+/g, '').replace(/ /g, '')
             .replace(/<=|=</g, '≤').replace(/>=|=>/g, '≥').replace(/⩽/g, '≤').replace(/⩾/g, '≥')
             .replace(/\*/g, '×').replace(/÷/g, '/')
@@ -173,7 +174,8 @@
 
     function verifNombre(v, t) {
         var reps = t.dataset.rep.split('|');
-        var parts = norm(v).split('=').filter(Boolean);
+        // « ≈ » vaut « = » ; un « % » final est accepté quand la case est suivie de « % »
+        var parts = norm(v).replace(/%$/, '').split(/[=≈]/).filter(Boolean);
         if (!parts.length) return R.faux();
         var attendu = valeur(reps[0]);
         var vals = parts.map(valeur);
@@ -356,7 +358,14 @@
         return R.ok();
     }
 
+    // data-approx : valeur arrondie, l'élève doit écrire « ≈ » (touche du clavier maths)
     function verifier(v, t) {
+        var r = verifierType(v, t);
+        if (t.dataset.approx && r.etat === 'ok' && !/≈/.test(norm(v)))
+            return R.presque('C\'est une valeur arrondie : écris « ≈ » devant (touche ≈ du clavier maths).');
+        return r;
+    }
+    function verifierType(v, t) {
         switch (t.dataset.type) {
             case 'critere': return verifCritere(v, t);
             case 'nombre': return verifNombre(v, t);
@@ -446,12 +455,12 @@
     var PAR = { t: '()', c: 1, l: '( )', titre: 'Parenthèses' };
     var OUTILS = [FRAC, RAC, CARRE, PUIS, PAR, '(', ')', ABS, 'π', '+', { t: '×', titre: 'Fois' }, '='];
     var JEUX = {
-        nombre: CHIFFRES.concat(OUTILS),
+        nombre: CHIFFRES.concat(OUTILS, [{ t: '≈', titre: 'Environ égal (valeur arrondie)' }]),
         intervalle: CHIFFRES.concat(['[', ']', ';', { t: '-∞', l: '−∞' }, '+∞', '∅', '∪', '∩', FRAC, RAC, 'π']),
         inegalite: CHIFFRES.concat(['x', '<', '≤', '>', '≥', FRAC, RAC, 'π', PAR]),
         egalite: CHIFFRES.concat(['a', 'n', 'p', 'q', 'k'], OUTILS),
         liste: CHIFFRES.concat([';', FRAC, RAC, 'π']),
-        regex: CHIFFRES.concat(['…', FRAC]),
+        regex: CHIFFRES.concat(['…', FRAC, { t: '≈', titre: 'Environ égal (valeur arrondie)' }]),
         texte: CHIFFRES.concat(OUTILS, ['<', '≤', '>', '≥', '≠', '≈', '⟺'])
     };
     var SYMBOLES = ['∈', '∉', '⊂', '∩', '∪', '∅', 'ℕ', 'ℤ', '𝔻', 'ℚ', 'ℝ', '[', ']', ';', '{', '}',
