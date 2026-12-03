@@ -441,6 +441,14 @@ window.CARTES = (function () {
         }
     ];
 
+    /* ---------- Thèmes ouverts aux élèves : les autres cartes sont grisées « À venir »
+       (pas encore relues). La professeure (RELECTURE) peut toutes les ouvrir. ---------- */
+    var THEMES_OUVERTS = ['Formules · Évolutions', 'Évolutions'];
+    var RELECTURE = ['PROF-2NDE'];
+    var toutOuvert = false;
+    function aVenir(c) { return THEMES_OUVERTS.indexOf(c.theme) < 0; }
+    function ouverte(c) { return toutOuvert || !aVenir(c); }
+
     /* ---------- Figures (SVG) : placées au dos à l'endroit d'une ligne « @figure » ----------
        Règles 3, 4, 5 : deux personnages x (petit) et y (grand) ; la hauteur de la tête représente le nombre. */
     var X = 'var(--c-seconde)', Y = 'var(--attention)', T = 'var(--muted)';
@@ -747,21 +755,23 @@ window.CARTES = (function () {
     function couleur(theme) { return COULEURS[Math.max(0, themes().indexOf(theme)) % COULEURS.length]; }
     function choisies() {
         return cartesNiveau.filter(function (c) {
-            return filtre === 'tout' || (filtre === 'revoir' ? etat[c.id] !== 'sait' : c.theme === filtre);
+            return filtre === 'tout' || (filtre === 'revoir' ? etat[c.id] !== 'sait' && ouverte(c) : c.theme === filtre);
         });
     }
     function menu() { vue = 'menu'; dessiner(); var n = zone.querySelector('.carte-porte'); if (n) n.focus(); }
     function ouvrir(liste, i) { paquet = liste; pos = i; retournee = false; vue = 'cartes'; dessiner(); var n = zone.querySelector('.carte'); if (n) n.focus(); }
-    function reviser() { ouvrir(melanger(choisies().slice()), 0); }
+    function reviser() { ouvrir(melanger(choisies().filter(ouverte)), 0); }
+    function disponibles() { return cartesNiveau.filter(ouverte); }
 
     function entete() {
         var tete = el('div', 'cartes-tete', zone);
         texte(el('h2', '', tete), 'Cartes mémoire · Consignes');
-        var sues = cartesNiveau.filter(function (c) { return etat[c.id] === 'sait'; }).length;
+        var dispo = disponibles();
+        var sues = dispo.filter(function (c) { return etat[c.id] === 'sait'; }).length;
         var prog = el('div', 'cartes-progres', zone);
         var barre = el('div', 'cartes-barre', prog); barre.setAttribute('aria-hidden', 'true');
-        el('span', '', barre).style.width = (cartesNiveau.length ? 100 * sues / cartesNiveau.length : 0) + '%';
-        el('span', 'aide', prog).textContent = 'Je sais ' + sues + ' carte' + (sues > 1 ? 's' : '') + ' sur ' + cartesNiveau.length;
+        el('span', '', barre).style.width = (dispo.length ? 100 * sues / dispo.length : 0) + '%';
+        el('span', 'aide', prog).textContent = 'Je sais ' + sues + ' carte' + (sues > 1 ? 's' : '') + ' sur ' + dispo.length;
     }
 
     function dessiner() {
@@ -775,7 +785,7 @@ window.CARTES = (function () {
         texte(el('p', 'aide', zone), 'Choisis une carte, ou révise-les toutes dans le désordre. Sur chaque carte, demande-toi **ce qu\'on attend de toi** et **quel outil utiliser**, puis retourne-la pour vérifier.');
         var filtres = el('div', 'cartes-filtres', zone);
         filtres.setAttribute('role', 'group'); filtres.setAttribute('aria-label', 'Choisir les cartes');
-        var nbRevoir = cartesNiveau.filter(function (c) { return etat[c.id] !== 'sait'; }).length;
+        var nbRevoir = disponibles().filter(function (c) { return etat[c.id] !== 'sait'; }).length;
         [['tout', 'Toutes (' + cartesNiveau.length + ')']].concat(themes().map(function (t) { return [t, t]; }), [['revoir', 'Pas encore sues (' + nbRevoir + ')']]).forEach(function (f) {
             var b = el('button', 'cartes-filtre', filtres);
             b.type = 'button'; b.textContent = f[1];
@@ -787,14 +797,17 @@ window.CARTES = (function () {
             el('p', 'cartes-vide', zone).textContent = filtre === 'revoir' ? 'Bravo, tu sais toutes les cartes ! 🎉' : 'Aucune carte pour l\'instant.';
             return;
         }
-        var act = el('div', 'cartes-actions', zone);
-        var rev = el('button', '', act); rev.type = 'button';
-        rev.textContent = '🔀 Réviser ces ' + liste.length + ' cartes dans le désordre';
-        rev.onclick = reviser;
+        var ouvertes = liste.filter(ouverte);
+        if (ouvertes.length) {
+            var act = el('div', 'cartes-actions', zone);
+            var rev = el('button', '', act); rev.type = 'button';
+            rev.textContent = '🔀 Réviser ces ' + ouvertes.length + ' cartes dans le désordre';
+            rev.onclick = reviser;
+        }
 
         var grille = el('div', 'cartes-portes', zone);
-        liste.forEach(function (c, i) {
-            var b = el('button', 'carte-porte', grille);
+        liste.forEach(function (c) {
+            var b = el('button', 'carte-porte' + (aVenir(c) ? ' a-venir' : ''), grille);
             b.type = 'button';
             b.style.setProperty('--fond', couleur(c.theme));
             el('span', 'porte-theme', b).textContent = c.theme;
@@ -804,8 +817,10 @@ window.CARTES = (function () {
                 st.textContent = etat[c.id] === 'sait' ? '✓' : '↺';
                 st.title = etat[c.id] === 'sait' ? 'Je savais' : 'À revoir';
             }
-            b.setAttribute('aria-label', c.theme + ' : ' + c.titre + (etat[c.id] === 'sait' ? ' (sue)' : etat[c.id] === 'revoir' ? ' (à revoir)' : ''));
-            b.onclick = function () { ouvrir(liste.slice(), i); };
+            if (aVenir(c)) el('span', 'porte-avenir', b).textContent = 'À venir';
+            b.setAttribute('aria-label', c.theme + ' : ' + c.titre + (aVenir(c) ? ' (à venir)' : etat[c.id] === 'sait' ? ' (sue)' : etat[c.id] === 'revoir' ? ' (à revoir)' : ''));
+            if (!ouverte(c)) { b.disabled = true; return; }
+            b.onclick = function () { ouvrir(ouvertes.slice(), ouvertes.indexOf(c)); };
         });
     }
 
@@ -815,7 +830,7 @@ window.CARTES = (function () {
         retour.onclick = menu;
 
         if (pos >= paquet.length) {
-            var nbRevoir = cartesNiveau.filter(function (c) { return etat[c.id] !== 'sait'; }).length;
+            var nbRevoir = disponibles().filter(function (c) { return etat[c.id] !== 'sait'; }).length;
             var fin = el('div', 'cartes-vide', zone);
             el('p', '', fin).textContent = 'Paquet terminé ! ' + (nbRevoir ? 'Il te reste ' + nbRevoir + ' carte' + (nbRevoir > 1 ? 's' : '') + ' à revoir.' : 'Tu sais toutes les cartes. 🎉');
             var re = el('button', '', fin); re.type = 'button'; re.textContent = 'Recommencer (cartes mélangées)';
@@ -894,7 +909,7 @@ window.CARTES = (function () {
     return {
         cartes: CARTES,
         // « comptes » : seuls ces comptes voient l'onglet Cartes (en préparation) ; null = tous les élèves des niveaux concernés
-        comptes: ['PROF-2NDE'],
+        comptes: null,
         visible: function (s) { var l = this.comptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
         // plus tard : cartes venues de l'espace professeure
         ajouter: function (liste) { (liste || []).forEach(function (c) { if (c && c.id && !CARTES.some(function (x) { return x.id === c.id; })) CARTES.push(c); }); },
@@ -904,6 +919,7 @@ window.CARTES = (function () {
             if (!zone) return;
             if (!s) { zone.textContent = ''; return; }
             code = s.code || ''; etat = lire();
+            toutOuvert = RELECTURE.indexOf(String(code).toUpperCase()) >= 0;
             var niv = window.Interactif && Interactif.niveauClasse ? Interactif.niveauClasse(s.classe) : '';
             cartesNiveau = CARTES.filter(function (c) { return !niv || !c.niveau || c.niveau === niv; });
             filtre = 'tout';
