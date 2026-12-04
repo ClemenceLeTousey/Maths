@@ -1322,7 +1322,13 @@
                     var seuls = lireLocal(cle + ':seul') || {};
                     if (coche.checked) seuls[idCadre] = 1; else delete seuls[idCadre];
                     ecrireLocal(cle + ':seul', seuls);
-                    if (!coche.checked) cadre.scrollIntoView({ block: 'nearest' });
+                    if (coche.checked) {
+                        // le cadre à compléter disparaît : on remonte au début du cadre (sous la barre de navigation collante)
+                        var nav = document.querySelector('.navbar');
+                        var marge = (nav && getComputedStyle(nav).position === 'sticky' ? nav.getBoundingClientRect().height : 0) + 12;
+                        var haut = cadre.getBoundingClientRect().top;
+                        if (haut < marge) window.scrollBy({ top: haut - marge, behavior: 'smooth' });
+                    } else cadre.scrollIntoView({ block: 'nearest' });
                 };
                 det.appendChild(lab);
                 det.appendChild(contenu);
@@ -1882,14 +1888,33 @@
         var dernierTrou = null;
         racine.addEventListener('focusin', function (e) { var t = e.target.closest('[data-id]'); if (t) dernierTrou = t; });
         racine.addEventListener('pointerdown', function (e) { var t = e.target.closest('[data-id]'); if (t) dernierTrou = t; });
+        navigationFlottante();
         retours(opts, function () {
             var p = parties.filter(function (x) { return !x.el.hidden; })[0] || parties[0];
-            var c = { partie: p ? p.num : null, court: p ? p.court : '' };
-            if (dernierTrou && p && p.el.contains(dernierTrou)) {
-                var cadre = dernierTrou.closest('.cadre');
-                c.trou = dernierTrou.dataset.id;
-                c.cadre = cadre ? ((cadre.querySelector('.cadre-titre') || {}).textContent || '').trim().slice(0, 120) : '';
+            var c = { partie: p ? p.num : null, court: p ? p.court : '', cadres: [] };
+            if (!p) return c;
+            // tous les cadres de la partie ouverte (Définition 2, Propriété 3, Exemple 5, Exercice 4…)
+            var liste = Array.from(p.el.querySelectorAll('.cadre')).filter(function (x) { return !x.parentNode.closest('.cadre'); }), avant = '';
+            liste.forEach(function (x) {
+                var t = titreCadre(x);
+                if (!t) t = (NOMS_CADRES[(x.className.match(/\b(dfn|prp|dem|exemple|noter|attention|methode)\b/) || [])[1]] || 'Encadré') + (avant ? ' (après ' + avant + ')' : '');
+                else avant = t.split(' – ')[0];
+                c.cadres.push(t);
+            });
+            // présélection : cadre de la dernière case touchée, sinon cadre au milieu de l'écran
+            var choisi = null;
+            if (dernierTrou && p.el.contains(dernierTrou)) { choisi = dernierTrou.closest('.cadre'); c.trou = dernierTrou.dataset.id; }
+            if (!choisi) {
+                var mil = window.innerHeight / 2, mieux = Infinity;
+                liste.forEach(function (x) {
+                    var r = x.getBoundingClientRect(); if (!r.height) return;
+                    var d = r.top <= mil && r.bottom >= mil ? 0 : Math.min(Math.abs(r.top - mil), Math.abs(r.bottom - mil));
+                    if (d < mieux && d < window.innerHeight / 2) { mieux = d; choisi = x; }
+                });
             }
+            while (choisi && choisi.parentNode.closest('.cadre')) choisi = choisi.parentNode.closest('.cadre');
+            var k = liste.indexOf(choisi);
+            c.cadre = k >= 0 ? c.cadres[k] : '';
             return c;
         });
         window.addEventListener('hashchange', function () { var h = /#partie(\d+)/.exec(location.hash); if (h) ouvrir(Number(h[1]), false); });
@@ -1928,6 +1953,35 @@
        Sans connexion ou en cas d'échec, le message attend sur l'appareil et repart plus tard. */
     var GENRES = { souci: { icone: '⚠️', lib: 'Quelque chose ne marche pas', court: 'Souci' },
                    idee:  { icone: '💡', lib: 'J\'ai une idée', court: 'Idée' } };
+    /* Boutons ronds empilés au-dessus de la bulle 💬 (en bas à gauche) : 🧑‍🎓 retour à l'espace élève,
+       📄 onglet « Exercices » (feuilles). Pour tous les élèves ; le texte se déplie au survol comme la bulle. */
+    var RACINE_ESPACE = (function () {
+        var sc = document.currentScript;
+        return sc ? sc.src.replace(/cours-gc\.js(\?.*)?$/, '') : '';
+    })();
+    function navigationFlottante() {
+        if (!RACINE_ESPACE || document.querySelector('.cg-nav-flottante')) return;
+        var pile = el('div', 'cg-nav-flottante');
+        [{ icone: '📄', texte: 'Feuilles d\'exercices', href: RACINE_ESPACE + '#exercices' },
+         { icone: '🧑‍🎓', texte: 'Retour à l\'espace élève', href: RACINE_ESPACE }].forEach(function (b) {
+            var a = el('a', 'cg-nav-bouton');
+            a.href = b.href; a.setAttribute('aria-label', b.texte); a.title = b.texte;
+            a.innerHTML = '<span class="cg-retour-icone" aria-hidden="true">' + b.icone + '</span><span class="cg-retour-texte" aria-hidden="true">' + b.texte + '</span>';
+            pile.appendChild(a);
+        });
+        document.body.appendChild(pile);
+    }
+
+    var NOMS_CADRES = { dfn: 'Définition', prp: 'Propriété', dem: 'Démonstration', exemple: 'Exemple', noter: 'À noter', attention: 'Attention', methode: 'Méthode' };
+    // titre lisible d'un cadre : texte du .cadre-titre, maths KaTeX gardées une seule fois (sans le MathML)
+    function titreCadre(cadre) {
+        var t = cadre && cadre.querySelector('.cadre-titre');
+        if (!t) return '';
+        var copie = t.cloneNode(true);
+        copie.querySelectorAll('.katex-mathml, .cg-indic, button').forEach(function (x) { x.remove(); });
+        return copie.textContent.replace(/\s+/g, ' ').replace(/[\s–-]+$/, '').trim().slice(0, 120);
+    }
+
     function retours(opts, contexte) {
         var s = window.Interactif ? Interactif.session() : null;
         if (!s || COMPTES.indexOf(codeSession(s)) < 0) return;
@@ -1951,7 +2005,7 @@
             Object.keys(GENRES).map(function (g) {
                 return '<button type="button" role="radio" aria-checked="false" data-genre="' + g + '"><span aria-hidden="true">' + GENRES[g].icone + '</span> ' + GENRES[g].lib + '</button>';
             }).join('') + '</div>' +
-            '<label class="cg-retour-lieu"><input type="checkbox" checked> <span></span></label>' +
+            '<label class="cg-retour-lieu"><span>C\'est à propos de :</span> <select></select></label>' +
             '<label class="cg-retour-lab" for="cg-retour-texte"></label>' +
             '<textarea id="cg-retour-texte" rows="5" maxlength="1600"></textarea>' +
             '<div class="cg-retour-actions"><button type="button" class="cg-retour-envoyer">Envoyer</button><span class="cg-retour-etat" aria-live="polite"></span></div>' +
@@ -1974,10 +2028,15 @@
 
         function ouvrirBoite() {
             ctx = contexte();
-            var ou = [ctx.court ? LIB.partie + ' ' + ctx.partie + ' · ' + ctx.court : '', ctx.cadre].filter(Boolean).join(' · ');
-            lieu.hidden = !ou;
-            lieu.querySelector('span').textContent = 'C\'est à propos de : ' + ou;
-            lieu.querySelector('input').checked = true;
+            var sel = lieu.querySelector('select'), partieLib = ctx.court ? LIB.partie + ' ' + ctx.partie + ' · ' + ctx.court : '';
+            sel.innerHTML = '';
+            var opt = function (v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+            ctx.cadres.forEach(function (t, i) { opt('c' + i, t); });
+            if (partieLib) opt('partie', 'Toute la ' + partieLib.charAt(0).toLowerCase() + partieLib.slice(1));
+            opt('', 'Rien de précis');
+            var i0 = ctx.cadres.indexOf(ctx.cadre);
+            sel.value = i0 >= 0 ? 'c' + i0 : partieLib ? 'partie' : '';
+            lieu.hidden = !partieLib;
             etatEl.textContent = ''; etatEl.className = 'cg-retour-etat';
             if (!genre) choisir('souci');
             fond.hidden = false;
@@ -2029,7 +2088,11 @@
             var m = texte.value.trim();
             if (!m) { etatEl.textContent = 'Écris d\'abord ton message.'; etatEl.className = 'cg-retour-etat faux'; texte.focus(); return; }
             var c = { appareil: appareil(), largeur: window.innerWidth, clavier: document.body.classList.contains('cg-clavier-cote') ? 'à droite' : 'en bas' };
-            if (lieu.querySelector('input').checked && !lieu.hidden) { c.partie = ctx.partie; c.court = ctx.court; c.cadre = ctx.cadre; c.trou = ctx.trou; }
+            var v = lieu.hidden ? '' : lieu.querySelector('select').value;
+            if (v) {
+                c.partie = ctx.partie; c.court = ctx.court;
+                if (v !== 'partie') { c.cadre = ctx.cadres[Number(v.slice(1))]; if (c.cadre === ctx.cadre) c.trou = ctx.trou; }
+            }
             var r = { genre: genre, message: m, texte: rediger(genre, m, c) };
             envoyerB.disabled = true; etatEl.textContent = 'Envoi…'; etatEl.className = 'cg-retour-etat';
             envoyerUn(r).then(function () {

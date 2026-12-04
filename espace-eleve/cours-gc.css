@@ -427,7 +427,16 @@ button.cg-retour-bouton { display: inline-flex; align-items: center; padding: 10
 button.cg-retour-bouton:hover .cg-retour-texte, button.cg-retour-bouton:focus-visible .cg-retour-texte { max-width: 260px; opacity: 1; margin-left: 8px; }
 .cg-retour-pastille { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: #e03131; border: 2px solid var(--surface, #fff); }
 .cg-retour-pastille[hidden] { display: none; }
-body.cg-clavier-ouvert:not(.cg-clavier-cote) button.cg-retour-bouton { display: none; }   /* clavier en bas : il occupe le bas de l'écran */
+body.cg-clavier-ouvert:not(.cg-clavier-cote) button.cg-retour-bouton { display: none; }
+/* 📄 Feuilles et 🧑‍🎓 Espace élève, empilés au-dessus de la bulle 💬 (cours-gc.js, navigationFlottante) */
+.cg-nav-flottante { position: fixed; left: 16px; bottom: 80px; z-index: 60; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+a.cg-nav-bouton { display: inline-flex; align-items: center; padding: 10px 13px; font-size: 1.1rem; font-weight: 600; border-radius: 999px;
+    border: 2px solid var(--c-seconde, #2979cc); background: var(--surface, #fff); color: var(--c-seconde, #2979cc);
+    box-shadow: 0 4px 14px rgba(0,0,0,.2); text-decoration: none; }
+a.cg-nav-bouton:hover, a.cg-nav-bouton:focus-visible { background: var(--c-seconde, #2979cc); color: #fff; text-decoration: none; }
+a.cg-nav-bouton:hover .cg-retour-texte, a.cg-nav-bouton:focus-visible .cg-retour-texte { max-width: 260px; opacity: 1; margin-left: 8px; }
+body.cg-clavier-ouvert:not(.cg-clavier-cote) .cg-nav-flottante { display: none; }
+@media print { .cg-nav-flottante { display: none !important; } }   /* clavier en bas : il occupe le bas de l'écran */
 .cg-retour-fond { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }
 .cg-retour-fond[hidden] { display: none; }
 .cg-retour-boite { position: relative; width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; box-sizing: border-box;
@@ -438,7 +447,8 @@ button.cg-retour-fermer { position: absolute; top: 12px; right: 12px; width: 44p
 .cg-retour-genres { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .cg-retour-genres button { padding: 14px 12px; border-radius: 12px; border: 2px solid var(--line, #ccc); background: var(--bg, #f6f6f6); color: var(--text, #222); font-size: 1.15rem; text-align: left; }
 .cg-retour-genres button[aria-checked="true"] { border-color: var(--c-seconde, #2979cc); box-shadow: 0 0 0 2px var(--c-seconde, #2979cc) inset; font-weight: 700; }
-.cg-retour-lieu { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; font-size: 1.05rem; }
+.cg-retour-lieu { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-bottom: 12px; font-size: 1.05rem; }
+.cg-retour-lieu select { flex: 1 1 220px; min-width: 0; font: inherit; padding: 6px 8px; border-radius: 8px; border: 2px solid var(--c-seconde, #2979cc); background: var(--surface, #fff); color: inherit; }
 .cg-retour-lieu[hidden] { display: none; }
 .cg-retour-lieu input { width: 22px; height: 22px; margin-top: 3px; flex: none; accent-color: var(--c-seconde, #2979cc); }
 .cg-retour-lab { display: block; margin-bottom: 6px; font-weight: 600; }
