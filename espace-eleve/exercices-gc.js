@@ -2,7 +2,7 @@
    Onglet « Exercices » de l'espace élève, dans cet ordre :
    - « Feuilles en cours » puis « Anciennes feuilles » : feuilles d'exercices à compléter (entrées type: 'feuille'
      de COURS_GC.cours, cours-gc.js, avec ancienne: true pour les anciennes), avec leur avancement ;
-   - « Correction » : corrigés en grands caractères, par séquence puis par séance (« Séance du 03/12 »).
+   - « Correction » : corrigés en grands caractères, par séquence puis par séance (« Exercices du 03.12 », repliable).
    Mêmes comptes que l'onglet « Cours » (COURS_GC.comptes, cours-gc.js).
 
    Pour ajouter une séance : une <section class="seance" id="s-AAAA-MM-JJ"> en haut de la page
@@ -16,7 +16,7 @@ var EXOS_GC = (function () {
             url: 'seconde/exercices/sequence4.html',
             seances: [
                 {
-                    id: '2026-12-03', titre: 'Séance du 03/12',
+                    id: '2026-12-03', titre: 'Exercices du 03.12',
                     exos: [
                         { id: 'ex33', titre: 'Exercice 33 p. 259' },
                         { id: 'f7-ex1', titre: 'Feuille 7 · Exercice 1' },
@@ -97,19 +97,26 @@ var EXOS_GC = (function () {
             });
         }, function () {});
         // Correction
-        zone.appendChild(el('h2', null, 'Correction'));
+        // Correction des exercices du manuel : pastille de la séquence, puis une séance repliable par date
+        zone.appendChild(el('h2', null, 'Correction des exercices du manuel'));
         zone.appendChild(el('p', 'aide', 'Les corrigés des exercices faits en classe, en grands caractères, rangés par séance.'));
-        var lc = el('div', 'cg-liste');
         CORRIGES.forEach(function (c) {
-            var b = el('div', 'cg-carte cg-carte-exos');
-            b.appendChild(el('span', 'cg-carte-seq', c.sequence + ' · ' + c.titre));
-            var t = el('a', 'cg-carte-titre', 'Corrigé des exercices');
-            t.href = c.url;
-            b.appendChild(t);
-            b.appendChild(liste(c, c.url));
-            lc.appendChild(b);
+            var b = el('div', 'cg-correction');
+            b.appendChild(el('span', 'cg-pastille-seq', c.sequence + ' · ' + c.titre));
+            c.seances.forEach(function (s) {
+                var d = el('details', 'cg-carte cg-carte-exos cg-seance-pli');
+                d.appendChild(el('summary', 'cg-seance-titre', s.titre));
+                var ul = el('ul', 'cg-exos');
+                s.exos.forEach(function (x) {
+                    var li = el('li'), a = el('a', null, x.titre);
+                    a.href = c.url + '#' + x.id;
+                    li.appendChild(a); ul.appendChild(li);
+                });
+                d.appendChild(ul);
+                b.appendChild(d);
+            });
+            zone.appendChild(b);
         });
-        zone.appendChild(lc);
     }
 
     /* ---------- Page des corrigés d'une séquence ---------- */

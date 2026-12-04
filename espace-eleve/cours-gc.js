@@ -4,6 +4,8 @@
    2. Page d'un cours (seconde/cours/sequenceN.html) : COURS_GC.page({ id }) transforme le contenu de #cours :
       - chaque <section class="partie" data-court="…"> devient un sous-onglet, avec son avancement ;
       - chaque .cadre reçoit en bas un « Voir la version complétée » dépliable (copie avec les réponses en vert) ;
+      - chaque .cadre (de premier niveau) reçoit en haut à droite un post-it 📝 « Commentaires » : note libre
+        de l'élève (etat.n[p<partie>-n<rang>]), enregistrée avec l'avancement (sur l'appareil + en ligne) ;
       - chaque trou <span class="t" data-type="…" data-rep="réponse|autre réponse">réponse affichée</span>
         devient un champ adapté :
           choix      : boutons (data-options="∈|∉")
@@ -1213,6 +1215,7 @@
         var code = codeSession(s);
         var cle = cleCours(code, opts.id);
         var etat = lireLocal(cle) || { v: {}, s: {}, t: 0 };
+        etat.n = etat.n || {};      // commentaires post-it des cadres
         // écriture à la main : sur l'appareil (d : traits, t : date, p : à envoyer) + table cours_dessins
         // (maj-cours-dessins.sql), envoyée 3 s après le dernier trait et quand on quitte la page
         var cleDessins = cle + ':dessins';
@@ -1360,7 +1363,43 @@
                 var det = cadre.querySelector(':scope > .cg-corrige');
                 cadre.insertBefore(b, det);
             });
+            // post-it 📝 de chaque cadre : commentaire libre de l'élève (etat.n, enregistré avec l'avancement)
+            Array.prototype.filter.call(sec.querySelectorAll('.cadre'), function (c) { return !c.parentNode.closest('.cadre'); })
+                .forEach(function (cadre, k) { postIt(cadre, 'p' + p.num + '-n' + (k + 1)); });
         });
+
+        function postIt(cadre, id) {
+            var b = el('button', 'cg-postit-bouton'); b.type = 'button';
+            b.setAttribute('aria-label', 'Commentaires'); b.title = 'Commentaires';
+            b.innerHTML = '<span class="cg-retour-icone" aria-hidden="true">📝</span><span class="cg-retour-texte" aria-hidden="true">Commentaires</span>';
+            var note = el('div', 'cg-postit'); note.hidden = true;
+            var zone = el('textarea'); zone.rows = 2; zone.maxLength = 1500;
+            zone.placeholder = 'Mon commentaire sur ce cadre : une remarque, une question à poser, un point à revoir…';
+            zone.setAttribute('aria-label', 'Mon commentaire sur ce cadre');
+            var barre = el('div', 'cg-postit-barre');
+            var etatN = el('span', 'cg-postit-etat');
+            var bFermer = el('button', 'cg-postit-fermer', 'Fermer'); bFermer.type = 'button';
+            barre.appendChild(etatN); barre.appendChild(bFermer);
+            note.appendChild(zone); note.appendChild(barre);
+            function ajuster() { zone.style.height = 'auto'; zone.style.height = (zone.scrollHeight + 2) + 'px'; }
+            function majBouton() { b.classList.toggle('rempli', !!(etat.n[id] || '').trim()); b.setAttribute('aria-expanded', note.hidden ? 'false' : 'true'); }
+            function ouvrirNote(focus) { note.hidden = false; ajuster(); majBouton(); if (focus) zone.focus(); }
+            function fermerNote() { if (!zone.value.trim()) { note.hidden = true; } majBouton(); b.focus(); }
+            b.onclick = function () { if (note.hidden) ouvrirNote(true); else if (!zone.value.trim()) fermerNote(); else zone.focus(); };
+            bFermer.onclick = function () { note.hidden = true; majBouton(); b.focus(); };
+            zone.addEventListener('input', function () {
+                var v = zone.value;
+                if (v.trim()) etat.n[id] = v; else delete etat.n[id];
+                etatN.textContent = 'Enregistré'; ajuster(); majBouton(); enregistrerEtat(false);
+            });
+            zone.addEventListener('blur', function () { enregistrerEtat(true); if (!zone.value.trim()) fermerNote(); });
+            zone.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); bFermer.onclick(); } });
+            cadre.insertBefore(b, cadre.firstChild);
+            var titre = cadre.querySelector(':scope > .cadre-titre');
+            cadre.insertBefore(note, titre ? titre.nextSibling : b.nextSibling);
+            if (etat.n[id]) { zone.value = etat.n[id]; ouvrirNote(false); }
+            majBouton();
+        }
 
         /* Feuilles : choix par exercice entre « Affichage standard » (l'énoncé comme sur la feuille papier,
            réponse écrite à la main ou sur papier, corrigé en bas) et « À compléter en ligne » (champs guidés).
@@ -1873,7 +1912,7 @@
             aEnvoyer = false;
             Interactif.rpc('enregistrer', {
                 p_jeton: se.jeton, p_exercice: 'cours:' + opts.id, p_score: etat.score || 0, p_total: etat.total || 0,
-                p_details: { v: etat.v, s: etat.s, t: etat.t }, p_duree: 0
+                p_details: { v: etat.v, s: etat.s, n: etat.n, t: etat.t }, p_duree: 0
             }).then(function () { majEtatEnvoi('✓ Avancement enregistré en ligne.'); },
                 function () { aEnvoyer = true; majEtatEnvoi('Avancement gardé sur cet appareil.'); });
         }
@@ -1927,7 +1966,7 @@
             Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
                 var r = (l || []).filter(function (x) { return x.exercice === 'cours:' + opts.id; })[0];
                 if (r && r.details && (r.details.t || 0) > (etat.t || 0)) {
-                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.t = r.details.t;
+                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.n = r.details.n || etat.n; etat.t = r.details.t;
                     ecrireLocal(cle, etat);
                     location.reload();
                 }
