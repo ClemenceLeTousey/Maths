@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="../../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>1TC – Corrigé Feuille 3 – Probabilités conditionnelles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Playwrite+FR+Moderne:wght@300&display=swap">
+<style>
+/* Corrigé interactif de la Feuille d'exercices 3 (1TC, Séquence 3 - Probabilités conditionnelles : le vocabulaire).
+   Contenu repris de « Feuille d'exercice 3 - Probabilités conditionnelles.tex » (macros \Rep).
+   Un onglet par exercice ; sous chaque question, « Correction » affiche la réponse brute,
+   un clic sur la réponse affiche le détail. Thème clair fixe (projection en classe), pas de gras. */
+:root {
+  color-scheme: light;
+  --bg: #F5F7FA; --paper: #FFFFFF; --ink: #1D2733; --muted: #5B6878; --line: #DCE3EB;
+  --calc: #1C7ED6; --calc-soft: #EAF3FC; --sky: #339AF0;
+  --star-green: #40C057; --star-blue: #228BE6; --star-red: #FA5252;
+  --rep: #F76707; --rep-soft: #FFF4E6; --rep-ink: #D9480F;
+  --f-body: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+  --f-cursive: "Playwrite FR Moderne", "Segoe Script", "Apple Chancery", cursive;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: clamp(17px, 1.45vw, 27px); line-height: 1.5; }
+b, strong { font-weight: 500; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid var(--calc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@keyframes appear { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+.top { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1300px; margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 16px; }
+.bar h1 { font-size: 17px; font-weight: 500; color: var(--muted); margin: 0 .6em 0 0; }
+.bar h1 span { color: var(--ink); }
+#tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.bar button { font-weight: 600; border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: .4em 1em; cursor: pointer; white-space: nowrap; }
+.bar button:hover { border-color: var(--sky); }
+#tabs button { border-radius: 999px; padding: .25em 1.1em; }
+#tabs button[aria-current="true"] { background: #E8A200; border-color: #E8A200; color: #1D2733; }
+.bar .droite { margin-left: auto; display: flex; gap: 8px; }
+
+main { max-width: 1300px; margin: 0 auto; padding: 14px 20px 60px; }
+.exo { display: flex; flex-direction: column; gap: .6em; }
+.exo-h { display: flex; align-items: center; gap: .6em; flex-wrap: wrap; }
+.pill { background: var(--sky); color: #fff; border-radius: 6px; padding: .05em .55em; font-weight: 600; font-size: 1.05em; }
+.stars { letter-spacing: 1px; }
+.titre { font-family: var(--f-cursive); color: var(--sky); font-size: .85em; }
+.exo-h .tout { margin-left: auto; display: flex; gap: .5em; }
+.exo-h .tout button { font-size: .62em; font-weight: 600; color: #1864AB; background: #fff; border: 1px solid #74C0FC; border-radius: 999px; padding: .25em .9em; cursor: pointer; }
+.exo-h .tout button:hover { background: #D0EBFF; }
+
+.enonce { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: .6em 1em; }
+.enonce p { margin: .2em 0; }
+.enonce ul { margin: .2em 0; padding-left: 1.4em; }
+.avec { display: flex; gap: 1.5em; align-items: center; flex-wrap: wrap; }
+.avec > div:first-child { flex: 1 1 22em; min-width: 0; }
+
+.qs { display: flex; flex-direction: column; gap: .5em; }
+.q { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: .45em 1em .55em; }
+.q-l { display: flex; align-items: baseline; gap: .6em; }
+.q-l .qn { color: var(--calc); font-weight: 500; flex: none; min-width: 1.8em; }
+.q-l .qt { flex: 1; min-width: 0; }
+.q-l .corr { flex: none; font-size: .7em; font-weight: 600; color: var(--rep-ink); background: var(--rep-soft); border: 1px solid #FFC078; border-radius: 999px; padding: .2em 1em; cursor: pointer; }
+.q-l .corr:hover { background: #FFE8CC; }
+.q-l .corr[aria-expanded="true"] { background: var(--rep); border-color: var(--rep); color: #fff; }
+.sous { margin: .1em 0 0 2.4em; }
+
+.rep { margin: .45em 0 0 2.4em; animation: appear .25s ease; }
+.brut { display: flex; align-items: center; gap: 1em; width: 100%; text-align: left; background: var(--rep-soft); border: 0; border-left: 4px solid var(--rep); border-radius: 0 10px 10px 0; padding: .35em .9em; cursor: pointer; color: var(--ink); line-height: 1.7; }
+.brut:hover { background: #FFE8CC; }
+.brut .b-c { flex: 1; min-width: 0; overflow-x: auto; }
+.brut .b-d { flex: none; font-size: .62em; font-weight: 600; color: var(--rep-ink); white-space: nowrap; }
+.det { margin-top: .35em; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--calc); border-radius: 0 10px 10px 0; padding: .35em 1em .5em; line-height: 1.85; animation: appear .25s ease; overflow-x: auto; }
+.det .t { font-weight: 600; font-size: .62em; text-transform: uppercase; letter-spacing: .04em; color: #1864AB; }
+.det p { margin: .15em 0; }
+.voc { color: #6741D9; }
+.det mjx-container, .brut mjx-container { display: inline-block; margin: .1em 0 !important; }
+
+table.t { border-collapse: collapse; margin: .3em auto; background: #fff; }
+table.t td { border: 1px solid #ADB5BD; padding: .15em .9em; text-align: center; min-width: 3.4em; }
+table.t td.hd { background: #FFE8CC; }
+table.t .v { color: var(--rep-ink); }
+.trou { color: #ADB5BD; }
+
+.qcm { display: flex; flex-wrap: wrap; gap: .4em 1.6em; margin: .25em 0 0 2.4em; }
+.qcm span { border: 1px solid var(--line); border-radius: 8px; padding: .05em .7em; }
+.qcm span::before { content: "☐ "; color: var(--muted); }
+.qcm span.bon { border-color: var(--rep); background: var(--rep-soft); }
+.qcm span.bon::before { content: "☑ "; color: var(--rep); }
+
+svg.arbre { display: block; width: 19em; max-width: 100%; height: auto; }
+.det svg.arbre { width: 16em; }
+</style>
+</head>
+<body>
+<header class="top"><div class="bar">
+  <h1>1TC · <span>Corrigé Feuille 3</span> · Probabilités conditionnelles</h1>
+  <div id="tabs"></div>
+  <div class="droite"><button type="button" id="fs">Plein écran</button></div>
+</div></header>
+<main id="main"></main>
+
+<script>
+(function () {
+  'use strict';
+  function m(t) { return '\\(' + t + '\\)'; }
+  function M(t) { return '\\(\\displaystyle ' + t + '\\)'; }
+  var NB = '<span class="trou">…</span>';
+
+  /* ---------- Arbre pondéré à deux niveaux (SVG) ----------
+     A, B : lettres ; p = [A, Ā, B|A, B̄|A, B|Ā, B̄|Ā] ; poids au-dessus des branches montantes,
+     en dessous des branches descendantes ; couleur c pour les poids. */
+  function arbre(A, B, p, c) {
+    c = c || '#D9480F';
+    var K = '#1D2733', S = 'Latin Modern Roman, Times New Roman, serif';
+    function lettre(x, y, L, barre) {
+      var s = '<text x="' + x + '" y="' + y + '" font-family="' + S + '" font-style="italic" font-size="22" text-anchor="middle" fill="' + K + '">' + L + '</text>';
+      if (barre) s += '<line x1="' + (x - 8) + '" y1="' + (y - 19) + '" x2="' + (x + 9) + '" y2="' + (y - 19) + '" stroke="' + K + '" stroke-width="1.4"/>';
+      return s;
+    }
+    function br(x1, y1, x2, y2, t, haut) {
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + K + '" stroke-width="1.6"/>' +
+        '<text x="' + mx + '" y="' + (haut ? my - 9 : my + 22) + '" font-family="Source Sans 3, sans-serif" font-size="18" text-anchor="middle" fill="' + c + '">' + t + '</text>';
+    }
+    var s = '<svg class="arbre" viewBox="0 0 380 270" role="img" aria-label="Arbre pondéré">';
+    s += br(15, 135, 165, 65, p[0], true) + br(15, 135, 165, 205, p[1], false);
+    s += br(190, 58, 330, 25, p[2], true) + br(190, 58, 330, 100, p[3], false);
+    s += br(190, 198, 330, 165, p[4], true) + br(190, 198, 330, 240, p[5], false);
+    s += lettre(177, 66, A, false) + lettre(177, 206, A, true);
+    s += lettre(345, 32, B, false) + lettre(345, 107, B, true) + lettre(345, 172, B, false) + lettre(345, 247, B, true);
+    return s + '</svg>';
+  }
+
+  /* ---------- Tableau croisé : cellules « v:… » = valeur à trouver ---------- */
+  function tableau(rows, plein) {
+    var h = '<table class="t">';
+    rows.forEach(function (r, i) {
+      h += '<tr>' + r.map(function (c, j) {
+        var cl = (i === 0 || j === 0) ? ' class="hd"' : '';
+        if (c.indexOf('v:') === 0) {
+          var v = c.slice(2);
+          return '<td' + cl + '>' + (plein ? '<span class="v">' + m(v) + '</span>' : NB) + '</td>';
+        }
+        return '<td' + cl + '>' + (c ? m(c) : '') + '</td>';
+      }).join('') + '</tr>';
+    });
+    return h + '</table>';
+  }
+  function tt(s) { return '\\text{' + s + '}'; }
+
+  var T2 = [['', 'A', '\\overline{A}', tt('Total')],
+            ['M', '56', 'v:24', '80'],
+            ['\\overline{M}', 'v:184', '136', 'v:320'],
+            [tt('Total'), '240', 'v:160', '400']];
+  var T4 = [['', 'M', '\\overline{M}', tt('Total')],
+            ['T', 'v:180', 'v:294', 'v:474'],
+            ['\\overline{T}', 'v:20', 'v:9\\,506', 'v:9\\,526'],
+            [tt('Total'), 'v:200', 'v:9\\,800', '10\\,000']];
+
+  /* ---------- Contenu : énoncé + questions { n, q, r (brut), d (détail), qcm, bon } ---------- */
+  var EX = [
+  { titre: 'Lire et écrire les notations', diff: 1,
+    en: '<p>On choisit au hasard un client d\'un magasin. On note :</p><ul>' +
+        '<li>' + m('F') + ' l\'évènement « le client a une carte de fidélité » ;</li>' +
+        '<li>' + m('R') + ' l\'évènement « le client achète un article en promotion ».</li></ul>' +
+        '<p>1. Écrire chaque probabilité avec les notations du cours.</p>',
+    qs: [
+      { n: '1. (a)', q: 'La probabilité que le client ait une carte de fidélité.', r: m('P(F)'),
+        d: '<p>Un seul évènement, sans « sachant que » ni « parmi » : on travaille sur <b>tous</b> les clients.</p><p>' + m('P(F)') + '</p>' },
+      { n: '(b)', q: 'La probabilité que le client n\'ait pas de carte de fidélité.', r: m('P(\\overline{F})'),
+        d: '<p>« ne pas avoir de carte » est l\'évènement <b>contraire</b> de ' + m('F') + ' : on le note ' + m('\\overline{F}') + '.</p><p>On a d\'ailleurs ' + m('P(\\overline{F})=1-P(F)') + '.</p>' },
+      { n: '(c)', q: 'La probabilité que le client ait une carte de fidélité et achète un article en promotion.', r: m('P(F\\cap R)'),
+        d: '<p>« et » : les deux évènements sont réalisés en même temps, c\'est l\'<b>intersection</b> ' + m('F\\cap R') + '.</p><p>Pas de condition : on regarde tous les clients.</p>' },
+      { n: '(d)', q: 'Sachant que le client a une carte de fidélité, la probabilité qu\'il achète un article en promotion.', r: m('P_F(R)'),
+        d: '<p>« Sachant que le client a une carte » : la <b>condition</b> est ' + m('F') + ', elle se met en indice.</p><p>L\'évènement dont on cherche la probabilité est ' + m('R') + ' : ' + m('P_F(R)') + '.</p>' },
+      { n: '(e)', q: 'Parmi les clients qui achètent un article en promotion, la probabilité d\'avoir une carte de fidélité.', r: m('P_R(F)'),
+        d: '<p>« Parmi les clients qui achètent un article en promotion » : on se restreint à ces clients, la condition est ' + m('R') + '.</p><p>On cherche la probabilité de ' + m('F') + ' : ' + m('P_R(F)') + '.</p>' },
+      { n: '(f)', q: 'La probabilité qu\'un client sans carte de fidélité n\'achète pas d\'article en promotion.', r: m('P_{\\overline{F}}(\\overline{R})'),
+        d: '<p>« un client sans carte » : on se restreint aux clients sans carte, la condition est ' + m('\\overline{F}') + '.</p><p>« n\'achète pas d\'article en promotion » : évènement ' + m('\\overline{R}') + '. D\'où ' + m('P_{\\overline{F}}(\\overline{R})') + '.</p>' },
+      { n: '2.', q: 'Traduire par une phrase : ' + m('P_R(\\overline{F})') + ' et ' + m('P(\\overline{F}\\cap R)') + '.',
+        r: m('P_R(\\overline{F})') + ' : la probabilité que le client n\'ait pas de carte de fidélité, sachant qu\'il achète un article en promotion.<br>' +
+           m('P(\\overline{F}\\cap R)') + ' : la probabilité que le client n\'ait pas de carte de fidélité et achète un article en promotion.',
+        d: '<p>On lit les symboles un par un :</p><ul><li>l\'indice ' + m('R') + ' est la condition : « sachant qu\'il achète un article en promotion » (ou « parmi les clients qui achètent un article en promotion ») ;</li>' +
+           '<li>' + m('\\overline{F}') + ' : « le client n\'a pas de carte de fidélité » ;</li><li>' + m('\\cap') + ' : « et ».</li></ul>' +
+           '<p>Dans ' + m('P(\\overline{F}\\cap R)') + ', il n\'y a pas d\'indice : on parle de <b>tous</b> les clients.</p>' },
+      { n: '3.', q: 'On sait que :<ul style="margin:.1em 0"><li>' + m('30\\,\\%') + ' des clients ont une carte de fidélité ;</li><li>parmi les clients qui ont une carte de fidélité, ' + m('60\\,\\%') + ' achètent un article en promotion ;</li><li>' + m('18\\,\\%') + ' des clients ont une carte de fidélité et achètent un article en promotion.</li></ul>Traduire chacune de ces informations par une égalité, avec les notations du cours.',
+        r: m('P(F)=0{,}3') + ' ; ' + m('P_F(R)=0{,}6') + ' ; ' + m('P(F\\cap R)=0{,}18'),
+        d: '<ul><li>« ' + m('30\\,\\%') + ' <b>des clients</b> » : tous les clients, pas de condition : ' + m('P(F)=0{,}3') + '.</li>' +
+           '<li>« <b>parmi</b> les clients qui ont une carte » : condition ' + m('F') + ' : ' + m('P_F(R)=0{,}6') + '.</li>' +
+           '<li>« ont une carte <b>et</b> achètent » : intersection, sur tous les clients : ' + m('P(F\\cap R)=0{,}18') + '.</li></ul>' +
+           '<p>On remarque que ' + m('0{,}3\\times0{,}6=0{,}18') + ' : ' + m('P(F\\cap R)=P(F)\\times P_F(R)') + ', c\'est la règle du chemin dans un arbre.</p>' }
+    ] },
+
+  { titre: 'Dans un tableau croisé', diff: 1,
+    en: '<div class="avec"><div><p>On a interrogé les 400 élèves de première d\'un lycée. On note ' + m('M') + ' l\'évènement « l\'élève pratique un instrument de musique » et ' + m('A') + ' l\'évènement « l\'élève est abonné à une plateforme de musique en ligne ».</p></div><div>' + tableau(T2, false) + '</div></div>',
+    qs: [
+      { n: '1.', q: 'Compléter le tableau.', r: tableau(T2, true),
+        d: '<p>Sur chaque ligne et chaque colonne, la somme des cases donne le total.</p><p>' +
+           m('80-56=24') + ' ; ' + m('240-56=184') + ' ; ' + m('184+136=320') + ' ; ' + m('400-240=160') + '.</p><p>Vérification : ' + m('24+136=160') + '.</p>' },
+      { n: '2. (a)', q: 'On choisit un élève au hasard. Calculer ' + m('P(M)') + '.', r: m('P(M)=0{,}2'),
+        d: '<p>Sur les 400 élèves, 80 pratiquent un instrument :</p><p>' + M('P(M)=\\frac{80}{400}=0{,}2') + '</p>' },
+      { n: '(b)', q: 'Calculer ' + m('P(M\\cap A)') + '.', r: m('P(M\\cap A)=0{,}14'),
+        d: '<p>Case à l\'intersection de la ligne ' + m('M') + ' et de la colonne ' + m('A') + ' : 56 élèves, sur les 400.</p><p>' + M('P(M\\cap A)=\\frac{56}{400}=0{,}14') + '</p>' },
+      { n: '(c)', q: 'Calculer ' + m('P_M(A)') + '.', r: m('P_M(A)=0{,}7'),
+        d: '<p>La condition est ' + m('M') + ' : on se restreint à la ligne ' + m('M') + ', aux 80 musiciens. 56 d\'entre eux sont abonnés.</p><p>' + M('P_M(A)=\\frac{56}{80}=0{,}7') + '</p>' },
+      { n: '(d)', q: 'Calculer ' + m('P_A(M)') + ', arrondie au centième.', r: m('P_A(M)\\approx0{,}23'),
+        d: '<p>La condition est ' + m('A') + ' : on se restreint à la colonne ' + m('A') + ', aux 240 abonnés. 56 d\'entre eux jouent d\'un instrument.</p><p>' + M('P_A(M)=\\frac{56}{240}\\approx0{,}23') + '</p>' },
+      { n: '(e)', q: 'Calculer ' + m('P_{\\overline{A}}(\\overline{M})') + '.', r: m('P_{\\overline{A}}(\\overline{M})=0{,}85'),
+        d: '<p>La condition est ' + m('\\overline{A}') + ' : on se restreint à la colonne ' + m('\\overline{A}') + ', aux 160 non abonnés. 136 d\'entre eux ne jouent pas d\'instrument.</p><p>' + M('P_{\\overline{A}}(\\overline{M})=\\frac{136}{160}=0{,}85') + '</p>' },
+      { n: '3.', q: 'Traduire le résultat de la question 2(c) par une phrase commençant par « Parmi les… ».',
+        r: 'Parmi les élèves qui pratiquent un instrument, ' + m('70\\,\\%') + ' sont abonnés à une plateforme de musique en ligne.',
+        d: '<p>' + m('P_M(A)=0{,}7') + ' : la condition ' + m('M') + ' devient « parmi les élèves qui pratiquent un instrument », et ' + m('0{,}7=70\\,\\%') + '.</p>' },
+      { n: '4.', q: 'Un élève affirme : « La plupart des abonnés jouent d\'un instrument. » A-t-il raison ?',
+        r: 'Non : parmi les abonnés, seulement environ ' + m('23\\,\\%') + ' jouent d\'un instrument.',
+        d: '<p>« parmi les abonnés » : la condition est ' + m('A') + ', il faut regarder ' + m('P_A(M)\\approx0{,}23') + ', bien moins que la moitié.</p>' +
+           '<p>Il ne faut pas confondre ' + m('P_A(M)\\approx0{,}23') + ' et ' + m('P_M(A)=0{,}7') + '.</p>' +
+           '<p class="voc">Vocabulaire : ' + m('P(A)=\\dfrac{240}{400}=0{,}6') + ' et ' + m('P_M(A)=0{,}7') + '. Comme ' + m('P_M(A)\\neq P(A)') + ', les évènements ' + m('M') + ' et ' + m('A') + ' ne sont pas indépendants : savoir qu\'un élève joue d\'un instrument change la probabilité qu\'il soit abonné.</p>' }
+    ] },
+
+  { titre: 'QCM – automatismes', diff: 1,
+    en: '<p>Pour chaque question, une seule réponse est exacte.</p>',
+    qs: [
+      { n: '1.', q: 'Dans une classe de 30 élèves, il y a 12 filles. Parmi les filles, 3 portent des lunettes. On choisit un élève au hasard. On note ' + m('F') + ' : « l\'élève est une fille » et ' + m('L') + ' : « l\'élève porte des lunettes ». Alors ' + m('P_F(L)') + ' vaut :',
+        qcm: ['0{,}1', '0{,}25', '0{,}4', '3'], bon: 1, r: m('P_F(L)=0{,}25'),
+        d: '<p>La condition est ' + m('F') + ' : on se restreint aux 12 filles, dont 3 portent des lunettes.</p><p>' + M('P_F(L)=\\frac{3}{12}=0{,}25') + '</p><p>(' + m('0{,}1=\\dfrac{3}{30}') + ' serait ' + m('P(F\\cap L)') + ' ; ' + m('3') + ' n\'est pas une probabilité.)</p>' },
+      { n: '2.', q: m('A') + ' et ' + m('B') + ' sont deux évènements tels que ' + m('P(A)=0{,}4') + ' et ' + m('P_A(B)=0{,}3') + '. Alors ' + m('P(A\\cap B)') + ' vaut :',
+        qcm: ['0{,}7', '0{,}75', '0{,}12', '0{,}34'], bon: 2, r: m('P(A\\cap B)=0{,}12'),
+        d: '<p>Règle du chemin : on multiplie les probabilités le long du chemin ' + m('A\\to B') + '.</p><p>' + m('P(A\\cap B)=P(A)\\times P_A(B)=0{,}4\\times0{,}3=0{,}12') + '</p>' },
+      { n: '3.', q: m('A') + ' et ' + m('B') + ' sont deux évènements tels que ' + m('P_A(B)=0{,}3') + '. Alors ' + m('P_A(\\overline{B})') + ' vaut :',
+        qcm: ['0{,}3', '0{,}7', '0{,}6', '\\text{on ne peut pas savoir}'], bon: 1, r: m('P_A(\\overline{B})=0{,}7'),
+        d: '<p>Les branches ' + m('B') + ' et ' + m('\\overline{B}') + ' partent du même nœud ' + m('A') + ' : leur somme vaut 1.</p><p>' + m('P_A(\\overline{B})=1-P_A(B)=1-0{,}3=0{,}7') + '</p>' },
+      { n: '4.', q: m('A') + ' et ' + m('B') + ' sont deux évènements tels que ' + m('P(A\\cap B)=0{,}12') + ' et ' + m('P(B)=0{,}3') + '. Alors ' + m('P_B(A)') + ' vaut :',
+        qcm: ['0{,}036', '2{,}5', '0{,}18', '0{,}4'], bon: 3, r: m('P_B(A)=0{,}4'),
+        d: '<p>Formule de la probabilité conditionnelle :</p><p>' + M('P_B(A)=\\frac{P(A\\cap B)}{P(B)}=\\frac{0{,}12}{0{,}3}=0{,}4') + '</p>' }
+    ] },
+
+  { titre: 'Un test de dépistage', diff: 2,
+    en: '<p>Une maladie touche ' + m('2\\,\\%') + ' de la population. Un test de dépistage de cette maladie :</p><ul>' +
+        '<li>est positif pour ' + m('90\\,\\%') + ' des personnes malades ;</li><li>est négatif pour ' + m('97\\,\\%') + ' des personnes non malades.</li></ul>' +
+        '<p>On choisit une personne au hasard. On note ' + m('M') + ' : « la personne est malade » et ' + m('T') + ' : « le test est positif ».</p>',
+    qs: [
+      { n: '1.', q: 'On imagine une population de ' + m('10\\,000') + ' personnes. Compléter le tableau croisé.' + tableau(T4, false), r: tableau(T4, true),
+        d: '<p>Malades : ' + m('0{,}02\\times10\\,000=200') + ', donc ' + m('10\\,000-200=9\\,800') + ' non malades.</p>' +
+           '<p>Parmi les malades : ' + m('0{,}9\\times200=180') + ' positifs et ' + m('200-180=20') + ' négatifs.</p>' +
+           '<p>Parmi les non malades : ' + m('0{,}97\\times9\\,800=9\\,506') + ' négatifs et ' + m('9\\,800-9\\,506=294') + ' positifs.</p>' +
+           '<p>Totaux : ' + m('180+294=474') + ' positifs et ' + m('20+9\\,506=9\\,526') + ' négatifs.</p>' },
+      { n: '2.', q: 'Calculer ' + m('P_T(M)') + ', arrondie au centième. Interpréter ce résultat par une phrase.',
+        r: m('P_T(M)\\approx0{,}38') + ' : parmi les personnes dont le test est positif, environ ' + m('38\\,\\%') + ' seulement sont malades.',
+        d: '<p>La condition est ' + m('T') + ' : on se restreint à la ligne ' + m('T') + ', aux 474 personnes testées positives, dont 180 malades.</p><p>' + M('P_T(M)=\\frac{180}{474}\\approx0{,}38') + '</p>' },
+      { n: '3.', q: 'Un médecin annonce à un patient dont le test est positif : « Vous avez ' + m('90\\,\\%') + ' de risque d\'être malade. » Qu\'en pensez-vous ?',
+        r: 'Le médecin se trompe : le risque est d\'environ ' + m('38\\,\\%') + ', pas ' + m('90\\,\\%') + '.',
+        d: '<p>' + m('90\\,\\%') + ', c\'est ' + m('P_M(T)') + ' : la probabilité d\'avoir un test positif <b>sachant qu\'on est malade</b>.</p>' +
+           '<p>Le patient, lui, sait que son test est positif : son risque est ' + m('P_T(M)\\approx0{,}38') + '.</p>' +
+           '<p>Comme dans l\'activité, il y a beaucoup de « faux positifs » (294) parce que les non malades sont très nombreux.</p>' },
+      { n: '4.', q: 'Calculer ' + m('P_{\\overline{T}}(\\overline{M})') + ', arrondie au millième. Un test négatif est-il rassurant ?',
+        r: m('P_{\\overline{T}}(\\overline{M})\\approx0{,}998') + ' : oui, un test négatif est très rassurant.',
+        d: '<p>La condition est ' + m('\\overline{T}') + ' : on se restreint aux ' + m('9\\,526') + ' personnes testées négatives, dont ' + m('9\\,506') + ' non malades.</p>' +
+           '<p>' + M('P_{\\overline{T}}(\\overline{M})=\\frac{9\\,506}{9\\,526}\\approx0{,}998') + '</p><p>Une personne dont le test est négatif a environ ' + m('99{,}8\\,\\%') + ' de chances de ne pas être malade.</p>' }
+    ] },
+
+  { titre: 'Construire et utiliser un arbre', diff: 2,
+    en: '<p>Dans une entreprise, ' + m('35\\,\\%') + ' des salariés viennent au travail à vélo, les autres en voiture.</p><ul>' +
+        '<li>Parmi les salariés qui viennent à vélo, ' + m('80\\,\\%') + ' arrivent à l\'heure.</li><li>Parmi les salariés qui viennent en voiture, ' + m('60\\,\\%') + ' arrivent à l\'heure.</li></ul>' +
+        '<p>On choisit un salarié au hasard. On note ' + m('V') + ' : « le salarié vient à vélo » et ' + m('H') + ' : « le salarié arrive à l\'heure ».</p>',
+    qs: [
+      { n: '1.', q: 'Donner ' + m('P(V)') + ' et ' + m('P_V(H)') + '.', r: m('P(V)=0{,}35') + ' et ' + m('P_V(H)=0{,}8'),
+        d: '<p>« ' + m('35\\,\\%') + ' des salariés » : tous les salariés, ' + m('P(V)=0{,}35') + '.</p><p>« <b>Parmi</b> les salariés qui viennent à vélo, ' + m('80\\,\\%') + ' » : condition ' + m('V') + ', ' + m('P_V(H)=0{,}8') + '.</p>' },
+      { n: '2.', q: 'Représenter la situation par un arbre pondéré.', r: arbre('V', 'H', ['0,35', '0,65', '0,8', '0,2', '0,6', '0,4']),
+        d: '<p>Premier niveau : ' + m('P(V)=0{,}35') + ' et ' + m('P(\\overline{V})=1-0{,}35=0{,}65') + '.</p>' +
+           '<p>Deuxième niveau (probabilités conditionnelles) : ' + m('P_V(H)=0{,}8') + ', donc ' + m('P_V(\\overline{H})=0{,}2') + ' ; ' + m('P_{\\overline{V}}(H)=0{,}6') + ', donc ' + m('P_{\\overline{V}}(\\overline{H})=0{,}4') + '.</p>' +
+           '<p>Les branches issues d\'un même nœud ont une somme égale à 1.</p>' },
+      { n: '3.', q: 'Calculer la probabilité que le salarié vienne à vélo et arrive à l\'heure.', r: m('P(V\\cap H)=0{,}28'),
+        d: '<p>Règle du chemin ' + m('V\\to H') + ' :</p><p>' + m('P(V\\cap H)=P(V)\\times P_V(H)=0{,}35\\times0{,}8=0{,}28') + '</p>' },
+      { n: '4.', q: 'Montrer que ' + m('P(H)=0{,}67') + '.', r: m('P(H)=0{,}28+0{,}39=0{,}67'),
+        d: '<p>Deux chemins mènent à ' + m('H') + ' : ' + m('V\\to H') + ' et ' + m('\\overline{V}\\to H') + '.</p>' +
+           '<p>' + m('P(\\overline{V}\\cap H)=0{,}65\\times0{,}6=0{,}39') + '</p><p>' + m('P(H)=P(V\\cap H)+P(\\overline{V}\\cap H)=0{,}28+0{,}39=0{,}67') + '</p>' +
+           '<p class="voc">Vocabulaire : ' + m('P_V(H)=0{,}8\\neq P(H)=0{,}67') + ' : les évènements ' + m('V') + ' et ' + m('H') + ' ne sont pas indépendants (venir à vélo change la probabilité d\'arriver à l\'heure).</p>' },
+      { n: '5.', q: 'Un salarié arrive à l\'heure. Quelle est la probabilité qu\'il soit venu à vélo ? Arrondir au centième.', r: m('P_H(V)\\approx0{,}42'),
+        d: '<p>« Il arrive à l\'heure » est la condition : on cherche ' + m('P_H(V)') + ' (ce n\'est pas une branche de l\'arbre).</p>' +
+           '<p>' + M('P_H(V)=\\frac{P(V\\cap H)}{P(H)}=\\frac{0{,}28}{0{,}67}\\approx0{,}42') + '</p>' },
+      { n: '6.', q: 'Un salarié arrive en retard. Quelle est la probabilité qu\'il soit venu en voiture ? Arrondir au centième.', r: m('P_{\\overline{H}}(\\overline{V})\\approx0{,}79'),
+        d: '<p>Condition ' + m('\\overline{H}') + ' (en retard), on cherche la probabilité de ' + m('\\overline{V}') + ' (en voiture) : ' + m('P_{\\overline{H}}(\\overline{V})') + '.</p>' +
+           '<p>' + m('P(\\overline{V}\\cap\\overline{H})=0{,}65\\times0{,}4=0{,}26') + ' et ' + m('P(\\overline{H})=1-0{,}67=0{,}33') + '.</p>' +
+           '<p>' + M('P_{\\overline{H}}(\\overline{V})=\\frac{0{,}26}{0{,}33}\\approx0{,}79') + '</p>' }
+    ] },
+
+  { titre: 'Compléter un arbre à partir d\'informations', diff: 2,
+    en: '<div class="avec"><div><p>Dans un club de sport, ' + m('20\\,\\%') + ' des adhérents sont mineurs, ' + m('15\\,\\%') + ' des adhérents sont mineurs et font de la compétition, et ' + m('43\\,\\%') + ' des adhérents font de la compétition.</p>' +
+        '<p>On choisit un adhérent au hasard. On note ' + m('J') + ' : « l\'adhérent est mineur » et ' + m('C') + ' : « l\'adhérent fait de la compétition ».</p></div>' +
+        '<div>' + arbre('J', 'C', ['…', '…', '…', '…', '…', '…'], '#5B6878') + '</div></div>',
+    qs: [
+      { n: '1.', q: 'Traduire les trois informations de l\'énoncé avec les notations du cours.', r: m('P(J)=0{,}2') + ' ; ' + m('P(J\\cap C)=0{,}15') + ' ; ' + m('P(C)=0{,}43'),
+        d: '<p>Les trois pourcentages portent sur <b>tous</b> les adhérents (pas de « parmi ») : aucune probabilité conditionnelle.</p>' +
+           '<p>« mineurs <b>et</b> font de la compétition » : intersection ' + m('J\\cap C') + '.</p>' },
+      { n: '2.', q: 'Calculer la probabilité qu\'un adhérent mineur fasse de la compétition.', r: m('P_J(C)=0{,}75'),
+        d: '<p>« un adhérent mineur » : condition ' + m('J') + '.</p><p>' + M('P_J(C)=\\frac{P(J\\cap C)}{P(J)}=\\frac{0{,}15}{0{,}2}=0{,}75') + '</p>' },
+      { n: '3.', q: 'Calculer ' + m('P(\\overline{J}\\cap C)') + ', puis ' + m('P_{\\overline{J}}(C)') + '.', r: m('P(\\overline{J}\\cap C)=0{,}28') + ' et ' + m('P_{\\overline{J}}(C)=0{,}35'),
+        d: '<p>Les deux chemins qui mènent à ' + m('C') + ' ont pour somme ' + m('P(C)') + ' :</p><p>' + m('P(\\overline{J}\\cap C)=P(C)-P(J\\cap C)=0{,}43-0{,}15=0{,}28') + '</p>' +
+           '<p>' + m('P(\\overline{J})=1-0{,}2=0{,}8') + ', donc ' + M('P_{\\overline{J}}(C)=\\frac{P(\\overline{J}\\cap C)}{P(\\overline{J})}=\\frac{0{,}28}{0{,}8}=0{,}35') + '</p>' },
+      { n: '4.', q: 'Compléter l\'arbre pondéré ci-dessus.', r: arbre('J', 'C', ['0,2', '0,8', '0,75', '0,25', '0,35', '0,65']),
+        d: '<p>' + m('P(J)=0{,}2') + ', ' + m('P(\\overline{J})=0{,}8') + ' ; ' + m('P_J(C)=0{,}75') + ' (question 2) ; ' + m('P_{\\overline{J}}(C)=0{,}35') + ' (question 3).</p>' +
+           '<p>Compléments à 1 : ' + m('P_J(\\overline{C})=1-0{,}75=0{,}25') + ' et ' + m('P_{\\overline{J}}(\\overline{C})=1-0{,}35=0{,}65') + '.</p>' },
+      { n: '5.', q: 'Dans ce club, un adhérent majeur fait-il plus souvent de la compétition qu\'un adhérent mineur ?',
+        r: 'Non : ' + m('0{,}35') + ' pour un adhérent majeur, contre ' + m('0{,}75') + ' pour un adhérent mineur.',
+        d: '<p>On compare ' + m('P_{\\overline{J}}(C)=0{,}35') + ' et ' + m('P_J(C)=0{,}75') + ' : un adhérent mineur fait plus souvent de la compétition.</p>' +
+           '<p class="voc">Vocabulaire : ' + m('P_J(C)=0{,}75\\neq P(C)=0{,}43') + ' : les évènements ' + m('J') + ' et ' + m('C') + ' ne sont pas indépendants.</p>' }
+    ] }
+  ];
+
+  /* ---------- Construction de la page ---------- */
+  var main = document.getElementById('main'), tabs = document.getElementById('tabs');
+  var COUL = ['', 'var(--star-green)', 'var(--star-blue)', 'var(--star-red)'];
+  function etoiles(d) { return '<span class="stars" style="color:' + COUL[d] + '">' + '★'.repeat(d) + '<span style="color:#CED4DA">' + '★'.repeat(3 - d) + '</span></span>'; }
+
+  var secs = EX.map(function (ex, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Exercice 3.' + (i + 1);
+    b.addEventListener('click', function () { montrer(i); });
+    tabs.appendChild(b);
+    var s = document.createElement('section'); s.className = 'exo'; s.hidden = true;
+    var h = '<div class="exo-h"><span class="pill">Exercice 3.' + (i + 1) + '</span>' + etoiles(ex.diff) + '<span class="titre">' + ex.titre + '</span>' +
+      '<span class="tout"><button type="button" data-a="ouvrir">Tout corriger</button><button type="button" data-a="fermer">Tout masquer</button></span></div>' +
+      '<div class="enonce">' + ex.en + '</div><div class="qs">';
+    ex.qs.forEach(function (q, k) {
+      var id = 'e' + i + 'q' + k;
+      h += '<div class="q" data-k="' + k + '"><div class="q-l"><span class="qn">' + q.n + '</span><div class="qt">' + q.q + '</div>' +
+        '<button type="button" class="corr" aria-expanded="false" aria-controls="' + id + '">Correction</button></div>';
+      if (q.qcm) h += '<div class="qcm">' + q.qcm.map(function (o, j) { return '<span data-j="' + j + '">' + m(o) + '</span>'; }).join('') + '</div>';
+      h += '<div class="rep" id="' + id + '" hidden><button type="button" class="brut" aria-expanded="false"><span class="b-c">' + q.r + '</span><span class="b-d">Détail ▾</span></button>' +
+        '<div class="det" hidden><div class="t">Détail</div>' + q.d + '</div></div></div>';
+    });
+    s.innerHTML = h + '</div>';
+    main.appendChild(s);
+
+    function poser(qEl, ouvert) {
+      var k = +qEl.dataset.k, rep = qEl.querySelector('.rep'), bt = qEl.querySelector('.corr');
+      rep.hidden = !ouvert; bt.setAttribute('aria-expanded', ouvert);
+      bt.textContent = ouvert ? 'Masquer' : 'Correction';
+      if (!ouvert) detail(qEl, false);
+      if (ex.qs[k].qcm) qEl.querySelector('.qcm [data-j="' + ex.qs[k].bon + '"]').classList.toggle('bon', ouvert);
+    }
+    function detail(qEl, ouvert) {
+      qEl.querySelector('.det').hidden = !ouvert;
+      var br = qEl.querySelector('.brut'); br.setAttribute('aria-expanded', ouvert);
+      br.querySelector('.b-d').textContent = ouvert ? 'Masquer le détail ▴' : 'Détail ▾';
+    }
+    s.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      var qEl = t.closest('.q');
+      if (t.classList.contains('corr')) poser(qEl, qEl.querySelector('.rep').hidden);
+      else if (t.classList.contains('brut')) detail(qEl, qEl.querySelector('.det').hidden);
+      else if (t.dataset.a) s.querySelectorAll('.q').forEach(function (q) { poser(q, t.dataset.a === 'ouvrir'); });
+    });
+    return s;
+  });
+
+  var ix = 0;
+  function montrer(i) {
+    ix = i;
+    secs.forEach(function (s, j) { s.hidden = j !== i; });
+    Array.prototype.forEach.call(tabs.children, function (b, j) { b.setAttribute('aria-current', j === i ? 'true' : 'false'); });
+    history.replaceState(null, '', '#exercice-' + (i + 1));
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowRight' && ix < secs.length - 1) { e.preventDefault(); montrer(ix + 1); }
+    else if (e.key === 'ArrowLeft' && ix > 0) { e.preventDefault(); montrer(ix - 1); }
+  });
+  document.getElementById('fs').addEventListener('click', function () {
+    try { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); } catch (e) {}
+  });
+  var mh = /^#exercice-(\d+)$/.exec(location.hash);
+  montrer(mh && +mh[1] >= 1 && +mh[1] <= secs.length ? +mh[1] - 1 : 0);
+})();
+</script>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] }, svg: { fontCache: 'global' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.min.js"></script>
+</body>
+</html>
