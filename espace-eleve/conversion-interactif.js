@@ -225,7 +225,7 @@ var ConversionInteractif = (function () {
     ];
     var GRECS = { 'α': 'alpha', 'β': 'beta', 'γ': 'gamma', 'δ': 'delta', 'ε': 'varepsilon', 'θ': 'theta', 'λ': 'lambda', 'μ': 'mu', 'σ': 'sigma', 'φ': 'varphi', 'ω': 'omega', 'Δ': 'Delta', 'Ω': 'Omega' };
     var SYMB_TEX = [
-        [/7\s*−→/g, '\\mapsto '], [/̸\s*=/g, '\\neq '], [/≠/g, '\\neq '], [/\/\s*∈/g, '\\notin '], [/∉/g, '\\notin '],
+        [/ℕ/g, '\\N '], [/ℤ/g, '\\Z '], [/ℚ/g, '\\Q '], [/ℝ/g, '\\R '], [/⟺/g, '\\Longleftrightarrow '], [/⟹/g, '\\Longrightarrow '], [/7\s*−→/g, '\\mapsto '], [/̸\s*=/g, '\\neq '], [/≠/g, '\\neq '], [/\/\s*∈/g, '\\notin '], [/∉/g, '\\notin '],
         [/⇐\s*⇒/g, '\\Longleftrightarrow '], [/=\s*⇒/g, '\\Longrightarrow '], [/⇔|⟺/g, '\\Longleftrightarrow '], [/⇒|⟹/g, '\\Rightarrow '],
         [/−/g, '-'], [/×/g, '\\times '], [/÷/g, '\\div '], [/∈/g, '\\in '], [/⊂/g, '\\subset '], [/⊄/g, '\\not\\subset '],
         [/≤|⩽/g, '\\leqslant '], [/≥|⩾/g, '\\geqslant '], [/∞/g, '\\infty '], [/∪/g, '\\cup '], [/∩/g, '\\cap '], [/∅/g, '\\emptyset '],
@@ -373,10 +373,19 @@ var ConversionInteractif = (function () {
     function nettoyerDeco(s) { return s.replace(/ﬄ/g, ' ').replace(DECO_PARASITES, '').replace(/\s+/g, ' ').replace(/\s+([’'])/g, '$1').trim(); }
 
     // regroupe les éléments (ordre du flux) en lignes ; les exposants, indices, fractions restent dans la ligne
+    // l'un des deux éléments a son centre au-dessus / au-dessous de l'autre (espaces de tête ignorés)
+    function bornes(it) { var n = it.str.length || 1, t = it.str.length - it.str.replace(/^\s+/, '').length; return [it.x + it.w * t / n, it.x + it.w]; }
+    function centresAlignes(a, b) {
+        var A = bornes(a), Bb = bornes(b), ca = (A[0] + A[1]) / 2, cb = (Bb[0] + Bb[1]) / 2;
+        return ca > Bb[0] - 1 && ca < Bb[1] + 1 || cb > A[0] - 1 && cb < A[1] + 1;
+    }
     function construireLignes(items) {
-        var lignes = [], cur = null;
+        var lignes = [], cur = null, basesTexte = {};
+        items.forEach(function (it) { if (it.tardif && !estMaths(it) && it.str.trim()) (basesTexte[it.page] = basesTexte[it.page] || []).push(it.y); });
         items.forEach(function (it) {
-            if (cur && cur.page === it.page && !it.tourne && !cur.tourne) {
+            // page Pages/Word : une formule posée sur la ligne de base d'une ligne de texte commence (ou rejoint) cette ligne
+            var surTexte = it.tardif && cur && cur.page === it.page && (basesTexte[it.page] || []).some(function (b) { return Math.abs(b - it.y) < 0.15 * it.s && Math.abs(b - cur.items[cur.items.length - 1].y) > 0.5 * it.s; });
+            if (cur && cur.page === it.page && !it.tourne && !cur.tourne && !surTexte) {
                 var der = cur.items[cur.items.length - 1];
                 var ref = Math.max(cur.s, it.s), dy = it.y - der.y;
                 var x1 = Math.max.apply(null, cur.items.map(function (x) { return x.x + x.w; }));
@@ -397,19 +406,76 @@ var ConversionInteractif = (function () {
             cur = { page: it.page, items: [it], y: it.y, s: it.s, x0: it.x, tourne: !!it.tourne, groupeX: null };
             lignes.push(cur);
         });
+        lignes.forEach(statsLigne);
+        lignes = rattacherOrphelines(lignes);
+        lignes.forEach(statsLigne);
+        return lignes;
+    }
+
+    /* PDF exportés par Pages / Word : les formules (et parfois l'en-tête) sont écrites à la FIN de la page.
+       - une ligne qui tombe à la hauteur d'une ligne déjà lue, dans son étendue, y est réinsérée selon x ;
+       - une ligne située au-dessus de tout ce qui a été lu sur la page remonte en tête de page. */
+    function rattacherOrphelines(lignes) {
+        var res = [];
         lignes.forEach(function (L) {
+            if (L.tourne) { res.push(L); return; }
+            var hote = null;
+            for (var q = res.length - 1; q >= 0 && res[q].page === L.page; q--) {
+                var M = res[q], ref = Math.max(M.s, L.s);
+                if (M.tourne) continue;
+                var dans = L.x0 >= M.x0 - 0.5 * ref && L.x0 <= M.x1 + 0.5 * ref || L.x1 <= M.x0 + ref && L.x1 >= M.x0 - 2 * ref;
+                var court = M.texte.trim().length <= 3 && L.x0 > M.x0 && L.x0 < M.x1 + 4 * ref;      // puce « • » seule
+                if (Math.abs(M.y - L.y) < 0.45 * ref && (dans || court)) { hote = M; break; }
+            }
+            if (!hote) { res.push(L); return; }
+            // insertion par paquets (éléments qui se suivent), à leur place horizontale
+            var paquets = [], cur = null, origine = hote.items.slice();
+            L.items.filter(function (it) { return it.str.trim() || it.vide; }).forEach(function (it) {
+                var d = cur && cur[cur.length - 1];
+                var entre = d && origine.some(function (h) { return h.str.trim() && h.x > Math.min(d.x, it.x) + 0.5 && h.x < Math.max(d.x, it.x) - 0.5; });
+                if (d && !entre && it.x >= d.x - 2 * it.s && it.x <= d.x + d.w + 1.5 * it.s) cur.push(it); else { cur = [it]; paquets.push(cur); }
+            });
+            paquets.forEach(function (pq) {
+                var x = Math.min.apply(null, pq.map(function (it) { return it.x; }));
+                var k = 0;
+                while (k < hote.items.length && hote.items[k].x <= x + 0.01) k++;
+                Array.prototype.splice.apply(hote.items, [k, 0].concat(pq));
+            });
+            statsLigne(hote);
+        });
+        // en-tête écrit en fin de page : remonte avant la première ligne de la page
+        var sortie = [], vus = {};
+        res.forEach(function (L) {
+            var v = vus[L.page] || (vus[L.page] = { debut: sortie.length, n: 0, ymin: Infinity, ymax: -Infinity, places: 0 });
+            // page Pages/Word : ligne arrivée en retard -> replacée à sa hauteur parmi les lignes déjà lues
+            if (L.items.some(function (it) { return it.tardif; }) && v.n >= 1 && L.y < v.ymax - 3 * L.s && !L.tourne) {
+                var k = v.debut;
+                while (k < sortie.length && !(sortie[k].y > L.y + 0.3 * L.s)) k++;
+                sortie.splice(k, 0, L); return;
+            }
+            v.ymax = Math.max(v.ymax, L.y);
+            if (v.n >= 2 && L.y < v.ymin - L.s && !L.tourne) { sortie.splice(v.debut + v.places, 0, L); v.places++; return; }
+            sortie.push(L); v.n++; v.ymin = Math.min(v.ymin, L.y);
+        });
+        return sortie;
+    }
+
+    function statsLigne(L) {
+        (function () {
             // ligne de base : celle qui porte le plus de caractères
             var poids = {};
             L.items.forEach(function (it) { var c = Math.round(it.y * 2) / 2; poids[c] = (poids[c] || 0) + it.str.trim().length * it.s; });
             var best = null; Object.keys(poids).forEach(function (c) { if (best === null || poids[c] > poids[best]) best = c; });
             L.y = Number(best);
+            // ligne faite seulement de maths (fraction seule…) : ligne du milieu
+            var pleinsL = L.items.filter(function (it) { return it.str.trim() && !/^[⦅⦆]$/.test(it.str); });
+            if (pleinsL.length >= 2 && pleinsL.every(estMaths)) L.y = baseMilieu(pleinsL, Math.max.apply(null, pleinsL.map(function (it) { return it.s; })));
             L.s = Math.max.apply(null, L.items.filter(function (it) { return Math.abs(it.y - L.y) < 0.3 * it.s; }).map(function (it) { return it.s; }).concat([L.items[0].s]));
             L.x0 = Math.min.apply(null, L.items.map(function (it) { return it.x; }));
             L.x1 = Math.max.apply(null, L.items.map(function (it) { return it.x + it.w; }));
             L.texte = L.items.map(function (it) { return it.str; }).join('');
             L.deco = L.items.some(function (it) { return POLICE_DECO.test(it.police); }) || (L.texte.match(DECO_PARASITES) || []).length >= 4;
-        });
-        return lignes;
+        })();
     }
 
     function analyser(pages, meta) {
@@ -440,6 +506,16 @@ var ConversionInteractif = (function () {
                 tous.push(it);
             });
         });
+        // pages exportées par Pages / Word : les formules arrivent après le texte situé plus bas qu'elles
+        pages.forEach(function (p) {
+            var ici = tous.filter(function (it) { return it.page === p.num && it.str.trim(); }), yMaxTexte = -Infinity, tard = 0, maths = 0;
+            ici.forEach(function (it) {
+                if (estMaths(it)) { maths++; if (yMaxTexte > it.y + 2 * it.s) tard++; }
+                else yMaxTexte = Math.max(yMaxTexte, it.y);
+            });
+            if (maths >= 5 && tard >= 0.5 * maths) ici.forEach(function (it) { it.tardif = true; });
+        });
+
         // taille du texte courant
         var tailles = []; tous.forEach(function (it) { for (var k = 0; k < Math.min(it.str.length, 40); k++) tailles.push(it.s); });
         tailles.sort(function (a, b) { return a - b; });
@@ -511,9 +587,13 @@ var ConversionInteractif = (function () {
 
         // titre et sous-titre : la plus grande écriture de la page 1 (au-dessus de la première partie)
         var p1 = lignes.filter(function (L) { return L.page === 1 && !L.deco; });
-        var grand = p1.reduce(function (m, L) { return L.s > (m ? m.s : 1.4 * corps) ? L : m; }, null);
+        var grand = p1.reduce(function (m, L) { return L.s > (m ? m.s : 1.4 * corps) && /[A-Za-zÀ-ÿ]{3}/.test(L.texte) ? L : m; }, null);
         if (grand) {
-            meta.titre = meta.titre || grand.texte.trim();
+            var its = grand.items.filter(function (it) { return it.str.trim() && !(/^\d+$/.test(it.str.trim()) && it.s > 2 * corps); })
+                .sort(function (a, b) { return Math.round((a.y - b.y) / (0.6 * corps)) || a.x - b.x; });
+            var tt = '';
+            its.forEach(function (it, k) { var p = its[k - 1]; tt += (p && (Math.abs(p.y - it.y) > 0.6 * corps || it.x - (p.x + p.w) > 0.15 * it.s) ? ' ' : '') + it.str.trim(); });
+            meta.titre = meta.titre || tt.replace(/\s+/g, ' ').trim() || grand.texte.trim();
             var iG = lignes.indexOf(grand);
             grand.ignorer = true;
             var avant = lignes[iG - 1];
@@ -553,6 +633,7 @@ var ConversionInteractif = (function () {
                 }
                 var cle = ref || ici[0];
                 if (!cle) return;
+                if (ici.some(function (it) { return it.tardif; })) t.tardif = true;
                 var m = ref ? apres : avantTout;
                 if (!m.has(cle)) m.set(cle, []);
                 m.get(cle).push(t);
@@ -577,7 +658,7 @@ var ConversionInteractif = (function () {
             var b = pleins[k], t = '';
             for (var q = k; q < pleins.length && q < k + 6 && Math.abs(pleins[q].y - b.y) < 0.4 * b.s; q++) t += pleins[q].str + ' ';
             t = t.replace(/^[\s⋆•]+/, '');
-            return POLICE_DECO.test(b.police) || b.s > 1.2 * corps || /^\s*[⋆•▶★–◦■□]/.test(b.str) || /^\d{1,2}\.?$/.test(b.str.trim()) ||
+            return POLICE_DECO.test(b.police) || b.s > 1.2 * corps || /^\s*[⋆•▶★–◦■□‣▸▪➢●○✓]/.test(b.str) || /^\d{1,2}\.?$/.test(b.str.trim()) ||
                 CADRES.some(function (c) { return c[0].test(t); });
         }
         function blanc(a, x, w, lignes) {
@@ -655,11 +736,20 @@ var ConversionInteractif = (function () {
                 cible().push({ h3: t.replace(/^[a-z]\s*(?=[A-ZÀ-Ý])/, '') });
                 return;
             }
+            // titres en gras numérotés (documents Word / Pages) : « I. … » = partie, « 1. … » / « a) … » = sous-titre
+            var toutGrasL = L.items.every(function (it) { return !it.str.trim() || estGras(it); });
+            var mNum = toutGrasL && texte.length < 90 && /^([IVX]+|\d{1,2}|[A-Za-z])[.)]\s+(\S.*)$/.exec(texte.replace(/\s+/g, ' '));
+            if (mNum) {
+                if (/^[IVX]+$/.test(mNum[1])) { nouvelleSection(mNum[2]); sec.num = mNum[1]; }
+                else { fermerCadre(); cible().push({ h3: mNum[1] + (/\d/.test(mNum[1]) ? '. ' : ') ') + mNum[2] }); }
+                return;
+            }
             // début de cadre
             var mot = texte.replace(/^[\s⋆•]+/, '');
             var type = null;
-            CADRES.some(function (c) { if (c[0].test(mot)) { type = c[1]; return true; } return false; });
-            if (type && L.items[0] && (estGras(L.items[0]) || /^(Démo|À noter|A noter)/i.test(mot) || L.items.length > 1)) {
+            if (/^[A-ZÀ-Ý]/.test(mot)) CADRES.some(function (c) { if (c[0].test(mot)) { type = c[1]; return true; } return false; });
+            var seul = type && /^\S+(\s+\d+)?\s*:?\s*$/.test(mot);
+            if (type && L.items[0] && (estGras(L.items[0]) || /^(Démo|À noter|A noter)/i.test(mot) || L.items.length > 1 || seul)) {
                 fermerCadre();
                 cadre = { cadre: type, x0: L.tourne ? null : L.x0, droite: L.tourne ? 0 : L.x1, contenu: [], titre: '' };
                 // titre : jusqu'au premier « : » (les éléments en gras ou en couleur du début)
@@ -674,6 +764,8 @@ var ConversionInteractif = (function () {
                         if (suite.trim()) reste.push(copie(it, suite));
                     } else titre += it.str;
                 });
+                var toutGras = L.items.every(function (it) { return !it.str.trim() || estGras(it); });
+                if (!fini && (seul || toutGras && mot.split(/\s+/).length <= 6)) { fini = true; titre = mot.replace(/\s*:\s*$/, ''); reste = []; }
                 if (!fini) { titre = ''; reste = L.items.slice(); var mm = /^(\S+(\s+\d+)?)\s*/.exec(mot); if (mm && !/^Démo/i.test(mot)) { titre = mm[1]; reste = retirerDebut(L.items, mm[0].length + (texte.length - texte.replace(/^\s+/, '').length)); } else if (/^Démo/i.test(mot)) { titre = ''; reste = retirerDebut(L.items, texte.indexOf(mot) + mot.match(/^Démo(nstration)?/i)[0].length); } }
                 cadre.titre = titre.replace(/^[\s⋆•]+/, '').trim();
                 if (type === 'dem' && /^Démo$/i.test(cadre.titre)) cadre.titre = '';
@@ -685,12 +777,12 @@ var ConversionInteractif = (function () {
             if (cadre && L.x0 < cadre.x0 - 1.2 * corps && !L.items.some(function (it) { return it.zone && bloc && bloc.p.some(function (x) { return x.zone === it.zone; }); })) fermerCadre();
             // puces
             var premier = L.items[0];
-            var puce = /^\s*[⋆•▶★–◦■□]/.test(premier.str);
+            var puce = /^\s*[⋆•▶★–◦■□‣▸▪➢●○✓]/.test(premier.str);
             var numero = !puce && L.items.length > 1 && /^\s*\d{1,2}\.?\s*$/.test(premier.str) && premier.s < 0.9 * L.s && estGras(premier);
             if (puce || numero) {
                 fermerBloc();
                 var its = L.items.slice();
-                if (puce) { its[0] = copie(premier, premier.str.replace(/^\s*[⋆•▶★–◦■□]\s*/, '')); if (!its[0].str) its.shift(); }
+                if (puce) { its[0] = copie(premier, premier.str.replace(/^\s*[⋆•▶★–◦■□‣▸▪➢●○✓]\s*/, '')); if (!its[0].str) its.shift(); }
                 else its.shift();
                 bloc = { li: numero ? 'ol' : 'ul', p: its, x0: L.x0, x1: L.x1, s: L.s };
                 return;
@@ -811,6 +903,9 @@ var ConversionInteractif = (function () {
             return fusionnerStyles(out.replace(/\s+/g, ' ')).trim();
         }
 
+        if (sections.length > 1 && !sections[0].titre && sections[0].contenu.every(function (b) {
+            return !b.videos && !b.cadre && !b.li && b.p && !b.p.some(function (x) { return x.zone; }) && b.p.map(function (x) { return x.str || ''; }).join(' ').trim().split(/\s+/).length <= 8;
+        })) sections.shift();
         if (sections.length > 1 && !sections[0].titre && sections[0].contenu.every(function (b) { return b.videos; })) {
             sections[1].contenu = sections[0].contenu.concat(sections[1].contenu); sections.shift();
         }
@@ -1256,5 +1351,5 @@ var ConversionInteractif = (function () {
     function etatPublier(t) { $('cv-publier').textContent = t; }
     function majPublier() { if (B) etatPublier('Destination : espace-eleve/' + (B.meta.niveau || 'seconde') + '/cours/' + (B.meta.fichier || '…') + ' · catalogue : ' + ligneCatalogue()); }
 
-    return { demarrer: demarrer, _analyser: analyser, _lirePage: lirePage, _chargerPdfjs: chargerPdfjs, _deviner: deviner, _etat: function () { return B; } };
+    return { demarrer: demarrer, _analyser: analyser, _lignes: construireLignes, _lirePage: lirePage, _chargerPdfjs: chargerPdfjs, _deviner: deviner, _etat: function () { return B; } };
 })();
