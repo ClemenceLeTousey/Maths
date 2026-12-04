@@ -23,6 +23,8 @@
 .cours .katex { font-size: 1.08em; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .cours .katex .mathnormal { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-style: italic; }
 .cours .katex .mathit { font-family: KaTeX_Math; font-style: italic; }
+/* Barre du ≠ (\neq, \not…) : glyphe propre à KaTeX_Main, absent d'Helvetica */
+.cours .katex .rlap .inner, .cours .katex .mrel .vbox .mrel { font-family: KaTeX_Main !important; }
 .cours .katex-display { margin: 0.4em 0; overflow-x: auto; overflow-y: hidden; }
 
 /* cadres */
@@ -159,6 +161,7 @@ body.cg-clavier-ouvert { padding-bottom: 300px; }
 .aide-champ code { font-size: 0.95em; }
 .interactif button.cg-option .katex { font-size: 1.35em; }
 .cours .katex .mrel { font-size: 1.12em; }
+.cours .katex .mrel .mrel { font-size: 1em; }
 /* champ maths : saisie écrite comme sur le papier (fraction, racine, exposant) */
 .cm-champ { position: relative; display: inline-flex; align-items: center; min-height: 1.9em; padding: 3px 10px; cursor: text; line-height: 1.2; font-variant-numeric: lining-nums; }
 .cm-champ.cm-actif { outline: 3px solid var(--c-seconde); outline-offset: 1px; }
