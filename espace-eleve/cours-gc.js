@@ -22,6 +22,9 @@
         droite graduée où l'élève place des points (un trou par point) ;
       - <div class="droite" data-d='{…}'> : droite graduée dessinée (voir droite()) ; les tracés « rep »
         n'apparaissent qu'en version complétée ou quand les trous listés dans data-apres sont justes.
+      - <div class="colorier" data-nom="…" data-min data-max data-pas="1" data-rep="-1:]:2:["> : droite graduée
+        que l'élève colorie lui-même (glisser d'une borne à l'autre, jusqu'au bout = ±∞) puis crochets à choisir ;
+        data-rep = gauche:crochet:droite:crochet, avec -inf / inf et crochet vide de leur côté (ex. "-inf::4:]").
    Les maths s'écrivent entre $…$ ou $$…$$ (KaTeX), avec \N \Z \D \Q \R ; le x est un « x rond ».
    Progression : localStorage (« cours-gc:CODE:id ») + table des résultats (exercice « cours:id »).
    3. Feuille d'exercices à compléter (seconde/exercices/sequenceN-feuilleM.html) : même page, avec
@@ -82,7 +85,7 @@
              points: [{ x, nom, rep, coul }], fleches: [{ a, b, texte, rep }] } */
     var COUL = { bleu: '#1971c2', rouge: '#e03131', vert: '#007d32', noir: 'currentColor' };
     function droite(d) {
-        var L = d.largeur || 760, H = d.hauteur || 110, m = 34, y0 = d.y0 || 50;
+        var L = d.largeur || 760, H = d.hauteur || 128, m = d.marge || 34, y0 = d.y0 || 50;
         var min = d.min, max = d.max;
         function inf(v) { return v === '-inf' ? -Infinity : v === 'inf' ? Infinity : v; }
         (d.traits || []).forEach(function (t) { t.a = inf(t.a); t.b = inf(t.b); });
@@ -94,24 +97,26 @@
             var entier = Math.abs(v - Math.round(v)) < 1e-9;
             var h = entier ? 9 : 5;
             s += '<line x1="' + X(v) + '" y1="' + (y0 - h) + '" x2="' + X(v) + '" y2="' + (y0 + h) + '" stroke="currentColor" stroke-width="' + (entier ? 2 : 1.3) + '"/>';
-            if (d.etiq === 'toutes' && entier) s += '<text x="' + X(v) + '" y="' + (y0 + 34) + '" text-anchor="middle" class="etiq">' + String(Math.round(v)).replace('-', '−') + '</text>';
+            if (d.etiq === 'toutes' && entier) s += '<text x="' + X(v) + '" y="' + (y0 + 50) + '" text-anchor="middle" class="etiq">' + String(Math.round(v)).replace('-', '−') + '</text>';
         }
         (Array.isArray(d.etiq) ? d.etiq : []).forEach(function (e) {
             var v = typeof e === 'object' ? e.x : e, t = typeof e === 'object' ? e.t : String(e).replace('-', '−');
             s += '<line x1="' + X(v) + '" y1="' + (y0 - 7) + '" x2="' + X(v) + '" y2="' + (y0 + 7) + '" stroke="currentColor" stroke-width="2"/>';
-            s += '<text x="' + X(v) + '" y="' + (y0 + 34) + '" text-anchor="middle" class="etiq">' + t + '</text>';
+            s += '<text x="' + X(v) + '" y="' + (y0 + 50) + '" text-anchor="middle" class="etiq">' + t + '</text>';
         });
         (d.traits || []).forEach(function (t) {
             var c = COUL[t.coul || 'bleu'], dy = t.dy || 0, y = y0 + dy, g = '';
             g += '<line x1="' + X(t.a) + '" y1="' + y + '" x2="' + X(t.b) + '" y2="' + y + '" stroke="' + c + '" stroke-width="6"/>';
             function crochet(v, sens) {   // sens '[' : ouvert vers la droite
                 if (!isFinite(v)) return '';
-                var x = X(v), k = sens === '[' ? 9 : -9;
-                return '<path d="M' + (x + k) + ' ' + (y - 15) + ' H' + x + ' V' + (y + 15) + ' H' + (x + k) + '" fill="none" stroke="' + c + '" stroke-width="3.5"/>';
+                // crochets bien visibles (documents grands caractères)
+                if (sens === '|') return '<line x1="' + X(v) + '" y1="' + (y - 18) + '" x2="' + X(v) + '" y2="' + (y + 18) + '" stroke="' + c + '" stroke-width="5"/>';
+                var x = X(v), k = sens === '[' ? 15 : -15;
+                return '<path d="M' + (x + k) + ' ' + (y - 26) + ' H' + x + ' V' + (y + 26) + ' H' + (x + k) + '" fill="none" stroke="' + c + '" stroke-width="6" stroke-linecap="square"/>';
             }
             g += crochet(t.a, t.ca) + crochet(t.b, t.cb);
-            if (t.la != null) g += '<text x="' + X(t.a) + '" y="' + (y0 + 40) + '" text-anchor="middle" class="etiq" fill="' + c + '">' + t.la + '</text>';
-            if (t.lb != null) g += '<text x="' + X(t.b) + '" y="' + (y0 + 40) + '" text-anchor="middle" class="etiq" fill="' + c + '">' + t.lb + '</text>';
+            if (t.la != null) g += '<text x="' + X(t.a) + '" y="' + (y0 + 54) + '" text-anchor="middle" class="etiq" fill="' + c + '">' + t.la + '</text>';
+            if (t.lb != null) g += '<text x="' + X(t.b) + '" y="' + (y0 + 54) + '" text-anchor="middle" class="etiq" fill="' + c + '">' + t.lb + '</text>';
             s += t.rep ? '<g class="rep">' + g + '</g>' : g;
         });
         (d.fleches || []).forEach(function (f) {
@@ -127,6 +132,26 @@
             s += p.rep ? '<g class="rep">' + g + '</g>' : g;
         });
         return s + '</svg>';
+    }
+
+    /* ---------- Droite à colorier : « a:ca:b:cb » (a = -inf, b = inf possibles) ---------- */
+    function lireColoriage(t) {
+        if (!t) return null;
+        var q = String(t).split(':');
+        function v(x) { return x === '-inf' ? -Infinity : x === 'inf' ? Infinity : x === '' ? null : Number(x); }
+        return { a: v(q[0]), ca: q[1] || '', b: v(q[2]), cb: q[3] || '' };
+    }
+    function ecrireColoriage(c) {
+        function e(x) { return x === -Infinity ? '-inf' : x === Infinity ? 'inf' : x == null ? '' : String(x); }
+        return e(c.a) + ':' + c.ca + ':' + e(c.b) + ':' + c.cb;
+    }
+    function nombreDroite(v) { return String(v).replace('-', '−').replace('.', ','); }
+    function paramsColorier(co, c, coul, edition) {
+        var min = Number(co.dataset.min), max = Number(co.dataset.max), pas = Number(co.dataset.pas || 1);
+        var d = { min: min, max: max, pas: pas, etiq: 'toutes', largeur: 620, marge: 70, hauteur: 128, traits: [] };
+        if (c && c.a != null) d.traits.push({ a: c.a === -Infinity ? '-inf' : c.a, b: c.b === Infinity ? 'inf' : c.b,
+            ca: c.ca || (edition ? '|' : ''), cb: c.cb || (edition ? '|' : ''), coul: coul || 'bleu' });
+        return d;
     }
 
     /* ---------- Vérification tolérante ---------- */
@@ -583,6 +608,14 @@
             if (c === '\r') return;
             if (prose) { if (c === '\t') c = ' '; }
             else { if (c === '.') c = ','; if (/\s/.test(c)) return; }
+            if (prose && c === '>' && cur.i >= 2 && cur.row[cur.i - 1].c === '=' && cur.row[cur.i - 2].c === '<') {   // « <=> » tapé au clavier
+                cur.row.splice(cur.i - 2, 2); cur.i -= 2; c = '⟺';
+            }
+            if (prose && c === '⟺' && cur.row === racine) {
+                // mode équations : chaque ⟺ commence une nouvelle ligne (alignée avec le ⟺ du dessus, voir ligne())
+                while (cur.i > 0 && cur.row[cur.i - 1].c === ' ') { cur.row.splice(cur.i - 1, 1); cur.i--; }
+                if (cur.i > 0 && cur.row[cur.i - 1].c !== '\n') inserer({ c: '\n' });
+            }
             inserer({ c: c });
         }
         function sortir(apres) {
@@ -688,12 +721,24 @@
             var sp = el('span', 'cm-ligne' + (classe ? ' ' + classe : '') + (enProse ? ' cm-prose' : '') + (row.length ? '' : ' cm-vide'));
             sp._row = row;
             var elems = [], mot = null;
+            // mode équations : lignes qui commencent par ⟺ (colonne des ⟺) et ligne de départ juste au-dessus (décalée d'autant)
+            var tetes = {}, retraits = {};
+            if (enProse && classe === 'cm-racine') {
+                var debuts = [0];
+                row.forEach(function (it, j) { if (it.c === '\n') debuts.push(j + 1); });
+                debuts.forEach(function (d, n) {
+                    if (row[d] && row[d].c === '⟺') tetes[d] = true;
+                    else if (debuts[n + 1] != null && row[debuts[n + 1]] && row[debuts[n + 1]].c === '⟺') retraits[d] = true;
+                });
+            }
             row.forEach(function (it, j) {
                 var e, prec = row[j - 1], suiv = row[j + 1];
+                if (retraits[j]) { mot = null; sp.appendChild(el('span', 'cm-equiv-retrait')); }
                 if (it.k) it.s.forEach(function (r, s) { r.par = { row: row, it: it, s: s }; });
                 if (!it.k) {
                     var c = it.c;
                     if (c === '\n') e = el('br');
+                    else if (tetes[j]) e = el('span', 'cm-c cm-equiv-tete', c);
                     else {
                         e = el('span', 'cm-c', c === '-' ? '−' : c);
                         if (c === ' ') e.className += ' cm-espace';
@@ -845,7 +890,7 @@
         egalite: [FRAC, RAC, CARRE, PUIS, PAR, ABS, { t: '×', titre: 'Fois' }, '+', '='],
         liste: [';', FRAC, RAC],
         regex: ['…', FRAC, APPROX],
-        texte: ['<', '≤', '>', '≥', '=', '≠', FRAC, RAC, CARRE, PAR]
+        texte: [{ t: '⟺', titre: 'Équivaut à (passe à la ligne, aligné avec le ⟺ du dessus)' }, '<', '≤', '>', '≥', '=', '≠', FRAC, RAC, CARRE, PAR]
     };
     var NOMMEES = { frac: FRAC, rac: RAC, carre: CARRE, puis: PUIS, abs: ABS, par: PAR, '-∞': MOINS_INF,
         '-': { t: '-', l: '−', titre: 'Moins' }, '×': { t: '×', titre: 'Fois' }, '≈': APPROX };
@@ -1221,14 +1266,14 @@
             var p = { el: sec, num: ip + 1, court: sec.dataset.court || ('Partie ' + (ip + 1)), trous: [] };
             parties.push(p);
             var rang = 0;
-            sec.querySelectorAll('.t, .placer').forEach(function (t) {
+            sec.querySelectorAll('.t, .placer, .colorier').forEach(function (t) {
                 if (t.classList.contains('placer')) {
                     t.dataset.points.split(';').forEach(function (pt) { t.dataset['id' + pt.split(':')[0]] = 'p' + p.num + '-' + (++rang); });
                 } else t.dataset.id = t.dataset.nom ? 'p' + p.num + '-' + t.dataset.nom : 'p' + p.num + '-' + (++rang);
             });
             // version complétée sous chaque cadre (copie faite AVANT de remplacer les trous)
             sec.querySelectorAll('.cadre').forEach(function (cadre, ic) {
-                if (!cadre.querySelector('.t, .placer, .rep')) return;
+                if (!cadre.querySelector('.t, .placer, .colorier, .rep')) return;
                 var brut = opts.feuille && cadre.classList.contains('exo') ? cadre.cloneNode(true) : null;
                 var copie = cadre.cloneNode(true);
                 copie.classList.add('complet');
@@ -1240,6 +1285,11 @@
                     var dv = el('div', 'droite');
                     dv.innerHTML = droite({ min: Number(pl.dataset.min), max: Number(pl.dataset.max), pas: Number(pl.dataset.pas || 0.5), etiq: 'toutes', points: fix.concat(pts) });
                     pl.parentNode.replaceChild(dv, pl);
+                });
+                copie.querySelectorAll('.colorier').forEach(function (co) {
+                    var dv = el('div', 'droite');
+                    dv.innerHTML = droite(paramsColorier(co, lireColoriage(co.dataset.rep), 'vert'));
+                    co.parentNode.replaceChild(dv, co);
                 });
                 var det = el('details', 'cg-corrige');
                 var sum = el('summary', null, LIB.complet);
@@ -1271,9 +1321,10 @@
                 if (brut) installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1));
             });
             // trous -> champs
-            sec.querySelectorAll('.t, .placer').forEach(function (t) {
+            sec.querySelectorAll('.t, .placer, .colorier').forEach(function (t) {
                 if (t.closest('.cg-corrige')) return;
                 if (t.classList.contains('placer')) creerPlacer(t, p);
+                else if (t.classList.contains('colorier')) creerColorier(t, p);
                 else creerTrou(t, p);
             });
             // bouton « Vérifier » de chaque cadre qui contient des champs à taper
@@ -1304,6 +1355,11 @@
                 var dv = el('div', 'droite');
                 dv.innerHTML = droite({ min: Number(pl.dataset.min), max: Number(pl.dataset.max), pas: Number(pl.dataset.pas || 0.5), etiq: 'toutes', points: fix });
                 pl.parentNode.replaceChild(dv, pl);
+            });
+            std.querySelectorAll('.colorier').forEach(function (co) {
+                var dv = el('div', 'droite');
+                dv.innerHTML = droite(paramsColorier(co, null));
+                co.parentNode.replaceChild(dv, co);
             });
             std.querySelectorAll('.t').forEach(function (t) {
                 var parent = t.parentNode;
@@ -1602,6 +1658,117 @@
             maj();
         }
 
+        function creerColorier(co, p) {
+            var id = co.dataset.id, rep = lireColoriage(co.dataset.rep);
+            var trou = { id: id, partie: p, el: co, type: 'colorier' };
+            trous.push(trou); p.trous.push(trou);
+            var bloc = el('div', 'cg-trou cg-colorier');
+            var dessin = el('div', 'droite cg-colorier-droite');
+            var crochets = el('div', 'cg-colorier-crochets');
+            var bas = el('div', 'cg-colorier-bas');
+            var effacer = el('button', 'cg-raz lien', 'Effacer'); effacer.type = 'button';
+            var retour = el('p', 'cg-retour'); retour.setAttribute('aria-live', 'polite');
+            bas.appendChild(effacer);
+            bloc.appendChild(dessin); bloc.appendChild(crochets); bloc.appendChild(bas); bloc.appendChild(retour);
+            co.parentNode.replaceChild(bloc, co);
+            var d0 = paramsColorier(co, null), L = d0.largeur, m = d0.marge;
+            var c = lireColoriage(etat.v[id]) || { a: null, ca: '', b: null, cb: '' };
+            var debut = null;   // première borne touchée (coloriage en deux touches)
+            function valeurEn(ev, svg) {
+                var r = svg.getBoundingClientRect(), xs = (ev.clientX - r.left) / r.width * L;
+                if (xs < m * 0.55) return -Infinity;
+                if (xs > L - m * 0.55) return Infinity;
+                var v = d0.min + (xs - m) / (L - 2 * m) * (d0.max - d0.min);
+                v = Math.round(v / d0.pas) * d0.pas;
+                return Math.max(d0.min, Math.min(d0.max, Math.round(v * 1000) / 1000));
+            }
+            function poser(v1, v2) {
+                var a = Math.min(v1, v2), b = Math.max(v1, v2);
+                if (a !== c.a) c.ca = ''; if (b !== c.b) c.cb = '';
+                c.a = a; c.b = b;
+                if (!isFinite(a)) c.ca = ''; if (!isFinite(b)) c.cb = '';
+            }
+            function complet() { return c.a != null && c.b != null && (!isFinite(c.a) || c.ca) && (!isFinite(c.b) || c.cb); }
+            function verifier() {
+                if (c.a == null) { delete etat.v[id]; delete etat.s[id]; return null; }
+                etat.v[id] = ecrireColoriage(c);
+                if (!complet()) { delete etat.s[id]; return { etat: null, msg: 'Choisis ' + (isFinite(c.a) && isFinite(c.b) && !c.ca && !c.cb ? 'les crochets' : 'le crochet') + ' ci-dessous.' }; }
+                var msgs = [];
+                [['a', 'ca', 'gauche', '−∞'], ['b', 'cb', 'droite', '+∞']].forEach(function (k) {
+                    var att = rep[k[0]], v = c[k[0]];
+                    if (att === v) { if (isFinite(v) && c[k[1]] !== rep[k[1]]) msgs.push('Vérifie le crochet en ' + nombreDroite(v) + ' : ce nombre fait-il partie de l\'intervalle ?'); }
+                    else if (!isFinite(att)) msgs.push('À ' + k[2] + ', l\'intervalle n\'est pas limité : colorie jusqu\'au bout de la droite (' + k[3] + ').');
+                    else if (!isFinite(v)) msgs.push('À ' + k[2] + ', l\'intervalle s\'arrête : il ne va pas jusqu\'à ' + k[3] + '.');
+                    else msgs.push('La borne de ' + k[2] + ' n\'est pas la bonne.');
+                });
+                etat.s[id] = msgs.length ? 'faux' : 'ok';
+                return msgs.length ? R.faux(msgs.join(' ')) : R.ok('Bien colorié.');
+            }
+            function maj(enregistrer) {
+                var r = verifier();
+                if (enregistrer) enregistrerEtat(true);
+                var coul = r && r.etat === 'ok' ? 'vert' : 'bleu';
+                var d = paramsColorier(co, c.a != null ? c : null, coul, true);
+                if (debut != null && c.a == null) d.points = [{ x: isFinite(debut) ? debut : debut < 0 ? d0.min - 0.6 * d0.pas : d0.max + 0.6 * d0.pas, nom: '', coul: 'bleu' }];
+                dessin.innerHTML = droite(d);
+                bloc.classList.remove('ok', 'faux');
+                if (r && r.etat) bloc.classList.add(r.etat);
+                retour.innerHTML = r && r.msg ? (r.etat === 'ok' ? '<span class="cg-icone">✓</span> ' : r.etat === 'faux' ? '<span class="cg-icone">✗</span> ' : '') + '<span class="cg-msg">' + r.msg + '</span>' : '';
+                if (c.a == null) retour.innerHTML = '<span class="cg-msg cg-placer-aide">' + (debut == null ? 'Colorie l\'intervalle : glisse le doigt d\'une borne à l\'autre (ou touche une borne puis l\'autre). Jusqu\'au bout de la droite = ±∞.' : 'Touche maintenant l\'autre borne.') + '</span>';
+                // crochets
+                crochets.innerHTML = '';
+                [['a', 'ca'], ['b', 'cb']].forEach(function (k) {
+                    var v = c[k[0]];
+                    if (v == null || !isFinite(v)) return;
+                    var g = el('span', 'cg-colorier-borne');
+                    g.appendChild(el('span', 'cg-colorier-en', 'En ' + nombreDroite(v) + ' :'));
+                    var ch = el('span', 'cg-choix');
+                    ['[', ']'].forEach(function (s) {
+                        var bt = el('button', 'cg-option', s); bt.type = 'button';
+                        bt.setAttribute('aria-pressed', c[k[1]] === s ? 'true' : 'false');
+                        bt.setAttribute('aria-label', 'Crochet ' + (s === '[' ? 'ouvert vers la droite' : 'ouvert vers la gauche') + ' en ' + nombreDroite(v));
+                        bt.onclick = function () { c[k[1]] = s; maj(true); };
+                        ch.appendChild(bt);
+                    });
+                    g.appendChild(ch);
+                    crochets.appendChild(g);
+                });
+                var svg = dessin.querySelector('svg');
+                svg.classList.add('cg-colorier-svg');
+                var v0 = null, glisse = false;
+                svg.addEventListener('pointerdown', function (ev) {
+                    ev.preventDefault();
+                    v0 = valeurEn(ev, svg); glisse = false;
+                    try { svg.setPointerCapture(ev.pointerId); } catch (e) {}
+                });
+                svg.addEventListener('pointermove', function (ev) {
+                    if (v0 == null) return;
+                    var v1 = valeurEn(ev, svg);
+                    if (v1 === v0 && !glisse) return;
+                    glisse = true;
+                    var a = Math.min(v0, v1), b = Math.max(v0, v1);
+                    var d = paramsColorier(co, { a: a, b: b, ca: '', cb: '' }, 'bleu', true);
+                    var tmp = document.createElement('div'); tmp.innerHTML = droite(d);
+                    var neuf = tmp.querySelector('svg');
+                    while (svg.firstChild) svg.removeChild(svg.firstChild);
+                    while (neuf.firstChild) svg.appendChild(neuf.firstChild);
+                });
+                function lacher(ev) {
+                    if (v0 == null) return;
+                    var v1 = valeurEn(ev, svg), dep = v0; v0 = null;
+                    if (glisse && v1 !== dep) { debut = null; poser(dep, v1); maj(true); return; }
+                    // simple touche : début puis fin du coloriage
+                    if (debut == null || c.a != null) { c = { a: null, ca: '', b: null, cb: '' }; debut = dep; maj(true); }
+                    else if (dep !== debut) { poser(debut, dep); debut = null; maj(true); }
+                }
+                svg.addEventListener('pointerup', lacher);
+                svg.addEventListener('pointercancel', function () { v0 = null; maj(false); });
+            }
+            effacer.onclick = function () { c = { a: null, ca: '', b: null, cb: '' }; debut = null; maj(true); };
+            trou.afficher = function () {};
+            maj(false);
+        }
+
         // tracés-réponses révélés quand les trous listés dans data-apres sont justes
         function majRevelations() {
             racine.querySelectorAll('[data-apres]').forEach(function (f) {
@@ -1697,6 +1864,21 @@
         var m = /#partie(\d+)/.exec(location.hash);
         ouvrir(m ? Number(m[1]) : (etat.partie || 1), false);
         installerClavier();
+
+        // bouton « Un souci ? Une idée ? » : contexte = partie ouverte + cadre de la dernière case touchée
+        var dernierTrou = null;
+        racine.addEventListener('focusin', function (e) { var t = e.target.closest('[data-id]'); if (t) dernierTrou = t; });
+        racine.addEventListener('pointerdown', function (e) { var t = e.target.closest('[data-id]'); if (t) dernierTrou = t; });
+        retours(opts, function () {
+            var p = parties.filter(function (x) { return !x.el.hidden; })[0] || parties[0];
+            var c = { partie: p ? p.num : null, court: p ? p.court : '' };
+            if (dernierTrou && p && p.el.contains(dernierTrou)) {
+                var cadre = dernierTrou.closest('.cadre');
+                c.trou = dernierTrou.dataset.id;
+                c.cadre = cadre ? ((cadre.querySelector('.cadre-titre') || {}).textContent || '').trim().slice(0, 120) : '';
+            }
+            return c;
+        });
         window.addEventListener('hashchange', function () { var h = /#partie(\d+)/.exec(location.hash); if (h) ouvrir(Number(h[1]), false); });
 
         // reprise depuis un autre appareil : la version en ligne la plus récente gagne
@@ -1724,6 +1906,146 @@
                 if (Object.keys(stock.p).length) envoyerDessins();
             }, function () {});
         }
+    }
+
+    /* ---------- Bouton « Un souci ? Une idée ? » (table cours_retours, maj-cours-retours.sql) ----------
+       Visible pour les comptes COMPTES. Le contexte (partie, cadre, dernière case touchée, appareil) part
+       avec le message. Sans connexion ou en cas d'échec, le message attend sur l'appareil et repart plus tard. */
+    var GENRES = { souci: { icone: '⚠️', lib: 'Quelque chose ne marche pas', court: 'Souci' },
+                   idee:  { icone: '💡', lib: 'J\'ai une idée', court: 'Idée' } };
+    var STATUTS = { nouveau: 'Envoyé', vu: 'Lu par la professeure', fait: '✓ Réglé' };
+    function retours(opts, contexte) {
+        var s = window.Interactif ? Interactif.session() : null;
+        if (!s || COMPTES.indexOf(codeSession(s)) < 0) return;
+        var code = codeSession(s);
+        var cleAttente = 'cours-gc:' + code + ':retours-attente', cleVu = 'cours-gc:' + code + ':retours-vu';
+        var mesRetours = [];
+
+        var bouton = el('button', 'cg-retour-bouton');
+        bouton.type = 'button';
+        bouton.innerHTML = '<span aria-hidden="true">💬</span> Un souci ? Une idée ?<span class="cg-retour-pastille" hidden></span>';
+        document.body.appendChild(bouton);
+
+        var fond = el('div', 'cg-retour-fond');
+        fond.hidden = true;
+        fond.innerHTML =
+            '<div class="cg-retour-boite" role="dialog" aria-modal="true" aria-labelledby="cg-retour-titre">' +
+            '<button type="button" class="cg-retour-fermer" aria-label="Fermer">✕</button>' +
+            '<h2 id="cg-retour-titre">Dis-moi !</h2>' +
+            '<div class="cg-retour-genres" role="radiogroup" aria-label="Type de message">' +
+            Object.keys(GENRES).map(function (g) {
+                return '<button type="button" role="radio" aria-checked="false" data-genre="' + g + '"><span aria-hidden="true">' + GENRES[g].icone + '</span> ' + GENRES[g].lib + '</button>';
+            }).join('') + '</div>' +
+            '<label class="cg-retour-lieu"><input type="checkbox" checked> <span></span></label>' +
+            '<label class="cg-retour-lab" for="cg-retour-texte"></label>' +
+            '<textarea id="cg-retour-texte" rows="5" maxlength="3000"></textarea>' +
+            '<div class="cg-retour-actions"><button type="button" class="cg-retour-envoyer">Envoyer</button><span class="cg-retour-etat" aria-live="polite"></span></div>' +
+            '<details class="cg-retour-mes"><summary>Mes messages</summary><div class="cg-retour-liste"></div></details>' +
+            '</div>';
+        document.body.appendChild(fond);
+        var boite = fond.querySelector('.cg-retour-boite'), texte = fond.querySelector('textarea'),
+            lieu = fond.querySelector('.cg-retour-lieu'), etatEl = fond.querySelector('.cg-retour-etat'),
+            lab = fond.querySelector('.cg-retour-lab'), envoyerB = fond.querySelector('.cg-retour-envoyer');
+        var genre = null, ctx = null;
+
+        function choisir(g) {
+            genre = g;
+            fond.querySelectorAll('[data-genre]').forEach(function (b) { b.setAttribute('aria-checked', b.dataset.genre === g ? 'true' : 'false'); });
+            lab.textContent = g === 'idee' ? 'Ton idée (ce qui t\'aiderait, ce que tu aimerais avoir) :' : 'Qu\'est-ce qui ne marche pas ? Qu\'est-ce que tu as fait juste avant ?';
+            texte.placeholder = g === 'idee' ? 'Par exemple : une touche en plus sur le clavier, écrire plus gros…' : 'Par exemple : la case ne se valide pas alors que ma réponse est juste…';
+        }
+        fond.querySelectorAll('[data-genre]').forEach(function (b) { b.onclick = function () { choisir(b.dataset.genre); texte.focus(); }; });
+
+        function ouvrirBoite() {
+            ctx = contexte();
+            var ou = [ctx.court ? LIB.partie + ' ' + ctx.partie + ' · ' + ctx.court : '', ctx.cadre].filter(Boolean).join(' · ');
+            lieu.hidden = !ou;
+            lieu.querySelector('span').textContent = 'C\'est à propos de : ' + ou;
+            lieu.querySelector('input').checked = true;
+            etatEl.textContent = ''; etatEl.className = 'cg-retour-etat';
+            if (!genre) choisir('souci');
+            fond.hidden = false;
+            document.body.classList.add('cg-retour-ouvert');
+            afficherListe(); chargerListe();
+            setTimeout(function () { texte.focus(); }, 30);
+        }
+        function fermer() { fond.hidden = true; document.body.classList.remove('cg-retour-ouvert'); bouton.focus(); }
+        bouton.onclick = ouvrirBoite;
+        fond.querySelector('.cg-retour-fermer').onclick = fermer;
+        fond.addEventListener('click', function (e) { if (e.target === fond) fermer(); });
+        fond.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
+
+        // messages en attente sur l'appareil
+        function attente() { return lireLocal(cleAttente) || []; }
+        function envoyerUn(r) {
+            var se = window.Interactif && Interactif.session();
+            if (!se) return Promise.reject(new Error('pas connecté'));
+            return Interactif.rpc('cours_retour_envoyer', { p_jeton: se.jeton, p_cours: r.cours, p_genre: r.genre, p_message: r.message, p_contexte: r.contexte });
+        }
+        function viderAttente() {
+            var l = attente();
+            if (!l.length) return Promise.resolve();
+            var restants = [];
+            return l.reduce(function (p, r) {
+                return p.then(function () { return envoyerUn(r).catch(function () { restants.push(r); }); });
+            }, Promise.resolve()).then(function () { ecrireLocal(cleAttente, restants); });
+        }
+
+        envoyerB.onclick = function () {
+            var m = texte.value.trim();
+            if (!m) { etatEl.textContent = 'Écris d\'abord ton message.'; etatEl.className = 'cg-retour-etat faux'; texte.focus(); return; }
+            var c = { page: location.pathname.split('/').slice(-2).join('/'), appareil: navigator.userAgent.slice(0, 200),
+                      largeur: window.innerWidth, clavier: document.body.classList.contains('cg-clavier-cote') ? 'colonne' : 'bas' };
+            if (lieu.querySelector('input').checked && !lieu.hidden) { c.partie = ctx.partie; c.court = ctx.court; c.cadre = ctx.cadre; c.trou = ctx.trou; }
+            var r = { cours: opts.id, genre: genre, message: m, contexte: c };
+            envoyerB.disabled = true; etatEl.textContent = 'Envoi…'; etatEl.className = 'cg-retour-etat';
+            envoyerUn(r).then(function () {
+                texte.value = '';
+                etatEl.textContent = '✓ Merci ! Ton message est envoyé.'; etatEl.className = 'cg-retour-etat ok';
+                chargerListe();
+            }, function (x) {
+                if (/Message|Données|Beaucoup/.test(x && x.message || '')) { etatEl.textContent = x.message; etatEl.className = 'cg-retour-etat faux'; return; }
+                var l = attente(); l.push(r); ecrireLocal(cleAttente, l);
+                texte.value = '';
+                etatEl.textContent = 'Message gardé sur cet appareil : il partira dès que la connexion revient.'; etatEl.className = 'cg-retour-etat presque';
+                afficherListe();
+            }).then(function () { envoyerB.disabled = false; });
+        };
+
+        function afficherListe() {
+            var zone = fond.querySelector('.cg-retour-liste'), l = attente().map(function (r) { return { genre: r.genre, message: r.message, statut: 'attente' }; }).concat(mesRetours);
+            fond.querySelector('.cg-retour-mes summary').textContent = 'Mes messages' + (l.length ? ' (' + l.length + ')' : '');
+            if (!l.length) { zone.innerHTML = '<p class="aide">Aucun message pour l\'instant.</p>'; return; }
+            zone.innerHTML = '';
+            l.forEach(function (r) {
+                var d = el('div', 'cg-retour-item ' + r.statut);
+                var tete = el('div', 'cg-retour-item-tete', GENRES[r.genre].icone + ' ' + GENRES[r.genre].court +
+                    (r.cree ? ' · ' + new Date(r.cree).toLocaleDateString('fr-FR') : '') + ' · ' + (r.statut === 'attente' ? 'Pas encore envoyé' : STATUTS[r.statut]));
+                d.appendChild(tete);
+                d.appendChild(el('p', null, r.message));
+                if (r.reponse) d.appendChild(el('p', 'cg-retour-reponse', 'Réponse : ' + r.reponse));
+                zone.appendChild(d);
+            });
+        }
+        function majPastille() {
+            var vu = lireLocal(cleVu) || '';
+            var nouv = mesRetours.some(function (r) { return r.reponse && r.maj > vu; });
+            bouton.querySelector('.cg-retour-pastille').hidden = !nouv;
+            if (nouv) fond.querySelector('.cg-retour-mes').open = true;
+        }
+        function chargerListe() {
+            var se = window.Interactif && Interactif.session();
+            if (!se) return;
+            viderAttente().then(function () { return Interactif.rpc('cours_retours_eleve', { p_jeton: se.jeton }); }).then(function (l) {
+                mesRetours = l || [];
+                afficherListe(); majPastille();
+                if (!fond.hidden && mesRetours.length) {     // boîte ouverte : les réponses sont lues
+                    ecrireLocal(cleVu, mesRetours.reduce(function (m, r) { return r.maj > m ? r.maj : m; }, ''));
+                    bouton.querySelector('.cg-retour-pastille').hidden = true;
+                }
+            }, function () {});
+        }
+        chargerListe();
     }
 
     /* ---------- Onglet « Cours » de l'espace élève ---------- */
@@ -1770,11 +2092,11 @@
             var num = ip + 1, rang = 0, court = sec.dataset.court || ('Partie ' + num);
             // feuille : écriture à la main de l'« Affichage standard » (une par exercice, voir installerAffichage)
             if (doc.querySelector('#cours.feuille')) sec.querySelectorAll('.cadre').forEach(function (cadre, ic) {
-                if (!cadre.classList.contains('exo') || !cadre.querySelector('.t, .placer, .rep')) return;
+                if (!cadre.classList.contains('exo') || !cadre.querySelector('.t, .placer, .colorier, .rep')) return;
                 liste.push({ id: 'p' + num + '-ecrit' + (ic + 1), partie: num, court: court, type: 'standard',
                     titre: (cadre.querySelector('.cadre-titre') || {}).textContent || '', contexte: 'Exercice fait en « Affichage standard » (énoncé seul)', rep: '' });
             });
-            sec.querySelectorAll('.t, .placer').forEach(function (t) {
+            sec.querySelectorAll('.t, .placer, .colorier').forEach(function (t) {
                 var bloc = t.closest('li, .ligne-ex, td, .grille > div, p') || t.parentNode;
                 var cadre = t.closest('.cadre'), titre = cadre ? (cadre.querySelector('.cadre-titre') || {}).textContent || '' : '';
                 if (cadre && cadre.classList.contains('dem')) titre = 'Démonstration';
@@ -1784,6 +2106,13 @@
                         liste.push({ id: 'p' + num + '-' + (++rang), partie: num, court: court, type: 'placer', titre: titre,
                             contexte: 'Placer le point ' + q[0] + ' $(' + (q[2] || q[1]) + ')$', rep: q[1] });
                     });
+                    return;
+                }
+                if (t.classList.contains('colorier')) {
+                    var ligne = t.closest('tr');
+                    liste.push({ id: t.dataset.nom ? 'p' + num + '-' + t.dataset.nom : 'p' + num + '-' + (++rang), partie: num, court: court, type: 'colorier', titre: titre,
+                        contexte: 'Colorier la droite' + (ligne && ligne.cells[0] && !ligne.cells[0].querySelector('.t') ? ' : ' + ligne.cells[0].innerHTML.trim() : ''),
+                        rep: t.dataset.rep, min: t.dataset.min, max: t.dataset.max, pas: t.dataset.pas });
                     return;
                 }
                 var id = t.dataset.nom ? 'p' + num + '-' + t.dataset.nom : 'p' + num + '-' + (++rang);
@@ -1829,6 +2158,11 @@
         eleve: eleve,
         page: page,
         droite: droite,
+        // droite coloriée (vue prof) : t = trou de lireTrous, v = « a:ca:b:cb »
+        droiteColoriee: function (t, v, coul) {
+            var co = { dataset: { min: t.min, max: t.max, pas: t.pas } };
+            return '<div class="droite">' + droite(paramsColorier(co, lireColoriage(v), coul, true)) + '</div>';
+        },
         versTex: versTex, champMaths: champMaths,
         // écriture d'un élève affichée en maths (vue prof) : HTML statique
         ecritureHtml: function (v, texte) { return '<span class="cm-lecture">' + champMaths(v, { texte: !!texte }).querySelector('.cm-vue').outerHTML + '</span>'; }, lireTrous: lireTrous, dessinerTraits: dessinerTraits, rendreMaths: rendreMaths,

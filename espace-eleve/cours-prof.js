@@ -38,6 +38,8 @@ var CoursProf = (function () {
         if (!zone.dataset.pret) {
             zone.dataset.pret = '1';
             zone.innerHTML =
+                '<details class="cr-zone" id="cr-zone" open><summary><strong>Messages « Un souci ? Une idée ? »</strong> <span id="cr-compte"></span></summary>' +
+                '<p class="aide"><label><input type="checkbox" id="cr-tous"> Afficher aussi les messages réglés</label></p><div id="cr-liste"></div></details>' +
                 '<div class="cp-tete">' +
                 '<label>Cours <select id="cp-cours"></select></label> ' +
                 '<label>Élève <select id="cp-eleve"></select></label> ' +
@@ -53,9 +55,68 @@ var CoursProf = (function () {
             sc.onchange = function () { dessins = null; charger(); };
             $('cp-eleve').onchange = function () { code = this.value; afficher(); };
             zone.querySelectorAll('.cp-filtres button').forEach(function (b) { b.onclick = function () { filtre = b.dataset.f; afficher(); }; });
-            $('cp-actualiser').onclick = function () { dessins = null; cache = {}; charger(); };
+            $('cp-actualiser').onclick = function () { dessins = null; cache = {}; charger(); chargerRetours(); };
+            $('cr-tous').onchange = afficherRetours;
         }
         charger();
+        chargerRetours();
+    }
+
+    /* ---------- Messages envoyés par le bouton « Un souci ? Une idée ? » (maj-cours-retours.sql) ---------- */
+    var retours = [], erreurRetours = '';
+    function chargerRetours() {
+        Interactif.rpc('prof_cours_retours', { p_mdp: mdpProf() }).then(function (l) { retours = l || []; erreurRetours = ''; afficherRetours(); },
+            function (x) { retours = []; erreurRetours = /function|schema cache/i.test(x.message) ? 'Coller d\'abord maj-cours-retours.sql dans Supabase.' : x.message; afficherRetours(); });
+    }
+    function appareil(ua) {
+        ua = ua || '';
+        return /iPad|Macintosh.*Mobile/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' :
+            /CrOS/.test(ua) ? 'Chromebook' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '?';
+    }
+    function titreCours(id) { var c = COURS_GC.cours.filter(function (x) { return x.id === id; })[0]; return c ? c.sequence + ' · ' + c.titre : id; }
+    function majRetour(r, statut, reponse) {
+        return Interactif.rpc('prof_cours_retour_maj', { p_mdp: mdpProf(), p_id: r.id, p_statut: statut, p_reponse: reponse })
+            .then(chargerRetours, function (x) { alert('Erreur : ' + x.message); });
+    }
+    function afficherRetours() {
+        var zone = $('cr-liste');
+        if (!zone) return;
+        var nouveaux = retours.filter(function (r) { return r.statut === 'nouveau'; }).length;
+        $('cr-compte').textContent = erreurRetours ? '' : nouveaux ? '· ' + nouveaux + ' nouveau' + (nouveaux > 1 ? 'x' : '') : '· rien de nouveau';
+        if (erreurRetours) { zone.innerHTML = '<p class="aide">' + esc(erreurRetours) + '</p>'; return; }
+        var garde = retours.filter(function (r) { return $('cr-tous').checked || r.statut !== 'fait'; });
+        if (!garde.length) { zone.innerHTML = '<p class="aide">Aucun message à traiter.</p>'; return; }
+        zone.innerHTML = '';
+        garde.forEach(function (r) {
+            var c = r.contexte || {}, d = document.createElement('div');
+            d.className = 'cr-item ' + r.statut;
+            var ou = [c.partie ? 'partie ' + c.partie + (c.court ? ' (' + c.court + ')' : '') : '', c.cadre, c.trou ? 'case ' + c.trou : ''].filter(Boolean).join(' · ');
+            d.innerHTML = '<div class="cr-tete"><strong>' + (r.genre === 'idee' ? '💡 Idée' : '⚠️ Souci') + '</strong><span>' + esc(nom(r.code)) + '</span>' +
+                '<span>' + esc(titreCours(r.cours)) + '</span><span class="aide">' + new Date(r.cree).toLocaleString('fr-FR') + '</span>' +
+                '<span class="cp-statut ' + (r.statut === 'fait' ? 'ok' : r.statut === 'vu' ? 'presque' : 'faux') + '">' + { nouveau: 'nouveau', vu: 'vu', fait: '✓ réglé' }[r.statut] + '</span></div>' +
+                '<p class="cr-msg"></p>' +
+                '<div class="cr-ctx">' + esc((ou ? ou + ' · ' : '') + appareil(c.appareil) + (c.largeur ? ', ' + c.largeur + ' px' : '') + (c.clavier ? ', clavier ' + c.clavier : '')) + '</div>' +
+                '<div class="cr-actions"><textarea rows="1" placeholder="Réponse (visible par l\'élève)"></textarea>' +
+                '<button type="button" data-a="repondre">Répondre</button>' +
+                (r.statut === 'nouveau' ? '<button type="button" data-a="vu">Vu</button>' : '') +
+                (r.statut !== 'fait' ? '<button type="button" data-a="fait">Réglé</button>' : '<button type="button" data-a="rouvrir">Rouvrir</button>') +
+                '<button type="button" class="lien" data-a="suppr">Supprimer</button></div>';
+            d.querySelector('.cr-msg').textContent = r.message;
+            var ta = d.querySelector('textarea');
+            ta.value = r.reponse || '';
+            d.querySelectorAll('[data-a]').forEach(function (b) {
+                b.onclick = function () {
+                    var a = b.dataset.a;
+                    if (a === 'repondre') majRetour(r, r.statut === 'nouveau' ? 'vu' : null, ta.value);
+                    else if (a === 'vu') majRetour(r, 'vu', null);
+                    else if (a === 'fait') majRetour(r, 'fait', ta.value);
+                    else if (a === 'rouvrir') majRetour(r, 'vu', null);
+                    else if (a === 'suppr' && confirm('Supprimer ce message ?'))
+                        Interactif.rpc('prof_cours_retour_supprimer', { p_mdp: mdpProf(), p_id: r.id }).then(chargerRetours, function (x) { alert('Erreur : ' + x.message); });
+                };
+            });
+            zone.appendChild(d);
+        });
     }
 
     function charger() {
@@ -129,10 +190,10 @@ var CoursProf = (function () {
             var lib = t.type === 'standard' ? ['✏️ affichage standard', 'vide'] : LIBELLES[st[t.id]] || ['— pas fait', 'vide'];
             var html = '<div class="cp-trou-tete"><span class="cp-titre">' + COURS_GC.rendreMaths(esc(t.titre.trim() || '')) + '</span><span class="cp-statut ' + lib[1] + '">' + lib[0] + '</span></div>' +
                 '<div class="cp-contexte">' + COURS_GC.rendreMaths(t.contexte) + '</div>' +
-                (t.type === 'standard' ? '' : '<div class="cp-ligne"><span class="cp-lab">Attendu</span><span class="vert">' + (t.type === 'placer' ? 'abscisse ' + esc(t.rep) : COURS_GC.rendreMaths(t.rep)) + '</span></div>');
+                (t.type === 'standard' ? '' : '<div class="cp-ligne"><span class="cp-lab">Attendu</span><span class="vert">' + (t.type === 'placer' ? 'abscisse ' + esc(t.rep) : t.type === 'colorier' ? COURS_GC.droiteColoriee(t, t.rep, 'vert') : COURS_GC.rendreMaths(t.rep)) + '</span></div>');
             if (v[t.id] != null && v[t.id] !== '') {
-                var tape = t.type === 'placer' ? 'placé en ' + v[t.id] : t.type === 'choix' || t.type === 'ensnb' ? esc(v[t.id]) : COURS_GC.ecritureHtml(v[t.id], t.type === 'texte');
-                html += '<div class="cp-ligne"><span class="cp-lab">Tapé</span><span>' + tape + '</span></div>';
+                var tape = t.type === 'placer' ? 'placé en ' + v[t.id] : t.type === 'colorier' ? COURS_GC.droiteColoriee(t, v[t.id], st[t.id] === 'ok' ? 'vert' : st[t.id] === 'faux' ? 'rouge' : 'bleu') : t.type === 'choix' || t.type === 'ensnb' ? esc(v[t.id]) : COURS_GC.ecritureHtml(v[t.id], t.type === 'texte');
+                html += '<div class="cp-ligne"><span class="cp-lab">' + (t.type === 'colorier' ? 'Colorié' : 'Tapé') + '</span><span>' + tape + '</span></div>';
             }
             carte.innerHTML = html;
             if (mains[t.id]) {
