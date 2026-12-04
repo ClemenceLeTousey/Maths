@@ -208,6 +208,53 @@ var ConversionInteractif = (function () {
         });
     }
 
+    /* ---------- version élève + version prof : les réponses = les mots en plus dans la version prof ----------
+       Comparaison mot à mot dans l'ordre du fichier (plus longue sous-suite commune) : insensible aux décalages
+       de mise en page provoqués par les réponses. Marque it.rep sur les éléments du PDF prof. */
+    function cleMot(t) { return String(t).normalize('NFC').replace(/\s+/g, '').replace(/[−–]/g, '-'); }
+    function marquerDifferences(pagesEleve, pagesProf) {
+        // long document : comparaison page à page (mémoire de la table)
+        var nbE = 0, nbP = 0;
+        pagesEleve.forEach(function (p) { nbE += p.items.length; }); pagesProf.forEach(function (p) { nbP += p.items.length; });
+        if (nbE * nbP > 6e6 && pagesEleve.length > 1) {
+            var tot = { communs: 0, ajouts: 0, eleve: 0 };
+            pagesProf.forEach(function (p, k) {
+                var r = marquerDifferences(pagesEleve[k] ? [pagesEleve[k]] : [], [p]);
+                tot.communs += r.communs; tot.ajouts += r.ajouts; tot.eleve += r.eleve;
+            });
+            return tot;
+        }
+        var A = [], P = [];
+        pagesEleve.forEach(function (p) { p.items.forEach(function (it) { if (it.str.trim() && !it.tourne) A.push(cleMot(it.str)); }); });
+        pagesProf.forEach(function (p) { p.items.forEach(function (it) { if (it.str.trim() && !it.tourne) P.push(it); else if (!it.str.trim()) it.rep = null; else it.rep = false; }); });
+        var n = A.length, m = P.length, cles = P.map(function (it) { return cleMot(it.str); });
+        // Alignement : d'abord le plus de mots communs (1000 points chacun), puis le moins de BLOCS ajoutés
+        // (-1 par bloc ouvert) et le moins de mots élève sautés (-1 chacun). Deux tables : M (le pas précédent
+        // n'était pas un ajout) et G (on est dans un bloc ajouté : continuer ne coûte rien). Calcul depuis la fin.
+        var W = m + 1, M = new Int32Array((n + 1) * W), G = new Int32Array((n + 1) * W), i, j, k;
+        for (j = 0; j <= m; j++) { M[n * W + j] = j < m ? -1 : 0; G[n * W + j] = 0; }
+        for (i = 0; i < n; i++) { M[i * W + m] = -(n - i); G[i * W + m] = -(n - i); }
+        for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) {
+            k = i * W + j;
+            var eg = A[i] === cles[j] ? 1000 + M[k + W + 1] : -2147483647;
+            var saut = M[k + W] - 1, ajout = G[k + 1];
+            var base = eg > saut ? eg : saut;
+            M[k] = base > ajout - 1 ? base : ajout - 1;
+            G[k] = base > ajout ? base : ajout;
+        }
+        // parcours depuis (0, 0) dans l'état M
+        i = 0; j = 0;
+        var commun = 0, dansAjout = false;
+        while (j < m) {
+            k = i * W + j;
+            var cible = dansAjout ? G[k] : M[k];
+            if (i < n && A[i] === cles[j] && 1000 + M[k + W + 1] === cible) { P[j].rep = false; i++; j++; commun++; dansAjout = false; }
+            else if (i < n && M[k + W] - 1 === cible) { i++; dansAjout = false; }
+            else { P[j].rep = true; j++; dansAjout = true; }
+        }
+        return { communs: commun, ajouts: m - commun, eleve: n };
+    }
+
     /* =====================================================================
        2. RECONSTRUCTION
        ===================================================================== */
@@ -523,8 +570,8 @@ var ConversionInteractif = (function () {
 
         // réponses : version complétée = en couleur ; version à trous = cadres vides, pointillés (sinon blancs)
         var mode = meta.mode || 'complete';
-        var enCouleur = mode === 'complete' && tous.some(function (it) { return it.rep === true; });
-        meta.reperage = enCouleur ? 'couleur' : '';
+        var enCouleur = (mode === 'complete' || mode === 'deux') && tous.some(function (it) { return it.rep === true; });
+        meta.reperage = enCouleur ? (mode === 'deux' ? 'difference' : 'couleur') : '';
         if (!enCouleur) {
             var nbPointilles = 0;
             tous.forEach(function (it) {
@@ -1031,8 +1078,10 @@ var ConversionInteractif = (function () {
             '<fieldset class="cv-mode"><legend>Quel PDF ?</legend>' +
             '<label><input type="radio" name="cv-mode" value="complete" checked> <strong>Version complétée</strong> : les réponses en couleur (vert dans vos cours, <code>\\Complet{…}</code>) deviennent les trous, avec leurs réponses attendues.</label>' +
             '<label><input type="radio" name="cv-mode" value="trous"> <strong>Version à trous</strong> : les cadres vides (et les pointillés) deviennent les trous ; le type de champ est deviné d\'après la consigne, les réponses sont à taper ici.</label>' +
+            '<label><input type="radio" name="cv-mode" value="deux"> <strong>Version élève + version prof</strong> (deux PDF) : ce qui est écrit en plus dans la version prof devient les trous et leurs réponses, même sans couleur.</label>' +
             '</fieldset>' +
-            '<div class="outils"><label>PDF <input type="file" id="cv-fichier" accept="application/pdf"></label>' +
+            '<div class="outils"><label><span id="cv-lib-fichier">PDF</span> <input type="file" id="cv-fichier" accept="application/pdf"></label>' +
+            '<label id="cv-bloc-prof" hidden>PDF version prof <input type="file" id="cv-fichier-prof" accept="application/pdf"></label>' +
             '<label>Couleur des réponses <input type="color" id="cv-couleur" value="#007d32"></label>' +
             '<button type="button" id="cv-analyser" class="bouton">Analyser le PDF</button></div>' +
             '<p class="aide" id="cv-etat" aria-live="polite"></p></section>' +
@@ -1044,17 +1093,17 @@ var ConversionInteractif = (function () {
             '<label>Séquence <input type="text" id="cv-sequence" placeholder="Séquence 10"></label>' +
             '<label>Identifiant <input type="text" id="cv-id" placeholder="seconde-s10"></label>' +
             '<label>Fichier <input type="text" id="cv-fichier-nom" placeholder="sequence10.html"></label></div></section>' +
-            '<section class="cv-etape"><h3>3. Les trous <span id="cv-compte" class="aide"></span></h3>' +
+            '<details class="cv-etape cv-repli"><summary><h3>3. Les trous <span id="cv-compte" class="aide"></span></h3></summary>' +
             '<p class="aide">Pour chaque trou : le type de champ (deviné, à vérifier), la réponse affichée dans « Voir la version complétée » (maths entre $…$) et la réponse vérifiée (écriture du clavier maths : 3/4, √2, 10^2, [2;5[…). ' +
             '« Texte rédigé » : l\'élève écrit puis compare avec la réponse affichée.</p>' +
             '<details id="cv-pages"><summary>Voir les pages du PDF avec les trous repérés</summary><div id="cv-miniatures"></div></details>' +
-            '<div id="cv-trous"></div></section>' +
-            '<section class="cv-etape"><h3>4. Le texte du cours</h3>' +
+            '<div id="cv-trous"></div></details>' +
+            '<details class="cv-etape cv-repli"><summary><h3>4. Le texte du cours (code HTML)</h3></summary>' +
             '<p class="aide">Code HTML du cours ; chaque <code>⟦n⟧</code> est le trou n. Corrigez ici les maths mal lues, les titres, les figures signalées par ⚠ (à retirer ou à refaire). ' +
             'Sélectionnez un passage puis « Faire un trou » pour ajouter un trou oublié.</p>' +
             '<div class="outils"><button type="button" id="cv-trou-selection" class="bouton secondaire">Faire un trou de la sélection</button>' +
             '<button type="button" id="cv-figures" class="bouton secondaire">Retirer les ⚠ figures</button></div>' +
-            '<textarea id="cv-squelette" spellcheck="false"></textarea></section>' +
+            '<textarea id="cv-squelette" spellcheck="false"></textarea></details>' +
             '<section class="cv-etape"><h3>5. Aperçu et publication</h3>' +
             '<div class="outils"><button type="button" id="cv-apercu" class="bouton">Aperçu (comme un élève)</button>' +
             '<button type="button" id="cv-telecharger" class="bouton">Télécharger la page HTML</button>' +
@@ -1064,6 +1113,14 @@ var ConversionInteractif = (function () {
             '<iframe id="cv-cadre" title="Aperçu du cours interactif" hidden></iframe></section></div>';
 
         $('cv-analyser').onclick = lancer;
+        function majMode() {
+            var m = (document.querySelector('input[name="cv-mode"]:checked') || {}).value;
+            $('cv-bloc-prof').hidden = m !== 'deux';
+            $('cv-lib-fichier').textContent = m === 'deux' ? 'PDF version élève' : 'PDF';
+            $('cv-couleur').parentNode.hidden = m !== 'complete';
+        }
+        document.querySelectorAll('input[name="cv-mode"]').forEach(function (r) { r.addEventListener('change', majMode); });
+        majMode();
         ['titre', 'sous-titre', 'niveau', 'sequence', 'id', 'fichier-nom'].forEach(function (k) {
             $('cv-' + k).addEventListener('input', function () { lireMeta(); sauver(); majPublier(); });
         });
@@ -1094,20 +1151,33 @@ var ConversionInteractif = (function () {
         if (B && B.squelette && !confirm('Remplacer le brouillon en cours par l\'analyse de « ' + f.name + ' » ?')) return;
         var C = couleurRGB($('cv-couleur').value);
         var mode = (document.querySelector('input[name="cv-mode"]:checked') || {}).value || 'complete';
+        var fProf = $('cv-fichier-prof').files[0];
+        if (mode === 'deux' && !fProf) { etat('Choisissez aussi le PDF de la version prof.'); return; }
         $('cv-analyser').disabled = true;
         etat('Chargement de pdf.js…');
-        chargerPdfjs().then(function () { return f.arrayBuffer(); }).then(function (buf) {
-            return pdfjsLib.getDocument({ data: buf }).promise;
-        }).then(function (pdf) {
-            var pages = [], n = pdf.numPages;
-            var suite = Promise.resolve();
-            for (var p = 1; p <= n; p++) (function (p) {
-                suite = suite.then(function () { etat('Lecture de la page ' + p + ' / ' + n + '…'); return lirePage(pdf, p, C, mode); }).then(function (pg) { pages.push(pg); });
-            })(p);
-            return suite.then(function () { return pages; });
+        var comparaison = null;
+        function lireTout(fichier, nom, modeLecture) {
+            return fichier.arrayBuffer().then(function (buf) { return pdfjsLib.getDocument({ data: buf }).promise; }).then(function (pdf) {
+                var pages = [], n = pdf.numPages, suite = Promise.resolve();
+                for (var p = 1; p <= n; p++) (function (p) {
+                    suite = suite.then(function () { etat('Lecture ' + nom + 'de la page ' + p + ' / ' + n + '…'); return lirePage(pdf, p, C, modeLecture); }).then(function (pg) { pages.push(pg); });
+                })(p);
+                return suite.then(function () { return pages; });
+            });
+        }
+        chargerPdfjs().then(function () {
+            if (mode !== 'deux') return lireTout(f, '', mode);
+            // structure et réponses lues sur la version prof ; la version élève sert à la comparaison
+            return lireTout(f, 'version élève : ', 'deux').then(function (pagesEleve) {
+                return lireTout(fProf, 'version prof : ', 'deux').then(function (pagesProf) {
+                    etat('Comparaison des deux versions…');
+                    comparaison = marquerDifferences(pagesEleve, pagesProf);
+                    return pagesProf;
+                });
+            });
         }).then(function (pages) {
             maxDroite.cache = {};
-            var meta = { source: f.name, mode: mode };
+            var meta = { source: mode === 'deux' ? fProf.name + ' + ' + f.name : f.name, mode: mode };
             var r = analyser(pages, meta);
             B = { meta: meta, squelette: r.html, trous: r.trous, prochain: r.prochain };
             pagesVues = pages;
@@ -1122,9 +1192,11 @@ var ConversionInteractif = (function () {
             sauver(); remplir();
             var nb = Object.keys(B.trous).length;
             etat(nb + ' trou' + (nb > 1 ? 's' : '') + ' repéré' + (nb > 1 ? 's' : '') + ' sur ' + pages.length + ' page' + (pages.length > 1 ? 's' : '') +
-                ({ couleur: ' (réponses en couleur).', cadres: ' (cadres vides : réponses à taper ; supprimez les faux trous, par exemple des cases de figures).',
+                ({ couleur: ' (réponses en couleur).',
+                   difference: ' (écrit en plus dans la version prof' + (comparaison ? ' : ' + comparaison.ajouts + ' mots sur ' + (comparaison.ajouts + comparaison.communs) : '') + ').', cadres: ' (cadres vides : réponses à taper ; supprimez les faux trous, par exemple des cases de figures).',
                    pointilles: ' (pointillés : réponses à taper).', blancs: ' (aucun cadre ni pointillé : les grands blancs ont été pris comme trous, à vérifier de près).',
-                   rien: ' — aucune réponse en couleur : si c\'est une version à trous, choisissez « Version à trous » et relancez.' }[meta.reperage] || '.') + ' Vérifiez les types et les réponses, puis faites l\'aperçu.');
+                   rien: mode === 'deux' ? ' — aucune différence entre les deux PDF : vérifiez que ce sont bien la version élève et la version prof du même cours.'
+                       : ' — aucune réponse en couleur : si c\'est une version à trous, choisissez « Version à trous » et relancez.' }[meta.reperage] || '.') + ' Vérifiez les types et les réponses, puis faites l\'aperçu.');
         }).catch(function (e) { etat('⚠ ' + (e && e.message || e)); console.error(e); }).then(function () { $('cv-analyser').disabled = false; });
     }
 
@@ -1274,7 +1346,7 @@ var ConversionInteractif = (function () {
         ta.value = B.squelette;
         sauver(); afficherTrous();
         var carte = document.querySelector('.cv-trou[data-id="' + id + '"]');
-        if (carte) { carte.scrollIntoView({ block: 'center' }); carte.classList.add('cv-nouveau'); }
+        if (carte) { carte.closest('details').open = true; carte.scrollIntoView({ block: 'center' }); carte.classList.add('cv-nouveau'); }
     }
 
     /* ---------- page finale ---------- */
@@ -1354,5 +1426,5 @@ var ConversionInteractif = (function () {
     function etatPublier(t) { $('cv-publier').textContent = t; }
     function majPublier() { if (B) etatPublier('Destination : espace-eleve/' + (B.meta.niveau || 'seconde') + '/cours/' + (B.meta.fichier || '…') + ' · catalogue : ' + ligneCatalogue()); }
 
-    return { demarrer: demarrer, _analyser: analyser, _lignes: construireLignes, _lirePage: lirePage, _chargerPdfjs: chargerPdfjs, _deviner: deviner, _etat: function () { return B; } };
+    return { demarrer: demarrer, _analyser: analyser, _marquerDifferences: marquerDifferences, _lignes: construireLignes, _lirePage: lirePage, _chargerPdfjs: chargerPdfjs, _deviner: deviner, _etat: function () { return B; } };
 })();
