@@ -1,0 +1,1107 @@
+/* ==========================================================================
+   Espace professeure · onglet « Conversion en interactif »
+   Transforme le PDF d'un cours à compléter en page « cours à compléter en ligne » (cours-gc.js).
+
+   1. Lecture du PDF (pdf.js, chargé à la demande) : texte, positions, polices, liens.
+      Les réponses sont repérées par leur COULEUR : dans la « Version complétée » (\Complet{…}),
+      elles sont en vert #007d32 (couleur modifiable). Chaque page est rendue et les pixels
+      sous chaque morceau de texte disent s'il est « réponse » ou « cours ».
+      Sans réponses en couleur : les pointillés (……, ___) deviennent des trous vides.
+   2. Reconstruction : parties (titres en cursive frcursive ou grands titres), cadres
+      (Définition, Propriété, Exemple, Démo, À noter…), puces, liens vidéo, maths remises
+      en $…$ à partir des polices CM (fractions, puissances, racines, vecteurs, ℕ ℤ ℚ ℝ…).
+   3. Édition : tableau des trous (type de champ deviné, réponse affichée, réponse vérifiée),
+      texte du cours avec des repères ⟦n⟧, aperçu avec le vrai moteur (clavier maths compris),
+      téléchargement de la page à déposer dans <niveau>/cours/ et ligne à ajouter dans COURS
+      (cours-gc.js). Le brouillon est gardé sur cet ordinateur (localStorage).
+   ========================================================================== */
+var ConversionInteractif = (function () {
+    'use strict';
+    var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    var CLE = 'conversion-interactif:brouillon';
+    var ECHELLE = 2.5;                 // rendu des pages pour lire les couleurs
+    var demarre = false, pdfjsPret = null;
+    var B = null;                      // brouillon : { meta, squelette, trous: {id: trou}, prochain }
+    var pagesVues = [];                // miniatures (non gardées dans le brouillon)
+    var $ = function (id) { return document.getElementById(id); };
+
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+    function el(tag, classe, html) { var e = document.createElement(tag); if (classe) e.className = classe; if (html != null) e.innerHTML = html; return e; }
+    function sauver() { try { localStorage.setItem(CLE, JSON.stringify(B)); } catch (e) { etat('⚠ Brouillon trop gros pour être gardé sur cet ordinateur.'); } }
+    function lire() { try { return JSON.parse(localStorage.getItem(CLE)); } catch (e) { return null; } }
+    function etat(t) { var e = $('cv-etat'); if (e) e.textContent = t || ''; }
+
+    function chargerPdfjs() {
+        if (pdfjsPret) return pdfjsPret;
+        pdfjsPret = new Promise(function (ok, ko) {
+            if (window.pdfjsLib) return ok(window.pdfjsLib);
+            var s = document.createElement('script');
+            s.src = PDFJS + 'pdf.min.js';
+            s.onload = function () { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(pdfjsLib); };
+            s.onerror = function () { pdfjsPret = null; ko(new Error('impossible de charger pdf.js (connexion ?)')); };
+            document.head.appendChild(s);
+        });
+        return pdfjsPret;
+    }
+
+    /* =====================================================================
+       1. LECTURE DU PDF
+       ===================================================================== */
+    function couleurRGB(hex) { var n = parseInt(String(hex).replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+
+    // classe les pixels sous un morceau de texte : true = couleur des réponses, false = autre encre, null = rien de lisible
+    function classerCouleur(img, W, H, r, C) {
+        var x0 = Math.max(0, Math.floor(r.x)), x1 = Math.min(W - 1, Math.ceil(r.x + r.w));
+        var y0 = Math.max(0, Math.floor(r.y)), y1 = Math.min(H - 1, Math.ceil(r.y + r.h));
+        if (x1 <= x0 || y1 <= y0) return null;
+        // fond : le pixel le plus clair parmi quelques points du bord
+        var bg = [255, 255, 255], lumBg = -1;
+        [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) >> 1, y0], [(x0 + x1) >> 1, y1]].forEach(function (p) {
+            var k = (p[1] * W + p[0]) * 4, l = img[k] * 0.299 + img[k + 1] * 0.587 + img[k + 2] * 0.114;
+            if (l > lumBg) { lumBg = l; bg = [img[k], img[k + 1], img[k + 2]]; }
+        });
+        var e = [bg[0] - C[0], bg[1] - C[1], bg[2] - C[2]], ee = e[0] * e[0] + e[1] * e[1] + e[2] * e[2];
+        if (ee < 900) return null;
+        var rep = 0, encre = 0;
+        for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+            var k = (y * W + x) * 4, p0 = img[k], p1 = img[k + 1], p2 = img[k + 2];
+            var l = p0 * 0.299 + p1 * 0.587 + p2 * 0.114;
+            if (l > lumBg - 70) continue;                       // pas assez d'encre (bord, anticrénelage)
+            encre++;
+            var d0 = bg[0] - p0, d1 = bg[1] - p1, d2 = bg[2] - p2;
+            var a = (d0 * e[0] + d1 * e[1] + d2 * e[2]) / ee;
+            if (a < 0.55 || a > 1.35) continue;
+            var r0 = d0 - a * e[0], r1 = d1 - a * e[1], r2 = d2 - a * e[2];
+            if (r0 * r0 + r1 * r1 + r2 * r2 < 400) rep++;
+        }
+        if (encre < 2) return null;
+        return rep >= 0.5 * encre;
+    }
+
+    function nomPolice(page, id, styles) {
+        try { var f = page.commonObjs.get(id); if (f && f.name) return f.name; } catch (e) {}
+        return (styles[id] && styles[id].fontFamily) || '';
+    }
+
+    function lirePage(pdf, num, C) {
+        return pdf.getPage(num).then(function (page) {
+            var vp = page.getViewport({ scale: ECHELLE });
+            var cv = document.createElement('canvas');
+            cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+            var ctx = cv.getContext('2d', { willReadFrequently: true });
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+            return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
+                return Promise.all([page.getTextContent({ disableCombineTextItems: true, disableNormalization: true }), page.getAnnotations()]);
+            }).then(function (r) {
+                var tc = r[0], annots = r[1];
+                var img = ctx.getImageData(0, 0, cv.width, cv.height).data;
+                var hPt = vp.height / ECHELLE, lPt = vp.width / ECHELLE;
+                var items = [];
+                tc.items.forEach(function (it, rang) {
+                    if (it.str == null) return;
+                    var police = nomPolice(page, it.fontName, tc.styles).replace(/^[A-Z]{6}\+/, '');
+                    if (it.str === '' && !/CMEX/i.test(police)) return;
+                    var tx = pdfjsLib.Util.transform(vp.transform, it.transform);
+                    var fh = Math.hypot(tx[2], tx[3]) || Math.hypot(tx[0], tx[1]);
+                    if (!fh) return;
+                    if (Math.abs(tx[1]) > 0.01 * fh) {            // texte tourné (étiquette « Démo » des cadres) : gardé comme repère
+                        if (it.str.trim()) items.push({ page: num, rang: rang, str: it.str.trim(), police: police, x: tx[4] / ECHELLE, y: tx[5] / ECHELLE, s: fh / ECHELLE, w: 0, rep: false, tourne: true, rect: { x: tx[4], y: tx[5], w: 1, h: 1 } });
+                        return;
+                    }
+                    var w = it.width * ECHELLE;
+                    var str = it.str.replace(/\u00a0/g, ' ');
+                    // pdf.js regroupe les mots d'une même police : un morceau par mot, pour lire la couleur de chacun
+                    var mots = /\S\s+\S/.test(str) ? str.split(/(\s+)/).filter(Boolean) : [str], x = tx[4];
+                    mots.forEach(function (m) {
+                        var wm = mots.length > 1 ? w * m.length / str.length : w;
+                        var rect = { x: x, y: tx[5] - 0.78 * fh, w: Math.max(wm, 1), h: fh };
+                        items.push({
+                            page: num, rang: rang, str: m, police: police,
+                            x: x / ECHELLE, y: tx[5] / ECHELLE, s: fh / ECHELLE, w: wm / ECHELLE,
+                            rep: /^\s+$/.test(m) ? null : classerCouleur(img, cv.width, cv.height, rect, C),
+                            rect: rect
+                        });
+                        x += wm;
+                    });
+                });
+                var liens = annots.filter(function (a) { return a.subtype === 'Link' && a.url; }).map(function (a) {
+                    var p1 = vp.convertToViewportPoint(a.rect[0], a.rect[1]), p2 = vp.convertToViewportPoint(a.rect[2], a.rect[3]);
+                    return { url: a.url, x0: Math.min(p1[0], p2[0]) / ECHELLE - 2, x1: Math.max(p1[0], p2[0]) / ECHELLE + 2,
+                        y0: Math.min(p1[1], p2[1]) / ECHELLE - 2, y1: Math.max(p1[1], p2[1]) / ECHELLE + 2 };
+                });
+                // miniature (largeur 560 px) pour vérifier les trous repérés
+                var mini = document.createElement('canvas'), k = 560 / cv.width;
+                mini.width = 560; mini.height = Math.round(cv.height * k);
+                mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
+                page.cleanup();
+                return { num: num, h: hPt, l: lPt, items: items, liens: liens, mini: mini, k: k };
+            });
+        });
+    }
+
+    /* =====================================================================
+       2. RECONSTRUCTION
+       ===================================================================== */
+    var POLICE_MATHS = /^(CMMI|CMSY|CMEX|CMR\d|CMBX\d|MSBM|MSAM|LMMathItalic|LMMathSymbols|LMMathExtension|rsfs|eufm|stmary|Asana|STIX|Cambria|LatinModernMath|TeXGyre.*Math|NewCMMath|Fira.*Math)/i;
+    var POLICE_DECO = /^frc/i;                      // frcursive : titres de parties
+    var POLICE_ICONES = /FontAwesome|bbding|pifont|dingbat|Wingding|ZapfDingbats|marvosym/i;
+    var DECO_PARASITES = /[`´ˇ˚˘˙‹›“”¨¯˜˝¸˛‰ˆﬁﬂﬀﬃ]/g;
+    var FIN_MOT = '(?![A-Za-zÀ-ÖØ-öø-ÿ])';
+    var CADRES = [
+        [new RegExp('^(Définitions?|Vocabulaire|Notations?)' + FIN_MOT, 'i'), 'dfn'],
+        [new RegExp('^(Propriétés?|Théorèmes?|Corollaire|Lemme|Conséquence|Formules?)' + FIN_MOT, 'i'), 'prp'],
+        [new RegExp('^(Exemples?|Application|Exercices?|Situation|Méthodes?|Activité)' + FIN_MOT, 'i'), 'exemple'],
+        [new RegExp('^(Démo(nstration)?)' + FIN_MOT, 'i'), 'dem'],
+        [new RegExp('^(À noter|A noter|Remarques?|Rappels?|Attention|Conseil|Astuce)' + FIN_MOT, 'i'), 'noter']
+    ];
+    var GRECS = { 'α': 'alpha', 'β': 'beta', 'γ': 'gamma', 'δ': 'delta', 'ε': 'varepsilon', 'θ': 'theta', 'λ': 'lambda', 'μ': 'mu', 'σ': 'sigma', 'φ': 'varphi', 'ω': 'omega', 'Δ': 'Delta', 'Ω': 'Omega' };
+    var SYMB_TEX = [
+        [/7\s*−→/g, '\\mapsto '], [/̸\s*=/g, '\\neq '], [/≠/g, '\\neq '], [/\/\s*∈/g, '\\notin '], [/∉/g, '\\notin '],
+        [/⇐\s*⇒/g, '\\Longleftrightarrow '], [/=\s*⇒/g, '\\Longrightarrow '], [/⇔|⟺/g, '\\Longleftrightarrow '], [/⇒|⟹/g, '\\Rightarrow '],
+        [/−/g, '-'], [/×/g, '\\times '], [/÷/g, '\\div '], [/∈/g, '\\in '], [/⊂/g, '\\subset '], [/⊄/g, '\\not\\subset '],
+        [/≤|⩽/g, '\\leqslant '], [/≥|⩾/g, '\\geqslant '], [/∞/g, '\\infty '], [/∪/g, '\\cup '], [/∩/g, '\\cap '], [/∅/g, '\\emptyset '],
+        [/≈/g, '\\approx '], [/±/g, '\\pm '], [/·/g, '\\cdot '], [/∗/g, '*'], [/′/g, "'"], [/π/g, '\\pi '],
+        [/\{/g, '\\{'], [/\}/g, '\\}'], [/%/g, '\\%'], [/(\.\s?){2}\./g, '\\dots '], [/…/g, '\\dots '],
+        [/(\d),(?=\d)/g, '$1{,}'], [/[αβγδεθλμσφωΔΩ]/g, function (c) { return '\\' + GRECS[c] + ' '; }],
+        [/⃗\s*ı/g, '\\vec\\imath '], [/⃗\s*ȷ/g, '\\vec\\jmath '], [/⃗\s*(\w)/g, '\\vec{$1}'], [/⃗/g, '\\vec\\jmath '], [/⦅/g, '('], [/⦆/g, ')'],
+        [/\b(det|cos|sin|tan|ln|exp|max|min)\b/g, '\\$1 ']
+    ];
+    var SYMB_TEXTE = [[/7\s*−→/g, '↦'], [/̸\s*=/g, '≠'], [/⦅/g, '('], [/⦆/g, ')'], [/\/\s*∈/g, '∉'], [/⇐\s*⇒/g, '⟺'], [/=\s*⇒/g, '⟹'], [/⃗\s*(\w)/g, '$1'], [/(\.\s?){2}\./g, '…']];
+    var DOUBLES = { N: 'ℕ', Z: 'ℤ', D: '𝔻', Q: 'ℚ', R: 'ℝ', C: 'ℂ' };
+
+    // police CMEX (grands délimiteurs) : code TeX ou Unicode -> ⦅ ⦆ (parenthèses, vecteurs colonnes), [ ] \{ \} |
+    var CMEX = '()[]⌊⌋⌈⌉{}⟨⟩|‖/\\' + '()()[]⌊⌋⌈⌉{}⟨⟩/\\' + '()[]⌊⌋⌈⌉{}⟨⟩/\\/\\' + '⎛⎞⎡⎤⎣⎦⎢⎥⎧⎫⎩⎭⎨⎬⎪⎪' + '⎝⎠⎜⎟';
+    function delimiteur(str) {
+        var c = String(str || '').replace(/\s+$/, '').charAt(0) || (str ? str.charAt(0) : '');
+        if (!c) return '?';
+        var k = c.charCodeAt(0);
+        if (k < CMEX.length && !/[()\[\]{}|]/.test(c) || c === ' ' || c === '!') c = CMEX.charAt(k) || c;
+        if (/[(⎛⎜⎝]/.test(c)) return '⦅';
+        if (/[)⎞⎟⎠]/.test(c)) return '⦆';
+        if (/[\[⎡⎢⎣]/.test(c)) return '[';
+        if (/[\]⎤⎥⎦]/.test(c)) return ']';
+        if (/[{⎧⎨⎩]/.test(c)) return '{';
+        if (/[}⎫⎬⎭]/.test(c)) return '}';
+        if (/[|‖]/.test(c)) return '|';
+        if (/[⟨]/.test(c)) return '⟨';
+        if (/[⟩]/.test(c)) return '⟩';
+        if (/[⌊⌋⌈⌉/\\]/.test(c)) return c;
+        return '';
+    }
+    // maths : polices CM/AMS ; en Grands Caractères (maths en Helvetica), une lettre seule en italique
+    function estMaths(it) {
+        if (!it.str) return false;
+        if (/^[⦅⦆]$/.test(it.str)) return true;
+        if (POLICE_MATHS.test(it.police)) return !/^\s*$/.test(it.str);
+        return /Oblique|Italic|-It$/i.test(it.police) && /^\s*[a-zA-Z]\s*$/.test(it.str);
+    }
+    function estGras(it) { return /Bold|BX|Black|Heavy|Semibold|-B$/i.test(it.police) && !estMaths(it); }
+    function estItalique(it) { return /Oblique|Italic|-It$/i.test(it.police) && !estMaths(it); }
+
+    function texItem(it) {
+        var t = it.str;
+        if (/MSBM/i.test(it.police)) t = t.replace(/[NZDQRC]/g, function (c) { return '\\' + c + ' '; });
+        SYMB_TEX.forEach(function (r) { t = t.replace(r[0], r[1]); });
+        return t.replace(/\s+/g, ' ');
+    }
+    function texteItem(it) {
+        var t = it.str;
+        if (/MSBM/i.test(it.police)) t = t.replace(/[NZDQRC]/g, function (c) { return DOUBLES[c]; });
+        SYMB_TEXTE.forEach(function (r) { t = t.replace(r[0], r[1]); });
+        return t;
+    }
+
+    // une suite d'éléments mathématiques d'une même ligne -> { tex, brut }
+    function convertirMaths(liste, base, taille) {
+        var tex = '', brut = '', i = 0;
+        liste = liste.slice();
+        function rel(it) { return (it.y - base) / taille; }
+        function petit(it) { return it.s < 0.85 * taille; }
+        function morceau(its) {
+            if (!its.length) return { tex: '', brut: '' };
+            var t = Math.max.apply(null, its.map(function (x) { return x.s; }));
+            return convertirMaths(its, baseMilieu(its, t), t);
+        }
+        while (i < liste.length) {
+            var it = liste[i], d = rel(it);
+            // grande parenthèse (CMEX) : coordonnées en colonne -> pmatrix
+            if (it.str === '⦅') {
+                var j = i + 1, dedans = [];
+                while (j < liste.length && liste[j].str !== '⦆') dedans.push(liste[j++]);
+                if (j < liste.length) {
+                    var lignes = [];
+                    dedans.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (x) {
+                        var l = lignes.filter(function (L) { return Math.abs(L.y - x.y) < 0.4 * taille; })[0];
+                        if (l) l.its.push(x); else lignes.push({ y: x.y, its: [x] });
+                    });
+                    var parts = lignes.map(function (L) { return morceau(L.its.sort(function (a, b) { return a.x - b.x; })); });
+                    tex += lignes.length > 1 ? '\\begin{pmatrix}' + parts.map(function (p) { return p.tex; }).join('\\\\') + '\\end{pmatrix}' : '\\left(' + (parts[0] ? parts[0].tex : '') + '\\right)';
+                    brut += '(' + parts.map(function (p) { return p.brut; }).join(';') + ')';
+                    i = j + 1; continue;
+                }
+                i++; continue;
+            }
+            if (it.str === '⦆') { tex += ')'; brut += ')'; i++; continue; }
+            // vecteur : flèche −→ au-dessus du nom
+            if (/^\s*−→\s*$|^\s*→\s*$/.test(it.str) && liste[i + 1]) {
+                var nom = liste[i + 1].str.trim().replace(/[).,;:]+$/, '');
+                tex += '\\overrightarrow{' + nom + '}'; brut += nom; i += 2; continue;
+            }
+            // racine : √ puis le radicande
+            if (/^\s*√\s*$/.test(it.str) && liste[i + 1]) {
+                var suite = liste[i + 1], m = /^([\w,.]+)([\s\S]*)$/.exec(suite.str);
+                if (m) {
+                    var reste = { str: m[2], police: suite.police, y: suite.y, s: suite.s, x: suite.x };
+                    tex += '\\sqrt{' + texItem({ str: m[1], police: suite.police }) + '}' + (m[2] ? texItem(reste) : '');
+                    brut += '√' + m[1] + (m[2] ? texteItem(reste) : '');
+                    i += 2; continue;
+                }
+            }
+            // fraction : numérateur au-dessus, puis dénominateur au-dessous (qui chevauche en x)
+            if (!petit(it) && d < -0.2) {
+                var num = [], j2 = i;
+                while (j2 < liste.length && rel(liste[j2]) < -0.2) num.push(liste[j2++]);
+                var den = [], nx0 = num[0].x, nx1 = Math.max.apply(null, num.map(function (x) { return x.x + x.w; }));
+                while (j2 < liste.length && rel(liste[j2]) > 0.2 && liste[j2].x < nx1 + 0.5 * taille && liste[j2].x + liste[j2].w > nx0 - 0.5 * taille) den.push(liste[j2++]);
+                if (den.length) {
+                    // « 3 = » : la fin du dernier morceau du dénominateur revient sur la ligne
+                    var dd = den[den.length - 1], md = /^(\S+?)(\s+\S[\s\S]*)$/.exec(dd.str);
+                    if (md) { den[den.length - 1] = copie(dd, md[1]); liste.splice(j2, 0, copie(dd, md[2])); liste[j2].y = base; liste[j2].x += dd.w / 2; }
+                    var pn = morceau(num), pd = morceau(den);
+                    var simple = /^-?[\w,.√π]+(\^[\w()-]+)?$/;
+                    tex += '\\dfrac{' + pn.tex.trim() + '}{' + pd.tex.trim() + '}';
+                    brut += (simple.test(pn.brut.trim()) ? pn.brut.trim() : '(' + pn.brut.trim() + ')') + '/' + (simple.test(pd.brut.trim()) ? pd.brut.trim() : '(' + pd.brut.trim() + ')');
+                    i = j2; continue;
+                }
+            }
+            // exposant / indice
+            if (petit(it) && Math.abs(d) > 0.05) {
+                var grp = [it], k = i + 1;
+                while (k < liste.length && petit(liste[k]) && Math.sign(rel(liste[k])) === Math.sign(d) && Math.abs(rel(liste[k])) > 0.05) grp.push(liste[k++]);
+                var t = grp.map(texItem).join('').trim(), b = grp.map(texteItem).join('').trim().replace(/−/g, '-');
+                if (d < 0 && /^['′]+$/.test(t)) { tex += t.replace(/′/g, "'"); brut += "'"; }
+                else if (d < 0) { tex += '^{' + t + '}'; brut += '^' + (b.length > 1 ? '(' + b + ')' : b); }
+                else { tex += '_{' + t + '}'; brut += b; }
+                i = k; continue;
+            }
+            tex += texItem(it);
+            brut += texteItem(it);
+            i++;
+        }
+        tex = tex.replace(/\/\s*\\in\b\s*/g, '\\notin ').replace(/⟨/g, '\\langle ').replace(/⟩/g, '\\rangle '); brut = brut.replace(/\/\s*∈/g, '∉').replace(/−/g, '-');
+        return { tex: tex.replace(/̸\s*=/g, '\\neq ').replace(/̸/g, '\\not ').replace(/\s+/g, ' '), brut: brut.replace(/̸\s*=/g, '≠').replace(/̸/g, '').replace(/\s+/g, ' ') };
+    }
+    // ligne de base d'une suite de maths : la ligne du milieu (fraction = numérateur / ligne / dénominateur)
+    function baseMilieu(its, taille) {
+        var ys = its.filter(function (x) { return x.s >= 0.85 * taille && !/^[⦅⦆]$/.test(x.str); }).map(function (x) { return x.y; }).sort(function (a, b) { return a - b; });
+        if (!ys.length) return its[0].y;
+        var groupes = [];
+        ys.forEach(function (y) { var g = groupes[groupes.length - 1]; if (g && y - g[g.length - 1] < 0.18 * taille) g.push(y); else groupes.push([y]); });
+        var moy = groupes.map(function (g) { return g.reduce(function (a, b) { return a + b; }, 0) / g.length; });
+        return moy.length % 2 ? moy[(moy.length - 1) / 2] : (moy[moy.length / 2 - 1] + moy[moy.length / 2]) / 2;
+    }
+
+    function nettoyerDeco(s) { return s.replace(/ﬄ/g, ' ').replace(DECO_PARASITES, '').replace(/\s+/g, ' ').replace(/\s+([’'])/g, '$1').trim(); }
+
+    // regroupe les éléments (ordre du flux) en lignes ; les exposants, indices, fractions restent dans la ligne
+    function construireLignes(items) {
+        var lignes = [], cur = null;
+        items.forEach(function (it) {
+            if (cur && cur.page === it.page && !it.tourne && !cur.tourne) {
+                var der = cur.items[cur.items.length - 1];
+                var ref = Math.max(cur.s, it.s), dy = it.y - der.y;
+                var x1 = Math.max.apply(null, cur.items.map(function (x) { return x.x + x.w; }));
+                var memeBase = Math.abs(dy) < 0.3 * ref && it.x > der.x - 2 * ref && it.x < der.x + der.w + 8 * ref;
+                var decale = Math.abs(it.y - cur.y) < 1.7 * ref && it.x < x1 + 1.5 * ref
+                    && (it.x > der.x - 1.5 * ref || cur.groupeX !== null && it.x > cur.groupeX - 1.5 * ref)
+                    && (estMaths(it) || estMaths(der) || it.s < 0.85 * cur.s || der.s < 0.85 * cur.s);
+                if (memeBase || decale) {
+                    cur.items.push(it);
+                    if (!/^[⦅⦆\s]*$/.test(it.str)) {
+                        cur.x0 = Math.min(cur.x0, it.x);
+                        // début du groupe décalé en cours (numérateur, ligne d'une colonne…)
+                        if (Math.abs(it.y - cur.y) > 0.25 * ref) { if (cur.groupeX === null) cur.groupeX = it.x; } else cur.groupeX = null;
+                    }
+                    return;
+                }
+            }
+            cur = { page: it.page, items: [it], y: it.y, s: it.s, x0: it.x, tourne: !!it.tourne, groupeX: null };
+            lignes.push(cur);
+        });
+        lignes.forEach(function (L) {
+            // ligne de base : celle qui porte le plus de caractères
+            var poids = {};
+            L.items.forEach(function (it) { var c = Math.round(it.y * 2) / 2; poids[c] = (poids[c] || 0) + it.str.trim().length * it.s; });
+            var best = null; Object.keys(poids).forEach(function (c) { if (best === null || poids[c] > poids[best]) best = c; });
+            L.y = Number(best);
+            L.s = Math.max.apply(null, L.items.filter(function (it) { return Math.abs(it.y - L.y) < 0.3 * it.s; }).map(function (it) { return it.s; }).concat([L.items[0].s]));
+            L.x0 = Math.min.apply(null, L.items.map(function (it) { return it.x; }));
+            L.x1 = Math.max.apply(null, L.items.map(function (it) { return it.x + it.w; }));
+            L.texte = L.items.map(function (it) { return it.str; }).join('');
+            L.deco = L.items.some(function (it) { return POLICE_DECO.test(it.police); }) || (L.texte.match(DECO_PARASITES) || []).length >= 4;
+        });
+        return lignes;
+    }
+
+    function analyser(pages, meta) {
+        // éléments du flux, sans les icônes ni le pied de page
+        var tous = [];
+        pages.forEach(function (p) {
+            var precY = null, ouverts = 0;
+            p.items.forEach(function (it, k) {
+                if (POLICE_ICONES.test(it.police)) return;
+                if (!POLICE_DECO.test(it.police)) it.str = it.str.replace(/ﬁ/g, 'fi').replace(/ﬂ/g, 'fl').replace(/ﬀ/g, 'ff').replace(/ﬃ/g, 'ffi').replace(/ﬄ/g, 'ffl');
+                if (/CMEX/i.test(it.police)) {
+                    // grands délimiteurs : leur « ligne de base » est en haut du symbole
+                    it.str = delimiteur(it.str);
+                    if (it.str === '?') it.str = ouverts > 0 ? '⦆' : '⦅';        // glyphe illisible : on alterne
+                    if (!it.str) return;
+                    var der = tous[tous.length - 1];
+                    if (der && der.page === p.num && /CMEX/i.test(der.police) && der.str === it.str && Math.abs(der.x - it.x) < 0.6 * it.s) return;   // morceaux d'un même délimiteur
+                    if (it.str === '⦅') ouverts++; else if (it.str === '⦆') ouverts = Math.max(0, ouverts - 1);
+                    // hauteur : celle de l'élément qui suit (contenu ou suite de la ligne), sinon du précédent
+                    var suiv = null;
+                    for (var q = k + 1; q < p.items.length; q++) if (p.items[q].str.trim() && !/CMEX/i.test(p.items[q].police)) { suiv = p.items[q]; break; }
+                    if (suiv && Math.abs(suiv.x - it.x) < 3 * it.s && Math.abs(suiv.y - it.y) < 3 * it.s) it.y = suiv.y; else if (precY !== null) it.y = precY;
+                }
+                if (/^[\s-\u0000-\u001f]*$/.test(it.str) && !/^ +$/.test(it.str)) return;
+                if (it.y > p.h * 0.935 && !it.tourne) return;          // pied de page
+                it.pageH = p.h;
+                if (!it.tourne && !/^\s*$/.test(it.str)) precY = it.y;
+                tous.push(it);
+            });
+        });
+        // taille du texte courant
+        var tailles = []; tous.forEach(function (it) { for (var k = 0; k < Math.min(it.str.length, 40); k++) tailles.push(it.s); });
+        tailles.sort(function (a, b) { return a - b; });
+        var corps = tailles[Math.floor(tailles.length / 2)] || 10;
+
+        // réponses : en couleur, sinon pointillés
+        var enCouleur = tous.some(function (it) { return it.rep === true; });
+        if (!enCouleur) {
+            tous.forEach(function (it) {
+                if (/(\.\s?){4,}|…{2,}|_{3,}/.test(it.str)) { it.rep = true; it.vide = true; it.str = ''; } else if (it.rep !== null) it.rep = false;
+            });
+            tous = ajouterBlancs(tous, pages, corps);
+        }
+        // éléments sans encre (espaces) : réponse si entourés de réponses
+        tous.forEach(function (it, i) {
+            if (it.rep !== null && it.rep !== undefined) return;
+            var a = null, b = null, k;
+            for (k = i - 1; k >= 0 && tous[k].page === it.page; k--) if (tous[k].rep !== null) { a = tous[k].rep; break; }
+            for (k = i + 1; k < tous.length && tous[k].page === it.page; k++) if (tous[k].rep !== null) { b = tous[k].rep; break; }
+            it.rep = a === true && b === true;
+        });
+        // liens (vidéos) : les éléments dans un lien sont retirés du texte et remplacés par le lien
+        var liensVus = {};
+        tous.forEach(function (it) {
+            var p = pages[it.page - 1];
+            var l = p.liens.filter(function (L) { var cx = it.x + it.w / 2, cy = it.y - it.s / 3; return cx > L.x0 && cx < L.x1 && cy > L.y0 && cy < L.y1; })[0];
+            if (!l) return;
+            it.lien = l;
+            l.texte = ((l.texte || '') + ' ' + it.str).replace(/\s+/g, ' ');
+            if (!liensVus[l.url + it.page]) { liensVus[l.url + it.page] = true; it.lienTete = true; }
+        });
+
+        // libellé d'un lien sur plusieurs lignes : la suite (même taille, juste dessous) va avec le lien
+        tous.forEach(function (it, i) {
+            var p = tous[i - 1];
+            if (it.lien || !p || !p.lien || p.page !== it.page || !it.str.trim()) return;
+            if (Math.abs(it.s - p.s) < 0.5 && it.y > p.y && it.y - p.y < 2 * it.s && it.x > p.lien.x0 - 40 && it.x < p.lien.x1 + 40 && it.s < 0.95 * corps) {
+                it.lien = p.lien; p.lien.texte += ' ' + it.str;
+            }
+        });
+
+        // zones de réponse (= trous) : éléments réponses consécutifs, coupés aux sauts de position
+        var droitePage = {};
+        tous.forEach(function (it) { if (!it.lien && !it.tourne && it.s >= 0.9 * corps) droitePage[it.page] = Math.max(droitePage[it.page] || 0, it.x + it.w); });
+        var zone = 0, prec = null;
+        tous.forEach(function (it) {
+            if (it.lien) return;
+            if (!it.rep) { prec = null; return; }
+            if (prec && (/^\s*$/.test(it.str) || /^[⦅⦆]$/.test(it.str))) { it.zone = zone; return; }
+            if (prec) {
+                var ref = Math.max(prec.s, it.s), dy = it.y - prec.y;
+                var suite = it.page === prec.page && (
+                    (Math.abs(dy) < 1.7 * ref && it.x > prec.x - 3 * ref - prec.w && it.x < prec.x + prec.w + 2.2 * ref) ||
+                    (dy > 0 && dy < 2.6 * ref && prec.x + prec.w > droitePage[it.page] - 8 * ref && it.x < prec.x));
+                if (it.vide || prec.vide) suite = false;
+                if (!suite) zone++;
+            } else zone++;
+            it.zone = zone;
+            prec = it;
+        });
+
+        var lignes = construireLignes(tous.filter(function (it) { return !it.lien || it.lienTete; }));
+
+        // titre et sous-titre : la plus grande écriture de la page 1 (au-dessus de la première partie)
+        var p1 = lignes.filter(function (L) { return L.page === 1 && !L.deco; });
+        var grand = p1.reduce(function (m, L) { return L.s > (m ? m.s : 1.4 * corps) ? L : m; }, null);
+        if (grand) {
+            meta.titre = meta.titre || grand.texte.trim();
+            var iG = lignes.indexOf(grand);
+            grand.ignorer = true;
+            var avant = lignes[iG - 1];
+            if (avant && avant.page === 1 && avant.y < grand.y && grand.y - avant.y < 4 * corps) { meta.sousTitre = meta.sousTitre || avant.texte.trim(); avant.ignorer = true; }
+            var apres = lignes[iG + 1];
+            if (apres && apres.page === 1 && apres.s > 1.2 * corps && !apres.deco) { meta.titre += ' ' + apres.texte.trim(); apres.ignorer = true; }
+        }
+        var mSeq = /S[ée]quence\s*(\d+)/i.exec((meta.sousTitre || '') + ' ' + (meta.titre || ''));
+        if (mSeq) { meta.sequence = meta.sequence || 'Séquence ' + mSeq[1]; meta.id = meta.id || 'seconde-s' + mSeq[1]; meta.fichier = meta.fichier || 'sequence' + mSeq[1] + '.html'; }
+
+        return construireHtml(lignes, corps, enCouleur);
+    }
+
+    /* ---------- version non complétée : les blancs deviennent des trous à réponse vide ----------
+       - grand espace au milieu d'une ligne (plus de 2,5 fois la taille du texte) ;
+       - ligne(s) vide(s) avant la ligne suivante (écart de plus de 2,4 fois la taille), sauf avant un titre,
+         un nouveau cadre ou une puce. Quelques faux trous sont possibles : bouton « Supprimer ». */
+    function ajouterBlancs(tous, pages, corps) {
+        var res = [], pleins = tous.filter(function (it) { return it.str.trim() && !it.tourne && !it.lien; });
+        var droitePage = {};
+        pleins.forEach(function (it) { if (it.s >= 0.9 * corps) droitePage[it.page] = Math.max(droitePage[it.page] || 0, it.x + it.w); });
+        var apres = new Map();
+        function debutBloc(k) {
+            var b = pleins[k], t = '';
+            for (var q = k; q < pleins.length && q < k + 6 && Math.abs(pleins[q].y - b.y) < 0.4 * b.s; q++) t += pleins[q].str + ' ';
+            t = t.replace(/^[\s⋆•]+/, '');
+            return POLICE_DECO.test(b.police) || b.s > 1.2 * corps || /^\s*[⋆•▶★–◦■□]/.test(b.str) || /^\d{1,2}\.?$/.test(b.str.trim()) ||
+                CADRES.some(function (c) { return c[0].test(t); });
+        }
+        function blanc(a, x, w, lignes) {
+            return { page: a.page, str: '', police: '', x: x, y: a.y, s: a.s, w: w, rep: true, vide: true, lignes: lignes,
+                rect: { x: x * ECHELLE, y: (a.y - 0.78 * a.s) * ECHELLE, w: w * ECHELLE, h: a.s * ECHELLE } };
+        }
+        for (var k = 0; k + 1 < pleins.length; k++) {
+            var a = pleins[k], b = pleins[k + 1];
+            if (a.page !== b.page || a.vide || b.vide) continue;
+            var s = Math.max(a.s, b.s), fin = a.x + a.w, nouveau = null;
+            // début de la ligne de a : question numérotée ? fin de ligne en « ? », « : », « = » ?
+            var d0 = k; while (d0 > 0 && pleins[d0 - 1].page === a.page && Math.abs(pleins[d0 - 1].y - a.y) < 0.4 * a.s) d0--;
+            var question = /^\d{1,2}\.?$/.test(pleins[d0].str.trim()) && pleins[d0].s < 0.9 * a.s || /[?:=⟺⇔]\s*$/.test(a.str);
+            var place = (droitePage[a.page] || fin) - fin;
+            var avantBloc = debutBloc(k + 1), dy = b.y - a.y;
+            if (Math.abs(dy) < 0.3 * s && b.x - fin > 2.5 * s) nouveau = blanc(a, fin + 0.4 * s, b.x - fin - 0.8 * s, 1);
+            else if (dy > (avantBloc ? 4.5 : 2.4) * s)
+                nouveau = blanc(a, fin + 0.4 * s, 6 * s, Math.max(1, Math.min(6, Math.round((dy - (avantBloc ? 2.5 * s : 0)) / (1.45 * s)) - 1)));
+            else if (dy > 0.3 * s && question && place > 8 * s) nouveau = blanc(a, fin + 0.4 * s, place - 0.8 * s, 1);
+            if (nouveau) { apres.set(a, nouveau); pages[a.page - 1].items.push(nouveau); }
+        }
+        tous.forEach(function (it) { res.push(it); if (apres.has(it)) res.push(apres.get(it)); });
+        return res;
+    }
+
+    /* ---------- lignes -> HTML (parties, cadres, paragraphes, listes) ---------- */
+    function construireHtml(lignes, corps, enCouleur) {
+        var trous = {}, ordre = [];
+        var sections = [], sec = null, cadre = null, bloc = null;     // bloc : paragraphe ou puce en cours
+
+        function creerSection(titre) { sec = { titre: titre, contenu: [] }; sections.push(sec); }
+        function nouvelleSection(titre) {
+            if (sec || bloc || cadre) fermerCadre();
+            if (sec && !sec.titre && !sec.contenu.length) sec.titre = titre; else creerSection(titre);
+        }
+        function cible() { if (!sec) creerSection(''); return cadre ? cadre.contenu : sec.contenu; }
+        function fermerBloc() { if (bloc) { cible().push(bloc); bloc = null; } }
+        function fermerCadre() { fermerBloc(); if (cadre) { var c = cadre; cadre = null; cible().push(c); } }
+
+        lignes.forEach(function (L, iL) {
+            if (L.ignorer) return;
+            var tete = L.items.filter(function (it) { return it.lienTete; })[0];
+            if (tete) {
+                fermerBloc();
+                var c = cible(), der = c[c.length - 1];
+                var a = { url: tete.lien.url, texte: tete.lien.texte.trim() };
+                if (der && der.videos) der.videos.push(a); else c.push({ videos: [a] });
+                L.items = L.items.filter(function (it) { return !it.lien; });
+                if (!L.items.length) return;
+            }
+            var texte = L.items.map(function (it) { return it.str; }).join('').trim();
+            if (!texte) return;
+            // graduations d'un repère, étiquettes d'une figure : petits nombres très espacés
+            var pleins = L.items.filter(function (it) { return it.str.trim(); });
+            var trousEcarts = 0;
+            for (var q = 1; q < pleins.length; q++) if (pleins[q].x - (pleins[q - 1].x + pleins[q - 1].w) > 1.2 * L.s) trousEcarts++;
+            if (pleins.length >= 3 && trousEcarts >= 2 && pleins.every(function (it) { return estMaths(it) && it.str.trim().length <= 3 && !it.rep; })) {
+                fermerBloc(); cible().push({ figure: true, p: pleins }); return;
+            }
+            if (L.tourne && !CADRES.some(function (c) { return c[0].test(texte); })) return;
+            // titres de parties (cursive) : « 1 Titre » -> partie ; « a Titre » -> sous-titre
+            if (L.deco || L.s > 1.25 * corps && !L.items.some(function (it) { return it.rep; })) {
+                var t = nettoyerDeco(L.items.map(function (it) {
+                    if (/MSBM/i.test(it.police)) return it.str.replace(/[NZDQRC]/g, function (c) { return '$\\' + c + '$'; });
+                    return POLICE_DECO.test(it.police) ? it.str.replace(/ﬄ/g, ' ').replace(DECO_PARASITES, '') : it.str;
+                }).join('')), m = /^(\d+)\s*(.+)$/.exec(t);
+                var precL = lignes[iL - 1];
+                if (!m && precL && precL.page === L.page && /^\d+$/.test(nettoyerDeco(precL.texte)) && precL.ignorerNum) m = [null, precL.texte.trim(), t];
+                if (m) { nouvelleSection(m[2]); sec.num = Number(m[1]); return; }
+                if (/^\d+$/.test(t)) { L.ignorerNum = true; return; }
+                fermerCadre();
+                cible().push({ h3: t.replace(/^[a-z]\s*(?=[A-ZÀ-Ý])/, '') });
+                return;
+            }
+            // début de cadre
+            var mot = texte.replace(/^[\s⋆•]+/, '');
+            var type = null;
+            CADRES.some(function (c) { if (c[0].test(mot)) { type = c[1]; return true; } return false; });
+            if (type && L.items[0] && (estGras(L.items[0]) || /^(Démo|À noter|A noter)/i.test(mot) || L.items.length > 1)) {
+                fermerCadre();
+                cadre = { cadre: type, x0: L.tourne ? null : L.x0, droite: L.tourne ? 0 : L.x1, contenu: [], titre: '' };
+                // titre : jusqu'au premier « : » (les éléments en gras ou en couleur du début)
+                var titre = '', reste = [], fini = false;
+                L.items.forEach(function (it) {
+                    if (fini) { reste.push(it); return; }
+                    var k = it.str.indexOf(':');
+                    if (k >= 0 && !estMaths(it)) {
+                        titre += it.str.slice(0, k);
+                        fini = true;
+                        var suite = it.str.slice(k + 1);
+                        if (suite.trim()) reste.push(copie(it, suite));
+                    } else titre += it.str;
+                });
+                if (!fini) { titre = ''; reste = L.items.slice(); var mm = /^(\S+(\s+\d+)?)\s*/.exec(mot); if (mm && !/^Démo/i.test(mot)) { titre = mm[1]; reste = retirerDebut(L.items, mm[0].length + (texte.length - texte.replace(/^\s+/, '').length)); } else if (/^Démo/i.test(mot)) { titre = ''; reste = retirerDebut(L.items, texte.indexOf(mot) + mot.match(/^Démo(nstration)?/i)[0].length); } }
+                cadre.titre = titre.replace(/^[\s⋆•]+/, '').trim();
+                if (type === 'dem' && /^Démo$/i.test(cadre.titre)) cadre.titre = '';
+                if (reste.length && reste.map(function (x) { return x.str; }).join('').trim()) { bloc = { p: reste.slice(), x0: L.x0, x1: L.x1, s: L.s }; }
+                return;
+            }
+            // sortie de cadre : ligne nettement à gauche du cadre
+            if (cadre && cadre.x0 === null) cadre.x0 = L.x0;
+            if (cadre && L.x0 < cadre.x0 - 1.2 * corps && !L.items.some(function (it) { return it.zone && bloc && bloc.p.some(function (x) { return x.zone === it.zone; }); })) fermerCadre();
+            // puces
+            var premier = L.items[0];
+            var puce = /^\s*[⋆•▶★–◦■□]/.test(premier.str);
+            var numero = !puce && L.items.length > 1 && /^\s*\d{1,2}\.?\s*$/.test(premier.str) && premier.s < 0.9 * L.s && estGras(premier);
+            if (puce || numero) {
+                fermerBloc();
+                var its = L.items.slice();
+                if (puce) { its[0] = copie(premier, premier.str.replace(/^\s*[⋆•▶★–◦■□]\s*/, '')); if (!its[0].str) its.shift(); }
+                else its.shift();
+                bloc = { li: numero ? 'ol' : 'ul', p: its, x0: L.x0, x1: L.x1, s: L.s };
+                return;
+            }
+            // suite du paragraphe en cours ? (la ligne précédente allait jusqu'au bout)
+            if (cadre) cadre.droite = Math.max(cadre.droite || 0, L.x1);
+            if (bloc) {
+                var droite = cadre ? cadre.droite : maxDroite(lignes, L.page);
+                var prevL = bloc.derLigne || bloc;
+                var coupe = prevL.page === L.page ? prevL.x1 : 1e9;
+                var continuite = (L.x0 >= bloc.x0 - 1.5 * corps) && (coupe > droite - 4 * corps || L.items[0].zone && L.items[0].zone === bloc.p[bloc.p.length - 1].zone);
+                if (continuite && L.y - (prevL.y || 0) < 3 * corps || (L.page !== prevL.page && continuite)) {
+                    bloc.p.push({ saut: true });
+                    bloc.p = bloc.p.concat(L.items);
+                    bloc.derLigne = { x1: L.x1, y: L.y, page: L.page };
+                    return;
+                }
+                fermerBloc();
+            }
+            bloc = { p: L.items.slice(), x0: L.x0, x1: L.x1, s: L.s, page: L.page, y: L.y, derLigne: { x1: L.x1, y: L.y, page: L.page } };
+            // ligne courte, centrée, toute en maths : formule centrée
+            if (L.items.every(function (it) { return estMaths(it) || /^\s*$/.test(it.str) || it.rep; }) && L.items.some(estMaths) && !L.items.some(function (it) { return it.rep; })) bloc.centre = true;
+        });
+        fermerCadre();
+
+        // ---------- rendu ----------
+        var figuresVues = 0;
+        function rendreContenu(liste, enCadre) {
+            var html = '', ul = null;
+            function fermerListe() { if (ul) { html += '</' + ul + '>\n'; ul = null; } }
+            liste.forEach(function (b) {
+                if (b.li) {
+                    if (ul !== b.li) { fermerListe(); html += '<' + b.li + '>\n'; ul = b.li; }
+                    html += '<li>' + rendreItems(b.p) + '</li>\n';
+                    return;
+                }
+                fermerListe();
+                if (b.videos) { html += '<div class="videos">' + b.videos.map(function (v) { return '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.texte || 'Vidéo') + '</a>'; }).join('\n') + '</div>\n'; return; }
+                if (b.h3) { html += '<h3>' + esc(b.h3).replace(/\$\s*\$/g, ' ') + '</h3>\n'; return; }
+                if (b.cadre) {
+                    html += '\n<div class="cadre ' + b.cadre + '">\n<p class="cadre-titre">' + esc(b.titre) + '</p>\n' + rendreContenu(b.contenu, true) + '</div>\n';
+                    return;
+                }
+                // étiquettes isolées (figure) : courtes, en maths, pas des réponses
+                var brut = b.p.map(function (x) { return x.str || ''; }).join('').trim();
+                if (b.figure || brut.length <= 2 && b.p.every(function (x) { return x.saut || estMaths(x) || !x.str.trim(); }) && !b.p.some(function (x) { return x.rep; })) {
+                    if (figuresVues !== b.p[0].page + ':' + Math.round(b.p[0].y / 120)) {
+                        figuresVues = b.p[0].page + ':' + Math.round(b.p[0].y / 120);
+                        html += '<p class="cv-figure">⚠ Figure du PDF (page ' + b.p[0].page + ') : à refaire ou à retirer.</p>\n';
+                    }
+                    return;
+                }
+                var r = rendreItems(b.p, b.centre);
+                html += (b.centre ? '<p class="formule">' + r + '</p>' : '<p>' + r + '</p>') + '\n';
+            });
+            fermerListe();
+            return html;
+        }
+
+        // une suite d'éléments -> HTML avec $…$ et repères ⟦n⟧ pour les trous
+        function rendreItems(its, centre) {
+            var morceaux = [];       // { zone, html, brut }
+            var i = 0;
+            // flèche de vecteur suivie d'un texte « AB sont… » : le nom seul passe sous la flèche
+            its = its.slice();
+            for (var v = 0; v < its.length - 1; v++) if (/^\s*−→\s*$/.test(its[v].str)) {
+                var mv = /^(\s*[A-Za-z]{1,3}[0-9′']?)(?![A-Za-z0-9])([\s\S]+)$/.exec(its[v + 1].str);
+                if (mv) { its.splice(v + 1, 1, copie(its[v + 1], mv[1]), copie(its[v + 1], mv[2])); its[v + 2].x += 0.01; }
+            }
+            while (i < its.length) {
+                var it = its[i];
+                if (it.saut) { morceaux.push({ zone: (its[i - 1] || {}).zone && (its[i + 1] || {}).zone === (its[i - 1] || {}).zone ? its[i - 1].zone : 0, html: ' ', brut: ' ' }); i++; continue; }
+                var z = it.zone || 0;
+                // suite de maths (même zone, même ligne) ; la flèche de vecteur emporte le nom qui suit
+                if (estMaths(it) || /^\s*−→\s*$/.test(it.str)) {
+                    var run = [it], j = i + 1;
+                    while (j < its.length && !its[j].saut && (its[j].zone || 0) === z && !(its[j].str.trim() && grandEcart(its, j)) &&
+                        (estMaths(its[j]) || /^\s*−→\s*$/.test(its[j - 1].str) || /^\s*$/.test(its[j].str) && j + 1 < its.length && estMaths(its[j + 1]) ||
+                         /^\s*√\s*$/.test(its[j - 1].str) || /^[\s,.;:)]*$/.test(its[j].str) === false && its[j].s < 0.85 * it.s)) run.push(its[j++]);
+                    // espaces en fin de suite : rendus hors des maths
+                    var fin = '';
+                    while (run.length > 1 && /^\s*$/.test(run[run.length - 1].str)) { run.pop(); j--; }
+                    var taille = Math.max.apply(null, run.filter(function (x) { return !/^[⦅⦆]$/.test(x.str); }).map(function (x) { return x.s; }).concat([it.s]));
+                    var cm = convertirMaths(run, baseMilieu(run, taille), taille);
+                    var prev = i > 0 ? its[i - 1] : null;
+                    if (prev && grandEcart(its, i) && morceaux.length) morceaux.push({ zone: 0, html: ' &emsp; ', brut: ' ' });
+                    var espace = prev && !prev.saut && (ecart(prev, it) || /[\wÀ-ÿ:,]$/.test(prev.str)) ? ' ' : '';
+                    if (cm.tex.trim()) morceaux.push({ zone: z, html: espace + (centre ? '$$' : '$') + cm.tex.trim() + (centre ? '$$' : '$') + fin, brut: espace + cm.brut, maths: true });
+                    i = j; continue;
+                }
+                var t = esc(texteItem(it));
+                if (POLICE_DECO.test(it.police)) t = esc(nettoyerDeco(it.str));
+                if (estGras(it) && t.trim()) t = t.replace(/^(\s*)(.*?)(\s*)$/, '$1<strong>$2</strong>$3');
+                else if (estItalique(it) && t.trim()) t = t.replace(/^(\s*)(.*?)(\s*)$/, '$1<em>$2</em>$3');
+                var precM = morceaux[morceaux.length - 1];
+                if (it.str.trim() && grandEcart(its, i) && precM) morceaux.push({ zone: 0, html: ' &emsp; ', brut: ' ' });
+                var esp = i > 0 && !its[i - 1].saut && (ecart(its[i - 1], it) || precM && precM.maths && /^[\wÀ-ÿ]/.test(it.str)) && !/^\s/.test(it.str) && !/\s$/.test(its[i - 1].str || '') ? ' ' : '';
+                morceaux.push({ zone: z, html: esp + t, brut: esp + texteItem(it) });
+                i++;
+            }
+            // regroupement par zone
+            var out = '';
+            var k = 0;
+            while (k < morceaux.length) {
+                var z2 = morceaux[k].zone;
+                if (!z2) { out += morceaux[k].html; k++; continue; }
+                var h = '', b2 = '';
+                while (k < morceaux.length && morceaux[k].zone === z2) { h += morceaux[k].html; b2 += morceaux[k].brut; k++; }
+                h = fusionnerStyles(h).trim(); b2 = b2.replace(/\s+/g, ' ').trim();
+                var lead = /^\s/.test(morceaux[k - 1] && h) ? ' ' : '';
+                if (trous[z2]) { trous[z2].aff += ' ' + h; trous[z2].plain += ' ' + b2; continue; }
+                var premier = its.filter(function (x) { return x.zone === z2; })[0];
+                trous[z2] = { id: z2, aff: h, plain: b2, page: premier ? premier.page : 1, vide: !!(premier && premier.vide), lignes: premier && premier.lignes };
+                ordre.push(z2);
+                out += (/\S$/.test(out) && !/[(\[{'’«]$/.test(out) ? ' ' : '') + '⟦' + z2 + '⟧';
+                if (k < morceaux.length && /^\S/.test(morceaux[k].html) && !/^[.,;:)\]}!?»]/.test(morceaux[k].html)) out += ' ';
+            }
+            return fusionnerStyles(out.replace(/\s+/g, ' ')).trim();
+        }
+
+        if (sections.length > 1 && !sections[0].titre && sections[0].contenu.every(function (b) { return b.videos; })) {
+            sections[1].contenu = sections[0].contenu.concat(sections[1].contenu); sections.shift();
+        }
+        var html = '';
+        sections.forEach(function (s, i) {
+            if (!s.contenu.length && !s.titre) return;
+            var titre = s.titre || 'Introduction';
+            html += '\n<!-- ============================================================ -->\n';
+            html += '<section class="partie" data-court="' + esc(titre) + '">\n';
+            html += '<h2>' + (s.num ? s.num + '. ' : '') + esc(titre) + '</h2>\n';
+            html += rendreContenu(s.contenu);
+            html += '</section>\n';
+        });
+
+        // trous : type deviné, réponse vérifiée
+        var liste = {};
+        ordre.forEach(function (z) {
+            var t = trous[z];
+            if (t.vide) { t.aff = ''; t.plain = ''; }
+            liste[z] = Object.assign({ id: z, page: t.page, aff: t.aff.trim(), boites: [] }, deviner(t.plain.trim(), t.aff.trim()));
+            if (t.vide && t.lignes) liste[z].lignes = t.lignes;
+        });
+        return { html: html, trous: liste, enCouleur: enCouleur, prochain: (ordre.length ? Math.max.apply(null, ordre) : 0) + 1 };
+    }
+
+    function fusionnerStyles(h) { return h.replace(/<\/strong>(\s*)<strong>/g, '$1').replace(/<\/em>(\s*)<em>/g, '$1'); }
+    function maxDroite(lignes, page) {
+        if (!maxDroite.cache) maxDroite.cache = {};
+        var c = maxDroite.cache[page];
+        if (c === undefined) { c = 0; lignes.forEach(function (L) { if (L.page === page) c = Math.max(c, L.x1); }); maxDroite.cache[page] = c; }
+        return c;
+    }
+    function modeBase(its) {
+        var poids = {}; its.forEach(function (it) { var c = Math.round(it.y * 2) / 2; poids[c] = (poids[c] || 0) + Math.max(1, it.str.trim().length); });
+        var best = null; Object.keys(poids).forEach(function (c) { if (best === null || poids[c] > poids[best]) best = c; });
+        return Number(best);
+    }
+    // grand espace horizontal avant l'élément j (colonnes d'une grille), en ignorant les espaces
+    function grandEcart(its, j) {
+        var k = j - 1;
+        while (k >= 0 && !its[k].saut && !its[k].str.trim()) k--;
+        if (k < 0 || its[k].saut) return false;
+        var a = its[k], b = its[j];
+        return Math.abs(a.y - b.y) < 0.5 * b.s && b.x - (a.x + a.w) > 2.2 * Math.max(a.s, b.s);
+    }
+    function ecart(a, b) { return a && b && b.x - (a.x + a.w) > 0.18 * Math.max(a.s, b.s) && Math.abs(a.y - b.y) < 0.5 * b.s; }
+    function copie(it, str) { var c = {}; for (var k in it) c[k] = it[k]; c.str = str; return c; }
+    function retirerDebut(items, n) {
+        var res = [], reste = n;
+        items.forEach(function (it) {
+            if (reste <= 0) { res.push(it); return; }
+            if (it.str.length <= reste) { reste -= it.str.length; return; }
+            res.push(copie(it, it.str.slice(reste))); reste = 0;
+        });
+        return res;
+    }
+
+    /* ---------- type de champ deviné d'après la réponse ---------- */
+    var TYPES = [
+        ['texte', 'Texte rédigé (l\'élève compare)'], ['nombre', 'Nombre'], ['egalite', 'Égalité / expression'], ['choix', 'Choix (boutons)'],
+        ['ensnb', 'Ensemble ℕ ℤ 𝔻 ℚ ℝ'], ['intervalle', 'Intervalle'], ['inegalite', 'Inégalité'], ['liste', 'Liste (a ; b ; c)'], ['regex', 'Expression régulière']
+    ];
+    var FAMILLES = [['∈', '∉'], ['⊂', '⊄'], ['<', '>', '='], ['≤', '≥'], ['oui', 'non'], ['vrai', 'faux'], ['pair', 'impair'], ['croissante', 'décroissante'], ['positif', 'négatif']];
+    function deviner(brut, aff) {
+        var b = brut.replace(/\s+/g, ' ').trim().replace(/\s*[.;:,]$/, ''), n = b.replace(/\s/g, '').replace(/−/g, '-');
+        var mots = /[a-zà-ü]{3,}/i.test(b.replace(/\b(cos|sin|tan|ln|exp|det)\b/g, ''));
+        var famille = FAMILLES.filter(function (f) { return f.indexOf(b.toLowerCase()) >= 0; })[0];
+        if (famille) return { type: 'choix', rep: b.toLowerCase() === b ? b : b, options: famille.join('|') };
+        if (/^[ℕℤ𝔻ℚℝ]$/.test(b)) return { type: 'ensnb', rep: { 'ℕ': 'N', 'ℤ': 'Z', '𝔻': 'D', 'ℚ': 'Q', 'ℝ': 'R' }[b] };
+        if (/^[\[\]].*;.*[\[\]]$/.test(n) || /^∅$/.test(n)) return { type: 'intervalle', rep: n.replace(/∞/g, '∞') };
+        if (/^[-+]?[\d,.]+(\/[\d,.^()]+)?$/.test(n) || /^[-+]?\(?[\d,.]+\)?\/\(?[\d^]+\)?$/.test(n) || /^[-+]?(\d+)?√\d+$/.test(n) || /^[-+]?[\d,.]*π$/.test(n) || /^[-+]?\d+\^[-\d()]+$/.test(n))
+            return { type: 'nombre', rep: n };
+        if (/[<>≤≥⩽⩾]/.test(n) && n.length < 30 && !mots) return { type: 'inegalite', rep: n.replace(/⩽/g, '≤').replace(/⩾/g, '≥') };
+        if (/=/.test(n) && n.length < 40 && !mots) return { type: 'egalite', rep: n };
+        if (/^[\w\d,√π\-]+(;[\w\d,√π\-]+)+$/.test(n)) return { type: 'liste', rep: n };
+        return { type: 'texte', rep: '', lignes: Math.max(1, Math.min(4, Math.ceil(b.length / 55))) };
+    }
+
+    /* =====================================================================
+       3. INTERFACE
+       ===================================================================== */
+    function demarrer() {
+        if (demarre) return;
+        demarre = true;
+        var zone = $('conversion');
+        zone.innerHTML =
+            '<section class="cv-etape"><h3>1. Le PDF du cours</h3>' +
+            '<p class="aide">Donnez la <strong>Version complétée</strong> : les réponses (en vert dans vos cours, <code>\\Complet{…}</code>) deviennent les trous et leurs réponses attendues. ' +
+            'Avec une version non complétée : les blancs (grands espaces, lignes laissées vides) et les pointillés deviennent des trous à réponse vide, à remplir ici ; quelques faux trous sont possibles.</p>' +
+            '<div class="outils"><label>PDF <input type="file" id="cv-fichier" accept="application/pdf"></label>' +
+            '<label>Couleur des réponses <input type="color" id="cv-couleur" value="#007d32"></label>' +
+            '<button type="button" id="cv-analyser" class="bouton">Analyser le PDF</button></div>' +
+            '<p class="aide" id="cv-etat" aria-live="polite"></p></section>' +
+            '<div id="cv-travail" hidden>' +
+            '<section class="cv-etape"><h3>2. Informations sur la page</h3><div class="cv-meta">' +
+            '<label>Titre <input type="text" id="cv-titre"></label>' +
+            '<label>Sous-titre <input type="text" id="cv-sous-titre"></label>' +
+            '<label>Niveau <select id="cv-niveau"><option value="seconde">seconde</option><option value="premiere">premiere</option><option value="terminale">terminale</option></select></label>' +
+            '<label>Séquence <input type="text" id="cv-sequence" placeholder="Séquence 10"></label>' +
+            '<label>Identifiant <input type="text" id="cv-id" placeholder="seconde-s10"></label>' +
+            '<label>Fichier <input type="text" id="cv-fichier-nom" placeholder="sequence10.html"></label></div></section>' +
+            '<section class="cv-etape"><h3>3. Les trous <span id="cv-compte" class="aide"></span></h3>' +
+            '<p class="aide">Pour chaque trou : le type de champ (deviné, à vérifier), la réponse affichée dans « Voir la version complétée » (maths entre $…$) et la réponse vérifiée (écriture du clavier maths : 3/4, √2, 10^2, [2;5[…). ' +
+            '« Texte rédigé » : l\'élève écrit puis compare avec la réponse affichée.</p>' +
+            '<details id="cv-pages"><summary>Voir les pages du PDF avec les trous repérés</summary><div id="cv-miniatures"></div></details>' +
+            '<div id="cv-trous"></div></section>' +
+            '<section class="cv-etape"><h3>4. Le texte du cours</h3>' +
+            '<p class="aide">Code HTML du cours ; chaque <code>⟦n⟧</code> est le trou n. Corrigez ici les maths mal lues, les titres, les figures signalées par ⚠ (à retirer ou à refaire). ' +
+            'Sélectionnez un passage puis « Faire un trou » pour ajouter un trou oublié.</p>' +
+            '<div class="outils"><button type="button" id="cv-trou-selection" class="bouton secondaire">Faire un trou de la sélection</button>' +
+            '<button type="button" id="cv-figures" class="bouton secondaire">Retirer les ⚠ figures</button></div>' +
+            '<textarea id="cv-squelette" spellcheck="false"></textarea></section>' +
+            '<section class="cv-etape"><h3>5. Aperçu et publication</h3>' +
+            '<div class="outils"><button type="button" id="cv-apercu" class="bouton">Aperçu (comme un élève)</button>' +
+            '<button type="button" id="cv-telecharger" class="bouton">Télécharger la page HTML</button>' +
+            '<button type="button" id="cv-copier" class="bouton secondaire">Copier la ligne du catalogue</button>' +
+            '<button type="button" id="cv-effacer" class="bouton secondaire">Effacer le brouillon</button></div>' +
+            '<p class="aide" id="cv-publier"></p>' +
+            '<iframe id="cv-cadre" title="Aperçu du cours interactif" hidden></iframe></section></div>';
+
+        $('cv-analyser').onclick = lancer;
+        ['titre', 'sous-titre', 'niveau', 'sequence', 'id', 'fichier-nom'].forEach(function (k) {
+            $('cv-' + k).addEventListener('input', function () { lireMeta(); sauver(); majPublier(); });
+        });
+        $('cv-squelette').addEventListener('input', function () { B.squelette = $('cv-squelette').value; sauver(); clearTimeout(demarrer.t); demarrer.t = setTimeout(afficherTrous, 600); });
+        $('cv-trou-selection').onclick = trouSelection;
+        $('cv-figures').onclick = function () {
+            B.squelette = B.squelette.replace(/<p class="cv-figure">[^<]*<\/p>\n?/g, '');
+            $('cv-squelette').value = B.squelette; sauver();
+        };
+        $('cv-apercu').onclick = apercu;
+        $('cv-telecharger').onclick = telecharger;
+        $('cv-copier').onclick = function () {
+            var l = ligneCatalogue();
+            (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { etatPublier('Ligne copiée : à coller dans COURS, en haut de cours-gc.js.'); }, function () { window.prompt('Ligne à coller dans COURS (cours-gc.js) :', l); });
+        };
+        $('cv-effacer').onclick = function () {
+            if (!confirm('Effacer le brouillon de conversion (trous, texte, informations) ?')) return;
+            try { localStorage.removeItem(CLE); } catch (e) {}
+            B = null; pagesVues = []; $('cv-travail').hidden = true; etat('Brouillon effacé.');
+        };
+        B = lire();
+        if (B && B.squelette != null) { remplir(); etat('Brouillon repris' + (B.meta.source ? ' (' + B.meta.source + ')' : '') + '. Rechargez le PDF pour revoir les pages.'); }
+    }
+
+    function lancer() {
+        var f = $('cv-fichier').files[0];
+        if (!f) { etat('Choisissez d\'abord le PDF du cours.'); return; }
+        if (B && B.squelette && !confirm('Remplacer le brouillon en cours par l\'analyse de « ' + f.name + ' » ?')) return;
+        var C = couleurRGB($('cv-couleur').value);
+        $('cv-analyser').disabled = true;
+        etat('Chargement de pdf.js…');
+        chargerPdfjs().then(function () { return f.arrayBuffer(); }).then(function (buf) {
+            return pdfjsLib.getDocument({ data: buf }).promise;
+        }).then(function (pdf) {
+            var pages = [], n = pdf.numPages;
+            var suite = Promise.resolve();
+            for (var p = 1; p <= n; p++) (function (p) {
+                suite = suite.then(function () { etat('Lecture de la page ' + p + ' / ' + n + '…'); return lirePage(pdf, p, C); }).then(function (pg) { pages.push(pg); });
+            })(p);
+            return suite.then(function () { return pages; });
+        }).then(function (pages) {
+            maxDroite.cache = {};
+            var meta = { source: f.name };
+            var r = analyser(pages, meta);
+            B = { meta: meta, squelette: r.html, trous: r.trous, prochain: r.prochain };
+            pagesVues = pages;
+            // emplacements des trous sur les miniatures
+            pages.forEach(function (p) {
+                p.items.forEach(function (it) {
+                    if (!it.zone || !B.trous[it.zone]) return;
+                    var b = B.trous[it.zone].boites, r2 = it.rect;
+                    b.push([p.num, r2.x * p.k, r2.y * p.k, r2.w * p.k, r2.h * p.k]);
+                });
+            });
+            sauver(); remplir();
+            var nb = Object.keys(B.trous).length;
+            etat(nb + ' trou' + (nb > 1 ? 's' : '') + ' repéré' + (nb > 1 ? 's' : '') + ' sur ' + pages.length + ' page' + (pages.length > 1 ? 's' : '') +
+                (r.enCouleur ? ' (réponses en couleur).' : ' (pas de réponses en couleur : blancs et pointillés repérés, réponses à remplir ; supprimez les faux trous).') + ' Vérifiez les types et les réponses, puis faites l\'aperçu.');
+        }).catch(function (e) { etat('⚠ ' + (e && e.message || e)); console.error(e); }).then(function () { $('cv-analyser').disabled = false; });
+    }
+
+    function remplir() {
+        $('cv-travail').hidden = false;
+        var m = B.meta;
+        $('cv-titre').value = m.titre || ''; $('cv-sous-titre').value = m.sousTitre || ''; $('cv-niveau').value = m.niveau || 'seconde';
+        $('cv-sequence').value = m.sequence || ''; $('cv-id').value = m.id || ''; $('cv-fichier-nom').value = m.fichier || '';
+        $('cv-squelette').value = B.squelette;
+        afficherTrous();
+        dessinerMiniatures();
+        majPublier();
+    }
+    function lireMeta() {
+        var m = B.meta;
+        m.titre = $('cv-titre').value.trim(); m.sousTitre = $('cv-sous-titre').value.trim(); m.niveau = $('cv-niveau').value;
+        m.sequence = $('cv-sequence').value.trim(); m.id = $('cv-id').value.trim(); m.fichier = $('cv-fichier-nom').value.trim();
+    }
+
+    function ordreTrous() {
+        var vus = [], re = /⟦(\d+)⟧/g, m;
+        while ((m = re.exec(B.squelette))) if (B.trous[m[1]] && vus.indexOf(m[1]) < 0) vus.push(m[1]);
+        return vus;
+    }
+
+    // contexte d'un trou : le bloc (p, li, div) qui le contient, rendu en maths, le trou surligné
+    function contexte(id) {
+        var k = B.squelette.indexOf('⟦' + id + '⟧');
+        if (k < 0) return '';
+        var debut = Math.max(B.squelette.lastIndexOf('<p', k), B.squelette.lastIndexOf('<li', k), B.squelette.lastIndexOf('<div', k), B.squelette.lastIndexOf('</p>', k), B.squelette.lastIndexOf('</li>', k));
+        var finA = B.squelette.indexOf('</', k), finB = B.squelette.indexOf('<p', k), fin = finB >= 0 && finB < finA ? finB : finA;
+        var bout = B.squelette.slice(debut < 0 ? 0 : debut, fin < 0 ? undefined : fin).replace(/^<\/?(p|li|div)[^>]*>/, '');
+        bout = bout.replace(/<\/?(ul|ol|li|div|section)[^>]*>/g, ' ');
+        bout = bout.replace(/⟦(\d+)⟧/g, function (t, n) { return n === String(id) ? '⟬ICI⟭' : '▢'; });
+        var h = window.COURS_GC ? COURS_GC.rendreMaths(bout) : esc(bout);
+        return h.replace('⟬ICI⟭', '<mark class="cv-ici">▢ ' + numeroAffiche(id) + '</mark>');
+    }
+    var numeros = {};
+    function numeroAffiche(id) { return numeros[id] || '?'; }
+
+    function afficherTrous() {
+        var zone = $('cv-trous');
+        var ids = ordreTrous();
+        numeros = {}; ids.forEach(function (id, i) { numeros[id] = i + 1; });
+        $('cv-compte').textContent = '· ' + ids.length + ' trou' + (ids.length > 1 ? 's' : '');
+        zone.innerHTML = '';
+        if (!ids.length) { zone.innerHTML = '<p class="aide">Aucun trou : sélectionnez un passage dans le texte du cours (étape 4) puis « Faire un trou de la sélection ».</p>'; return; }
+        ids.forEach(function (id, i) {
+            var t = B.trous[id];
+            var carte = el('div', 'cv-trou');
+            carte.dataset.id = id;
+            var opts = TYPES.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === t.type ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+            carte.innerHTML =
+                '<div class="cv-trou-tete"><strong>Trou ' + (i + 1) + '</strong> <span class="aide">page ' + (t.page || '?') + '</span>' +
+                '<span class="cv-boutons">' + (i ? '<button type="button" class="lien" data-a="fusion" title="Réunir avec le trou précédent (et le texte entre les deux)">⤒ Réunir avec le précédent</button>' : '') +
+                '<button type="button" class="lien" data-a="texte" title="Ce n\'est pas un trou : la réponse redevient du texte du cours">↩ Pas un trou</button>' +
+                '<button type="button" class="lien" data-a="suppr" title="Retirer le trou et sa réponse">✕ Supprimer</button></span></div>' +
+                '<div class="cv-contexte">' + contexte(id) + '</div>' +
+                '<div class="cv-champs">' +
+                '<label>Type <select data-k="type">' + opts + '</select></label>' +
+                '<label class="cv-large">Réponse affichée <input type="text" data-k="aff"></label>' +
+                '<label data-pour="rep">Réponse vérifiée <input type="text" data-k="rep"></label>' +
+                '<label data-pour="options">Options <input type="text" data-k="options" placeholder="∈|∉"></label>' +
+                '<label data-pour="lignes">Lignes <input type="number" min="1" max="8" data-k="lignes"></label>' +
+                '<label data-pour="regex">Regex <input type="text" data-k="regex"></label>' +
+                '</div><div class="cv-rendu" aria-label="Rendu de la réponse affichée"></div>';
+            carte.querySelectorAll('[data-k]').forEach(function (inp) {
+                var k = inp.dataset.k;
+                inp.value = t[k] != null ? t[k] : (k === 'lignes' ? 2 : '');
+                inp.addEventListener(inp.tagName === 'SELECT' ? 'change' : 'input', function () {
+                    t[k] = k === 'lignes' ? Number(inp.value) || 1 : inp.value;
+                    if (k === 'type' && t.type === 'choix' && !t.options) { t.options = (FAMILLES.filter(function (f) { return f.indexOf(t.rep) >= 0; })[0] || ['oui', 'non']).join('|'); carte.querySelector('[data-k="options"]').value = t.options; }
+                    if (k === 'type' && t.type === 'ensnb' && !/^[NZDQR]$/.test(t.rep || '')) { t.rep = 'R'; carte.querySelector('[data-k="rep"]').value = 'R'; }
+                    sauver(); visibilite(); rendu();
+                });
+            });
+            function visibilite() {
+                var ty = t.type;
+                carte.querySelector('[data-pour="rep"]').hidden = ty === 'texte' || ty === 'regex';
+                carte.querySelector('[data-pour="options"]').hidden = ty !== 'choix';
+                carte.querySelector('[data-pour="lignes"]').hidden = ty !== 'texte';
+                carte.querySelector('[data-pour="regex"]').hidden = ty !== 'regex';
+                carte.classList.toggle('cv-a-voir', (ty !== 'texte' && ty !== 'regex' && !String(t.rep || '').trim()) || !String(t.aff || '').trim());
+            }
+            function rendu() { carte.querySelector('.cv-rendu').innerHTML = t.aff ? (window.COURS_GC ? COURS_GC.rendreMaths(esc(t.aff).replace(/&lt;(\/?(strong|em))&gt;/g, '<$1>')) : esc(t.aff)) : '<span class="aide">(réponse vide)</span>'; }
+            visibilite(); rendu();
+            carte.querySelector('.cv-boutons').addEventListener('click', function (e) {
+                var a = e.target.dataset.a;
+                if (!a) return;
+                var marque = '⟦' + id + '⟧';
+                if (a === 'texte') { B.squelette = B.squelette.replace(marque, t.aff); delete B.trous[id]; }
+                if (a === 'suppr') { B.squelette = B.squelette.replace(new RegExp(' ?' + marque), ''); delete B.trous[id]; }
+                if (a === 'fusion') {
+                    var prec = ids[i - 1], mp = '⟦' + prec + '⟧', kp = B.squelette.indexOf(mp), kc = B.squelette.indexOf(marque);
+                    var entre = B.squelette.slice(kp + mp.length, kc);
+                    if (entre.length > 300 && !confirm('Il y a beaucoup de texte entre les deux trous. Tout réunir quand même ?')) return;
+                    var tp = B.trous[prec];
+                    tp.aff = (tp.aff + entre.replace(/<\/?(p|li|ul|ol)[^>]*>/g, ' ') + t.aff).replace(/\s+/g, ' ').trim();
+                    if (tp.type !== 'texte') { var d = deviner(tp.aff.replace(/\$/g, ''), tp.aff); if (d.type === 'texte') { tp.type = 'texte'; tp.lignes = d.lignes; } }
+                    B.squelette = B.squelette.slice(0, kp + mp.length) + B.squelette.slice(kc + marque.length);
+                    delete B.trous[id];
+                }
+                $('cv-squelette').value = B.squelette;
+                sauver(); afficherTrous(); dessinerMiniatures();
+            });
+            zone.appendChild(carte);
+        });
+    }
+
+    function dessinerMiniatures() {
+        var z = $('cv-miniatures');
+        if (!z) return;
+        z.innerHTML = '';
+        if (!pagesVues.length) { z.innerHTML = '<p class="aide">Rechargez et analysez le PDF pour voir les pages.</p>'; return; }
+        pagesVues.forEach(function (p) {
+            var c = document.createElement('canvas');
+            c.width = p.mini.width; c.height = p.mini.height;
+            var ctx = c.getContext('2d');
+            ctx.drawImage(p.mini, 0, 0);
+            ctx.lineWidth = 2; ctx.font = 'bold 13px sans-serif';
+            Object.keys(B.trous).forEach(function (id) {
+                var bx = (B.trous[id].boites || []).filter(function (b) { return b[0] === p.num; });
+                if (!bx.length) return;
+                ctx.strokeStyle = 'rgba(214,51,108,.9)'; ctx.fillStyle = 'rgba(214,51,108,.12)';
+                bx.forEach(function (b) { ctx.fillRect(b[1] - 1, b[2] - 1, b[3] + 2, b[4] + 2); ctx.strokeRect(b[1] - 1, b[2] - 1, b[3] + 2, b[4] + 2); });
+                var n = String(numeroAffiche(id));
+                ctx.fillStyle = 'rgb(214,51,108)'; ctx.fillRect(bx[0][1] - 18, bx[0][2] - 2, 17, 15);
+                ctx.fillStyle = '#fff'; ctx.fillText(n, bx[0][1] - 17 + (n.length > 1 ? 0 : 4), bx[0][2] + 10);
+            });
+            var fig = el('figure', 'cv-page');
+            fig.appendChild(c);
+            fig.appendChild(el('figcaption', 'aide', 'Page ' + p.num));
+            z.appendChild(fig);
+        });
+    }
+
+    function trouSelection() {
+        var ta = $('cv-squelette'), a = ta.selectionStart, b = ta.selectionEnd;
+        var sel = ta.value.slice(a, b);
+        if (!sel.trim()) { alert('Sélectionnez d\'abord, dans le texte du cours, la réponse qui doit devenir un trou.'); return; }
+        if (/<|⟦/.test(sel)) { alert('La sélection ne doit contenir ni balise HTML ni autre trou.'); return; }
+        var id = B.prochain++;
+        var brut = sel.replace(/\$/g, '').replace(/\\dfrac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2').replace(/\\sqrt\{([^}]*)\}/g, '√$1').replace(/\\(in|notin|times|leqslant|geqslant)\b\s*/g, function (t, c) { return { in: '∈', notin: '∉', times: '×', leqslant: '≤', geqslant: '≥' }[c]; });
+        B.trous[id] = Object.assign({ id: id, page: null, aff: sel.trim(), boites: [] }, deviner(brut.trim(), sel.trim()));
+        B.squelette = ta.value.slice(0, a) + (/\s$/.test(sel) ? '⟦' + id + '⟧ ' : '⟦' + id + '⟧') + ta.value.slice(b);
+        ta.value = B.squelette;
+        sauver(); afficherTrous();
+        var carte = document.querySelector('.cv-trou[data-id="' + id + '"]');
+        if (carte) { carte.scrollIntoView({ block: 'center' }); carte.classList.add('cv-nouveau'); }
+    }
+
+    /* ---------- page finale ---------- */
+    function attr(v) { return esc(v).replace(/'/g, '&#39;'); }
+    function span(t) {
+        var a = ' data-type="' + t.type + '"';
+        if (t.type === 'choix') a += ' data-options="' + attr(t.options || '') + '" data-rep="' + attr(t.rep || '') + '"';
+        else if (t.type === 'texte') a += ' data-lignes="' + (t.lignes || 2) + '"';
+        else if (t.type === 'regex') a += ' data-rep="' + attr(t.rep || t.aff.replace(/\$/g, '')) + '" data-regex="' + attr(t.regex || '') + '"';
+        else a += ' data-rep="' + attr(t.rep || '') + '"';
+        return '<span class="t"' + a + '>' + (t.aff || '') + '</span>';
+    }
+    function coursHtml() {
+        return B.squelette.replace(/⟦(\d+)⟧/g, function (m, n) { return B.trous[n] ? span(B.trous[n]) : ''; });
+    }
+    function versionScripts() {
+        function v(nom) { var s = document.querySelector('script[src*="' + nom + '"], link[href*="' + nom + '"]'); var m = s && /\?v=([\w]+)/.exec(s.getAttribute('src') || s.getAttribute('href')); return m ? '?v=' + m[1] : ''; }
+        return { gcjs: v('cours-gc.js'), gccss: v('cours-gc.css'), icss: v('interactif.css'), moteur: v('moteur.js') };
+    }
+    function pageComplete(apercu) {
+        lireMeta();
+        var m = B.meta, v = versionScripts();
+        var titre = m.titre || 'Cours à compléter';
+        var sous = m.sousTitre ? m.sousTitre.replace(/\s+-\s+/g, ' · ') + ' · cours à compléter' : (m.sequence ? m.sequence + ' · cours à compléter' : 'Cours à compléter');
+        var id = apercu ? 'apercu-conversion' : (m.id || 'cours');
+        return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n' +
+            (apercu ? '    <base href="' + esc(new URL((m.niveau || 'seconde') + '/cours/', location.href).href) + '">\n' : '') +
+            '    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+            '    <title>Cours · ' + esc((m.sequence ? m.sequence + ' · ' : '') + titre) + '</title>\n' +
+            '    <link rel="icon" type="image/png" sizes="32x32" href="../../../img/favicon-32.png">\n' +
+            '    <link rel="manifest" href="../../../manifest.json">\n' +
+            '    <meta name="apple-mobile-web-app-title" content="Maths Lebrun">\n' +
+            '    <link rel="stylesheet" href="../../../style.css">\n' +
+            '    <link rel="stylesheet" href="../../interactif.css' + v.icss + '">\n' +
+            '    <link rel="stylesheet" href="../../cours-gc.css' + v.gccss + '">\n' +
+            '    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">\n' +
+            '    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>\n' +
+            (apercu ? '' : '    <script src="../../../site.js"></script>\n    <script src="../../config.js"></script>\n') +
+            '    <script src="../../expr.js?v=20261026"></script>\n' +
+            (apercu ? '' : '    <script src="../../moteur.js' + v.moteur + '"></script>\n') +
+            '    <script src="../../cours-gc.js' + v.gcjs + '"></script>\n' +
+            '</head>\n<body class="cours-page">\n' +
+            '    <nav class="navbar">\n        <div class="logo"><a href="../../../index.html">Année 2026-2027 - Lycée Lebrun</a></div>\n' +
+            '        <ul class="nav-links">\n            <li><a href="../../../index.html">Accueil</a></li>\n            <li><a href="../../index.html#cours">Mes cours</a></li>\n        </ul>\n    </nav>\n\n' +
+            '    <header>\n        <h1>' + esc(titre) + '</h1>\n        <p>' + esc(sous) + '</p>\n    </header>\n\n' +
+            '    <main class="interactif">\n        <div id="bandeau"></div>\n' +
+            '        <div class="cg-avancement" id="avancement">\n            <span>Mon avancement</span>\n            <span class="cg-barre"><span></span></span>\n            <span class="cg-compte"></span>\n        </div>\n' +
+            '        <p class="aide" id="etat-envoi" aria-live="polite"></p>\n' +
+            '        <div class="cg-parties" id="parties" role="tablist" aria-label="Parties du cours"></div>\n\n' +
+            '<div id="cours" class="cours">\n' + coursHtml() + '\n</div>\n    </main>\n\n' +
+            '    <footer>\n        <p>&copy; 2026 Clémence Le Tousey · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>\n    </footer>\n\n' +
+            '    <script>\n' + (apercu ? '' : '        Interactif.bandeau(document.getElementById(\'bandeau\'), function () { location.reload(); });\n') +
+            '        COURS_GC.page({ id: \'' + id.replace(/'/g, '') + '\' });\n    </script>\n</body>\n</html>\n';
+    }
+    function apercu() {
+        var f = $('cv-cadre');
+        try { localStorage.removeItem('cours-gc:ANONYME:apercu-conversion'); localStorage.removeItem('cours-gc:ANONYME:apercu-conversion:dessins'); } catch (e) {}
+        f.hidden = false;
+        f.srcdoc = pageComplete(true);
+        f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function telecharger() {
+        lireMeta();
+        var nom = B.meta.fichier || 'cours.html';
+        var blob = new Blob([pageComplete(false)], { type: 'text/html' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = nom;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        etatPublier('Page téléchargée : déposez-la dans espace-eleve/' + (B.meta.niveau || 'seconde') + '/cours/' + nom + ', puis ajoutez la ligne du catalogue dans COURS (cours-gc.js).');
+    }
+    function ligneCatalogue() {
+        lireMeta();
+        var m = B.meta;
+        return "{ id: '" + (m.id || 'cours') + "', niveau: '" + (m.niveau || 'seconde') + "', sequence: '" + (m.sequence || '').replace(/'/g, "\\'") + "', titre: '" + (m.titre || '').replace(/'/g, "\\'") + "', url: '" + (m.niveau || 'seconde') + '/cours/' + (m.fichier || 'cours.html') + "' },";
+    }
+    function etatPublier(t) { $('cv-publier').textContent = t; }
+    function majPublier() { if (B) etatPublier('Destination : espace-eleve/' + (B.meta.niveau || 'seconde') + '/cours/' + (B.meta.fichier || '…') + ' · catalogue : ' + ligneCatalogue()); }
+
+    return { demarrer: demarrer, _analyser: analyser, _lirePage: lirePage, _chargerPdfjs: chargerPdfjs, _deviner: deviner, _etat: function () { return B; } };
+})();
