@@ -500,8 +500,13 @@ button.cg-postit-bouton { float: right; position: relative; display: inline-flex
 button.cg-postit-bouton .cg-retour-icone { font-size: 1.15rem; }
 button.cg-postit-bouton:hover, button.cg-postit-bouton:focus-visible { background: #fff3a3; }
 button.cg-postit-bouton:hover .cg-retour-texte, button.cg-postit-bouton:focus-visible .cg-retour-texte { max-width: 200px; opacity: 1; margin-left: 6px; }
-button.cg-postit-bouton.rempli { background: #fff3a3; }
-button.cg-postit-bouton.rempli::after { content: ""; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #e0a800; border: 2px solid var(--surface, #fff); }
+/* commentaire écrit : bouton orange plein, qui clignote quelques instants à l'ouverture de la page */
+button.cg-postit-bouton.rempli { background: #f59f00; border-color: #d9480f; color: #fff; animation: cg-postit-clignote 0.7s ease-in-out 4; }
+button.cg-postit-bouton.rempli:hover, button.cg-postit-bouton.rempli:focus-visible { background: #e8590c; }
+@keyframes cg-postit-clignote { 0%, 100% { transform: scale(1); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+    50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(245,159,0,.45); } }
+@media (prefers-reduced-motion: reduce) { button.cg-postit-bouton.rempli { animation: none; } }
+button.cg-postit-bouton.rempli::after { content: ""; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #d9480f; border: 2px solid var(--surface, #fff); }
 .cg-postit { margin: 8px 0 12px; padding: 8px 10px 6px; background: #fff3a3; border-left: 4px solid #e0b800; border-radius: 2px 2px 10px 2px;
     box-shadow: 0 3px 8px rgba(0,0,0,.15); color: #3d3000; }
 .cg-postit[hidden] { display: none; }
