@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Série 11 · Évaluation</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../img/favicon-32.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="../interactif.css?v=20261203">
+    <link rel="stylesheet" href="../cours-gc.css?v=20261204n">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="../../site.js"></script>
+    <script src="../config.js"></script>
+    <script src="../expr.js?v=20261026"></script>
+    <script src="../moteur.js?v=20261201b"></script>
+    <script src="../cours-gc.js?v=20261204s11"></script>
+    <style>
+        /* Évaluation Série 11 en ligne : QCM à cocher, brouillon dépliable, validation unique à la fin */
+        .ev { --n1: #12805C; --n2: #2455B8; --n3: #9C2B3E; --ok: #1b8a3a; --faux: #c41e3a; }
+        :root[data-theme="dark"] .ev { --n1: #5fd38a; --n2: #8fb1ff; --n3: #ff8fa3; --ok: #5fd38a; --faux: #ff7b8f; }
+        .ev h2 { display: flex; align-items: baseline; gap: 0.4em; flex-wrap: wrap; }
+        .ev h2 .ev-et { font-size: 0.8em; }
+        .ev-consigne { border-left: 5px solid var(--c-seconde); padding: 0.4em 0.8em; background: color-mix(in srgb, var(--c-seconde) 7%, transparent); border-radius: 6px; }
+        .ev-carte { border: 2px solid var(--n); border-left-width: 8px; border-radius: 12px; padding: 0.5em 0.9em 0.7em; margin: 0 0 1em; background: var(--surface); }
+        .ev-carte.n1 { --n: var(--n1); } .ev-carte.n2 { --n: var(--n2); } .ev-carte.n3 { --n: var(--n3); }
+        .ev-tete { display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap; color: var(--n); }
+        .ev-tete strong { font-size: 1.15em; }
+        .ev-theme { margin-left: auto; font-size: 0.7em; color: var(--muted); }
+        .ev-enonce { margin: 0.3em 0 0.5em; }
+        .ev-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 0.5em; }
+        .ev-options.large { grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); }
+        .interactif .ev-option { display: flex; align-items: center; gap: 0.6em; font: inherit; font-size: 1em; text-align: left; padding: 0.35em 0.7em; min-height: 2.6em;
+            border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; font-weight: 400; }
+        .interactif .ev-option:hover { border-color: var(--n); }
+        .interactif .ev-option:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 2px; }
+        .ev-case { flex: none; width: 1.1em; height: 1.1em; border: 2.5px solid currentColor; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9em; line-height: 1; }
+        .ev-option[aria-checked="true"] { border-color: var(--n) !important; box-shadow: 0 0 0 2px var(--n) inset; background: color-mix(in srgb, var(--n) 10%, var(--surface)) !important; }
+        .ev-option[aria-checked="true"] .ev-case { background: var(--n); border-color: var(--n); color: #fff; }
+        .ev-option[aria-checked="true"] .ev-case::after { content: "✓"; font-weight: 700; }
+        .ev-fini .ev-option { cursor: default; }
+        .ev-fini .ev-option:not(.ev-bonne):not(.ev-fausse) { opacity: 0.55; }
+        .ev-option.ev-bonne { border-color: var(--ok) !important; box-shadow: 0 0 0 2px var(--ok) inset; }
+        .ev-option.ev-fausse { border-color: var(--faux) !important; box-shadow: 0 0 0 2px var(--faux) inset; background: color-mix(in srgb, var(--faux) 8%, var(--surface)) !important; }
+        .ev-option.ev-fausse .ev-case { background: var(--faux); border-color: var(--faux); }
+        .ev-option.ev-fausse .ev-case::after { content: "✗"; }
+        .ev-option.ev-bonne .ev-case { background: var(--ok); border-color: var(--ok); color: #fff; }
+        .ev-option.ev-bonne .ev-case::after { content: "✓"; font-weight: 700; }
+        .ev-correction { margin-top: 0.6em; padding: 0.4em 0.7em; border-radius: 8px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+        .ev-correction .ev-verdict { font-weight: 700; }
+        .ev-correction.ok .ev-verdict { color: var(--ok); } .ev-correction.faux .ev-verdict, .ev-correction.vide .ev-verdict { color: var(--faux); }
+        .ev-brouillon { margin-top: 0.6em; }
+        .ev-brouillon > summary { cursor: pointer; font-size: 0.8em; color: var(--muted); padding: 0.2em 0; width: fit-content; }
+        .ev-brouillon > summary .ev-utilise { color: var(--c-seconde); }
+        .ev-brouillon-corps { margin-top: 0.4em; display: flex; flex-direction: column; gap: 0.5em; }
+        .ev-brouillon-corps .cm-champ.cm-texte { min-height: 4.5em; }
+        .ev-paire { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9em; align-items: start; }
+        @media (max-width: 900px) { .ev-paire { grid-template-columns: 1fr; } }
+        .ev-barre { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; padding: 0.5em 0.9em; margin: 1em -0.5em 0;
+            background: var(--surface); border-top: 2px solid var(--line); font-size: 0.8em; }
+        .ev-barre a { margin-left: auto; }
+        .ev-valider { border: 3px solid var(--c-seconde); border-radius: 14px; padding: 0.8em 1em; margin: 1.5em 0; }
+        .interactif .ev-valider button, .interactif .ev-confirmer button { font: inherit; font-size: 1em; font-weight: 700; padding: 0.4em 1.1em; border-radius: 10px; }
+        .interactif .ev-confirmer button.ev-retour { background: var(--surface); color: var(--text); border: 2px solid var(--line); }
+        .ev-confirmer { margin-top: 0.7em; padding: 0.6em 0.8em; border-radius: 10px; background: color-mix(in srgb, #c06a00 12%, transparent); }
+        .ev-confirmer p { margin: 0 0 0.5em; }
+        .ev-resultat { border: 3px solid var(--ok); border-radius: 14px; padding: 0.6em 1em; margin: 1em 0; }
+        .ev-resultat .ev-note { font-size: 1.5em; font-weight: 700; color: var(--ok); }
+        .ev-etat { font-size: 0.8em; color: var(--muted); }
+    </style>
+</head>
+<body class="cours-page">
+    <nav class="navbar">
+        <div class="logo"><span class="logo-ligne"><button type="button" data-effet="ecrire" title="Réécrire le titre"></button><button type="button" data-effet="matrix" title="Mode Matrix"></button><button type="button" data-effet="futur" title="Mode BTTF (Back to the Future)"></button><button type="button" data-effet="halloween" title="Mode Halloween"></button></span><a href="../../index.html">Année 2026-2027 - Lycée Lebrun</a></div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Accueil</a></li>
+            <li><a href="../index.html#evaluations">Espace élève</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1 id="titre">Série 11 · Évaluation</h1>
+        <p>Automatismes</p>
+    </header>
+
+    <main class="interactif">
+        <div id="bandeau"></div>
+        <div class="cours ev" id="ev"></div>
+    </main>
+
+    <footer>
+        <style>.lic-court{display:none}@media (max-width:600px){.lic-long{display:none}.lic-court{display:inline}}</style><p><span class="lic-long">Hébergé avec GitHub Pages. </span>&copy; 2026 Clémence Le Tousey<br><span class="lic-long">Documents sous licence </span><span class="lic-court">Licence </span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a><span class="lic-long"> : réutilisation libre en citant l'autrice et la source, sans usage commercial, et en partageant dans les mêmes conditions.</span></p>
+    </footer>
+
+    <script>
+    (function () {
+        'use strict';
+        /* Évaluation de la Série 11 (« Série11-J4 - Fiche questions.tex ») en ligne, toutes les réponses à cocher.
+           Niveau 1 (★ vert) noté sur 9 ; niveaux 2 (★★ bleu) et 3 (★★★ rouge) facultatifs, hors note.
+           Rien n'est corrigé avant « Valider mes réponses », tout en bas. Réponses et brouillons gardés sur l'appareil
+           (clé « serie11-eval:CODE ») ; à la validation, résultat dans la table resultats (exercice seconde/serie11-evaluation).
+           Liens : onglet Évaluations de l'espace élève, comptes COMPTES_EVAL de index.html. */
+        var ID = 'seconde/serie11-evaluation';
+        // { id, n (numéro), niv, theme, texte, options, bonne (indice), large (options longues), expl }
+        var Q = [
+            { id: '1', n: 1, niv: 1, theme: 'A30 · Probabilités',
+              texte: 'Une urne contient $4$ boules rouges, $6$ boules vertes et $10$ boules bleues, indiscernables au toucher. On tire une boule au hasard. La probabilité de tirer une boule rouge est :',
+              options: ['$4$', '$\\dfrac{1}{4}$', '$\\dfrac{1}{5}$', '$\\dfrac{4}{5}$'], bonne: 2,
+              expl: '$20$ boules en tout, dont $4$ rouges : $P=\\dfrac{4}{20}=\\dfrac{1}{5}$.' },
+            { id: '2', n: 2, niv: 1, theme: 'A25 · Moyenne, médiane',
+              texte: 'La médiane de la série $15\\ ;\\ 7\\ ;\\ 11\\ ;\\ 19\\ ;\\ 8$ est :',
+              options: ['$12$', '$13$', '$11$', '$15$'], bonne: 2,
+              expl: 'On range la série : $7\\ ;\\ 8\\ ;\\ 11\\ ;\\ 15\\ ;\\ 19$. Il y a $5$ valeurs : la médiane est la $3^{\\text{e}}$, soit $11$.<br>$12$ est la moyenne, pas la médiane.' },
+            { id: '3', n: 3, niv: 1, theme: 'Arithmétique · Nombres premiers',
+              texte: 'Le nombre $87$ n\'est pas premier. Son plus petit diviseur autre que $1$ est :',
+              options: ['$29$', '$3$', '$7$', '$87$'], bonne: 1,
+              expl: '$8+7=15$ est divisible par $3$, donc $87$ aussi : $87=3\\times29$. Le plus petit diviseur autre que $1$ est $3$.' },
+            { id: '4', n: 4, niv: 1, theme: 'Repère · Milieu d\'un segment',
+              texte: 'Dans un repère, $A(-2\\ ;\\ 3)$ et $B(4\\ ;\\ 7)$. Le milieu $M$ de $[AB]$ a pour coordonnées :',
+              options: ['$(2\\ ;\\ 10)$', '$(3\\ ;\\ 2)$', '$(5\\ ;\\ 1)$', '$(1\\ ;\\ 5)$'], bonne: 3,
+              expl: '$x_M=\\dfrac{-2+4}{2}=1$ et $y_M=\\dfrac{3+7}{2}=5$ : $M(1\\ ;\\ 5)$.' },
+            { id: '5', n: 5, niv: 1, theme: 'A10 · Inéquations',
+              texte: 'Les solutions de l\'inéquation $4x-3>9$ sont les nombres $x$ tels que :',
+              options: ['$x>\\dfrac{3}{2}$', '$x<3$', '$x>12$', '$x>3$'], bonne: 3,
+              expl: 'On ajoute $3$ aux deux membres : $4x>12$.<br>On divise les deux membres par $4$, positif, donc le sens ne change pas : $x>3$.' },
+            { id: '6', n: 6, niv: 1, theme: 'A11 · Isoler une variable',
+              texte: 'On sait que $v=\\dfrac{d}{t}$. Alors :',
+              options: ['$t=\\dfrac{d}{v}$', '$t=d\\times v$', '$t=\\dfrac{v}{d}$', '$t=d-v$'], bonne: 0,
+              expl: '$v=\\dfrac{d}{t}$ donne $d=v\\times t$, donc $t=\\dfrac{d}{v}$ (triangle magique : on cache $t$).' },
+            { id: '7', n: 7, niv: 1, theme: 'A14 · Proportion de proportion',
+              texte: '$30\\,\\%$ des spectateurs d\'un concert sont des enfants. Parmi eux, $50\\,\\%$ ont moins de $8$ ans. Quelle proportion des spectateurs cela représente-t-il ?',
+              options: ['$15\\,\\%$', '$80\\,\\%$', '$50\\,\\%$', '$20\\,\\%$'], bonne: 0,
+              expl: '$50\\,\\%$ de $30\\,\\%$ : $0{,}5\\times0{,}3=0{,}15$, soit $15\\,\\%$.' },
+            { id: '8', n: 8, niv: 1, theme: 'A10 · Équations',
+              texte: 'Pour quelle valeur du nombre $k$ l\'équation $5(x+2)+k=5x-1$ a-t-elle une infinité de solutions ?',
+              options: ['$k=9$', '$k=-11$', '$k=-1$', '$k=11$'], bonne: 1,
+              expl: 'On développe : $5x+10+k=5x-1$. Les $5x$ des deux membres s\'éliminent : il reste $10+k=-1$.<br>Pour $k=-11$, c\'est vrai quel que soit $x$ : une infinité de solutions.' },
+            { id: '9', n: 9, niv: 1, theme: 'A10 · Équation produit nul',
+              texte: 'Les solutions de l\'équation $(x+3)(x-8)=0$ sont :',
+              options: ['$x=3$ ou $x=-8$', '$x=-3$ ou $x=8$', '$x=3$ ou $x=8$', '$x=-3$ ou $x=-8$'], bonne: 1, large: true,
+              expl: 'Un produit est nul si l\'un de ses facteurs est nul : $x+3=0$ ou $x-8=0$, donc $x=-3$ ou $x=8$.' },
+
+            { id: '1b', n: 1, niv: 2, texte: 'Avec l\'urne de la question 1, la probabilité de ne pas tirer une boule bleue est :',
+              options: ['$\\dfrac{1}{2}$', '$\\dfrac{3}{10}$', '$\\dfrac{1}{5}$', '$\\dfrac{1}{10}$'], bonne: 0,
+              expl: '$10$ boules bleues sur $20$ : $1-\\dfrac{10}{20}=\\dfrac{1}{2}$.' },
+            { id: '1r', n: 1, niv: 3, texte: 'Avec l\'urne de la question 1, combien de boules rouges faut-il ajouter pour que la probabilité de tirer une rouge soit $\\dfrac{1}{2}$ ?',
+              options: ['$6$', '$8$', '$12$', '$16$'], bonne: 2,
+              expl: 'Il y a $16$ boules qui ne sont pas rouges : il faut $16$ rouges, donc en ajouter $12$.<br>$\\dfrac{16}{32}=\\dfrac{1}{2}$.' },
+            { id: '2b', n: 2, niv: 2, texte: 'La moyenne de la série $14\\ ;\\ 9\\ ;\\ 12\\ ;\\ 16\\ ;\\ 11\\ ;\\ 10$ est :',
+              options: ['$11{,}5$', '$12$', '$14{,}4$', '$13$'], bonne: 1,
+              expl: '$14+9+12+16+11+10=72$ et il y a $6$ valeurs : $\\dfrac{72}{6}=12$.' },
+            { id: '2r', n: 2, niv: 3, texte: 'La médiane de la série $6\\ ;\\ 14\\ ;\\ 9\\ ;\\ 2\\ ;\\ 11\\ ;\\ 4$ est :',
+              options: ['$5{,}5$', '$6$', '$9$', '$7{,}5$'], bonne: 3,
+              expl: 'Rangée : $2\\ ;\\ 4\\ ;\\ 6\\ ;\\ 9\\ ;\\ 11\\ ;\\ 14$. $6$ valeurs : la médiane est entre la $3^{\\text{e}}$ et la $4^{\\text{e}}$, $\\dfrac{6+9}{2}=7{,}5$.' },
+            { id: '3b', n: 3, niv: 2, texte: 'La décomposition de $1\\,200$ en produit de facteurs premiers est :',
+              options: ['$2^3\\times3\\times5^2$', '$2^4\\times3\\times5^2$', '$12\\times10^2$', '$2^4\\times3\\times25$'], bonne: 1, large: true,
+              expl: '$1\\,200=12\\times100=(2^2\\times3)\\times(2^2\\times5^2)=2^4\\times3\\times5^2$.<br>$25$ et $12$ ne sont pas premiers.' },
+            { id: '3r', n: 3, niv: 3, texte: 'Le plus petit entier $n\\geqslant1$ tel que $12\\times n$ soit le carré d\'un nombre entier est :',
+              options: ['$3$', '$2$', '$4$', '$12$'], bonne: 0,
+              expl: '$12=2^2\\times3$ : il manque un facteur $3$. Avec $n=3$, $12\\times3=36=6^2$.' },
+            { id: '4b', n: 4, niv: 2, texte: 'Dans un repère, $A(5\\ ;\\ -2)$ et $B(-2\\ ;\\ 3)$. Le milieu de $[AB]$ a pour coordonnées :',
+              options: ['$(3\\ ;\\ 1)$', '$(1{,}5\\ ;\\ 0{,}5)$', '$(-3{,}5\\ ;\\ 2{,}5)$', '$(3{,}5\\ ;\\ -2{,}5)$'], bonne: 1, large: true,
+              expl: '$\\dfrac{5+(-2)}{2}=1{,}5$ et $\\dfrac{-2+3}{2}=0{,}5$ : $(1{,}5\\ ;\\ 0{,}5)$.' },
+            { id: '4r', n: 4, niv: 3, texte: 'Dans un repère, $A(-1\\ ;\\ 3)$ et $M(2\\ ;\\ 0)$ est le milieu de $[AB]$. Le point $B$ a pour coordonnées :',
+              options: ['$(0{,}5\\ ;\\ 1{,}5)$', '$(1\\ ;\\ 3)$', '$(3\\ ;\\ -3)$', '$(5\\ ;\\ -3)$'], bonne: 3, large: true,
+              expl: '$x_B=2\\times2-(-1)=5$ et $y_B=2\\times0-3=-3$ : $B(5\\ ;\\ -3)$.' },
+            { id: '5b', n: 5, niv: 2, texte: 'Le plus grand nombre entier solution de $-4x+1\\geqslant15$ est :',
+              options: ['$-3$', '$-3{,}5$', '$3$', '$-4$'], bonne: 3,
+              expl: '$-4x\\geqslant14$. On divise par $-4$, négatif : le sens change, $x\\leqslant-3{,}5$.<br>Le plus grand entier inférieur ou égal à $-3{,}5$ est $-4$.' },
+            { id: '5r', n: 5, niv: 3, texte: 'Le plus petit nombre entier solution de $6x+1>2x+11$ est :',
+              options: ['$2$', '$2{,}5$', '$3$', '$4$'], bonne: 2,
+              expl: '$4x>10$, donc $x>2{,}5$. Le plus petit entier strictement supérieur à $2{,}5$ est $3$.' },
+            { id: '6b', n: 6, niv: 2, texte: 'On donne la relation $5x-2y=8$. Alors :',
+              options: ['$y=\\dfrac{8-5x}{2}$', '$y=\\dfrac{5x-8}{2}$', '$y=5x-4$', '$y=\\dfrac{5x+8}{2}$'], bonne: 1,
+              expl: '$-2y=8-5x$, puis on divise les deux membres par $-2$ : $y=\\dfrac{8-5x}{-2}=\\dfrac{5x-8}{2}$.' },
+            { id: '6r', n: 6, niv: 3, texte: 'Les nombres $a$, $b$ et $m$ vérifient $m=\\dfrac{2a+b}{3}$. Alors :',
+              options: ['$b=3m-2a$', '$b=3m+2a$', '$b=\\dfrac{m}{3}-2a$', '$b=3m-6a$'], bonne: 0,
+              expl: 'On multiplie les deux membres par $3$ : $3m=2a+b$, puis on soustrait $2a$ : $b=3m-2a$.' },
+            { id: '7b', n: 7, niv: 2, texte: 'Un club compte $800$ adhérents. Les $\\dfrac{3}{5}$ sont des filles et, parmi elles, $25\\,\\%$ font de la compétition. Le nombre de filles qui font de la compétition est :',
+              options: ['$480$', '$200$', '$120$', '$320$'], bonne: 2,
+              expl: '$\\dfrac{3}{5}\\times800=480$ filles, puis $0{,}25\\times480=120$.' },
+            { id: '7r', n: 7, niv: 3, texte: 'Dans un club, $70\\,\\%$ des adhérents sont des filles. $40\\,\\%$ des filles et $10\\,\\%$ des garçons font de la compétition. Le pourcentage des adhérents qui font de la compétition est :',
+              options: ['$50\\,\\%$', '$28\\,\\%$', '$31\\,\\%$', '$25\\,\\%$'], bonne: 2,
+              expl: 'Filles : $0{,}4\\times0{,}7=0{,}28$. Garçons : $0{,}1\\times0{,}3=0{,}03$.<br>$0{,}28+0{,}03=0{,}31$, soit $31\\,\\%$.' },
+            { id: '8b', n: 8, niv: 2, texte: 'Pour quelle valeur du nombre $c$ l\'équation $(x-3)^2=x^2-6x+c$ a-t-elle une infinité de solutions ?',
+              options: ['$c=-9$', '$c=3$', '$c=9$', '$c=6$'], bonne: 2,
+              expl: '$(x-3)^2=x^2-6x+9$ : il reste $9=c$.' },
+            { id: '8r', n: 8, niv: 3, texte: 'Pour quelle valeur du nombre $m$ l\'équation $mx-5=-3x+4$ n\'a-t-elle aucune solution ?',
+              options: ['$m=-3$', '$m=3$', '$m=0$', '$m=1$'], bonne: 0,
+              expl: 'Si $m=-3$ : $-3x-5=-3x+4$, il reste $-5=4$, impossible.<br>Sinon, il y a une seule solution.' },
+            { id: '9b', n: 9, niv: 2, texte: 'Les solutions de l\'équation $(4x+1)(x-2)=0$ sont :',
+              options: ['$x=-4$ ou $x=2$', '$x=-\\dfrac{1}{4}$ ou $x=2$', '$x=\\dfrac{1}{4}$ ou $x=-2$', '$x=-1$ ou $x=2$'], bonne: 1, large: true,
+              expl: '$4x+1=0$ ou $x-2=0$, donc $x=-\\dfrac{1}{4}$ ou $x=2$.' },
+            { id: '9r', n: 9, niv: 3, texte: 'Les solutions de l\'équation $x(x-2)=4x$ sont :',
+              options: ['$x=6$', '$x=0$ ou $x=2$', '$x=0$ ou $x=6$', '$x=-2$ ou $x=6$'], bonne: 2, large: true,
+              expl: 'On soustrait $4x$ aux deux membres : $x(x-2)-4x=0$, soit $x(x-6)=0$. Donc $x=0$ ou $x=6$.<br>Diviser par $x$ fait perdre la solution $0$.' }
+        ];
+        var N1 = Q.filter(function (q) { return q.niv === 1; });
+        var ETOILES = ['', '★', '★★', '★★★'];
+        var PROF = ['PROF-2NDE'];
+
+        function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
+        function lire(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
+        function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+        var M = COURS_GC.rendreMaths;
+
+        var s = Interactif.session();
+        var code = COURS_GC.codeSession(s);
+        var CLE = 'serie11-eval:' + code;
+        var etat = lire(CLE) || {};
+        etat.r = etat.r || {}; etat.b = etat.b || {}; etat.d = etat.d || {};
+        if (!etat.debut) etat.debut = Date.now();
+        function sauver() { ecrire(CLE, etat); }
+        sauver();
+
+        Interactif.bandeau(document.getElementById('bandeau'), function () { location.reload(); });
+
+        var racine = document.getElementById('ev');
+        var cartes = {};
+
+        /* ---------- Consigne ---------- */
+        var consigne = el('div', 'ev-consigne');
+        consigne.innerHTML = '<p>Pour chaque question, <strong>coche la bonne réponse</strong> : il n\'y en a qu\'une.</p>' +
+            '<p>Sous chaque question, tu peux ouvrir un <strong>brouillon</strong> pour écrire tes calculs.</p>' +
+            '<p>Rien n\'est corrigé avant la fin : tu peux changer d\'avis. Quand tu as fini, <strong>valide tout en bas de la page</strong>.</p>';
+        racine.appendChild(consigne);
+        var resultatHaut = el('div'); racine.appendChild(resultatHaut);
+
+        /* ---------- Une question ---------- */
+        function carte(q) {
+            var c = el('section', 'ev-carte n' + q.niv); c.id = 'q' + q.id;
+            var tete = el('div', 'ev-tete');
+            tete.appendChild(el('strong', null, 'Q' + q.n));
+            tete.appendChild(el('span', 'ev-et', ETOILES[q.niv]));
+            if (q.theme) tete.appendChild(el('span', 'ev-theme', q.theme));
+            c.appendChild(tete);
+            var enonce = el('div', 'ev-enonce'); enonce.innerHTML = M(q.texte); c.appendChild(enonce);
+            var groupe = el('div', 'ev-options' + (q.large ? ' large' : ''));
+            groupe.setAttribute('role', 'radiogroup');
+            groupe.setAttribute('aria-label', 'Réponses de la question ' + q.n + ' ' + ETOILES[q.niv]);
+            var boutons = q.options.map(function (o, k) {
+                var b = el('button', 'ev-option'); b.type = 'button';
+                b.setAttribute('role', 'radio');
+                b.innerHTML = '<span class="ev-case" aria-hidden="true"></span><span class="ev-txt">' + M(o) + '</span>';
+                b.onclick = function () {
+                    if (etat.valide) return;
+                    if (etat.r[q.id] === k) delete etat.r[q.id]; else etat.r[q.id] = k;   // recliquer décoche
+                    sauver(); majCoches(); majBarre();
+                };
+                groupe.appendChild(b);
+                return b;
+            });
+            function majCoches() { boutons.forEach(function (b, k) { b.setAttribute('aria-checked', etat.r[q.id] === k ? 'true' : 'false'); }); }
+            majCoches();
+            c.appendChild(groupe);
+            var corr = el('div', 'ev-correction'); corr.hidden = true; corr.setAttribute('aria-live', 'polite');
+            c.appendChild(corr);
+            c.appendChild(brouillon(q));
+            cartes[q.id] = { el: c, boutons: boutons, corr: corr };
+            return c;
+        }
+
+        /* ---------- Brouillon dépliable : saisie maths (fractions, puissances…) et écriture à la main ---------- */
+        function brouillon(q) {
+            var d = el('details', 'ev-brouillon');
+            var sum = el('summary');
+            function majSum() {
+                var utilise = (etat.b[q.id] || '').trim() || (etat.d[q.id] || []).length;
+                sum.innerHTML = '✎ Brouillon' + (utilise ? ' <span class="ev-utilise">· déjà commencé</span>' : '');
+            }
+            majSum();
+            d.appendChild(sum);
+            var corps = el('div', 'ev-brouillon-corps'); d.appendChild(corps);
+            d.addEventListener('toggle', function () {
+                if (!d.open || corps.dataset.pret) return;
+                corps.dataset.pret = '1';
+                var zone = COURS_GC.champMaths(etat.b[q.id] || '', { texte: true });
+                zone.classList.add('cg-champ-texte');
+                zone.querySelector('.cm-saisie').setAttribute('aria-label', 'Brouillon de la question ' + q.n + ' ' + ETOILES[q.niv]);
+                zone.addEventListener('input', function () { etat.b[q.id] = zone.value; sauver(); majSum(); });
+                corps.appendChild(zone);
+                corps.appendChild(el('p', 'ev-etat', 'Au clavier : / pour une fraction, ^ pour une puissance. Le brouillon n\'est pas noté.'));
+                var bMain = el('button', 'cg-main-bouton', '✏️ Écrire à la main'); bMain.type = 'button';
+                var zoneMain = el('div', 'cg-main-zone'); zoneMain.hidden = true;
+                var ard = null;
+                function ouvrirMain() {
+                    if (!ard) {
+                        ard = COURS_GC.ardoise({ traits: etat.d[q.id], hauteur: 250, surChangement: function (tr) { etat.d[q.id] = tr; sauver(); majSum(); } });
+                        zoneMain.appendChild(ard.el);
+                    }
+                    zoneMain.hidden = !zoneMain.hidden;
+                    bMain.textContent = zoneMain.hidden ? '✏️ Écrire à la main' : '⌨︎ Masquer l\'écriture à la main';
+                    if (!zoneMain.hidden) ard.dimensionner();
+                }
+                bMain.onclick = ouvrirMain;
+                corps.appendChild(bMain); corps.appendChild(zoneMain);
+                if ((etat.d[q.id] || []).length) ouvrirMain();
+            });
+            return d;
+        }
+
+        /* ---------- Niveau 1 ---------- */
+        var h1 = el('h2'); h1.innerHTML = 'Niveau 1 <span class="ev-et" style="color:var(--n1)">★</span>';
+        racine.appendChild(h1);
+        N1.forEach(function (q) { racine.appendChild(carte(q)); });
+
+        /* ---------- Niveaux 2 et 3 (facultatifs), côte à côte ---------- */
+        var h23 = el('h2'); h23.innerHTML = 'Niveaux <span class="ev-et" style="color:var(--n2)">★★</span> et <span class="ev-et" style="color:var(--n3)">★★★</span> · facultatifs';
+        racine.appendChild(h23);
+        racine.appendChild(el('p', null, 'Pour chaque question, commence par le niveau ★★.'));
+        N1.forEach(function (q) {
+            var paire = el('div', 'ev-paire');
+            Q.filter(function (x) { return x.n === q.n && x.niv > 1; }).forEach(function (x) { paire.appendChild(carte(x)); });
+            racine.appendChild(paire);
+        });
+
+        /* ---------- Validation ---------- */
+        var zoneVal = el('section', 'ev-valider'); zoneVal.id = 'valider';
+        racine.appendChild(zoneVal);
+        var resultatBas = el('div'); racine.appendChild(resultatBas);
+
+        var barre = el('div', 'ev-barre');
+        var barreTxt = el('span'); barre.appendChild(barreTxt);
+        var barreLien = el('a', null, 'Aller à la validation ↓'); barreLien.href = '#valider'; barre.appendChild(barreLien);
+        racine.appendChild(barre);
+
+        function repondues(liste) { return liste.filter(function (q) { return etat.r[q.id] != null; }); }
+        function majBarre() {
+            if (etat.valide) { barre.hidden = true; return; }
+            var n1 = repondues(N1).length, n23 = repondues(Q.filter(function (q) { return q.niv > 1; })).length;
+            barreTxt.textContent = 'Niveau 1 : ' + n1 + ' / 9 réponses cochées' + (n23 ? ' · niveaux ★★ et ★★★ : ' + n23 : '');
+        }
+
+        function formulaire() {
+            zoneVal.innerHTML = '';
+            zoneVal.appendChild(el('p', null, 'Tu as terminé ? Une fois validées, tes réponses ne peuvent plus être changées, et la correction s\'affiche.'));
+            var b = el('button', null, 'Valider mes réponses'); b.type = 'button';
+            var conf = el('div', 'ev-confirmer'); conf.hidden = true;
+            b.onclick = function () {
+                var manquent = N1.filter(function (q) { return etat.r[q.id] == null; });
+                conf.innerHTML = '';
+                conf.appendChild(el('p', null, manquent.length
+                    ? 'Attention : tu n\'as pas répondu à ' + (manquent.length === 1 ? 'la question ' : 'ces questions du niveau 1 : ') + manquent.map(function (q) { return 'Q' + q.n; }).join(', ') + '.'
+                    : 'Tu as répondu aux 9 questions du niveau 1.'));
+                conf.appendChild(el('p', null, 'Valider définitivement ?'));
+                var oui = el('button', null, 'Oui, je valide'); oui.type = 'button';
+                var non = el('button', 'ev-retour', 'Non, je reviens à mes réponses'); non.type = 'button';
+                oui.onclick = valider;
+                non.onclick = function () { conf.hidden = true; if (manquent.length) document.getElementById('q' + manquent[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+                conf.appendChild(oui); conf.appendChild(document.createTextNode(' ')); conf.appendChild(non);
+                conf.hidden = false; oui.focus();
+            };
+            zoneVal.appendChild(b); zoneVal.appendChild(conf);
+        }
+
+        function bilan() {
+            var r = { n1: 0, n2: 0, n3: 0 };
+            Q.forEach(function (q) { if (etat.r[q.id] === q.bonne) r['n' + q.niv]++; });
+            return r;
+        }
+
+        function valider() {
+            etat.valide = true; etat.fin = Date.now(); etat.envoye = false;
+            sauver();
+            corriger();
+            envoyer();
+            resultatHaut.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function corriger() {
+            racine.classList.add('ev-fini');
+            majBarre();
+            Q.forEach(function (q) {
+                var c = cartes[q.id], choix = etat.r[q.id];
+                c.boutons.forEach(function (b, k) {
+                    b.disabled = true;
+                    if (k === q.bonne) b.classList.add('ev-bonne');
+                    else if (k === choix) b.classList.add('ev-fausse');
+                });
+                var cl = choix == null ? 'vide' : choix === q.bonne ? 'ok' : 'faux';
+                c.corr.className = 'ev-correction ' + cl;
+                var verdict = cl === 'ok' ? '✓ Bonne réponse.' : (cl === 'vide' ? 'Pas de réponse. ' : '✗ Ce n\'est pas la bonne réponse. ') + '';
+                c.corr.innerHTML = '<p><span class="ev-verdict">' + verdict + '</span>' +
+                    (cl !== 'ok' ? ' La bonne réponse est ' + M(q.options[q.bonne]) + '.' : '') + '</p><p>' + M(q.expl) + '</p>';
+                c.corr.hidden = false;
+            });
+            var r = bilan();
+            [resultatHaut, resultatBas].forEach(function (z) {
+                z.innerHTML = '';
+                var box = el('div', 'ev-resultat');
+                box.innerHTML = '<p>Niveau 1 : <span class="ev-note">' + r.n1 + ' / 9</span></p>' +
+                    '<p>Niveau <span style="color:var(--n2)">★★</span> : ' + r.n2 + ' bonne' + (r.n2 > 1 ? 's' : '') + ' réponse' + (r.n2 > 1 ? 's' : '') + ' sur 9 · ' +
+                    'niveau <span style="color:var(--n3)">★★★</span> : ' + r.n3 + ' sur 9</p>' +
+                    '<p class="ev-etat" data-etat></p>';
+                z.appendChild(box);
+            });
+            zoneVal.innerHTML = '';
+            zoneVal.appendChild(el('p', null, 'Réponses validées. Relis la correction sous chaque question.'));
+            if (PROF.indexOf(code) >= 0) {   // compte professeure : pour refaire l'essai
+                var raz = el('button', 'ev-retour', 'Recommencer (compte professeure)'); raz.type = 'button';
+                raz.onclick = function () { if (confirm('Effacer les réponses et les brouillons de cette évaluation sur cet appareil ?')) { localStorage.removeItem(CLE); location.reload(); } };
+                zoneVal.appendChild(raz);
+            }
+            etatEnvoi();
+        }
+
+        function etatEnvoi(t) {
+            var txt = t || (etat.envoye ? '✓ Résultat enregistré : ta professeure le verra.'
+                : !s ? 'Tu n\'es pas connecté(e) : ce résultat n\'est pas enregistré. Connecte-toi en haut de la page.' : 'Enregistrement…');
+            document.querySelectorAll('[data-etat]').forEach(function (p) { p.textContent = txt; });
+        }
+
+        function envoyer() {
+            if (!s || etat.envoye) { etatEnvoi(); return; }
+            var r = bilan(), details = { niveau1: {}, niveau2: {}, niveau3: {}, etoiles: { bleues: r.n2, rouges: r.n3 }, brouillons: {} };
+            Q.forEach(function (q) {
+                var choix = etat.r[q.id];
+                details['niveau' + q.niv]['Q' + q.n] = { reponse: choix == null ? null : q.options[choix], juste: choix === q.bonne };
+                var b = (etat.b[q.id] || '').trim();
+                if (b) details.brouillons['Q' + q.n + ETOILES[q.niv]] = b.slice(0, 800);
+                if ((etat.d[q.id] || []).length) details.brouillons['Q' + q.n + ETOILES[q.niv] + ' (à la main)'] = 'oui';
+            });
+            etatEnvoi('Enregistrement…');
+            Interactif.rpc('enregistrer', { p_jeton: s.jeton, p_exercice: ID, p_score: r.n1, p_total: 9, p_details: details,
+                p_duree: Math.round(((etat.fin || Date.now()) - etat.debut) / 1000) }).then(function () {
+                etat.envoye = true; sauver(); etatEnvoi();
+            }, function (x) {
+                etatEnvoi('Pas encore enregistré (' + x.message + '). Tes réponses sont gardées sur cet appareil : recharge la page plus tard pour réessayer.');
+            });
+        }
+
+        if (etat.valide) { corriger(); envoyer(); }
+        else formulaire();
+        majBarre();
+    })();
+    </script>
+</body>
+</html>

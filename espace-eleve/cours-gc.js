@@ -2301,7 +2301,7 @@
             var co = { dataset: { min: t.min, max: t.max, pas: t.pas } };
             return '<div class="droite">' + droite(paramsColorier(co, lireColoriage(v), coul, true)) + '</div>';
         },
-        versTex: versTex, champMaths: champMaths,
+        versTex: versTex, champMaths: champMaths, ardoise: ardoise,   // ardoise : brouillon de seconde/serie11-evaluation.html
         // écriture d'un élève affichée en maths (vue prof) : HTML statique
         ecritureHtml: function (v, texte) { return '<span class="cm-lecture">' + champMaths(v, { texte: !!texte }).querySelector('.cm-vue').outerHTML + '</span>'; }, lireTrous: lireTrous, dessinerTraits: dessinerTraits, rendreMaths: rendreMaths,
         cleCours: cleCours, codeSession: codeSession,

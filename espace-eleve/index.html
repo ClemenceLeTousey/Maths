@@ -81,6 +81,7 @@
         #pj-apercu[hidden] { display: none; }
         #pj-image { max-height: 70px; max-width: 160px; border: 1px solid var(--line); border-radius: 4px; }
         .evals { list-style: none; padding: 0; margin: 0; }
+        .evals-en-ligne { margin-bottom: 8px !important; }   /* lien vers l'évaluation en ligne (mêmes styles que .evals) */
         .evals li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; }
         .evals .eval-titre { font-weight: 600; }
         .evals .eval-titre span { display: block; font-weight: 400; font-size: 0.9rem; color: var(--muted); }
@@ -341,6 +342,11 @@
             </details>
             <details class="groupe-evals" id="groupe-autos">
                 <summary>Évaluations d'automatismes <span class="nb"></span></summary>
+                <!-- évaluation en ligne (réponses à cocher, brouillon, validation à la fin) : comptes de COMPTES_EVAL_EN_LIGNE seulement -->
+                <ul class="evals evals-en-ligne" id="autos-en-ligne" hidden>
+                    <li><div class="eval-titre">Série 11 · Évaluation en ligne<span>Réponses à cocher, brouillon sous chaque question, validation tout à la fin</span></div>
+                        <div class="eval-liens"><a class="bouton" href="seconde/serie11-evaluation.html">Commencer</a></div></li>
+                </ul>
                 <p class="aide groupe-vide">Pas encore d'évaluation d'automatismes corrigée.</p>
                 <ul class="evals">
                 </ul>
@@ -1071,14 +1077,14 @@
         // menus dépliables de l'onglet Évaluations : nombre d'éléments entre parenthèses, message si vide
         function compterGroupes() {
             document.querySelectorAll('.groupe-evals').forEach(function (g) {
-                var nb = g.querySelectorAll('.evals > li').length, vide = g.querySelector('.groupe-vide');
+                var nb = g.querySelectorAll('.evals:not(.evals-en-ligne) > li, .evals-en-ligne:not([hidden]) > li').length, vide = g.querySelector('.groupe-vide');
                 g.querySelector('summary .nb').textContent = nb ? '(' + nb + ')' : '';
                 if (vide) vide.hidden = nb > 0;
             });
         }
 
         function mesNotes(s) {
-            document.querySelectorAll('#panneau-evaluations .ma-note, #autres-notes, #mes-etoiles, #groupe-autos li, #panneau-evaluations .mon-trimestre, #mes-appreciations > *').forEach(function (x) { x.remove(); });
+            document.querySelectorAll('#panneau-evaluations .ma-note, #autres-notes, #mes-etoiles, #groupe-autos .evals:not(.evals-en-ligne) li, #panneau-evaluations .mon-trimestre, #mes-appreciations > *').forEach(function (x) { x.remove(); });
             document.getElementById('appreciations-vide').hidden = false;
             document.querySelectorAll('.aide-notes').forEach(function (x) { x.hidden = true; });
             compterGroupes();
@@ -1137,7 +1143,7 @@
                     if (li) li.appendChild(blocNote(n));
                     else if (/^Automatismes/.test(n.evaluation)) {   // évaluations d'automatismes : leur propre menu dépliable
                         var la = el('li'); la.appendChild(el('div', 'eval-titre', n.evaluation)); la.appendChild(blocNote(n));
-                        document.querySelector('#groupe-autos .evals').appendChild(la);
+                        document.querySelector('#groupe-autos .evals:not(.evals-en-ligne)').appendChild(la);
                     }
                     else autres.push(n);
                 });
@@ -1259,6 +1265,10 @@
             document.getElementById('cartes-interro').hidden = document.getElementById('onglet-cartes').hidden;   // bouton « Cartes mémoire » de Réviser : seulement si l'onglet Cartes est visible
             if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
             if (!window.EXOS_GC || !EXOS_GC.visible(s)) document.getElementById('onglet-exercices').hidden = true;   // corrigés d'exercices GC (exercices-gc.js), mêmes comptes
+            // évaluation d'automatismes en ligne (seconde/serie11-evaluation.html) : Sahëll et professeure ; groupe ouvert pour qu'on voie le lien
+            var COMPTES_EVAL_EN_LIGNE = ['2H-TARTAGLIA', 'PROF-2NDE'], autosEnLigne = document.getElementById('autos-en-ligne');
+            autosEnLigne.hidden = !s || COMPTES_EVAL_EN_LIGNE.indexOf(String(s.code || '').toUpperCase()) < 0;
+            if (!autosEnLigne.hidden) document.getElementById('groupe-autos').open = true;
             document.getElementById('onglet-tp').firstChild.textContent = niv === 'premiere' ? 'Activités' : 'Python';
             if (s) ouvrirOnglet(location.hash.slice(1));   // déconnecté : on garde #evaluations… pour après la connexion
             afficher(null);
