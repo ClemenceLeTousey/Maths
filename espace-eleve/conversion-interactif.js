@@ -226,7 +226,7 @@ var ConversionInteractif = (function () {
     var GRECS = { 'α': 'alpha', 'β': 'beta', 'γ': 'gamma', 'δ': 'delta', 'ε': 'varepsilon', 'θ': 'theta', 'λ': 'lambda', 'μ': 'mu', 'σ': 'sigma', 'φ': 'varphi', 'ω': 'omega', 'Δ': 'Delta', 'Ω': 'Omega' };
     var SYMB_TEX = [
         [/ℕ/g, '\\N '], [/ℤ/g, '\\Z '], [/ℚ/g, '\\Q '], [/ℝ/g, '\\R '], [/⟺/g, '\\Longleftrightarrow '], [/⟹/g, '\\Longrightarrow '], [/7\s*−→/g, '\\mapsto '], [/̸\s*=/g, '\\neq '], [/≠/g, '\\neq '], [/\/\s*∈/g, '\\notin '], [/∉/g, '\\notin '],
-        [/⇐\s*⇒/g, '\\Longleftrightarrow '], [/=\s*⇒/g, '\\Longrightarrow '], [/⇔|⟺/g, '\\Longleftrightarrow '], [/⇒|⟹/g, '\\Rightarrow '],
+        [/⇐\s*⇒/g, '\\Longleftrightarrow '], [/=\s*⇒/g, '\\Longrightarrow '], [/⟺/g, '\\Longleftrightarrow '], [/⇔/g, '\\Leftrightarrow '], [/⇒|⟹/g, '\\Rightarrow '],
         [/−/g, '-'], [/×/g, '\\times '], [/÷/g, '\\div '], [/∈/g, '\\in '], [/⊂/g, '\\subset '], [/⊄/g, '\\not\\subset '],
         [/≤|⩽/g, '\\leqslant '], [/≥|⩾/g, '\\geqslant '], [/∞/g, '\\infty '], [/∪/g, '\\cup '], [/∩/g, '\\cap '], [/∅/g, '\\emptyset '],
         [/≈/g, '\\approx '], [/±/g, '\\pm '], [/·/g, '\\cdot '], [/∗/g, '*'], [/′/g, "'"], [/π/g, '\\pi '],
@@ -870,7 +870,9 @@ var ConversionInteractif = (function () {
                     var prev = i > 0 ? its[i - 1] : null;
                     if (prev && grandEcart(its, i) && morceaux.length) morceaux.push({ zone: 0, html: ' &emsp; ', brut: ' ' });
                     var espace = prev && !prev.saut && (ecart(prev, it) || /[\wÀ-ÿ:,]$/.test(prev.str)) ? ' ' : '';
-                    if (cm.tex.trim()) morceaux.push({ zone: z, html: espace + (centre ? '$$' : '$') + cm.tex.trim() + (centre ? '$$' : '$') + fin, brut: espace + cm.brut, maths: true });
+                    // < > & échappés : sinon « $a<b$ » ouvrirait une balise HTML (rendreMaths les décode avant KaTeX)
+                    var texSur = cm.tex.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    if (texSur) morceaux.push({ zone: z, html: espace + (centre ? '$$' : '$') + texSur + (centre ? '$$' : '$') + fin, brut: espace + cm.brut, maths: true });
                     i = j; continue;
                 }
                 var t = esc(texteItem(it));
@@ -1207,7 +1209,8 @@ var ConversionInteractif = (function () {
                 carte.querySelector('[data-pour="regex"]').hidden = ty !== 'regex';
                 carte.classList.toggle('cv-a-voir', (ty !== 'texte' && ty !== 'regex' && !String(t.rep || '').trim()) || !String(t.aff || '').trim());
             }
-            function rendu() { carte.querySelector('.cv-rendu').innerHTML = t.aff ? (window.COURS_GC ? COURS_GC.rendreMaths(esc(t.aff).replace(/&lt;(\/?(strong|em))&gt;/g, '<$1>')) : esc(t.aff)) : '<span class="aide">(réponse vide)</span>'; }
+            // la réponse affichée est du HTML (maths entre $…$, < écrit &lt;), comme dans la page finale
+            function rendu() { carte.querySelector('.cv-rendu').innerHTML = t.aff ? (window.COURS_GC ? COURS_GC.rendreMaths(t.aff) : t.aff) : '<span class="aide">(réponse vide)</span>'; }
             visibilite(); rendu();
             carte.querySelector('.cv-boutons').addEventListener('click', function (e) {
                 var a = e.target.dataset.a;
