@@ -418,7 +418,12 @@ button.cg-retour-bouton { position: fixed; left: 16px; bottom: 16px; z-index: 60
     padding: 11px 18px; border-radius: 999px; border: 2px solid var(--c-seconde, #2979cc); background: var(--surface, #fff); color: var(--c-seconde, #2979cc);
     box-shadow: 0 4px 14px rgba(0,0,0,.2); cursor: pointer; }
 button.cg-retour-bouton:hover { background: var(--c-seconde, #2979cc); color: #fff; }
-.cg-retour-pastille { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #e03131; margin-left: 8px; vertical-align: 2px; }
+/* bulle seule ; le texte se déplie au survol (ou au focus clavier) */
+button.cg-retour-bouton { display: inline-flex; align-items: center; padding: 10px 13px; }
+.cg-retour-icone { font-size: 1.5rem; line-height: 1; }
+.cg-retour-texte { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .25s ease, opacity .2s ease, margin .25s ease; }
+button.cg-retour-bouton:hover .cg-retour-texte, button.cg-retour-bouton:focus-visible .cg-retour-texte { max-width: 260px; opacity: 1; margin-left: 8px; }
+.cg-retour-pastille { position: absolute; top: -3px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: #e03131; border: 2px solid var(--surface, #fff); }
 .cg-retour-pastille[hidden] { display: none; }
 body.cg-clavier-ouvert:not(.cg-clavier-cote) button.cg-retour-bouton { display: none; }   /* clavier en bas : il occupe le bas de l'écran */
 .cg-retour-fond { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; }

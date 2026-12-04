@@ -1923,7 +1923,8 @@
 
         var bouton = el('button', 'cg-retour-bouton');
         bouton.type = 'button';
-        bouton.innerHTML = '<span aria-hidden="true">💬</span> Un souci ? Une idée ?<span class="cg-retour-pastille" hidden></span>';
+        bouton.setAttribute('aria-label', 'Un souci ? Une idée ?');
+        bouton.innerHTML = '<span class="cg-retour-icone" aria-hidden="true">💬</span><span class="cg-retour-texte" aria-hidden="true">Un souci ? Une idée ?</span><span class="cg-retour-pastille" hidden></span>';
         document.body.appendChild(bouton);
 
         var fond = el('div', 'cg-retour-fond');
