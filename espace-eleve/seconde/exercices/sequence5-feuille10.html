@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feuille 10 · Séquence 5 · Intersection et réunion ; encadrement et arrondi</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../../img/favicon-32.png">
+    <link rel="manifest" href="../../../manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+    <link rel="stylesheet" href="../../../style.css">
+    <link rel="stylesheet" href="../../interactif.css?v=20261203">
+    <link rel="stylesheet" href="../../cours-gc.css?v=20261204i">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="../../../site.js"></script>
+    <script src="../../config.js"></script>
+    <script src="../../expr.js?v=20261026"></script>
+    <script src="../../moteur.js?v=20261201b"></script>
+    <script src="../../cours-gc.js?v=20261204i"></script>
+</head>
+<body class="cours-page">
+    <nav class="navbar">
+        <div class="logo"><a href="../../../index.html">Année 2026-2027 - Lycée Lebrun</a></div>
+        <ul class="nav-links">
+            <li><a href="../../../index.html">Accueil</a></li>
+            <li><a href="../../index.html#exercices">Mes exercices</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Intersection et réunion ; encadrement et arrondi</h1>
+        <p>Séquence 5 · Feuille d'exercices 10 · à compléter</p>
+    </header>
+
+    <main class="interactif">
+        <div id="bandeau"></div>
+        <div class="cg-avancement" id="avancement">
+            <span>Mon avancement</span>
+            <span class="cg-barre"><span></span></span>
+            <span class="cg-compte"></span>
+        </div>
+        <p class="aide" id="etat-envoi" aria-live="polite"></p>
+        <p class="aide">Choisis l'exercice à faire. ★ facile · ★★ moyen · ★★★ difficile (approfondissement).</p>
+        <div class="cg-parties" id="parties" role="tablist" aria-label="Exercices de la feuille"></div>
+
+<!-- Feuille 10 (version complète) : énoncés et corrigés de « Séquence 5 - Feuilles d'exercices - commun.tex »
+     et, pour les exercices du manuel, de « Séquence 5 - Exercices manuel - commun.tex / corrigés.tex ».
+     Une section par exercice, dans l'ordre de la feuille. Pas de $ dans les attributs.
+     Si un .tex change, reporter ici (et dans la feuille papier light si l'exercice y est aussi). -->
+<div id="cours" class="cours feuille">
+
+<!-- ==================== Objectif 5 ==================== -->
+<section class="partie" data-court="Représenter, ∩ et ∪" data-niveau="vert" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-vert">
+<p class="cadre-titre">Exercice 1 <span class="exo-comp">Représenter</span></p>
+<p>Dans chaque cas, représenter $I$ et $J$, puis déterminer $I\cap J$ et $I\cup J$.</p>
+<p class="aide-champ">Colorie $I$ puis $J$. Quand les deux sont justes, ils apparaissent ensemble sur une même droite : $I$ en bleu, $J$ en rouge. $\cap$ : là où il y a les deux couleurs ; $\cup$ : là où il y a au moins une couleur.</p>
+<ol>
+<li>$I=[-2~;~4]$ et $J=\,]1~;~7]$
+<p class="ligne-ex">$I$ :</p><div class="colorier" data-nom="a1i" data-min="-3" data-max="8" data-pas="1" data-rep="-2:[:4:]"></div>
+<p class="ligne-ex">$J$ :</p><div class="colorier" data-nom="a1j" data-min="-3" data-max="8" data-pas="1" data-rep="1:]:7:]"></div>
+<div class="droite" data-apres="a1i a1j" data-d='{"min":-3,"max":8,"pas":1,"etiq":"toutes","hauteur":120,"traits":[{"a":-2,"b":4,"ca":"[","cb":"]","coul":"bleu","dy":-8,"rep":true},{"a":1,"b":7,"ca":"]","cb":"]","coul":"rouge","dy":8,"rep":true}]}'></div>
+<p class="ligne-ex">$I\cap J=$ <span class="t" data-type="intervalle" data-rep="]1;4]">$]1~;~4]$</span> &nbsp; $I\cup J=$ <span class="t" data-type="intervalle" data-rep="[-2;7]">$[-2~;~7]$</span></p></li>
+<li>$I=\,]{-\infty}~;~3[$ et $J=[0~;~+\infty[$
+<p class="ligne-ex">$I$ :</p><div class="colorier" data-nom="a2i" data-min="-2" data-max="5" data-pas="1" data-rep="-inf::3:["></div>
+<p class="ligne-ex">$J$ :</p><div class="colorier" data-nom="a2j" data-min="-2" data-max="5" data-pas="1" data-rep="0:[:inf:"></div>
+<div class="droite" data-apres="a2i a2j" data-d='{"min":-2,"max":5,"pas":1,"etiq":"toutes","hauteur":120,"traits":[{"a":"-inf","b":3,"cb":"[","coul":"bleu","dy":-8,"rep":true},{"a":0,"b":"inf","ca":"[","coul":"rouge","dy":8,"rep":true}]}'></div>
+<p class="ligne-ex">$I\cap J=$ <span class="t" data-type="intervalle" data-rep="[0;3[">$[0~;~3[$</span> &nbsp; $I\cup J=$ <span class="t" data-type="intervalle" data-rep="]-∞;+∞[" data-touches="[ ] ; -∞ +∞ ℝ">$\R$</span></p></li>
+<li>$I=[-5~;~-1]$ et $J=\,]2~;~6]$
+<p class="ligne-ex">$I$ :</p><div class="colorier" data-nom="a3i" data-min="-6" data-max="7" data-pas="1" data-rep="-5:[:-1:]"></div>
+<p class="ligne-ex">$J$ :</p><div class="colorier" data-nom="a3j" data-min="-6" data-max="7" data-pas="1" data-rep="2:]:6:]"></div>
+<div class="droite" data-apres="a3i a3j" data-d='{"min":-6,"max":7,"pas":1,"etiq":"toutes","hauteur":120,"traits":[{"a":-5,"b":-1,"ca":"[","cb":"]","coul":"bleu","dy":-8,"rep":true},{"a":2,"b":6,"ca":"]","cb":"]","coul":"rouge","dy":8,"rep":true}]}'></div>
+<p class="ligne-ex">$I\cap J=$ <span class="t" data-type="intervalle" data-rep="∅" data-touches="[ ] ; -∞ +∞ ∅">$\emptyset$</span> &nbsp; $I\cup J=$ <span class="t" data-type="intervalle" data-rep="[-5;-1]∪]2;6]" data-touches="[ ] ; ∪ -∞ +∞">$[-5~;~-1]\cup\,]2~;~6]$</span></p></li>
+<li>$I=[1~;~8]$ et $J=[3~;~5]$
+<p class="ligne-ex">$I$ :</p><div class="colorier" data-nom="a4i" data-min="0" data-max="9" data-pas="1" data-rep="1:[:8:]"></div>
+<p class="ligne-ex">$J$ :</p><div class="colorier" data-nom="a4j" data-min="0" data-max="9" data-pas="1" data-rep="3:[:5:]"></div>
+<div class="droite" data-apres="a4i a4j" data-d='{"min":0,"max":9,"pas":1,"etiq":"toutes","hauteur":120,"traits":[{"a":1,"b":8,"ca":"[","cb":"]","coul":"bleu","dy":-8,"rep":true},{"a":3,"b":5,"ca":"[","cb":"]","coul":"rouge","dy":8,"rep":true}]}'></div>
+<p class="ligne-ex">$I\cap J=$ <span class="t" data-type="intervalle" data-rep="[3;5]">$[3~;~5]=J$</span> &nbsp; $I\cup J=$ <span class="t" data-type="intervalle" data-rep="[1;8]">$[1~;~8]=I$</span></p>
+<p class="rep-note">Ici $J\subset I$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="∩ ou ∪ ?" data-niveau="bleu" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 2 <span class="exo-comp">Raisonner</span></p>
+<p>Compléter avec $\cap$ ou $\cup$.</p>
+<ol>
+<li>$[1~;~5]$ <span class="t" data-type="choix" data-options="∩|∪" data-rep="∩">$\cap$</span> $[3~;~8]=[3~;~5]$</li>
+<li>$[1~;~5]$ <span class="t" data-type="choix" data-options="∩|∪" data-rep="∪">$\cup$</span> $[3~;~8]=[1~;~8]$</li>
+<li>$]{-\infty}~;~2]$ <span class="t" data-type="choix" data-options="∩|∪" data-rep="∪">$\cup$</span> $[0~;~+\infty[\;=\R$</li>
+<li>$]{-\infty}~;~2]$ <span class="t" data-type="choix" data-options="∩|∪" data-rep="∩">$\cap$</span> $[0~;~+\infty[\;=[0~;~2]$</li>
+<li>$[-3~;~0[$ <span class="t" data-type="choix" data-options="∩|∪" data-rep="∪">$\cup$</span> $[0~;~4]=[-3~;~4]$</li>
+<li>$[-3~;~0[$ <span class="t" data-type="choix" data-options="∩|∪" data-rep="∩">$\cap$</span> $[0~;~4]=\emptyset$</li>
+</ol>
+<p class="rep-note">L'intersection est toujours incluse dans chacun des deux intervalles, la réunion les contient tous les deux. Au 6, $0$ n'est pas dans $[-3~;~0[$.</p>
+</div>
+</section>
+
+<section class="partie" data-court="Trois intervalles" data-niveau="bleu" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 3 <span class="exo-comp">Raisonner</span></p>
+<p>On considère les intervalles $I=[-3~;~5]$, $J=\,]0~;~+\infty[$ et $K=\,]{-\infty}~;~-1]$.</p>
+<p class="aide-champ">Commence par représenter $I$, $J$ et $K$ au brouillon sur une même droite, avec trois couleurs.</p>
+<div class="droite" data-d='{"min":-4,"max":6,"pas":1,"etiq":"toutes","hauteur":130,"traits":[{"a":-3,"b":5,"ca":"[","cb":"]","coul":"bleu","dy":-12,"rep":true},{"a":0,"b":"inf","ca":"]","coul":"rouge","dy":0,"rep":true},{"a":"-inf","b":-1,"cb":"]","coul":"vert","dy":12,"rep":true}]}'></div>
+<p class="rep-note">$I$ en bleu, $J$ en rouge, $K$ en vert.</p>
+<ol>
+<li>Déterminer $I\cap J$, $I\cap K$ et $J\cap K$.
+<p class="ligne-ex">$I\cap J=$ <span class="t" data-type="intervalle" data-rep="]0;5]">$]0~;~5]$</span></p>
+<p class="ligne-ex">$I\cap K=$ <span class="t" data-type="intervalle" data-rep="[-3;-1]">$[-3~;~-1]$</span></p>
+<p class="ligne-ex">$J\cap K=$ <span class="t" data-type="intervalle" data-rep="∅" data-touches="[ ] ; -∞ +∞ ∅">$\emptyset$</span></p></li>
+<li>Déterminer $I\cup K$ et $J\cup K$.
+<p class="ligne-ex">$I\cup K=$ <span class="t" data-type="intervalle" data-rep="]-∞;5]">$]{-\infty}~;~5]$</span></p>
+<p class="ligne-ex">$J\cup K=$ <span class="t" data-type="intervalle" data-rep="]-∞;-1]∪]0;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~-1]\cup\,]0~;~+\infty[$</span></p></li>
+<li>Le nombre $-0{,}5$ appartient-il à $J\cup K$ ? Et à $I$ ?
+<p class="ligne-ex">$-0{,}5$ <span class="t" data-type="choix" data-options="∈|∉" data-rep="∉">$\notin$</span> $J\cup K$ &nbsp; et &nbsp; $-0{,}5$ <span class="t" data-type="choix" data-options="∈|∉" data-rep="∈">$\in$</span> $I$</p>
+<p class="rep-note">$-1&lt;-0{,}5\leqslant0$ : $-0{,}5$ n'est ni dans $J$ ni dans $K$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="« ou » : réunions" data-niveau="bleu" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 4 <span class="exo-comp">Représenter</span> <span class="exo-manuel">Manuel n° 20 p. 18</span></p>
+<p>Chaque assertion suivante est supposée vraie. Dans chaque cas, écrire, sous forme d'intervalle ou de réunion d'intervalles, le plus petit ensemble auquel appartient $x$.</p>
+<p class="aide-champ">Pour une réunion, utilise la touche $\cup$ du clavier maths.</p>
+<ol>
+<li>$x\geqslant3$ ou $x\leqslant0$ : <span class="t" data-type="intervalle" data-rep="]-∞;0]∪[3;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~0]\cup[3~;~+\infty[$</span></li>
+<li>$x-6&gt;0$ ou $5x\leqslant5$ : <span class="t" data-type="intervalle" data-rep="]-∞;1]∪]6;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~1]\cup\,]6~;~+\infty[$</span>
+<p class="rep-note">$x&gt;6$ ou $x\leqslant1$.</p></li>
+<li>$x\leqslant2$ ou $-4x\leqslant-20$ : <span class="t" data-type="intervalle" data-rep="]-∞;2]∪[5;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~2]\cup[5~;~+\infty[$</span>
+<p class="rep-note">$x\leqslant2$ ou $x\geqslant5$ (division par $-4$ : l'ordre change).</p></li>
+<li>$x\geqslant3$ ou $3x\geqslant12$ : <span class="t" data-type="intervalle" data-rep="[3;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$[3~;~+\infty[$</span>
+<p class="rep-note">$x\geqslant3$ ou $x\geqslant4$ : $[4~;~+\infty[$ est inclus dans $[3~;~+\infty[$.</p></li>
+<li>$7x-4\geqslant3$ ou $1-x&gt;0$ : <span class="t" data-type="intervalle" data-rep="]-∞;+∞[" data-touches="[ ] ; ∪ -∞ +∞ ℝ">$\R$</span>
+<p class="rep-note">$x\geqslant1$ ou $x&lt;1$ : tous les réels conviennent.</p></li>
+<li>$1-x&gt;-3$ ou $2x+1\leqslant7$ : <span class="t" data-type="intervalle" data-rep="]-∞;4[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~4[$</span>
+<p class="rep-note">$x&lt;4$ ou $x\leqslant3$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="« et » : intersections" data-niveau="bleu" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 5 <span class="exo-comp">Raisonner</span> <span class="exo-manuel">Manuel n° 21 p. 18</span></p>
+<p>Écrire chaque condition sous forme d'intersection et trouver l'ensemble des réels $a$ appartenant à cette intersection.</p>
+<p class="aide-champ">Écris l'intersection au brouillon ; dans la case, l'ensemble des réels $a$ (un seul intervalle).</p>
+<ol>
+<li>$a&lt;3$ et $a&gt;-6$ : <span class="t" data-type="intervalle" data-rep="]-6;3[">$]{-6}~;~3[$</span>
+<p class="rep-note">$]{-\infty}~;~3[\,\cap\,]{-6}~;~+\infty[\;=\;]{-6}~;~3[$.</p></li>
+<li>$a\geqslant-5$ et $-a\geqslant-7$ : <span class="t" data-type="intervalle" data-rep="[-5;7]">$[-5~;~7]$</span>
+<p class="rep-note">$a\geqslant-5$ et $a\leqslant7$ : $[-5~;~+\infty[\,\cap\,]{-\infty}~;~7]=[-5~;~7]$.</p></li>
+<li>$2a+1&lt;3$ et $3a-1\geqslant0$ : <span class="t" data-type="intervalle" data-rep="[1/3;1[" data-touches="[ ] ; -∞ +∞ frac">$\left[\dfrac13~;~1\right[$</span>
+<p class="rep-note">$a&lt;1$ et $a\geqslant\dfrac13$ : $]{-\infty}~;~1[\,\cap\left[\dfrac13~;~+\infty\right[\;=\left[\dfrac13~;~1\right[$.</p></li>
+<li>$3(2-a)&lt;3$ et $a-1\geqslant2$ : <span class="t" data-type="intervalle" data-rep="[3;+∞[">$[3~;~+\infty[$</span>
+<p class="rep-note">$2-a&lt;1\Longleftrightarrow a&gt;1$ et $a\geqslant3$ : $]1~;~+\infty[\,\cap[3~;~+\infty[\;=[3~;~+\infty[$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Boîtes de nuit" data-niveau="bleu" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 6 <span class="exo-comp">Modéliser</span> <span class="exo-manuel">Manuel n° 32 p. 18</span></p>
+<p>Dans la boîte de nuit le Macumba, il faut avoir strictement plus de $32$ ans pour entrer. Dans la boîte de nuit la Playa, il faut avoir au plus $40$ ans.</p>
+<p class="rep-note">Macumba : âge dans $]32~;~+\infty[$ ; Playa : âge dans $[0~;~40]$.</p>
+<ol>
+<li>Dans quel intervalle d'âge doit se situer une personne qui veut pouvoir rentrer dans les deux boîtes de nuit ?<br>
+<span class="t" data-type="intervalle" data-rep="]32;40]">$]32~;~40]$</span>
+<p class="rep-note">Les deux : intersection $]32~;~+\infty[\,\cap[0~;~40]=\,]32~;~40]$.</p></li>
+<li>Dans quel ensemble doit se situer l'âge d'une personne qui veut pouvoir entrer dans l'une des deux boîtes de nuit ?<br>
+<span class="t" data-type="intervalle" data-rep="[0;+∞[">$[0~;~+\infty[$</span>
+<p class="rep-note">L'une des deux (au moins) : réunion $[0~;~40]\cup\,]32~;~+\infty[\;=[0~;~+\infty[$ : tout le monde peut entrer dans au moins une des deux. Dans une seule des deux exactement : $[0~;~32]\cup\,]40~;~+\infty[$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Et, ou, non" data-niveau="bleu" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 7 <span class="exo-comp">Raisonner</span></p>
+<p><strong>Logique : « et », « ou », « non ».</strong> La négation de « $P$ et $Q$ » est « non $P$ ou non $Q$ ».</p>
+<ol>
+<li>Écrire à l'aide d'intervalles l'ensemble des réels $x$ tels que :
+<p class="ligne-ex">(a) $x\notin[2~;~5]$ : <span class="t" data-type="intervalle" data-rep="]-∞;2[∪]5;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~2[\,\cup\,]5~;~+\infty[$</span></p>
+<p class="ligne-ex">(b) non $(-1&lt;x&lt;3)$ : <span class="t" data-type="intervalle" data-rep="]-∞;-1]∪[3;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~-1]\cup[3~;~+\infty[$</span></p>
+<p class="ligne-ex">(c) $x&lt;0$ ou $x\geqslant4$ : <span class="t" data-type="intervalle" data-rep="]-∞;0[∪[4;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~0[\,\cup\,[4~;~+\infty[$</span></p>
+<p class="ligne-ex">(d) $x\geqslant-2$ et $x&lt;7$ : <span class="t" data-type="intervalle" data-rep="[-2;7[" data-touches="[ ] ; ∪ -∞ +∞">$[-2~;~7[$</span></p></li>
+<li>Le <strong>complémentaire</strong> de $I$ est l'ensemble des réels qui ne sont pas dans $I$. Donner celui de $]{-\infty}~;~1]$, de $[0~;~+\infty[$ et de $]{-3}~;~3[$.
+<p class="ligne-ex">Complémentaire de $]{-\infty}~;~1]$ : <span class="t" data-type="intervalle" data-rep="]1;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]1~;~+\infty[$</span></p>
+<p class="ligne-ex">Complémentaire de $[0~;~+\infty[$ : <span class="t" data-type="intervalle" data-rep="]-∞;0[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~0[$</span></p>
+<p class="ligne-ex">Complémentaire de $]{-3}~;~3[$ : <span class="t" data-type="intervalle" data-rep="]-∞;-3]∪[3;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~-3]\cup[3~;~+\infty[$</span></p></li>
+<li>Écrire la négation de « $x&lt;-1$ ou $x&gt;2$ » avec un intervalle.<br>
+$x\in$ <span class="t" data-type="intervalle" data-rep="[-1;2]" data-touches="[ ] ; ∪ -∞ +∞">$[-1~;~2]$</span>
+<p class="rep-note">« $x\geqslant-1$ <strong>et</strong> $x\leqslant2$ ». La négation échange « et » et « ou », et retourne les inégalités ($&lt;$ devient $\geqslant$).</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Vrai / Faux, paramètre" data-niveau="rouge" data-objectif="Objectif 5 · Déterminer l'intersection et la réunion d'intervalles">
+<p class="exo-objectif">Objectif 5 : déterminer l'intersection et la réunion d'intervalles.</p>
+<div class="cadre exo niv-rouge">
+<p class="cadre-titre">Exercice 8 <span class="exo-comp">Raisonner</span></p>
+<ol>
+<li>$I$ et $J$ sont deux intervalles. <strong>Vrai ou faux ?</strong> Justifier par une preuve ou un contre-exemple.
+<p class="ligne-ex">(a) $I\cap J\subset I\cup J$. <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Vrai">Vrai</span><br>
+<span class="t" data-type="texte" data-lignes="2">Si $x\in I\cap J$, alors $x\in I$, donc $x\in I\cup J$.</span></p>
+<p class="ligne-ex">(b) Si $I\cap J=I$, alors $I\subset J$. <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Vrai">Vrai</span><br>
+<span class="t" data-type="texte" data-lignes="2">Tout $x$ de $I$ est dans $I\cap J$, donc dans $J$.</span></p>
+<p class="ligne-ex">(c) Si $I\cup J=\R$, alors $I=\R$ ou $J=\R$. <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Faux">Faux</span><br>
+<span class="t" data-type="texte" data-lignes="2">Contre-exemple : $]{-\infty}~;~1]\cup[0~;~+\infty[\,=\R$.</span></p>
+<p class="ligne-ex">(d) La réunion de deux intervalles est toujours un intervalle. <span class="t" data-type="choix" data-options="Vrai|Faux" data-rep="Faux">Faux</span><br>
+<span class="t" data-type="texte" data-lignes="2">Contre-exemple : $[0~;~1]\cup[2~;~3]$ a un « trou ».</span></p></li>
+<li>Soit $a$ un réel. On pose $K=[a~;~a+2]$ et $L=[1~;~5]$. Déterminer les valeurs de $a$ pour lesquelles :
+<p class="ligne-ex">(a) $K\cap L=\emptyset$ : $a\in$ <span class="t" data-type="intervalle" data-rep="]-∞;-1[∪]5;+∞[" data-touches="[ ] ; ∪ -∞ +∞">$]{-\infty}~;~-1[\,\cup\,]5~;~+\infty[$</span></p>
+<p class="rep-note">$a+2&lt;1$ ou $a&gt;5$, soit $a&lt;-1$ ou $a&gt;5$.</p>
+<p class="ligne-ex">(b) $K\cap L$ contient un seul nombre : $a=$ <span class="t" data-type="liste" data-rep="-1;5">$-1$ ou $5$</span></p>
+<p class="aide-champ">S'il y a plusieurs valeurs, sépare-les par « ; ».</p>
+<p class="rep-note">$a+2=1$ ($K\cap L=\{1\}$) ou $a=5$ ($K\cap L=\{5\}$).</p>
+<p class="ligne-ex">(c) $K\subset L$ : $a\in$ <span class="t" data-type="intervalle" data-rep="[1;3]">$[1~;~3]$</span></p>
+<p class="rep-note">$1\leqslant a$ et $a+2\leqslant5$.</p></li>
+</ol>
+</div>
+</section>
+
+<!-- ==================== Objectif 8 ==================== -->
+<section class="partie" data-court="Encadrer, arrondir" data-niveau="vert" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-vert">
+<p class="cadre-titre">Exercice 9 <span class="exo-comp">Calculer</span></p>
+<p>À l'aide de la calculatrice, pour chacun des nombres suivants, donner un encadrement d'amplitude $10^{-2}$ puis l'arrondi au centième.</p>
+<p class="aide-champ">Pour l'arrondi, écris « ≈ » devant ta valeur (touche ≈ du clavier maths).</p>
+<ol>
+<li><span class="t" data-type="nombre" data-rep="2,64">$2{,}64$</span> $&lt;\sqrt7&lt;$ <span class="t" data-type="nombre" data-rep="2,65">$2{,}65$</span> &nbsp; Arrondi : <span class="t" data-type="nombre" data-rep="2,65" data-approx="1">$\approx2{,}65$</span>
+<p class="rep-note">$\sqrt7\approx2{,}645\,8$.</p></li>
+<li><span class="t" data-type="nombre" data-rep="3,14">$3{,}14$</span> $&lt;\dfrac{22}{7}&lt;$ <span class="t" data-type="nombre" data-rep="3,15">$3{,}15$</span> &nbsp; Arrondi : <span class="t" data-type="nombre" data-rep="3,14" data-approx="1">$\approx3{,}14$</span>
+<p class="rep-note">$\dfrac{22}{7}\approx3{,}142\,9$.</p></li>
+<li><span class="t" data-type="nombre" data-rep="9,86">$9{,}86$</span> $&lt;\pi^2&lt;$ <span class="t" data-type="nombre" data-rep="9,87">$9{,}87$</span> &nbsp; Arrondi : <span class="t" data-type="nombre" data-rep="9,87" data-approx="1">$\approx9{,}87$</span>
+<p class="rep-note">$\pi^2\approx9{,}869\,6$.</p></li>
+<li><span class="t" data-type="nombre" data-rep="1,66">$1{,}66$</span> $&lt;\dfrac53&lt;$ <span class="t" data-type="nombre" data-rep="1,67">$1{,}67$</span> &nbsp; Arrondi : <span class="t" data-type="nombre" data-rep="1,67" data-approx="1">$\approx1{,}67$</span>
+<p class="rep-note">$\dfrac53\approx1{,}666\,7$. L'arrondi est l'une des deux bornes : la plus proche du nombre.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Ranger des nombres proches" data-niveau="vert" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-vert">
+<p class="cadre-titre">Exercice 10 <span class="exo-comp">Calculer</span></p>
+<p>Ranger dans l'ordre croissant les nombres suivants, après en avoir donné un encadrement d'amplitude suffisamment petite.</p>
+<p style="text-align:center">$\pi$ ; $\dfrac{22}{7}$ ; $\sqrt{10}$ ; $3{,}14$ ; $\dfrac{355}{113}$</p>
+<p class="aide-champ">Écris les cinq nombres séparés par le symbole $&lt;$.</p>
+<p class="ligne-ex"><span class="t" data-type="egalite" data-rep="3,14&lt;π&lt;355/113&lt;22/7&lt;√10" data-touches="&lt; frac rac π">$3{,}14&lt;\pi&lt;\dfrac{355}{113}&lt;\dfrac{22}{7}&lt;\sqrt{10}$</span></p>
+<p class="rep-note">$3{,}141\,5&lt;\pi&lt;3{,}141\,6$ et $3{,}141\,5&lt;\dfrac{355}{113}&lt;3{,}141\,6$ : il faut aller plus loin ! $\pi\approx3{,}141\,592\,6$ et $\dfrac{355}{113}\approx3{,}141\,592\,9$. Puis $\dfrac{22}{7}\approx3{,}142\,9$ et $\sqrt{10}\approx3{,}162\,3$.</p>
+</div>
+</section>
+
+<section class="partie" data-court="Chiffres significatifs" data-niveau="vert" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-vert">
+<p class="cadre-titre">Exercice 11 <span class="exo-comp">Calculer</span></p>
+<ol>
+<li>Donner le nombre de chiffres significatifs de :
+<p class="ligne-ex">$3{,}07$ : <span class="t" data-type="nombre" data-rep="3">$3$</span> &nbsp; $0{,}045\,0$ : <span class="t" data-type="nombre" data-rep="3">$3$ ($4$, $5$, $0$ ; les zéros de tête ne comptent pas)</span></p>
+<p class="ligne-ex">$1\,200{,}5$ : <span class="t" data-type="nombre" data-rep="5">$5$</span> &nbsp; $6{,}02\times10^{23}$ : <span class="t" data-type="nombre" data-rep="3">$3$</span></p></li>
+<li>Arrondir avec $2$ chiffres significatifs :
+<p class="aide-champ">Écris « ≈ » devant chaque arrondi (touche ≈ du clavier maths).</p>
+<p class="ligne-ex">$0{,}004\,638$ : <span class="t" data-type="nombre" data-rep="0,0046" data-approx="1">$\approx0{,}004\,6$</span> &nbsp; $7\,382$ : <span class="t" data-type="nombre" data-rep="7400" data-approx="1">$\approx7\,400$</span></p>
+<p class="ligne-ex">$\pi$ : <span class="t" data-type="nombre" data-rep="3,1" data-approx="1">$\approx3{,}1$</span> &nbsp; $\dfrac23$ : <span class="t" data-type="nombre" data-rep="0,67" data-approx="1">$\approx0{,}67$</span></p></li>
+<li>Arrondir avec $3$ chiffres significatifs :
+<p class="ligne-ex">$12{,}345\,6$ : <span class="t" data-type="nombre" data-rep="12,3" data-approx="1">$\approx12{,}3$</span> &nbsp; $0{,}098\,76$ : <span class="t" data-type="nombre" data-rep="0,0988" data-approx="1">$\approx0{,}098\,8$</span> &nbsp; $\sqrt2$ : <span class="t" data-type="nombre" data-rep="1,41" data-approx="1">$\approx1{,}41$</span></p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Encadrer à 10⁻³ près" data-niveau="vert" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-vert">
+<p class="cadre-titre">Exercice 12 <span class="exo-comp">Calculer</span> <span class="exo-manuel">Manuel n° 30 p. 18</span></p>
+<p>Donner un encadrement des nombres suivants à $10^{-3}$ près.</p>
+<ol>
+<li><span class="t" data-type="nombre" data-rep="0,142">$0{,}142$</span> $&lt;\dfrac17&lt;$ <span class="t" data-type="nombre" data-rep="0,143">$0{,}143$</span>
+<p class="rep-note">$\dfrac17\approx0{,}142\,857$.</p></li>
+<li><span class="t" data-type="nombre" data-rep="0,758">$0{,}758$</span> $&lt;0{,}758\,6&lt;$ <span class="t" data-type="nombre" data-rep="0,759">$0{,}759$</span></li>
+<li><span class="t" data-type="nombre" data-rep="4,123">$4{,}123$</span> $&lt;\sqrt{17}&lt;$ <span class="t" data-type="nombre" data-rep="4,124">$4{,}124$</span>
+<p class="rep-note">$\sqrt{17}\approx4{,}123\,1$.</p></li>
+<li><span class="t" data-type="nombre" data-rep="0,002">$0{,}002$</span> $&lt;2{,}356\times10^{-3}&lt;$ <span class="t" data-type="nombre" data-rep="0,003">$0{,}003$</span>
+<p class="rep-note">$2{,}356\times10^{-3}=0{,}002\,356$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Amplitude 10⁻²" data-niveau="vert" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-vert">
+<p class="cadre-titre">Exercice 13 <span class="exo-comp">Calculer</span> <span class="exo-manuel">Manuel n° 31 p. 18</span></p>
+<p>Donner un encadrement d'amplitude $10^{-2}$ des nombres suivants.</p>
+<ol>
+<li><span class="t" data-type="nombre" data-rep="-327,43">$-327{,}43$</span> $&lt;-327{,}426&lt;$ <span class="t" data-type="nombre" data-rep="-327,42">$-327{,}42$</span>
+<p class="rep-note">Attention à l'ordre pour un nombre négatif.</p></li>
+<li><span class="t" data-type="nombre" data-rep="0,62">$0{,}62$</span> $&lt;\dfrac58&lt;$ <span class="t" data-type="nombre" data-rep="0,63">$0{,}63$</span>
+<p class="rep-note">$\dfrac58=0{,}625$.</p></li>
+<li><span class="t" data-type="nombre" data-rep="1,41">$1{,}41$</span> $&lt;\sqrt2&lt;$ <span class="t" data-type="nombre" data-rep="1,42">$1{,}42$</span></li>
+<li><span class="t" data-type="nombre" data-rep="452,68">$452{,}68$</span> $&lt;4{,}526\,86\times10^{2}&lt;$ <span class="t" data-type="nombre" data-rep="452,69">$452{,}69$</span>
+<p class="rep-note">$4{,}526\,86\times10^2=452{,}686$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Précision des données" data-niveau="bleu" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 14 <span class="exo-comp">Modéliser</span></p>
+<p>Dans chaque cas, faire le calcul puis donner un résultat avec un nombre de chiffres significatifs adapté aux données.</p>
+<p class="aide-champ">Écris « ≈ » devant chaque résultat arrondi (touche ≈ du clavier maths).</p>
+<ol>
+<li>Un rectangle mesure $4{,}2$ cm sur $3{,}1$ cm. Calculer son aire et la longueur de sa diagonale.
+<p class="ligne-ex">Aire : <span class="t" data-type="nombre" data-rep="13" data-approx="1">$4{,}2\times3{,}1=13{,}02$, soit $\approx13$</span> cm²</p>
+<p class="ligne-ex">Diagonale : <span class="t" data-type="nombre" data-rep="5,2" data-approx="1">$\sqrt{4{,}2^2+3{,}1^2}=\sqrt{27{,}25}\approx5{,}220\,2$, soit $\approx5{,}2$</span> cm</p>
+<p class="rep-note">Les données ont $2$ chiffres significatifs : on garde $2$ chiffres significatifs.</p></li>
+<li>Un cycliste parcourt $42{,}5$ km en $1{,}75$ h. Calculer sa vitesse moyenne.
+<p class="ligne-ex">$v$ <span class="t" data-type="nombre" data-rep="24,3" data-approx="1">$=\dfrac{42{,}5}{1{,}75}\approx24{,}285\,7$, soit $\approx24{,}3$</span> km/h</p>
+<p class="rep-note">Données à $3$ chiffres significatifs.</p></li>
+<li>Léa affirme que l'aire d'un disque de rayon $3{,}0$ cm vaut $28{,}274\,333$ cm². Commenter.<br>
+<span class="t" data-type="texte" data-lignes="3">$\pi\times3{,}0^2\approx28{,}274\,3$ : le calcul est juste, mais le rayon n'est connu qu'avec $2$ chiffres significatifs ; les décimales suivantes n'ont pas de sens.</span>
+<p class="ligne-ex">On écrit $\mathcal{A}$ <span class="t" data-type="nombre" data-rep="28" data-approx="1">$\approx28$</span> cm²</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Arrondi et distance" data-niveau="bleu" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 15 <span class="exo-comp">Raisonner</span></p>
+<ol>
+<li>Un nombre $x$ a pour arrondi au dixième $3{,}7$. À quel intervalle appartient $x$ ?<br>
+$x\in$ <span class="t" data-type="intervalle" data-rep="[3,65;3,75[">$[3{,}65~;~3{,}75[$</span>
+<p class="rep-note">À partir de $3{,}75$, l'arrondi est $3{,}8$.</p></li>
+<li>En déduire que $|x-3{,}7|\leqslant0{,}05$.<br>
+<span class="t" data-type="texte" data-lignes="3">$[3{,}65~;~3{,}75[\,\subset[3{,}7-0{,}05~;~3{,}7+0{,}05]$, donc $|x-3{,}7|\leqslant0{,}05$ : l'arrondi est à une distance au plus $0{,}05$ de $x$.</span></li>
+<li>Une longueur $L$, mesurée au millimètre près, vaut $12{,}4$ cm. Encadrer $L$.<br>
+<span class="t" data-type="inegalite" data-var="L" data-rep="12,35≤L&lt;12,45" data-touches="L &lt; ≤ &gt; ≥">$12{,}35\leqslant L&lt;12{,}45$</span></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="La lumière du Soleil" data-niveau="bleu" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 16 <span class="exo-comp">Modéliser</span></p>
+<p>La distance moyenne entre la Terre et le Soleil est $d=1{,}496\times10^{8}$ km et la lumière se déplace à la vitesse $c=3{,}00\times10^{5}$ km/s.</p>
+<ol>
+<li>Calculer la durée mise par la lumière du Soleil pour nous parvenir, avec un nombre de chiffres significatifs adapté.
+<p class="ligne-ex">$t$ <span class="t" data-type="nombre" data-rep="499" data-approx="1">$=\dfrac dc=\dfrac{1{,}496\times10^8}{3{,}00\times10^5}\approx498{,}67$, soit $\approx499$</span> s</p>
+<p class="rep-note">La donnée la moins précise a $3$ chiffres significatifs : $t\approx499$ s ($4{,}99\times10^2$ s).</p></li>
+<li>Convertir cette durée en minutes et secondes.
+<p class="ligne-ex">Environ <span class="t" data-type="nombre" data-rep="8">$8$</span> min <span class="t" data-type="nombre" data-rep="19">$19$</span> s</p>
+<p class="rep-note">$499=8\times60+19$.</p></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Python : balayage" data-niveau="bleu" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 17 <span class="exo-comp">Calculer</span></p>
+<p><strong>Python : algorithme de balayage.</strong> On considère la fonction suivante, où $n$ est un entier naturel.</p>
+<pre class="code-py">def balayage(n):
+    pas = 10**(-n)
+    x = 1
+    while (x + pas)**2 &lt;= 2:
+        x = x + pas
+    return x, x + pas</pre>
+<ol>
+<li>On appelle <code>balayage(1)</code>. Donner les valeurs successives prises par <code>x</code>, puis ce que renvoie la fonction.
+<p class="aide-champ">Sépare les valeurs par « ; ».</p>
+<p class="ligne-ex">Valeurs de <code>x</code> : <span class="t" data-type="liste" data-rep="1;1,1;1,2;1,3;1,4">$1$ ; $1{,}1$ ; $1{,}2$ ; $1{,}3$ ; $1{,}4$</span></p>
+<p class="ligne-ex">La fonction renvoie : ( <span class="t" data-type="nombre" data-rep="1,4">$1{,}4$</span> , <span class="t" data-type="nombre" data-rep="1,5">$1{,}5$</span> )</p>
+<p class="rep-note">On s'arrête car $(1{,}4+0{,}1)^2=2{,}25&gt;2$.</p></li>
+<li>Quel encadrement de $\sqrt2$ obtient-on ? Quelle est son amplitude ?
+<p class="ligne-ex"><span class="t" data-type="inegalite" data-var="√2" data-rep="1,4≤√2≤1,5|1,4&lt;√2&lt;1,5" data-touches="rac &lt; ≤ &gt; ≥">$1{,}4\leqslant\sqrt2\leqslant1{,}5$</span> &nbsp; Amplitude : <span class="t" data-type="nombre" data-rep="0,1">$10^{-1}$</span></p></li>
+<li>Python affiche en réalité <code>(1.4000000000000004, 1.5000000000000004)</code>. Pourquoi, à votre avis ?<br>
+<span class="t" data-type="texte" data-lignes="3">L'ordinateur écrit les nombres en binaire : $0{,}1$ n'y a pas d'écriture finie, il est stocké de façon approchée et les petites erreurs s'additionnent. Les nombres de la machine ne sont pas les réels.</span></li>
+<li>Que renvoie <code>balayage(3)</code> ? Combien de fois la boucle est-elle parcourue ?
+<p class="ligne-ex">Renvoie : ( <span class="t" data-type="nombre" data-rep="1,414">$1{,}414$</span> , <span class="t" data-type="nombre" data-rep="1,415">$1{,}415$</span> )</p>
+<p class="rep-note">Soit $1{,}414\leqslant\sqrt2\leqslant1{,}415$.</p>
+<p class="ligne-ex">Nombre de passages dans la boucle : <span class="t" data-type="nombre" data-rep="414">$414$</span></p></li>
+<li>Modifier la fonction pour qu'elle donne un encadrement de $\sqrt{a}$ pour un réel $a\geqslant0$ quelconque.<br>
+<span class="t" data-type="texte" data-lignes="6">On remplace $2$ par <code>a</code> et on part de $0$ :
+<pre class="code-py">def balayage(a, n):
+    pas = 10**(-n)
+    x = 0
+    while (x + pas)**2 &lt;= a:
+        x = x + pas
+    return x, x + pas
+
+print(balayage(3, 2))</pre>
+Résultat : $1{,}73\leqslant\sqrt3\leqslant1{,}74$.</span></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Arrondi d'arrondi" data-niveau="bleu" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-bleu">
+<p class="cadre-titre">Exercice 18 <span class="exo-comp">Raisonner</span></p>
+<p><strong>Le piège de l'arrondi d'arrondi.</strong></p>
+<p class="aide-champ">Écris « ≈ » devant chaque arrondi (touche ≈ du clavier maths).</p>
+<ol>
+<li>Arrondir $2{,}444\,9$ au millième, puis ce résultat au centième, puis au dixième.
+<p class="ligne-ex">Au millième : <span class="t" data-type="nombre" data-rep="2,445" data-approx="1">$\approx2{,}445$</span> &nbsp; puis au centième : <span class="t" data-type="nombre" data-rep="2,45" data-approx="1">$\approx2{,}45$</span> &nbsp; puis au dixième : <span class="t" data-type="nombre" data-rep="2,5" data-approx="1">$\approx2{,}5$</span></p></li>
+<li>Arrondir directement $2{,}444\,9$ au dixième. Conclure.
+<p class="ligne-ex">Au dixième : <span class="t" data-type="nombre" data-rep="2,4" data-approx="1">$\approx2{,}4$ (le chiffre des centièmes est $4$)</span></p>
+<span class="t" data-type="texte" data-lignes="2">Les deux résultats sont différents : $2{,}5$ d'un côté, $2{,}4$ de l'autre.</span></li>
+<li>D'où vient l'écart ? Quelle règle en tirer ?<br>
+<span class="t" data-type="texte" data-lignes="4">Chaque arrondi déplace un peu le nombre ; ici les arrondis successifs l'ont poussé au-delà de $2{,}45$. Règle : on arrondit <strong>toujours</strong> à partir de la valeur exacte (ou de la valeur complète de la calculatrice), jamais à partir d'une valeur déjà arrondie.</span></li>
+<li>Trouver un autre nombre qui « piège » ainsi.<br>
+<span class="t" data-type="texte" data-lignes="2">Par exemple $1{,}349$ : $1{,}35$ puis $1{,}4$, alors que l'arrondi direct au dixième est $1{,}3$.</span></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Dichotomie" data-niveau="rouge" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-rouge">
+<p class="cadre-titre">Exercice 19 <span class="exo-comp">Chercher</span></p>
+<p><strong>Dichotomie.</strong> On sait que $\sqrt2\in[1~;~2]$. À chaque étape, on coupe l'intervalle en son milieu $m$ et on garde la moitié qui contient $\sqrt2$ (on compare $m^2$ à $2$).</p>
+<ol>
+<li>Effectuer les quatre premières étapes en donnant chaque fois l'intervalle obtenu et son amplitude.
+<p class="ligne-ex">Étape 1 : <span class="t" data-type="intervalle" data-rep="[1;1,5]">$[1~;~1{,}5]$ ($m=1{,}5$, $1{,}5^2=2{,}25&gt;2$)</span> &nbsp; amplitude <span class="t" data-type="nombre" data-rep="0,5">$0{,}5$</span></p>
+<p class="ligne-ex">Étape 2 : <span class="t" data-type="intervalle" data-rep="[1,25;1,5]">$[1{,}25~;~1{,}5]$ ($m=1{,}25$, $1{,}562\,5&lt;2$)</span> &nbsp; amplitude <span class="t" data-type="nombre" data-rep="0,25">$0{,}25$</span></p>
+<p class="ligne-ex">Étape 3 : <span class="t" data-type="intervalle" data-rep="[1,375;1,5]">$[1{,}375~;~1{,}5]$ ($m=1{,}375$, $1{,}890\,6&lt;2$)</span> &nbsp; amplitude <span class="t" data-type="nombre" data-rep="0,125">$0{,}125$</span></p>
+<p class="ligne-ex">Étape 4 : <span class="t" data-type="intervalle" data-rep="[1,375;1,4375]">$[1{,}375~;~1{,}437\,5]$ ($m=1{,}437\,5$, $2{,}066\,4&gt;2$)</span> &nbsp; amplitude <span class="t" data-type="nombre" data-rep="0,0625">$0{,}062\,5$</span></p></li>
+<li>Combien d'étapes faut-il pour obtenir une amplitude inférieure ou égale à $10^{-3}$ ?<br>
+<span class="t" data-type="nombre" data-rep="10">$10$</span> étapes
+<p class="rep-note">L'amplitude est divisée par $2$ à chaque étape : après $n$ étapes, elle vaut $\dfrac{1}{2^n}$. $2^{9}=512&lt;1\,000\leqslant2^{10}=1\,024$.</p></li>
+<li>Comparer avec l'algorithme de balayage de l'exercice précédent.<br>
+<span class="t" data-type="texte" data-lignes="2">Le balayage demande $414$ passages dans la boucle pour la même précision : la dichotomie est beaucoup plus rapide.</span></li>
+</ol>
+</div>
+</section>
+
+<section class="partie" data-court="Encadrer par les carrés" data-niveau="rouge" data-objectif="Objectif 8 · Encadrer un réel par des décimaux, arrondir">
+<p class="exo-objectif">Objectif 8 : encadrer un réel par des décimaux, arrondir avec un nombre de chiffres significatifs adapté.</p>
+<div class="cadre exo niv-rouge">
+<p class="cadre-titre">Exercice 20 <span class="exo-comp">Raisonner</span></p>
+<p><strong>Démonstration : encadrer par les carrés.</strong> Deux nombres <strong>positifs</strong> sont rangés dans le même ordre que leurs carrés.</p>
+<ol>
+<li>Sans calculatrice, calculer $1{,}414^2$ et $1{,}415^2$. En déduire que $1{,}414&lt;\sqrt2&lt;1{,}415$.
+<p class="ligne-ex">$1{,}414^2=$ <span class="t" data-type="nombre" data-rep="1,999396">$1{,}999\,396$</span> &nbsp; $1{,}415^2=$ <span class="t" data-type="nombre" data-rep="2,002225">$2{,}002\,225$</span></p>
+<span class="t" data-type="texte" data-lignes="3">$1{,}414^2&lt;2&lt;1{,}415^2$, c'est-à-dire $1{,}414^2&lt;\left(\sqrt2\right)^2&lt;1{,}415^2$. Ces nombres sont positifs, donc rangés dans le même ordre que leurs carrés : $1{,}414&lt;\sqrt2&lt;1{,}415$.</span></li>
+<li>On admet que $1{,}732&lt;\sqrt3&lt;1{,}733$. Encadrer $\sqrt2+\sqrt3$, puis $\sqrt2\times\sqrt3=\sqrt6$.
+<p class="ligne-ex"><span class="t" data-type="nombre" data-rep="3,146">$3{,}146$</span> $&lt;\sqrt2+\sqrt3&lt;$ <span class="t" data-type="nombre" data-rep="3,148">$3{,}148$</span> <span class="rep-note">(on additionne)</span></p>
+<p class="ligne-ex"><span class="t" data-type="nombre" data-rep="2,449048">$1{,}414\times1{,}732=2{,}449\,048$</span> $&lt;\sqrt6&lt;$ <span class="t" data-type="nombre" data-rep="2,452195">$1{,}415\times1{,}733=2{,}452\,195$</span> <span class="rep-note">(on multiplie : tout est positif)</span></p></li>
+<li>Un élève écrit $1{,}732-1{,}414&lt;\sqrt3-\sqrt2&lt;1{,}733-1{,}415$. Pourquoi est-ce impossible ? Encadrer correctement $\sqrt3-\sqrt2$.<br>
+<span class="t" data-type="texte" data-lignes="3">Il obtient $0{,}318&lt;\sqrt3-\sqrt2&lt;0{,}318$ : impossible. Pour une différence, on associe la plus petite valeur de $\sqrt3$ à la plus <strong>grande</strong> de $\sqrt2$ : $1{,}732-1{,}415&lt;\sqrt3-\sqrt2&lt;1{,}733-1{,}414$.</span>
+<p class="ligne-ex"><span class="t" data-type="nombre" data-rep="0,317">$0{,}317$</span> $&lt;\sqrt3-\sqrt2&lt;$ <span class="t" data-type="nombre" data-rep="0,319">$0{,}319$</span></p></li>
+</ol>
+</div>
+</section>
+
+</div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Clémence Le Tousey · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a></p>
+    </footer>
+
+    <script>
+        Interactif.bandeau(document.getElementById('bandeau'), function () { location.reload(); });
+        COURS_GC.page({ id: 'seconde-s5-f10', feuille: true });
+    </script>
+</body>
+</html>

@@ -37,7 +37,10 @@
         { id: 'seconde-s5', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Ensembles de nombres', url: 'seconde/cours/sequence5.html' },
         // feuilles d'exercices à compléter : onglet « Exercices » (exercices-gc.js), pas dans l'onglet « Cours »
         { id: 'seconde-s4-f7', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 4', titre: 'Feuille 7 · Information chiffrée', url: 'seconde/exercices/sequence4-feuille7.html' },
-        { id: 'seconde-s5-f8', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 8 · Ensembles de nombres', url: 'seconde/exercices/sequence5-feuille8.html' }
+        { id: 'seconde-s5-f8', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 8 · Ensembles de nombres', url: 'seconde/exercices/sequence5-feuille8.html' },
+        { id: 'seconde-s5-f9', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 9 · Droite numérique et intervalles', url: 'seconde/exercices/sequence5-feuille9.html' },
+        { id: 'seconde-s5-f10', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 10 · Intersection et réunion ; encadrement et arrondi', url: 'seconde/exercices/sequence5-feuille10.html' },
+        { id: 'seconde-s5-f11', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 11 · Distance et valeur absolue', url: 'seconde/exercices/sequence5-feuille11.html' }
     ];
     // comptes qui voient l'onglet Cours (prototype : Sahëll + professeure)
     var COMPTES = ['2H-TARTAGLIA', 'PROF-2NDE'];
