@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DL 1 · Division en Python</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../img/favicon-32.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="../interactif.css?v=20261201">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script src="../../site.js"></script>
+    <script src="../config.js"></script>
+    <script src="../expr.js"></script>
+    <script src="../moteur.js?v=20261201b"></script>
+    <style>
+        .progression { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+        .progression .barre { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+        .progression .barre i { display: block; height: 100%; background: var(--ok); border-radius: 4px; transition: width .4s; }
+        .py-etat { color: var(--muted); font-size: 0.85rem; margin: -8px 0 16px; }
+
+        .etapes { display: flex; flex-direction: column; gap: 14px; }
+        .etape { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+        .etape.courante { border-color: var(--c-seconde); box-shadow: 0 2px 12px rgba(47, 111, 223, .12); }
+        .etape-tete { display: flex; align-items: center; gap: 10px; }
+        .etape-tete h2 { font-size: 1.1rem; margin: 0; flex: 1; }
+        .etape-num {
+            display: inline-grid; place-items: center; min-width: 1.8em; height: 1.8em; border-radius: 50%;
+            background: var(--c-seconde); color: var(--badge-text); font-size: 0.85rem; font-weight: 600;
+        }
+        .etape.faite .etape-num { background: var(--ok); }
+        .interactif .etape-tete button.lien { font-size: 0.85rem; }
+        .etape.faite:not(.ouverte) .etape-corps { display: none; }
+        .etape-corps { margin-top: 10px; }
+        .etape-corps p { margin: 8px 0; }
+        .etape-corps ul { margin: 6px 0; padding-left: 22px; }
+        .etape-corps code { font-family: var(--f-mono); background: var(--bleu-doux); padding: 0 4px; border-radius: 4px; font-size: 0.92em; }
+        .etape-corps h3 { font-size: 1rem; margin: 14px 0 4px; }
+        .encadre { border-left: 4px solid var(--c-seconde); background: var(--bleu-doux); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 10px 0; }
+        .encadre.astuce { border-left-color: var(--ok); }
+        .encadre.attention { border-left-color: var(--ko); }
+        /* titre du cadre seulement (le <b> placé directement dedans) : sans le « > », chaque mot en gras
+           en début de ligne de liste ou de code passait à la ligne */
+        .encadre > b:first-child { display: block; margin-bottom: 2px; }
+        .figure { margin: 10px 0; }
+        .figure img, .figure svg { max-width: 100%; height: auto; display: block; border-radius: 6px; }
+
+        .editeur { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 10px; }
+        .editeur .CodeMirror { height: auto; font-family: var(--f-mono); font-size: 15px; background: var(--surface); color: var(--text); }
+        .editeur .CodeMirror-scroll { min-height: 4em; }
+        .editeur .CodeMirror-gutters { background: var(--bg); border-right: 1px solid var(--line); }
+        .editeur .CodeMirror-cursor { border-left-color: var(--text); }
+        .editeur .ligne-erreur { background: var(--ko-fond); }
+        :root[data-theme="dark"] .cm-s-default .cm-keyword { color: #c792ea; }
+        :root[data-theme="dark"] .cm-s-default .cm-string { color: #c3e88d; }
+        :root[data-theme="dark"] .cm-s-default .cm-number { color: #f78c6c; }
+        :root[data-theme="dark"] .cm-s-default .cm-comment { color: #7f8aa3; }
+        :root[data-theme="dark"] .cm-s-default .cm-def, :root[data-theme="dark"] .cm-s-default .cm-variable-2 { color: #82aaff; }
+        :root[data-theme="dark"] .cm-s-default .cm-builtin { color: #ffcb6b; }
+
+        .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+        .interactif .actions button.secondaire { background: var(--surface); color: var(--text); border-color: var(--line); }
+        .interactif .actions button.stop { background: var(--ko); border-color: var(--ko); }
+        .interactif .actions button:disabled { opacity: .5; cursor: default; }
+        .actions .aide { margin: 0; }
+        .actions label.bouton { font-size: 0.95rem; padding: 6px 14px; border-radius: 8px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); }
+        .reponses { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+        .reponses label { display: flex; align-items: center; gap: 6px; }
+        .reponses input { width: 7em; font-family: var(--f-mono); }
+        .reponses input.long { width: 12em; }
+        .interactif input:not([type]), .interactif .pourquoi select, .interactif table.trace select { background: var(--case-fond); border-color: var(--case-bord); }
+
+        .sortie:empty { display: none; }
+        .sortie { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--bg); }
+        .sortie pre { margin: 0; font-family: var(--f-mono); font-size: 14px; white-space: pre-wrap; word-break: break-word; }
+        .sortie pre.err { color: var(--ko); }
+        .retour { font-weight: 600; margin-top: 10px; }
+        .retour:empty { display: none; }
+        .retour.ok { color: var(--ok); }
+        .retour.ko { color: var(--ko); }
+        .fin { text-align: center; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo"><span class="logo-ligne"><button type="button" data-effet="ecrire" title="Réécrire le titre"></button><button type="button" data-effet="matrix" title="Mode Matrix"></button><button type="button" data-effet="futur" title="Mode BTTF (Back to the Future)"></button><button type="button" data-effet="halloween" title="Mode Halloween"></button></span><a href="../../index.html">Année 2026-2027 - Lycée Lebrun</a></div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Accueil</a></li>
+            <li><a href="../index.html">Espace élève</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>DL 1 · Division en Python</h1>
+        <p>Devoir libre · Écriture décimale · concaténer des chaînes de caractères</p>
+    </header>
+
+    <main class="interactif">
+        <div id="bandeau"></div>
+        <div class="progression"><span id="progres-texte"></span><div class="barre"><i id="progres-barre"></i></div></div>
+        <p class="py-etat" id="py-etat">Chargement de Python… (quelques secondes la première fois)</p>
+        <div class="etapes" id="etapes"></div>
+    </main>
+
+    <footer>
+        <style>.lic-court{display:none}@media (max-width:600px){.lic-long{display:none}.lic-court{display:inline}}</style><p><span class="lic-long">Hébergé avec GitHub Pages. </span>&copy; 2026 Clémence Le Tousey<br><span class="lic-long">Documents sous licence </span><span class="lic-court">Licence </span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a><span class="lic-long"> : réutilisation libre en citant l'autrice et la source, sans usage commercial, et en partageant dans les mêmes conditions.</span></p>
+    </footer>
+
+<script type="text/x-python" id="py-aide">
+import sys, io, json, traceback, re
+
+
+class Stop(Exception):
+    pass
+
+
+def _sortie(out):
+    return [l.strip() for l in out.strip().splitlines() if l.strip()]
+
+
+def _etape3(ns, src, out):
+    if "str(" not in src:
+        raise Stop("Utilise str( ) pour transformer les nombres en chaînes de caractères.")
+    if '"9,45"' in src.replace("'", '"') or "print(\"9,45\")" in src:
+        raise Stop("N'écris pas le résultat en entier : construis-le avec les variables et des +.")
+    lignes = _sortie(out)
+    if not lignes:
+        raise Stop("Ton programme n'affiche rien : garde le print(ecriture) de la fin.")
+    if lignes[-1] != "9,45":
+        return f"Ton programme affiche {lignes[-1]} au lieu de 9,45 : as-tu mis la virgule entre guillemets ?"
+
+
+_ETAPES = {3: _etape3}
+
+
+def _erreur(e, src):
+    if isinstance(e, SyntaxError):
+        ligne, texte = e.lineno, f"{type(e).__name__} : {e.msg}"
+    else:
+        tb = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == "<programme>"]
+        ligne = tb[-1].lineno if tb else None
+        texte = "".join(traceback.format_exception_only(type(e), e)).strip()
+    if "..." in src and (isinstance(e, TypeError) or "ellipsis" in texte.lower()):
+        texte += "\n→ Il reste des pointillés ... à remplacer dans ton programme."
+    elif isinstance(e, TypeError) and ("concatenate" in texte or "'int' and 'str'" in texte or "'float' and 'str'" in texte):
+        texte += "\n→ On ne peut pas coller (concaténer) un nombre et une chaîne de caractères : transforme le nombre avec str( )."
+    elif isinstance(e, NameError):
+        texte += "\n→ Vérifie l'orthographe des noms (majuscules comprises)."
+    elif isinstance(e, IndentationError):
+        texte += "\n→ Vérifie le décalage (indentation) des lignes."
+    return ligne, texte
+
+
+def _executer(src, n):
+    vieux, sortie = sys.stdout, io.StringIO()
+    sys.stdout = sortie
+    ns = {"__name__": "__main__"}
+    res = {"err": None, "ligne": None, "ok": None, "msg": None}
+    try:
+        exec(compile(src, "<programme>", "exec"), ns)
+    except BaseException as e:
+        res["ligne"], res["err"] = _erreur(e, src)
+    finally:
+        sys.stdout = vieux
+    res["out"] = sortie.getvalue()[:4000]
+    if res["err"] is None and n in _ETAPES:
+        try:
+            m = _ETAPES[n](ns, src, res["out"])
+        except Stop as e:
+            m = str(e)
+        res["ok"], res["msg"] = m is None, m
+    return json.dumps(res)
+</script>
+
+    <script>
+    (function () {
+        'use strict';
+        // DL 1 : sans code d'accès (pas de codeAcces dans config.js)
+        var ID = 'seconde/dl1-division', NB = 6;
+        var PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/';
+
+        function encadre(classe, titre, corps) { return '<div class="encadre ' + classe + '"><b>' + titre + '</b>' + corps + '</div>'; }
+        // Réponse tapée : sans guillemets ni espaces, virgule ou point acceptés
+        function nettoyer(t) { return String(t).replace(/["'«»\s]/g, '').replace(/\./g, ','); }
+
+        var DIVISION = 'def division(a, b, n):\n    ecriture = str(a // b) + ","\n    r = a % b\n    for k in range(n):\n        r = 10 * r\n        ecriture = ecriture + str(r // b)\n        r = r % b\n    return ecriture\n\n';
+        var EXPLIC_DIVISION = '<ul>' +
+            '<li><code>a // b</code> est le <b>quotient entier</b> de <code>a</code> par <code>b</code>, et <code>a % b</code> le <b>reste</b> : <code>104 // 11</code> vaut <code>9</code> et <code>104 % 11</code> vaut <code>5</code>.</li>' +
+            '<li>Ligne 2 : on commence l’écriture avec la partie entière, suivie d’une virgule.</li>' +
+            '<li>Lignes 5 à 7 : comme dans la division posée, on « abaisse un 0 » (on multiplie le reste par 10), on écrit le chiffre obtenu, puis on garde le nouveau reste.</li></ul>';
+
+        /* ---------- Les étapes ---------- */
+        var ETAPES = [
+            { titre: 'Concaténer des chaînes de caractères', type: 'question',
+              consigne: encadre('', 'Une chaîne de caractères', 'En Python, un texte écrit <b>entre guillemets</b> est une <b>chaîne de caractères</b> : <code>"Bonjour"</code>, <code>","</code> ou <code>"23"</code>.') +
+                encadre('astuce', 'Concaténer', 'Entre deux chaînes de caractères, le signe <code>+</code> les <b>colle bout à bout</b> : on dit qu’on les <b>concatène</b>.<br><code>"Bon" + "jour"</code> donne <code>"Bonjour"</code>.') +
+                '<p>✍️ Exécute le programme. Qu’affichent les lignes 4 et 5 ?</p>',
+              code: 'mot = "Bon" + "jour"\nprint(mot)\n\nprint("2" + "3")\nprint(2 + 3)\n',
+              champs: ['Ligne 4 :', 'Ligne 5 :'],
+              verifier: function (v) {
+                  if (nettoyer(v[0]) !== '23') return 'Ligne 4 : "2" et "3" sont des chaînes de caractères (entre guillemets) : le + les colle.';
+                  if (nettoyer(v[1]) !== '5') return 'Ligne 5 : 2 et 3 sont des nombres (sans guillemets) : le + les additionne.';
+                  return null;
+              } },
+            { titre: 'Transformer un nombre avec str', type: 'question',
+              consigne: '<p>On ne peut pas concaténer un <b>nombre</b> et une <b>chaîne de caractères</b> : Python ne sait pas s’il doit additionner ou coller.</p>' +
+                encadre('astuce', 'La fonction str', '<code>str(9)</code> transforme le nombre <code>9</code> en la chaîne de caractères <code>"9"</code>. On peut ensuite la concaténer : <code>str(9) + ","</code> donne <code>"9,"</code>.') +
+                '<p>✍️ Exécute le programme. Quelle ligne provoque une erreur ? Que vaut <code>str(12) + str(5)</code> ?</p>',
+              code: 'q = 9\nprint(str(q) + ",")\nprint(q + ",")\n',
+              champs: ['Ligne de l’erreur :', 'str(12) + str(5) :'],
+              verifier: function (v) {
+                  if (nettoyer(v[0]) !== '3') return 'Regarde le numéro de ligne indiqué en rouge sous le programme.';
+                  if (nettoyer(v[1]) === '17') return 'str(12) et str(5) sont des chaînes de caractères : le + les colle, il n’additionne pas.';
+                  if (nettoyer(v[1]) !== '125') return 'On colle "12" et "5" bout à bout.';
+                  return null;
+              } },
+            { titre: 'Construire une écriture décimale', type: 'code',
+              consigne: '<p>On connaît la partie entière et les deux premières décimales d’un nombre, rangées dans trois variables.</p>' +
+                '<p>✍️ Complète la ligne 5 (avec <code>str</code> et des <code>+</code>) pour que le programme affiche <code>9,45</code>.</p>' +
+                encadre('attention', 'Attention', 'La virgule est un caractère : elle s’écrit entre guillemets, <code>","</code>.'),
+              code: 'partie_entiere = 9\nchiffre1 = 4\nchiffre2 = 5\n\necriture = str(partie_entiere) + ...\nprint(ecriture)\n' },
+            { titre: 'La division posée de 104 par 11', type: 'question',
+              consigne: '<p>La fonction <code>division(a, b, n)</code> reproduit la <b>division posée</b> de <code>a</code> par <code>b</code> et renvoie l’écriture décimale avec <code>n</code> décimales.</p>' +
+                EXPLIC_DIVISION +
+                '<p>✍️ Exécute le programme. Qu’affiche-t-il ? Combien de chiffres y a-t-il après la virgule ?</p>',
+              code: DIVISION + 'print(division(104, 11, 6))\n',
+              champs: ['Affichage :', 'Nombre de décimales :'], long: true,
+              verifier: function (v) {
+                  if (nettoyer(v[0]) !== '9,454545') return 'Exécute le programme et recopie exactement ce qui s’affiche.';
+                  if (nettoyer(v[1]) !== '6') return 'Compte les chiffres après la virgule : c’est le paramètre n.';
+                  return null;
+              } },
+            { titre: 'L’écriture décimale de 1/7', type: 'question',
+              consigne: '<p>✍️ Modifie la dernière ligne pour obtenir les <b>18</b> premières décimales de <sup>1</sup>&frasl;<sub>7</sub>, puis repère la <b>période</b> (le bloc de chiffres qui se répète).</p>',
+              code: DIVISION + 'print(division(..., ..., ...))\n',
+              champs: ['Période :', 'Longueur de la période :'], long: true,
+              verifier: function (v) {
+                  if (nettoyer(v[0]) !== '142857') return 'Le bloc qui se répète commence juste après la virgule : 0,142857142857…';
+                  if (nettoyer(v[1]) !== '6') return 'Compte les chiffres de la période.';
+                  return null;
+              } },
+            { titre: 'L’écriture décimale de 1/17', type: 'question',
+              consigne: '<p>✍️ Même travail pour <sup>1</sup>&frasl;<sub>17</sub>. Prends assez de décimales (40 par exemple) pour voir la période se répéter.</p>' +
+                encadre('astuce', 'Pour le devoir', 'Compare la longueur de la période avec le nombre de restes non nuls possibles dans une division par 17 (exercice 1).'),
+              code: DIVISION + 'print(division(1, 17, 40))\n',
+              champs: ['Période :', 'Longueur de la période :'], long: true,
+              verifier: function (v) {
+                  if (nettoyer(v[0]) !== '0588235294117647') return 'La période commence juste après la virgule (par un 0) et ne s’arrête qu’au moment où le même bloc recommence.';
+                  if (nettoyer(v[1]) !== '16') return 'Compte les chiffres de la période (le 0 du début compris).';
+                  return null;
+              } }
+        ];
+
+        /* ---------- Python (Pyodide dans un worker) ---------- */
+        var SOURCE_WORKER = [
+            'importScripts(' + JSON.stringify(PYODIDE + 'pyodide.js') + ');',
+            'var py, pret = null;',
+            'onmessage = async function (e) {',
+            '  var m = e.data;',
+            '  if (m.type === "init") {',
+            '    pret = (async function () {',
+            '      py = await loadPyodide({ indexURL: ' + JSON.stringify(PYODIDE) + ' });',
+            '      py.runPython(m.aide);',
+            '    })();',
+            '    pret.then(function () { postMessage({ type: "pret" }); }, function (x) { postMessage({ type: "echec", t: String(x) }); });',
+            '    return;',
+            '  }',
+            '  await pret;',
+            '  var res;',
+            '  try { res = JSON.parse(py.globals.get("_executer")(m.src, m.n)); }',
+            '  catch (x) { res = { err: String(x.message || x), out: "" }; }',
+            '  postMessage({ type: "res", id: m.id, r: res });',
+            '};'
+        ].join('\n');
+        var urlWorker = URL.createObjectURL(new Blob([SOURCE_WORKER], { type: 'text/javascript' }));
+        var AIDE = document.getElementById('py-aide').textContent;
+        var etatPy = document.getElementById('py-etat');
+        var worker, pythonPret, attente = {}, numero = 0, avertissement = null;
+
+        function demarrerPython() {
+            worker = new Worker(urlWorker);
+            pythonPret = new Promise(function (ok, ko) {
+                worker.onmessage = function (e) {
+                    var m = e.data;
+                    if (m.type === 'pret') { if (avertissement) etatPy.textContent = '⚠ ' + avertissement; else etatPy.hidden = true; ok(); }
+                    else if (m.type === 'avert') { avertissement = m.t; }
+                    else if (m.type === 'echec') { etatPy.textContent = 'Impossible de charger Python : ' + m.t + ' (vérifie la connexion internet, puis recharge la page).'; ko(new Error(m.t)); }
+                    else if (m.type === 'res' && attente[m.id]) { attente[m.id](m.r); delete attente[m.id]; }
+                };
+            });
+            worker.postMessage({ type: 'init', aide: AIDE });
+        }
+        function executer(src, n) {
+            return pythonPret.then(function () {
+                var id = ++numero;
+                return new Promise(function (ok) { attente[id] = ok; worker.postMessage({ type: 'res', id: id, src: src, n: n }); });
+            }, function (x) {
+                return { err: 'Python n’a pas pu se charger (' + x.message + ') : vérifie la connexion internet, puis recharge la page.', out: '' };
+            });
+        }
+        function arreterPython() {
+            worker.terminate();
+            Object.keys(attente).forEach(function (id) { attente[id]({ err: '■ Programme arrêté.', out: '' }); });
+            attente = {};
+            etatPy.hidden = false; etatPy.textContent = 'Redémarrage de Python…';
+            demarrerPython();
+        }
+        demarrerPython();
+
+        /* ---------- Progression : sur l'appareil, et dans la base si l'élève est connecté ---------- */
+        var debut = Date.now(), faites = 0, codes = {}, reponses = {};
+        function cle() { var s = Interactif.session(); return 'dl1-division:' + (s ? s.code : 'invite'); }
+        function lireLocal() { try { return JSON.parse(localStorage.getItem(cle())) || {}; } catch (e) { return {}; } }
+        function ecrireLocal() { try { localStorage.setItem(cle(), JSON.stringify({ faites: faites, codes: codes, reponses: reponses })); } catch (e) {} }
+
+        function charger() {
+            var l = lireLocal();
+            faites = l.faites || 0; codes = l.codes || {}; reponses = l.reponses || {};
+            afficher();
+            var s = Interactif.session();
+            if (!s) return;
+            Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (liste) {
+                var meilleur = (liste || []).filter(function (r) { return r.exercice === ID; })
+                    .sort(function (a, b) { return b.score - a.score; })[0];
+                if (!meilleur || meilleur.score <= faites) return;
+                faites = meilleur.score;
+                (meilleur.details || []).forEach(function (d, k) {
+                    if (!d || d.r == null) return;
+                    if (ETAPES[k].type === 'question') reponses[k + 1] = String(d.r).split(' ; ');
+                    else codes[k + 1] = String(d.r);
+                });
+                ecrireLocal(); afficher();
+            }, function () {});
+        }
+
+        function enregistrer() {
+            var s = Interactif.session();
+            if (!s) return Promise.resolve('Tu n’es pas connecté(e) : ta progression est gardée seulement sur cet appareil.');
+            var details = ETAPES.slice(0, faites).map(function (e, k) {
+                var r = e.type === 'question' ? (reponses[k + 1] || []).join(' ; ') : (codes[k + 1] || e.code);
+                return { t: 'Étape ' + (k + 1) + ' · ' + e.titre, r: r.slice(0, 2500), ok: true };
+            });
+            return Interactif.rpc('enregistrer', {
+                p_jeton: s.jeton, p_exercice: ID, p_score: faites, p_total: NB, p_details: details,
+                p_duree: Math.round((Date.now() - debut) / 1000)
+            }).then(function () { return '✓ Progression enregistrée.'; },
+                function (x) { return 'Progression gardée sur cet appareil (' + x.message + ').'; });
+        }
+
+        /* ---------- Affichage des étapes ---------- */
+        var zone = document.getElementById('etapes');
+        function el(tag, classe, html) { var e = document.createElement(tag); if (classe) e.className = classe; if (html != null) e.innerHTML = html; return e; }
+        function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+        function progression() {
+            var n = Math.min(faites, NB);
+            document.getElementById('progres-texte').textContent = n >= NB ? 'Partie en ligne terminée : 6 étapes sur 6 ✓' : 'Étape ' + (n + 1) + ' sur ' + NB;
+            document.getElementById('progres-barre').style.width = (100 * n / NB) + '%';
+        }
+
+        function afficher() {
+            zone.innerHTML = '';
+            progression();
+            for (var n = 1; n <= Math.min(faites + 1, ETAPES.length); n++) { var c = carte(n); zone.appendChild(c); c.rafraichir(); }
+        }
+
+        function carte(n) {
+            var e = ETAPES[n - 1], faite = n <= faites;
+            var c = el('section', 'etape' + (faite ? ' faite' : ' courante'));
+            var tete = el('div', 'etape-tete');
+            tete.appendChild(el('span', 'etape-num', faite ? '✓' : String(n)));
+            tete.appendChild(el('h2', null, esc(e.titre)));
+            var corps = el('div', 'etape-corps', e.consigne);
+            c.appendChild(tete); c.appendChild(corps);
+            var cm = null, construit = false;
+
+            function construire() {
+                if (construit) return;
+                construit = true;
+                var sortie = el('div', 'sortie'), retour = el('p', 'retour');
+                if (e.code) {
+                    var boite = el('div', 'editeur');
+                    corps.appendChild(boite);
+                    cm = CodeMirror(boite, {
+                        value: codes[n] || e.code, mode: 'python', lineNumbers: true, indentUnit: 4, matchBrackets: true, viewportMargin: Infinity,
+                        extraKeys: {
+                            'Ctrl-Enter': lancer, 'Cmd-Enter': lancer,
+                            Tab: function (x) { x.somethingSelected() ? x.indentSelection('add') : x.replaceSelection('    '); }
+                        }
+                    });
+                    var marque = null;
+                    cm.on('change', function () {
+                        codes[n] = cm.getValue(); ecrireLocal();
+                        if (marque !== null) { cm.removeLineClass(marque, 'background', 'ligne-erreur'); marque = null; }
+                    });
+                    var actions = el('div', 'actions');
+                    var bLancer = el('button', null, '▶ Exécuter'); bLancer.type = 'button';
+                    var bStop = el('button', 'stop', '■ Stop'); bStop.type = 'button'; bStop.hidden = true;
+                    var bDepart = el('button', 'secondaire', 'Revenir au programme de départ'); bDepart.type = 'button';
+                    actions.appendChild(bLancer); actions.appendChild(bStop); actions.appendChild(bDepart);
+                    actions.appendChild(el('span', 'aide', 'Ctrl+Entrée pour exécuter'));
+                    corps.appendChild(actions);
+                    bDepart.onclick = function () { if (confirm('Effacer ton programme et revenir à celui de départ ?')) cm.setValue(e.code); };
+                    bStop.onclick = arreterPython;
+
+                    function lancer() {
+                        if (bLancer.disabled) return;
+                        bLancer.disabled = true; bLancer.textContent = 'Exécution…';
+                        var arret = setTimeout(function () { bStop.hidden = false; }, 2500);
+                        retour.textContent = ''; retour.className = 'retour';
+                        executer(cm.getValue(), e.type === 'code' ? n : 0).then(function (r) {
+                            clearTimeout(arret); bStop.hidden = true;
+                            bLancer.disabled = false; bLancer.textContent = '▶ Exécuter';
+                            montrer(sortie, r);
+                            if (r.ligne) { marque = r.ligne - 1; cm.addLineClass(marque, 'background', 'ligne-erreur'); }
+                            if (e.type !== 'code' || r.err) return;
+                            if (r.ok) reussi(retour);
+                            else { retour.className = 'retour ko'; retour.textContent = '✗ Pas encore. ' + r.msg; }
+                        });
+                    }
+                    bLancer.onclick = lancer;
+                }
+                if (e.type === 'question') {
+                    var form = el('form', 'reponses');
+                    var champs = e.champs.map(function (lib, k) {
+                        var l = el('label', null, esc(lib) + ' ');
+                        var i = el('input'); i.autocomplete = 'off'; i.spellcheck = false;
+                        if (e.long) i.className = 'long';
+                        if (reponses[n]) i.value = reponses[n][k] || '';
+                        l.appendChild(i); form.appendChild(l);
+                        return i;
+                    });
+                    var bOk = el('button', null, 'Valider'); bOk.type = 'submit';
+                    form.appendChild(bOk);
+                    form.onsubmit = function (ev) {
+                        ev.preventDefault();
+                        var v = champs.map(function (i) { return i.value.trim(); });
+                        if (v.some(function (x) { return !x; })) { retour.className = 'retour ko'; retour.textContent = 'Complète toutes les cases.'; return; }
+                        reponses[n] = v; ecrireLocal();
+                        var m = e.verifier(v);
+                        if (m) { retour.className = 'retour ko'; retour.textContent = '✗ Pas encore. ' + m; }
+                        else reussi(retour);
+                    };
+                    corps.appendChild(form);
+                }
+                corps.appendChild(sortie);
+                corps.appendChild(retour);
+            }
+
+            function reussi(retour) {
+                retour.className = 'retour ok';
+                if (n <= faites) { retour.textContent = '✓ Toujours juste !'; return; }
+                faites = n; ecrireLocal();
+                retour.textContent = '✓ Bravo, c’est réussi !';
+                c.classList.remove('courante'); c.classList.add('faite', 'ouverte');
+                tete.querySelector('.etape-num').textContent = '✓';
+                ajouterRevoir();
+                progression();
+                var etat = el('p', 'aide', 'Enregistrement…');
+                corps.appendChild(etat);
+                enregistrer().then(function (t) { etat.textContent = t; });
+                if (n < ETAPES.length) {
+                    var suivante = carte(n + 1);
+                    zone.appendChild(suivante); suivante.rafraichir();
+                    setTimeout(function () { suivante.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 600);
+                }
+                if (n === NB) zone.appendChild(el('p', 'fin', '🎉 Bravo, tu as terminé la partie en ligne ! Reporte tes réponses dans l’exercice 3 du devoir.'));
+            }
+
+            function ajouterRevoir() {
+                if (tete.querySelector('button')) return;
+                var b = el('button', 'lien', c.classList.contains('ouverte') ? 'Replier' : 'Revoir'); b.type = 'button';
+                b.onclick = function () {
+                    var ouvrir = c.classList.toggle('ouverte');
+                    b.textContent = ouvrir ? 'Replier' : 'Revoir';
+                    if (ouvrir) { construire(); if (cm) cm.refresh(); }
+                };
+                tete.appendChild(b);
+            }
+
+            c.rafraichir = function () { if (cm) cm.refresh(); };
+            if (faite) ajouterRevoir(); else construire();
+            return c;
+        }
+
+        function montrer(sortie, r) {
+            sortie.innerHTML = '';
+            if (r.out) sortie.appendChild(el('pre', null, esc(r.out)));
+            if (r.err) sortie.appendChild(el('pre', 'err', esc((r.ligne ? 'Ligne ' + r.ligne + ' · ' : '') + r.err)));
+        }
+
+        Interactif.bandeau(document.getElementById('bandeau'), charger);
+        charger();
+    })();
+    </script>
+</body>
+</html>

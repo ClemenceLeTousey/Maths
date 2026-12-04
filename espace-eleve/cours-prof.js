@@ -38,7 +38,7 @@ var CoursProf = (function () {
         if (!zone.dataset.pret) {
             zone.dataset.pret = '1';
             zone.innerHTML =
-                '<details class="cr-zone" id="cr-zone" open><summary><strong>Messages « Un souci ? Une idée ? »</strong> <span id="cr-compte"></span></summary>' +
+                '<details class="cr-zone" id="cr-zone" open><summary><strong>Anciens messages « Un souci ? Une idée ? »</strong> <span id="cr-compte"></span></summary>' +
                 '<p class="aide"><label><input type="checkbox" id="cr-tous"> Afficher aussi les messages réglés</label></p><div id="cr-liste"></div></details>' +
                 '<div class="cp-tete">' +
                 '<label>Cours <select id="cp-cours"></select></label> ' +
@@ -81,6 +81,8 @@ var CoursProf = (function () {
     function afficherRetours() {
         var zone = $('cr-liste');
         if (!zone) return;
+        // les nouveaux retours arrivent dans l'onglet « Messages » ; ce bloc ne sert plus qu'aux anciens (table cours_retours)
+        $('cr-zone').hidden = !retours.length;
         var nouveaux = retours.filter(function (r) { return r.statut === 'nouveau'; }).length;
         $('cr-compte').textContent = erreurRetours ? '' : nouveaux ? '· ' + nouveaux + ' nouveau' + (nouveaux > 1 ? 'x' : '') : '· rien de nouveau';
         if (erreurRetours) { zone.innerHTML = '<p class="aide">' + esc(erreurRetours) + '</p>'; return; }

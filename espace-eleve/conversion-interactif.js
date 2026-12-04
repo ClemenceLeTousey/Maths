@@ -19,6 +19,8 @@ var ConversionInteractif = (function () {
     'use strict';
     var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
     var CLE = 'conversion-interactif:brouillon';
+    var CLE_SCAN = 'conversion-interactif:scan';   // images du scan de la version complétée, par cadre
+    var scanCadres = {};
     var ECHELLE = 2.5;                 // rendu des pages pour lire les couleurs
     var demarre = false, pdfjsPret = null;
     var B = null;                      // brouillon : { meta, squelette, trous: {id: trou}, prochain }
@@ -651,7 +653,8 @@ var ConversionInteractif = (function () {
         var mSeq = /S[ée]quence\s*(\d+)/i.exec((meta.sousTitre || '') + ' ' + (meta.titre || ''));
         if (mSeq) { meta.sequence = meta.sequence || 'Séquence ' + mSeq[1]; meta.id = meta.id || 'seconde-s' + mSeq[1]; meta.fichier = meta.fichier || 'sequence' + mSeq[1] + '.html'; }
 
-        return construireHtml(lignes, corps, enCouleur);
+        var hauteurs = {}; pages.forEach(function (p) { hauteurs[p.num] = p.h; });
+        return construireHtml(lignes, corps, enCouleur, hauteurs);
     }
 
     /* ---------- version non complétée : les blancs deviennent des trous à réponse vide ----------
@@ -732,8 +735,8 @@ var ConversionInteractif = (function () {
     }
 
     /* ---------- lignes -> HTML (parties, cadres, paragraphes, listes) ---------- */
-    function construireHtml(lignes, corps, enCouleur) {
-        var trous = {}, ordre = [];
+    function construireHtml(lignes, corps, enCouleur, hauteurs) {
+        var trous = {}, ordre = [], zones = {}, nbZones = 0;
         var sections = [], sec = null, cadre = null, bloc = null;     // bloc : paragraphe ou puce en cours
 
         function creerSection(titre) { sec = { titre: titre, contenu: [] }; sections.push(sec); }
@@ -745,7 +748,9 @@ var ConversionInteractif = (function () {
         function fermerBloc() { if (bloc) { cible().push(bloc); bloc = null; } }
         function fermerCadre() { fermerBloc(); if (cadre) { var c = cadre; cadre = null; cible().push(c); } }
 
-        lignes.forEach(function (L, iL) {
+        // lignes lues pendant qu'un cadre est ouvert : sa zone sur la page (pour le scan de la version complétée)
+        lignes.forEach(function (L, iL) { traiterLigne(L, iL); if (cadre && !L.ignorer) (cadre.lignes = cadre.lignes || []).push(iL); });
+        function traiterLigne(L, iL) {
             if (L.ignorer) return;
             var tete = L.items.filter(function (it) { return it.lienTete; })[0];
             if (tete) {
@@ -852,8 +857,26 @@ var ConversionInteractif = (function () {
             bloc = { p: L.items.slice(), x0: L.x0, x1: L.x1, s: L.s, page: L.page, y: L.y, derLigne: { x1: L.x1, y: L.y, page: L.page } };
             // ligne courte, centrée, toute en maths : formule centrée
             if (L.items.every(function (it) { return estMaths(it) || /^\s*$/.test(it.str) || it.rep; }) && L.items.some(estMaths) && !L.items.some(function (it) { return it.rep; })) bloc.centre = true;
-        });
+        }
         fermerCadre();
+
+        /* zone d'un cadre sur chaque page : du haut de sa première ligne jusqu'au haut de la ligne qui le suit
+           (ou au bas de la page), toute la largeur ; en points, mesurée depuis le haut de la page */
+        function zoneCadre(idx) {
+            var parPage = {};
+            idx.forEach(function (i) { var L = lignes[i], z = parPage[L.page] = parPage[L.page] || { page: L.page, y0: Infinity, y1: -Infinity, der: i };
+                z.y0 = Math.min(z.y0, L.y - 1.1 * L.s); z.y1 = Math.max(z.y1, L.y + 0.4 * L.s); z.der = Math.max(z.der, i); });
+            return Object.keys(parPage).map(function (k) {
+                var z = parPage[k], h = hauteurs && hauteurs[z.page] || z.y1 + 20, fin = 0.96 * h;
+                for (var j = z.der + 1; j < lignes.length; j++) {
+                    var S = lignes[j];
+                    if (S.page !== z.page) break;
+                    if (S.ignorer || S.y <= z.y1) continue;
+                    fin = S.y - 1.1 * S.s - 2; break;
+                }
+                return { page: z.page, h: h, y0: Math.max(0, z.y0 - 0.8 * corps), y1: Math.max(z.y1 + 0.3 * corps, fin) };
+            });
+        }
 
         // ---------- rendu ----------
         var figuresVues = 0;
@@ -870,7 +893,9 @@ var ConversionInteractif = (function () {
                 if (b.videos) { html += '<div class="videos">' + b.videos.map(function (v) { return '<a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.texte || 'Vidéo') + '</a>'; }).join('\n') + '</div>\n'; return; }
                 if (b.h3) { html += '<h3>' + esc(b.h3).replace(/\$\s*\$/g, ' ') + '</h3>\n'; return; }
                 if (b.cadre) {
-                    html += '\n<div class="cadre ' + b.cadre + '">\n<p class="cadre-titre">' + esc(b.titre) + '</p>\n' + rendreContenu(b.contenu, true) + '</div>\n';
+                    var nz = '';
+                    if (b.lignes && b.lignes.length) { zones[++nbZones] = zoneCadre(b.lignes); nz = ' data-scan="' + nbZones + '"'; }
+                    html += '\n<div class="cadre ' + b.cadre + '"' + nz + '>\n<p class="cadre-titre">' + esc(b.titre) + '</p>\n' + rendreContenu(b.contenu, true) + '</div>\n';
                     return;
                 }
                 // étiquettes isolées (figure) : courtes, en maths, pas des réponses
@@ -978,7 +1003,7 @@ var ConversionInteractif = (function () {
             if (t.vide && t.lignes) liste[z].lignes = t.lignes;
             if (t.vide) Object.assign(liste[z], devinerContexte(html, z, t.lignes || 1));
         });
-        return { html: html, trous: liste, enCouleur: enCouleur, prochain: (ordre.length ? Math.max.apply(null, ordre) : 0) + 1 };
+        return { html: html, trous: liste, zones: zones, enCouleur: enCouleur, prochain: (ordre.length ? Math.max.apply(null, ordre) : 0) + 1 };
     }
 
     function fusionnerStyles(h) { return h.replace(/<\/strong>(\s*)<strong>/g, '$1').replace(/<\/em>(\s*)<em>/g, '$1'); }
@@ -1083,8 +1108,9 @@ var ConversionInteractif = (function () {
             '<div class="outils"><label><span id="cv-lib-fichier">PDF</span> <input type="file" id="cv-fichier" accept="application/pdf"></label>' +
             '<label id="cv-bloc-prof" hidden>PDF version prof <input type="file" id="cv-fichier-prof" accept="application/pdf"></label>' +
             '<label>Couleur des réponses <input type="color" id="cv-couleur" value="#007d32"></label>' +
+            '<label title="Le même cours, complété à la main puis scanné (PDF ou photos, une par page, dans l\'ordre des pages)">Scan de la version complétée (facultatif) <input type="file" id="cv-scan" accept="application/pdf,image/*" multiple></label>' +
             '<button type="button" id="cv-analyser" class="bouton">Analyser le PDF</button></div>' +
-            '<p class="aide" id="cv-etat" aria-live="polite"></p></section>' +
+            '<p class="aide" id="cv-etat" aria-live="polite"></p><p class="aide" id="cv-etat-scan" aria-live="polite"></p></section>' +
             '<div id="cv-travail" hidden>' +
             '<section class="cv-etape"><h3>2. Informations sur la page</h3><div class="cv-meta">' +
             '<label>Titre <input type="text" id="cv-titre"></label>' +
@@ -1113,6 +1139,7 @@ var ConversionInteractif = (function () {
             '<iframe id="cv-cadre" title="Aperçu du cours interactif" hidden></iframe></section></div>';
 
         $('cv-analyser').onclick = lancer;
+        $('cv-scan').addEventListener('change', function () { if (B && B.zones) traiterScan(); else etatScan('Le scan sera découpé après l\'analyse du PDF.'); });
         function majMode() {
             var m = (document.querySelector('input[name="cv-mode"]:checked') || {}).value;
             $('cv-bloc-prof').hidden = m !== 'deux';
@@ -1138,10 +1165,12 @@ var ConversionInteractif = (function () {
         };
         $('cv-effacer').onclick = function () {
             if (!confirm('Effacer le brouillon de conversion (trous, texte, informations) ?')) return;
-            try { localStorage.removeItem(CLE); } catch (e) {}
-            B = null; pagesVues = []; $('cv-travail').hidden = true; etat('Brouillon effacé.');
+            try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_SCAN); } catch (e) {}
+            B = null; pagesVues = []; scanCadres = {}; etatScan(''); $('cv-travail').hidden = true; etat('Brouillon effacé.');
         };
         B = lire();
+        try { scanCadres = JSON.parse(localStorage.getItem(CLE_SCAN)) || {}; } catch (e) { scanCadres = {}; }
+        if (Object.keys(scanCadres).length) etatScan('Scan de la version complétée : ' + Object.keys(scanCadres).length + ' cadre(s) avec leur image (repris du brouillon).');
         if (B && B.squelette != null) { remplir(); etat('Brouillon repris' + (B.meta.source ? ' (' + B.meta.source + ')' : '') + '. Rechargez le PDF pour revoir les pages.'); }
     }
 
@@ -1179,7 +1208,8 @@ var ConversionInteractif = (function () {
             maxDroite.cache = {};
             var meta = { source: mode === 'deux' ? fProf.name + ' + ' + f.name : f.name, mode: mode };
             var r = analyser(pages, meta);
-            B = { meta: meta, squelette: r.html, trous: r.trous, prochain: r.prochain };
+            B = { meta: meta, squelette: r.html, trous: r.trous, prochain: r.prochain, zones: r.zones };
+            scanCadres = {}; try { localStorage.removeItem(CLE_SCAN); } catch (e) {}
             pagesVues = pages;
             // emplacements des trous sur les miniatures
             pages.forEach(function (p) {
@@ -1190,6 +1220,7 @@ var ConversionInteractif = (function () {
                 });
             });
             sauver(); remplir();
+            if ($('cv-scan').files.length) traiterScan();
             var nb = Object.keys(B.trous).length;
             etat(nb + ' trou' + (nb > 1 ? 's' : '') + ' repéré' + (nb > 1 ? 's' : '') + ' sur ' + pages.length + ' page' + (pages.length > 1 ? 's' : '') +
                 ({ couleur: ' (réponses en couleur).',
@@ -1359,8 +1390,85 @@ var ConversionInteractif = (function () {
         else a += ' data-rep="' + attr(t.rep || '') + '"';
         return '<span class="t"' + a + '>' + (t.aff || '') + '</span>';
     }
+    /* ---------- scan de la version complétée (écrite à la main) ----------
+       Chaque page du scan est mise à l'échelle de la page du PDF ; la zone de chaque cadre (B.zones) y est
+       découpée (JPEG). Dans la page élève, « Voir la version complétée » montre ces images (data-scan).
+       Les trous sans réponse attendue deviennent alors des « textes » (l'élève compare avec le scan). */
+    function etatScan(t) { var e = $('cv-etat-scan'); if (e) e.textContent = t || ''; }
+    function pagesScan(fichiers) {
+        var LARG = 1500;
+        function toile(src, w, h) { var k = Math.min(1, LARG / w), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+            var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height); return c; }
+        var res = [], suite = Promise.resolve();
+        fichiers.forEach(function (f) {
+            suite = suite.then(function () {
+                if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)) {
+                    return chargerPdfjs().then(function () { return f.arrayBuffer(); }).then(function (buf) { return pdfjsLib.getDocument({ data: buf }).promise; }).then(function (pdf) {
+                        var s = Promise.resolve();
+                        for (var p = 1; p <= pdf.numPages; p++) (function (p) {
+                            s = s.then(function () { etatScan('Lecture du scan : page ' + p + ' / ' + pdf.numPages + '…'); return pdf.getPage(p); }).then(function (page) {
+                                var vp0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: LARG / vp0.width });
+                                var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+                                var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+                                return page.render({ canvasContext: x, viewport: vp }).promise.then(function () { res.push(c); page.cleanup(); });
+                            });
+                        })(p);
+                        return s;
+                    });
+                }
+                return new Promise(function (ok, ko) {
+                    var img = new Image(), u = URL.createObjectURL(f);
+                    img.onload = function () { res.push(toile(img, img.naturalWidth, img.naturalHeight)); URL.revokeObjectURL(u); ok(); };
+                    img.onerror = function () { URL.revokeObjectURL(u); ko(new Error('image illisible : ' + f.name)); };
+                    img.src = u;
+                });
+            });
+        });
+        return suite.then(function () { return res; });
+    }
+    function traiterScan() {
+        var fichiers = Array.prototype.slice.call($('cv-scan').files).sort(function (a, b) { return a.name.localeCompare(b.name, 'fr', { numeric: true }); });
+        if (!fichiers.length || !B || !B.zones) return;
+        etatScan('Lecture du scan…');
+        pagesScan(fichiers).then(function (pages) {
+            var res = {}, nb = 0, manque = 0;
+            Object.keys(B.zones).forEach(function (n) {
+                var imgs = [];
+                B.zones[n].forEach(function (z) {
+                    var c = pages[z.page - 1];
+                    if (!c) { manque++; return; }
+                    var k = c.height / z.h, y0 = Math.max(0, Math.floor(z.y0 * k)), y1 = Math.min(c.height, Math.ceil(z.y1 * k));
+                    if (y1 - y0 < 10) return;
+                    var d = document.createElement('canvas'), r = Math.min(1, 1100 / c.width);
+                    d.width = Math.round(c.width * r); d.height = Math.round((y1 - y0) * r);
+                    d.getContext('2d').drawImage(c, 0, y0, c.width, y1 - y0, 0, 0, d.width, d.height);
+                    imgs.push(d.toDataURL('image/jpeg', 0.75));
+                });
+                if (imgs.length) { res[n] = imgs; nb++; }
+            });
+            scanCadres = res;
+            var garde = '';
+            try { localStorage.setItem(CLE_SCAN, JSON.stringify(res)); } catch (e) { garde = ' (trop lourd pour être gardé dans le brouillon : à recharger si vous fermez la page)'; }
+            etatScan('Scan de la version complétée : ' + nb + ' cadre' + (nb > 1 ? 's' : '') + ' avec leur image, ' + pages.length + ' page' + (pages.length > 1 ? 's' : '') + ' lue' + (pages.length > 1 ? 's' : '') +
+                (manque ? ' ⚠ le scan a moins de pages que le PDF' : '') + garde + '. Vérifiez le découpage dans l\'aperçu (« Voir la version complétée »).');
+        }).catch(function (e) { etatScan('⚠ Scan : ' + (e && e.message || e)); console.error(e); });
+    }
+    function scanActif() { return Object.keys(scanCadres).length > 0; }
+    // trou sans réponse attendue (version à trous + scan) : réponse rédigée, comparée avec le scan
+    function sansReponse(t) {
+        if (t.type === 'texte') return false;
+        if (t.type === 'regex') return !t.regex;
+        return !t.rep;
+    }
     function coursHtml() {
-        return B.squelette.replace(/⟦(\d+)⟧/g, function (m, n) { return B.trous[n] ? span(B.trous[n]) : ''; });
+        var scan = scanActif();
+        return B.squelette.replace(/⟦(\d+)⟧/g, function (m, n) {
+            var t = B.trous[n];
+            if (!t) return '';
+            return span(scan && sansReponse(t) ? { type: 'texte', lignes: t.lignes || 1, aff: t.aff } : t);
+        }).replace(/ data-scan="(\d+)"/g, function (m, n) {
+            return scanCadres[n] ? ' data-scan="' + scanCadres[n].join('|') + '"' : '';
+        });
     }
     function versionScripts() {
         function v(nom) { var s = document.querySelector('script[src*="' + nom + '"], link[href*="' + nom + '"]'); var m = s && /\?v=([\w]+)/.exec(s.getAttribute('src') || s.getAttribute('href')); return m ? '?v=' + m[1] : ''; }

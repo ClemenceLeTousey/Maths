@@ -108,6 +108,8 @@ window.INTERACTIF_CATALOGUE = [
     { niveau: 'seconde', id: 'seconde/serie13-j2', groupe: 'Série 13 · semaine du 14 au 18 décembre', titre: 'Jour 2', court: 'S13 · J2', url: 'seconde/serie13.html?j=2', comptes: ['TEST-01', 'JIMMY'], ouverture: 'auto' },
     { niveau: 'seconde', id: 'seconde/serie13-j3', groupe: 'Série 13 · semaine du 14 au 18 décembre', titre: 'Jour 3', court: 'S13 · J3', url: 'seconde/serie13.html?j=3', comptes: ['TEST-01', 'JIMMY'], ouverture: 'auto' },
     { niveau: 'seconde', id: 'seconde/serie13-bilan', groupe: 'Facultatif · Série 13 en temps limité ⏱', titre: 'Bilan Série 13 (10 questions chronométrées)', court: 'S13 · Bilan', url: 'seconde/serie13-bilan.html', comptes: ['TEST-01', 'JIMMY'], ouverture: 'auto' },
+    // DL 1 (devoir libre « Écriture décimale », exercice 3) : sans code d'accès, ouvert à tous les élèves de seconde
+    { niveau: 'seconde', id: 'seconde/dl1-division', groupe: 'Devoir libre · DL 1 · Écriture décimale', titre: 'Division en Python (6 étapes)', court: 'DL1 Division', url: 'seconde/dl1-division.html', tp: true, vueProf: true },
     { niveau: 'seconde', id: 'seconde/tp-photo', groupe: 'TP Python · Photographie numérique', titre: 'Créer et modifier une image (10 étapes)', court: 'TP Photo', url: 'seconde/tp-photo.html', tp: true,
       codeAcces: '2a04e66a8ad28d6c60b6cd57d4d4b45e894397c1baeb56b20bbe306c107ee99d' },   // empreinte SHA-256 du code d'accès (le code lui-même n'est pas dans le site)
     // TP1 Premiers pas (version interactive du TP Capytale) : en préparation (PROF-2NDE et 2H-TARTAGLIA seulement ; retirer « comptes » pour publier)
@@ -272,6 +274,7 @@ window.INTERACTIF_GROUPES = {
         section: 'Anciennes séries', serie: 'Série 1',
         themes: ['A1 · Comparer deux nombres', 'A2 · Fractions', 'A3 · Puissances', 'A4 · Écritures d\'un nombre', 'A22 · Pythagore', 'Algo', 'Translations']
     },
+    'Devoir libre · DL 1 · Écriture décimale': {},
     'TP Python · Photographie numérique': {},
     'TP Python · Les structures conditionnelles': {},
     // Terminale ST2S : « serie » distinct des séries de Seconde (sinon la page prof mélange les colonnes des deux Séries 6)
@@ -331,6 +334,8 @@ window.INTERACTIF_TP_ORDRE = [
     { niveau: 'seconde', nom: 'TP4 · La photographie numérique', texte: 'Capteur, définition, résolution, codage RVB', pdf: 'seconde/tp/tp4-sujet.pdf' },
     { niveau: 'seconde', nom: 'TP5 · Créer une image pixel par pixel', id: 'seconde/tp-pixels', sinon: 'seconde/tp-photo' },
     { niveau: 'seconde', nom: 'TP6 · Retoucher une photo : les filtres', id: 'seconde/tp-filtres' },
+    // DL 1 : partie Python du devoir libre « Écriture décimale » (sujet PDF : seconde/tp/dl1-sujet.pdf ; corrigé hors ligne, dépôt public)
+    { niveau: 'seconde', nom: 'DL 1 · Division en Python', id: 'seconde/dl1-division', texte: 'Concaténer, str, écriture décimale d’un quotient', pdf: 'seconde/tp/dl1-sujet.pdf' },
     // TP7 à TP12 : préparés (sujets PDF), version interactive à venir ; PROF-2NDE seulement (retirer « comptes » pour publier)
     // Les corrigés restent hors ligne (dépôt public) : les ajouter avec « corrige » au moment de les donner.
     { niveau: 'seconde', nom: 'TP7 · Les listes en Python', texte: 'Indices, ajout, parcours d’une liste', pdf: 'seconde/tp/tp7-sujet.pdf', comptes: ['PROF-2NDE', 'JIMMY'] },

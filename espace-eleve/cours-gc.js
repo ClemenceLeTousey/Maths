@@ -43,9 +43,9 @@
     var COMPTES = ['2H-TARTAGLIA', 'PROF-2NDE'];
 
     var LIBS = {
-        cours: { complet: 'Voir la version complétée', seul: 'N\'afficher que la version complétée', comparer: 'J\'ai écrit : comparer avec le cours', dans: 'Dans le cours :', relis: 'relis le cours, ou ouvre la version complétée en bas du cadre',
+        cours: { complet: 'Voir la version complétée', seul: 'N\'afficher que la version complétée', comparer: 'J\'ai écrit : comparer avec le cours', dans: 'Dans le cours :', relis: 'relis le cours, ou ouvre la version complétée en bas du cadre', scan: 'Compare avec la version complétée, en bas du cadre.',
             verifier: 'Vérifier ce cadre', partie: 'Partie', raz: 'cette partie', razConfirm: 'de la partie', unite: 'trous complétés' },
-        feuille: { complet: 'Voir le corrigé', seul: 'N\'afficher que le corrigé', comparer: 'J\'ai écrit : comparer avec le corrigé', dans: 'Dans le corrigé :', relis: 'relis la consigne et le cours, ou ouvre le corrigé en bas de l\'exercice',
+        feuille: { complet: 'Voir le corrigé', seul: 'N\'afficher que le corrigé', comparer: 'J\'ai écrit : comparer avec le corrigé', dans: 'Dans le corrigé :', relis: 'relis la consigne et le cours, ou ouvre le corrigé en bas de l\'exercice', scan: 'Compare avec le corrigé, en bas de l\'exercice.',
             verifier: 'Vérifier mes réponses', partie: 'Exercice', raz: 'cet exercice', razConfirm: 'de l\'exercice', unite: 'réponses complétées' }
     };
     var LIB = LIBS.cours;
@@ -1273,7 +1273,7 @@
             });
             // version complétée sous chaque cadre (copie faite AVANT de remplacer les trous)
             sec.querySelectorAll('.cadre').forEach(function (cadre, ic) {
-                if (!cadre.querySelector('.t, .placer, .colorier, .rep')) return;
+                if (!cadre.querySelector('.t, .placer, .colorier, .rep')) { cadre.removeAttribute('data-scan'); return; }
                 var brut = opts.feuille && cadre.classList.contains('exo') ? cadre.cloneNode(true) : null;
                 var copie = cadre.cloneNode(true);
                 copie.classList.add('complet');
@@ -1297,6 +1297,16 @@
                 var contenu = el('div', 'cg-corrige-contenu');
                 while (copie.firstChild) contenu.appendChild(copie.firstChild);
                 contenu.className += ' complet';
+                // version complétée scannée (écrite à la main) : images du cadre (data-scan, séparées par « | »)
+                if (cadre.dataset.scan) {
+                    contenu.innerHTML = '';
+                    contenu.classList.add('cg-scan');
+                    cadre.dataset.scan.split('|').forEach(function (src) {
+                        var im = el('img'); im.src = src; im.alt = 'Version complétée écrite à la main (scan)'; im.loading = 'lazy';
+                        contenu.appendChild(im);
+                    });
+                    cadre.removeAttribute('data-scan');
+                }
                 // option « N'afficher que la version complétée » : masque le cadre à compléter (mémorisé sur l'appareil)
                 var idCadre = 'p' + p.num + '-c' + (ic + 1);
                 var lab = el('label', 'cg-seul');
@@ -1430,6 +1440,9 @@
             var trou = { id: id, partie: p, el: t, type: type };
             trous.push(trou); p.trous.push(trou);
             var reponseHtml = t.innerHTML;
+            // texte de « comparer » : la réponse du cours, ou (version complétée scannée, sans réponse tapée) un renvoi au scan
+            var compareHtml = reponseHtml.trim() ? '<span class="cg-comparaison-titre">' + LIB.dans + '</span> <span class="vert">' + reponseHtml + '</span>'
+                : '<span class="cg-comparaison-titre">' + LIB.scan + '</span>';
             var bloc = el('span', 'cg-trou cg-' + type);
             var retour = el('span', 'cg-retour'); retour.setAttribute('aria-live', 'polite');
 
@@ -1500,7 +1513,7 @@
                 zone.addEventListener('input', function () { etat.v[id] = zone.value; enregistrerEtat(false); });
                 var b = el('button', 'cg-fini', LIB.comparer); b.type = 'button';
                 var comparaison = el('span', 'cg-comparaison');
-                comparaison.innerHTML = '<span class="cg-comparaison-titre">' + LIB.dans + '</span> <span class="vert">' + reponseHtml + '</span>';
+                comparaison.innerHTML = compareHtml;
                 comparaison.hidden = true;
                 var ard = null, bMain = el('button', 'cg-main-bouton', '✏️ Écrire à la main'); bMain.type = 'button';
                 bMain.title = 'Écrire au stylet, au doigt ou à la souris';
@@ -1562,7 +1575,7 @@
                         ardoises[id] = ard2; statutInitial(id);
                         var bFin = el('button', 'cg-fini', LIB.comparer); bFin.type = 'button';
                         var comp = el('span', 'cg-comparaison');
-                        comp.innerHTML = '<span class="cg-comparaison-titre">' + LIB.dans + '</span> <span class="vert">' + reponseHtml + '</span>';
+                        comp.innerHTML = compareHtml;
                         comp.hidden = true;
                         bFin.onclick = function () {
                             if (ard2.vide()) return;
@@ -1908,12 +1921,13 @@
         }
     }
 
-    /* ---------- Bouton « Un souci ? Une idée ? » (table cours_retours, maj-cours-retours.sql) ----------
-       Visible pour les comptes COMPTES. Le contexte (partie, cadre, dernière case touchée, appareil) part
-       avec le message. Sans connexion ou en cas d'échec, le message attend sur l'appareil et repart plus tard. */
+    /* ---------- Bouton « Un souci ? Une idée ? » ----------
+       Visible pour les comptes COMPTES. Le message part dans la messagerie habituelle (envoyer_message :
+       onglet « Messages » de l'espace prof, réponse lue par l'élève dans son onglet Messages), précédé de
+       « ⚠️ Souci » ou « 💡 Idée », du cours et de l'endroit (partie, cadre, case), et suivi de l'appareil.
+       Sans connexion ou en cas d'échec, le message attend sur l'appareil et repart plus tard. */
     var GENRES = { souci: { icone: '⚠️', lib: 'Quelque chose ne marche pas', court: 'Souci' },
                    idee:  { icone: '💡', lib: 'J\'ai une idée', court: 'Idée' } };
-    var STATUTS = { nouveau: 'Envoyé', vu: 'Lu par la professeure', fait: '✓ Réglé' };
     function retours(opts, contexte) {
         var s = window.Interactif ? Interactif.session() : null;
         if (!s || COMPTES.indexOf(codeSession(s)) < 0) return;
@@ -1939,9 +1953,10 @@
             }).join('') + '</div>' +
             '<label class="cg-retour-lieu"><input type="checkbox" checked> <span></span></label>' +
             '<label class="cg-retour-lab" for="cg-retour-texte"></label>' +
-            '<textarea id="cg-retour-texte" rows="5" maxlength="3000"></textarea>' +
+            '<textarea id="cg-retour-texte" rows="5" maxlength="1600"></textarea>' +
             '<div class="cg-retour-actions"><button type="button" class="cg-retour-envoyer">Envoyer</button><span class="cg-retour-etat" aria-live="polite"></span></div>' +
-            '<details class="cg-retour-mes"><summary>Mes messages</summary><div class="cg-retour-liste"></div></details>' +
+            '<details class="cg-retour-mes"><summary>Mes messages</summary><div class="cg-retour-liste"></div>' +
+            '<p class="aide"><a href="' + '../../index.html#echange' + '">Tous mes messages</a></p></details>' +
             '</div>';
         document.body.appendChild(fond);
         var boite = fond.querySelector('.cg-retour-boite'), texte = fond.querySelector('textarea'),
@@ -1981,7 +1996,25 @@
         function envoyerUn(r) {
             var se = window.Interactif && Interactif.session();
             if (!se) return Promise.reject(new Error('pas connecté'));
-            return Interactif.rpc('cours_retour_envoyer', { p_jeton: se.jeton, p_cours: r.cours, p_genre: r.genre, p_message: r.message, p_contexte: r.contexte });
+            return Interactif.rpc('envoyer_message', { p_jeton: se.jeton, p_texte: r.texte, p_image: null });
+        }
+        function appareil() {
+            var ua = navigator.userAgent;
+            return /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' :
+                /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'Chromebook' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'appareil inconnu';
+        }
+        function rediger(g, m, c) {
+            var cours = COURS.filter(function (x) { return x.id === opts.id; })[0];
+            var ou = c.partie ? [LIB.partie + ' ' + c.partie + (c.court ? ' (' + c.court + ')' : ''), c.cadre, c.trou ? 'case ' + c.trou : ''].filter(Boolean).join(' · ') : '';
+            return GENRES[g].icone + ' ' + GENRES[g].court + ' · ' + (cours ? cours.sequence + ' · ' + cours.titre : opts.id) +
+                (ou ? '\n' + ou : '') + '\n\n' + m + '\n\n— ' + c.appareil + ', ' + c.largeur + ' px, clavier ' + c.clavier;
+        }
+        // retrouve, dans mes_messages, ceux envoyés par ce bouton : { genre, message, envoye_le, reponse, repondu_le }
+        function lireRetour(x) {
+            var g = /^⚠️ Souci/.test(x.texte || '') ? 'souci' : /^💡 Idée/.test(x.texte || '') ? 'idee' : null;
+            if (!g) return null;
+            var corps = x.texte.split('\n\n');
+            return { genre: g, message: corps.length >= 3 ? corps.slice(1, -1).join('\n\n') : x.texte, envoye_le: x.envoye_le, reponse: x.reponse, repondu_le: x.repondu_le };
         }
         function viderAttente() {
             var l = attente();
@@ -1995,17 +2028,16 @@
         envoyerB.onclick = function () {
             var m = texte.value.trim();
             if (!m) { etatEl.textContent = 'Écris d\'abord ton message.'; etatEl.className = 'cg-retour-etat faux'; texte.focus(); return; }
-            var c = { page: location.pathname.split('/').slice(-2).join('/'), appareil: navigator.userAgent.slice(0, 200),
-                      largeur: window.innerWidth, clavier: document.body.classList.contains('cg-clavier-cote') ? 'colonne' : 'bas' };
+            var c = { appareil: appareil(), largeur: window.innerWidth, clavier: document.body.classList.contains('cg-clavier-cote') ? 'à droite' : 'en bas' };
             if (lieu.querySelector('input').checked && !lieu.hidden) { c.partie = ctx.partie; c.court = ctx.court; c.cadre = ctx.cadre; c.trou = ctx.trou; }
-            var r = { cours: opts.id, genre: genre, message: m, contexte: c };
+            var r = { genre: genre, message: m, texte: rediger(genre, m, c) };
             envoyerB.disabled = true; etatEl.textContent = 'Envoi…'; etatEl.className = 'cg-retour-etat';
             envoyerUn(r).then(function () {
                 texte.value = '';
                 etatEl.textContent = '✓ Merci ! Ton message est envoyé.'; etatEl.className = 'cg-retour-etat ok';
                 chargerListe();
             }, function (x) {
-                if (/Message|Données|Beaucoup/.test(x && x.message || '')) { etatEl.textContent = x.message; etatEl.className = 'cg-retour-etat faux'; return; }
+                if (/trop long|Écris|beaucoup/i.test(x && x.message || '')) { etatEl.textContent = x.message; etatEl.className = 'cg-retour-etat faux'; return; }
                 var l = attente(); l.push(r); ecrireLocal(cleAttente, l);
                 texte.value = '';
                 etatEl.textContent = 'Message gardé sur cet appareil : il partira dès que la connexion revient.'; etatEl.className = 'cg-retour-etat presque';
@@ -2014,14 +2046,14 @@
         };
 
         function afficherListe() {
-            var zone = fond.querySelector('.cg-retour-liste'), l = attente().map(function (r) { return { genre: r.genre, message: r.message, statut: 'attente' }; }).concat(mesRetours);
+            var zone = fond.querySelector('.cg-retour-liste'), l = attente().map(function (r) { return { genre: r.genre, message: r.message, attente: true }; }).concat(mesRetours);
             fond.querySelector('.cg-retour-mes summary').textContent = 'Mes messages' + (l.length ? ' (' + l.length + ')' : '');
             if (!l.length) { zone.innerHTML = '<p class="aide">Aucun message pour l\'instant.</p>'; return; }
             zone.innerHTML = '';
             l.forEach(function (r) {
-                var d = el('div', 'cg-retour-item ' + r.statut);
+                var d = el('div', 'cg-retour-item' + (r.attente ? ' attente' : r.reponse ? ' fait' : ''));
                 var tete = el('div', 'cg-retour-item-tete', GENRES[r.genre].icone + ' ' + GENRES[r.genre].court +
-                    (r.cree ? ' · ' + new Date(r.cree).toLocaleDateString('fr-FR') : '') + ' · ' + (r.statut === 'attente' ? 'Pas encore envoyé' : STATUTS[r.statut]));
+                    (r.envoye_le ? ' · ' + new Date(r.envoye_le).toLocaleDateString('fr-FR') : '') + ' · ' + (r.attente ? 'Pas encore envoyé' : r.reponse ? 'Répondu' : 'Envoyé'));
                 d.appendChild(tete);
                 d.appendChild(el('p', null, r.message));
                 if (r.reponse) d.appendChild(el('p', 'cg-retour-reponse', 'Réponse : ' + r.reponse));
@@ -2030,18 +2062,18 @@
         }
         function majPastille() {
             var vu = lireLocal(cleVu) || '';
-            var nouv = mesRetours.some(function (r) { return r.reponse && r.maj > vu; });
+            var nouv = mesRetours.some(function (r) { return r.reponse && r.repondu_le > vu; });
             bouton.querySelector('.cg-retour-pastille').hidden = !nouv;
             if (nouv) fond.querySelector('.cg-retour-mes').open = true;
         }
         function chargerListe() {
             var se = window.Interactif && Interactif.session();
             if (!se) return;
-            viderAttente().then(function () { return Interactif.rpc('cours_retours_eleve', { p_jeton: se.jeton }); }).then(function (l) {
-                mesRetours = l || [];
+            viderAttente().then(function () { return Interactif.rpc('mes_messages', { p_jeton: se.jeton }); }).then(function (l) {
+                mesRetours = (l || []).map(lireRetour).filter(Boolean);
                 afficherListe(); majPastille();
                 if (!fond.hidden && mesRetours.length) {     // boîte ouverte : les réponses sont lues
-                    ecrireLocal(cleVu, mesRetours.reduce(function (m, r) { return r.maj > m ? r.maj : m; }, ''));
+                    ecrireLocal(cleVu, mesRetours.reduce(function (m, r) { return r.repondu_le && r.repondu_le > m ? r.repondu_le : m; }, ''));
                     bouton.querySelector('.cg-retour-pastille').hidden = true;
                 }
             }, function () {});

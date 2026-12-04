@@ -409,7 +409,7 @@ document.addEventListener('click', function (e) {
             var c = document.createElement('canvas');
             c.className = 'flammes';
             c.setAttribute('aria-hidden', 'true');
-            cible[0].after(c);
+            (cible[0].parentNode.classList.contains('titre-retour') ? cible[0].parentNode : cible[0]).after(c);
             var f = { c: c, ctx: c.getContext('2d'), elt: cible[0], h: cible[1], parts: [], front: progressif ? 0 : 1 };
             dimensionner(f);
             foyers.push(f);
@@ -1174,6 +1174,43 @@ document.addEventListener('click', function (e) {
             menu.insertBefore(li, apres ? apres.nextSibling : menu.firstChild);
             apres = li;
         });
+    });
+})();
+
+/* Bouton « ← Espace élève » à droite du titre, sur toutes les pages ouvertes depuis un onglet
+   de l'espace élève (cours, feuilles, séries, TP, corrigés…) : retour direct au bon onglet. */
+(function () {
+    var script = document.currentScript;
+    var base = script ? script.src.replace(/site\.js(\?.*)?$/, '') : '';
+    var chemin = location.pathname;
+    var m = chemin.match(/\/espace-eleve\/(.+\.html)$/);
+    if (!m || /^(index|prof)\.html$/.test(m[1])) return;
+    var page = m[1];
+    var onglet = /\/cours\//.test(page) ? 'cours'
+        : /\/exercices\//.test(page) ? 'exercices'
+        : /\/evaluations\//.test(page) ? 'evaluations'
+        : /(\/tp\/|\/tp-|\/dl\d|\/activite-)/.test(page) ? 'tp'
+        : /\/(serie\d|s\d+-)/.test(page) ? 'automatismes' : '';
+    var css = document.createElement('style');
+    css.textContent =
+        '.titre-retour { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; padding: 0 20px; }' +
+        '.titre-retour > h1 { margin: 0; padding: 0; flex: 1 1 auto; min-width: 0; }' +
+        '.retour-espace { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;' +
+        ' border: 1px solid var(--line, #ccd); background: var(--surface, #fff); color: var(--text, #222); font-weight: 600; font-size: 0.95rem;' +
+        ' text-decoration: none; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.08); }' +
+        '.retour-espace:hover, .retour-espace:focus-visible { border-color: currentColor; text-decoration: none; }' +
+        '@media print { .retour-espace { display: none !important; } }';
+    (document.head || document.documentElement).appendChild(css);
+    document.addEventListener('DOMContentLoaded', function () {
+        var h1 = document.querySelector('header > h1');
+        if (!h1 || !base || document.querySelector('.retour-espace')) return;
+        var ligne = document.createElement('div'); ligne.className = 'titre-retour';
+        var a = document.createElement('a'); a.className = 'retour-espace';
+        a.href = base + 'espace-eleve/' + (onglet ? '#' + onglet : '');
+        a.innerHTML = '<span aria-hidden="true">←</span> Espace élève';
+        a.title = 'Retour à l’espace élève';
+        h1.parentNode.insertBefore(ligne, h1);
+        ligne.appendChild(h1); ligne.appendChild(a);
     });
 })();
 
