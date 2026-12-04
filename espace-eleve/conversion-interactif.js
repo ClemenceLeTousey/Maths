@@ -83,7 +83,75 @@ var ConversionInteractif = (function () {
         return (styles[id] && styles[id].fontFamily) || '';
     }
 
-    function lirePage(pdf, num, C) {
+    /* cadres vides (version à trous) : rectangles fermés (coins droits ou arrondis), tracés ou remplis,
+       sans texte ni encre à l'intérieur. Renvoie des rectangles en points (repère de la page, y vers le bas). */
+    function cadresVides(page, vp, img, W, H, items) {
+        return page.getOperatorList().then(function (ol) {
+            var OPS = pdfjsLib.OPS, U = pdfjsLib.Util, ctm = [1, 0, 0, 1, 0, 0], pile = [], cands = [];
+            var PEINT = [OPS.stroke, OPS.closeStroke, OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke];
+            function versToile(x, y) { var u = U.applyTransform([x, y], ctm); return U.applyTransform(u, vp.transform); }
+            for (var i = 0; i < ol.fnArray.length; i++) {
+                var fn = ol.fnArray[i], a = ol.argsArray[i];
+                if (fn === OPS.save) pile.push(ctm.slice());
+                else if (fn === OPS.restore) ctm = pile.pop() || [1, 0, 0, 1, 0, 0];
+                else if (fn === OPS.transform) ctm = U.transform(ctm, a);
+                else if (fn === OPS.paintFormXObjectBegin) { pile.push(ctm.slice()); if (a && a[0]) ctm = U.transform(ctm, a[0]); }
+                else if (fn === OPS.paintFormXObjectEnd) ctm = pile.pop() || ctm;
+                else if (fn === OPS.constructPath && PEINT.indexOf(ol.fnArray[i + 1]) >= 0) {
+                    var ops = a[0], co = a[1], k = 0, sp = null, sous = [];
+                    function fin() { if (sp) sous.push(sp); sp = null; }
+                    ops.forEach(function (o) {
+                        if (o === OPS.rectangle) {
+                            fin();
+                            var x = co[k], y = co[k + 1], w = co[k + 2], h = co[k + 3]; k += 4;
+                            sous.push({ pts: [versToile(x, y), versToile(x + w, y), versToile(x + w, y + h), versToile(x, y + h)], rect: true });
+                        } else if (o === OPS.moveTo) { fin(); sp = { pts: [versToile(co[k], co[k + 1])], lignes: 0, obliques: 0, courbes: 0 }; k += 2; }
+                        else if (o === OPS.lineTo) {
+                            var q = versToile(co[k], co[k + 1]); k += 2;
+                            if (!sp) sp = { pts: [q], lignes: 0, obliques: 0, courbes: 0 };
+                            var d = sp.pts[sp.pts.length - 1];
+                            if (Math.abs(q[0] - d[0]) > 1.5 && Math.abs(q[1] - d[1]) > 1.5) sp.obliques++; else sp.lignes++;
+                            sp.pts.push(q);
+                        } else if (o === OPS.curveTo) { if (sp) { sp.courbes++; sp.pts.push(versToile(co[k + 4], co[k + 5])); } k += 6; }
+                        else if (o === OPS.curveTo2 || o === OPS.curveTo3) { if (sp) { sp.courbes++; sp.pts.push(versToile(co[k + 2], co[k + 3])); } k += 4; }
+                        else if (o === OPS.closePath) { if (sp) sp.ferme = true; }
+                    });
+                    fin();
+                    sous.forEach(function (c) {
+                        if (!c.rect) {
+                            var p0 = c.pts[0], pn = c.pts[c.pts.length - 1];
+                            var ferme = c.ferme || Math.abs(p0[0] - pn[0]) < 2 && Math.abs(p0[1] - pn[1]) < 2;
+                            if (!ferme || c.obliques || c.lignes < 3 || c.lignes + c.courbes < 4) return;   // pas un rectangle (cercle, flèche, triangle…)
+                        }
+                        var xs = c.pts.map(function (p) { return p[0]; }), ys = c.pts.map(function (p) { return p[1]; });
+                        cands.push({ x0: Math.min.apply(null, xs), x1: Math.max.apply(null, xs), y0: Math.min.apply(null, ys), y1: Math.max.apply(null, ys) });
+                    });
+                }
+            }
+            // taille plausible, intérieur vide
+            var E = ECHELLE, garde = cands.filter(function (r) {
+                var w = (r.x1 - r.x0) / E, h = (r.y1 - r.y0) / E;
+                if (w < 14 || h < 9 || w > 0.95 * W / E || h > 0.5 * H / E) return false;
+                if (items.some(function (it) { var cx = it.rect.x + it.rect.w / 2, cy = it.rect.y + it.rect.h / 2; return it.str.trim() && cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1; })) return false;
+                var m = 4 + 0.06 * Math.min(r.x1 - r.x0, r.y1 - r.y0), encre = 0, total = 0;
+                for (var y = Math.ceil(r.y0 + m); y < r.y1 - m; y += 2) for (var x = Math.ceil(r.x0 + m); x < r.x1 - m; x += 2) {
+                    var k2 = (y * W + x) * 4; total++;
+                    if (img[k2] * 0.299 + img[k2 + 1] * 0.587 + img[k2 + 2] * 0.114 < 200) encre++;
+                }
+                return total > 4 && encre <= 0.004 * total;
+            });
+            // doublons (bord + fond) et cadres imbriqués : on garde l'extérieur
+            garde.sort(function (a, b) { return (b.x1 - b.x0) * (b.y1 - b.y0) - (a.x1 - a.x0) * (a.y1 - a.y0); });
+            var res = [];
+            garde.forEach(function (r) {
+                if (res.some(function (o) { return r.x0 >= o.x0 - 3 && r.x1 <= o.x1 + 3 && r.y0 >= o.y0 - 3 && r.y1 <= o.y1 + 3; })) return;
+                res.push(r);
+            });
+            return res.map(function (r) { return { x0: r.x0 / E, x1: r.x1 / E, y0: r.y0 / E, y1: r.y1 / E }; });
+        }).catch(function () { return []; });
+    }
+
+    function lirePage(pdf, num, C, mode) {
         return pdf.getPage(num).then(function (page) {
             var vp = page.getViewport({ scale: ECHELLE });
             var cv = document.createElement('canvas');
@@ -133,8 +201,9 @@ var ConversionInteractif = (function () {
                 var mini = document.createElement('canvas'), k = 560 / cv.width;
                 mini.width = 560; mini.height = Math.round(cv.height * k);
                 mini.getContext('2d').drawImage(cv, 0, 0, mini.width, mini.height);
-                page.cleanup();
-                return { num: num, h: hPt, l: lPt, items: items, liens: liens, mini: mini, k: k };
+                var res = { num: num, h: hPt, l: lPt, items: items, liens: liens, mini: mini, k: k, cadres: [] };
+                if (mode !== 'trous') { page.cleanup(); return res; }
+                return cadresVides(page, vp, img, cv.width, cv.height, items).then(function (c) { res.cadres = c; page.cleanup(); return res; });
             });
         });
     }
@@ -311,7 +380,7 @@ var ConversionInteractif = (function () {
                 var der = cur.items[cur.items.length - 1];
                 var ref = Math.max(cur.s, it.s), dy = it.y - der.y;
                 var x1 = Math.max.apply(null, cur.items.map(function (x) { return x.x + x.w; }));
-                var memeBase = Math.abs(dy) < 0.3 * ref && it.x > der.x - 2 * ref && it.x < der.x + der.w + 8 * ref;
+                var memeBase = Math.abs(dy) < 0.3 * ref && it.x > der.x - 2 * ref && it.x < der.x + der.w + (it.cadre || der.cadre ? 30 : 8) * ref;
                 var decale = Math.abs(it.y - cur.y) < 1.7 * ref && it.x < x1 + 1.5 * ref
                     && (it.x > der.x - 1.5 * ref || cur.groupeX !== null && it.x > cur.groupeX - 1.5 * ref)
                     && (estMaths(it) || estMaths(der) || it.s < 0.85 * cur.s || der.s < 0.85 * cur.s);
@@ -376,13 +445,19 @@ var ConversionInteractif = (function () {
         tailles.sort(function (a, b) { return a - b; });
         var corps = tailles[Math.floor(tailles.length / 2)] || 10;
 
-        // réponses : en couleur, sinon pointillés
-        var enCouleur = tous.some(function (it) { return it.rep === true; });
+        // réponses : version complétée = en couleur ; version à trous = cadres vides, pointillés (sinon blancs)
+        var mode = meta.mode || 'complete';
+        var enCouleur = mode === 'complete' && tous.some(function (it) { return it.rep === true; });
+        meta.reperage = enCouleur ? 'couleur' : '';
         if (!enCouleur) {
+            var nbPointilles = 0;
             tous.forEach(function (it) {
-                if (/(\.\s?){4,}|…{2,}|_{3,}/.test(it.str)) { it.rep = true; it.vide = true; it.str = ''; } else if (it.rep !== null) it.rep = false;
+                if (/(\.\s?){4,}|…{2,}|_{3,}/.test(it.str)) { it.rep = true; it.vide = true; it.str = ''; nbPointilles++; } else if (it.rep !== null) it.rep = false;
             });
-            tous = ajouterBlancs(tous, pages, corps);
+            var nbCadres = 0;
+            if (mode === 'trous') { var r0 = ajouterCadres(tous, pages, corps); tous = r0.tous; nbCadres = r0.n; }
+            meta.reperage = nbCadres ? 'cadres' : nbPointilles ? 'pointilles' : mode === 'trous' ? 'blancs' : 'rien';
+            if (mode === 'trous' && !nbCadres && !nbPointilles) tous = ajouterBlancs(tous, pages, corps);
         }
         // éléments sans encre (espaces) : réponse si entourés de réponses
         tous.forEach(function (it, i) {
@@ -456,6 +531,43 @@ var ConversionInteractif = (function () {
        - grand espace au milieu d'une ligne (plus de 2,5 fois la taille du texte) ;
        - ligne(s) vide(s) avant la ligne suivante (écart de plus de 2,4 fois la taille), sauf avant un titre,
          un nouveau cadre ou une puce. Quelques faux trous sont possibles : bouton « Supprimer ». */
+    // cadres vides -> éléments « trou » placés dans le fil du texte (après ce qui est à leur gauche, ou au-dessus)
+    function ajouterCadres(tous, pages, corps) {
+        var apres = new Map(), avantTout = new Map(), n = 0;
+        pages.forEach(function (p) {
+            var ici = tous.filter(function (it) { return it.page === p.num && it.str.trim() && !it.tourne && !it.lien; });
+            (p.cadres || []).forEach(function (c) {
+                var h = c.y1 - c.y0, cy = (c.y0 + c.y1) / 2;
+                // ligne de base : texte qui chevauche le cadre en hauteur, sinon milieu du cadre
+                var voisins = ici.filter(function (it) { return it.y - 0.7 * it.s < c.y1 && it.y > c.y0 && h < 2.6 * corps; });
+                var y = voisins.length ? voisins.sort(function (a, b) { return Math.abs(a.y - cy) - Math.abs(b.y - cy); })[0].y : cy + 0.33 * corps;
+                var t = { page: p.num, str: '', police: '', x: c.x0, y: y, s: corps, w: c.x1 - c.x0, rep: true, vide: true, cadre: true,
+                    lignes: Math.max(1, Math.min(8, Math.round(h / (1.5 * corps)))),
+                    rect: { x: c.x0 * ECHELLE, y: c.y0 * ECHELLE, w: (c.x1 - c.x0) * ECHELLE, h: h * ECHELLE } };
+                var gauche = ici.filter(function (it) { return Math.abs(it.y - y) < 0.5 * it.s && it.x + it.w <= c.x0 + 2; });
+                var ref = gauche.sort(function (a, b) { return (b.x + b.w) - (a.x + a.w); })[0];
+                if (!ref) {
+                    var dessus = ici.filter(function (it) { return it.y < c.y0 + 0.3 * corps; });
+                    var ymax = Math.max.apply(null, dessus.map(function (it) { return it.y; }).concat([-1]));
+                    ref = dessus.filter(function (it) { return Math.abs(it.y - ymax) < 0.3 * it.s; }).sort(function (a, b) { return (b.x + b.w) - (a.x + a.w); })[0];
+                }
+                var cle = ref || ici[0];
+                if (!cle) return;
+                var m = ref ? apres : avantTout;
+                if (!m.has(cle)) m.set(cle, []);
+                m.get(cle).push(t);
+                p.items.push(t); n++;
+            });
+        });
+        var res = [];
+        tous.forEach(function (it) {
+            if (avantTout.has(it)) res = res.concat(avantTout.get(it).sort(function (a, b) { return a.y - b.y || a.x - b.x; }));
+            res.push(it);
+            if (apres.has(it)) res = res.concat(apres.get(it).sort(function (a, b) { return a.y - b.y || a.x - b.x; }));
+        });
+        return { tous: res, n: n };
+    }
+
     function ajouterBlancs(tous, pages, corps) {
         var res = [], pleins = tous.filter(function (it) { return it.str.trim() && !it.tourne && !it.lien; });
         var droitePage = {};
@@ -517,7 +629,10 @@ var ConversionInteractif = (function () {
                 if (!L.items.length) return;
             }
             var texte = L.items.map(function (it) { return it.str; }).join('').trim();
-            if (!texte) return;
+            if (!texte && !L.items.some(function (it) { return it.vide; })) return;
+            if (!texte) {          // ligne faite d'un seul cadre vide (réponse sur plusieurs lignes)
+                fermerBloc(); bloc = { p: L.items.slice(), x0: L.x0, x1: L.x1, s: L.s, page: L.page, y: L.y, derLigne: { x1: L.x1, y: L.y, page: L.page } }; fermerBloc(); return;
+            }
             // graduations d'un repère, étiquettes d'une figure : petits nombres très espacés
             var pleins = L.items.filter(function (it) { return it.str.trim(); });
             var trousEcarts = 0;
@@ -710,13 +825,14 @@ var ConversionInteractif = (function () {
             html += '</section>\n';
         });
 
-        // trous : type deviné, réponse vérifiée
+        // trous : type deviné, réponse vérifiée (trous vides : d'après la consigne et les voisins)
         var liste = {};
         ordre.forEach(function (z) {
             var t = trous[z];
             if (t.vide) { t.aff = ''; t.plain = ''; }
             liste[z] = Object.assign({ id: z, page: t.page, aff: t.aff.trim(), boites: [] }, deviner(t.plain.trim(), t.aff.trim()));
             if (t.vide && t.lignes) liste[z].lignes = t.lignes;
+            if (t.vide) Object.assign(liste[z], devinerContexte(html, z, t.lignes || 1));
         });
         return { html: html, trous: liste, enCouleur: enCouleur, prochain: (ordre.length ? Math.max.apply(null, ordre) : 0) + 1 };
     }
@@ -753,6 +869,38 @@ var ConversionInteractif = (function () {
         return res;
     }
 
+    /* ---------- trou vide : type deviné d'après la consigne (cadre) et ce qui l'entoure ---------- */
+    function enClair(h) {
+        return h.replace(/<[^>]+>/g, ' ').replace(/\\notin\b/g, '∉').replace(/\\in\b/g, '∈').replace(/\\subset\b/g, '⊂')
+            .replace(/\\(N|Z|D|Q|R)\b/g, function (t, c) { return DOUBLES[c]; }).replace(/\\leqslant|\\leq\b/g, '≤').replace(/\\geqslant|\\geq\b/g, '≥')
+            .replace(/\\dfrac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2').replace(/\\[a-zA-Z]+/g, ' ').replace(/[$&]|emsp;|nbsp;/g, ' ').replace(/\s+/g, ' ');
+    }
+    function devinerContexte(html, id, lignes) {
+        var k = html.indexOf('⟦' + id + '⟧');
+        if (k < 0) return {};
+        var debCadre = html.lastIndexOf('<div class="cadre', k), debBloc = Math.max(html.lastIndexOf('<p', k), html.lastIndexOf('<li', k));
+        var consigne = enClair(html.slice(Math.max(0, debCadre), k)).replace(/⟦\d+⟧/g, '').toLowerCase();
+        // consigne : depuis le dernier « Exemple n : », « Exercice n : »… avant le trou
+        var reC = /(exemples?|exercices?|application|question|méthode)\s*\d*\s*[:.(–-]/g, mC, dernier = -1;
+        while ((mC = reC.exec(consigne))) dernier = mC.index;
+        if (dernier > 0) consigne = consigne.slice(dernier);
+        var avant = enClair(html.slice(Math.max(debBloc, k - 200), k)).replace(/⟦\d+⟧/g, '').trim();
+        var finBloc = html.slice(k).search(/<\/(p|li|div)>/), apres = enClair(html.slice(k + ('⟦' + id + '⟧').length, finBloc > 0 ? k + finBloc : k + 120)).replace(/⟦\d+⟧/g, '').trim();
+        var choix = function (o) { return { type: 'choix', options: o, rep: '' }; };
+        if (/^[ℕℤ𝔻ℚℝ]/.test(apres) || /∈\s*ou\s*∉|∉\s*ou\s*∈|appartient/.test(consigne)) return choix('∈|∉');
+        if (/⊂/.test(consigne) && /inclu/.test(consigne)) return choix('⊂|⊄');
+        if (/vrai\s*ou\s*faux/.test(consigne)) return choix('vrai|faux');
+        if (/oui\s*ou\s*non/.test(consigne)) return choix('oui|non');
+        if (/[<>]\s*(,|ou)\s*[<>=]|comparer|ranger/.test(consigne) && lignes < 2 && /[\d)a-z]$/i.test(avant) && /^[-−\d(a-z√]/i.test(apres)) return choix('<|>|=');
+        if (/plus petit ensemble|quel ensemble|ensemble de nombres/.test(consigne) && lignes < 2) return { type: 'ensnb', rep: '' };
+        if (/justifi|expliqu|pourquoi|démontr|rédig|conclu|interpr|phrase/.test(consigne) || lignes >= 2) return { type: 'texte', rep: '', lignes: Math.max(2, lignes) };
+        if (/intervalle/.test(consigne) || /[∈]\s*$/.test(avant)) return { type: 'intervalle', rep: '' };
+        if (/inégalité|inéquation|encadr/.test(consigne)) return { type: 'inegalite', rep: '' };
+        if (/développ|factoris|simplifi|réduire|exprim|équation/.test(consigne)) return { type: 'egalite', rep: '' };
+        if (/=\s*$/.test(avant) || /calcul|valeur|arrondi|combien|nombre|taux|coefficient|prix|résultat/.test(consigne)) return { type: 'nombre', rep: '' };
+        return { type: 'texte', rep: '', lignes: lignes };
+    }
+
     /* ---------- type de champ deviné d'après la réponse ---------- */
     var TYPES = [
         ['texte', 'Texte rédigé (l\'élève compare)'], ['nombre', 'Nombre'], ['egalite', 'Égalité / expression'], ['choix', 'Choix (boutons)'],
@@ -783,8 +931,10 @@ var ConversionInteractif = (function () {
         var zone = $('conversion');
         zone.innerHTML =
             '<section class="cv-etape"><h3>1. Le PDF du cours</h3>' +
-            '<p class="aide">Donnez la <strong>Version complétée</strong> : les réponses (en vert dans vos cours, <code>\\Complet{…}</code>) deviennent les trous et leurs réponses attendues. ' +
-            'Avec une version non complétée : les blancs (grands espaces, lignes laissées vides) et les pointillés deviennent des trous à réponse vide, à remplir ici ; quelques faux trous sont possibles.</p>' +
+            '<fieldset class="cv-mode"><legend>Quel PDF ?</legend>' +
+            '<label><input type="radio" name="cv-mode" value="complete" checked> <strong>Version complétée</strong> : les réponses en couleur (vert dans vos cours, <code>\\Complet{…}</code>) deviennent les trous, avec leurs réponses attendues.</label>' +
+            '<label><input type="radio" name="cv-mode" value="trous"> <strong>Version à trous</strong> : les cadres vides (et les pointillés) deviennent les trous ; le type de champ est deviné d\'après la consigne, les réponses sont à taper ici.</label>' +
+            '</fieldset>' +
             '<div class="outils"><label>PDF <input type="file" id="cv-fichier" accept="application/pdf"></label>' +
             '<label>Couleur des réponses <input type="color" id="cv-couleur" value="#007d32"></label>' +
             '<button type="button" id="cv-analyser" class="bouton">Analyser le PDF</button></div>' +
@@ -846,6 +996,7 @@ var ConversionInteractif = (function () {
         if (!f) { etat('Choisissez d\'abord le PDF du cours.'); return; }
         if (B && B.squelette && !confirm('Remplacer le brouillon en cours par l\'analyse de « ' + f.name + ' » ?')) return;
         var C = couleurRGB($('cv-couleur').value);
+        var mode = (document.querySelector('input[name="cv-mode"]:checked') || {}).value || 'complete';
         $('cv-analyser').disabled = true;
         etat('Chargement de pdf.js…');
         chargerPdfjs().then(function () { return f.arrayBuffer(); }).then(function (buf) {
@@ -854,12 +1005,12 @@ var ConversionInteractif = (function () {
             var pages = [], n = pdf.numPages;
             var suite = Promise.resolve();
             for (var p = 1; p <= n; p++) (function (p) {
-                suite = suite.then(function () { etat('Lecture de la page ' + p + ' / ' + n + '…'); return lirePage(pdf, p, C); }).then(function (pg) { pages.push(pg); });
+                suite = suite.then(function () { etat('Lecture de la page ' + p + ' / ' + n + '…'); return lirePage(pdf, p, C, mode); }).then(function (pg) { pages.push(pg); });
             })(p);
             return suite.then(function () { return pages; });
         }).then(function (pages) {
             maxDroite.cache = {};
-            var meta = { source: f.name };
+            var meta = { source: f.name, mode: mode };
             var r = analyser(pages, meta);
             B = { meta: meta, squelette: r.html, trous: r.trous, prochain: r.prochain };
             pagesVues = pages;
@@ -874,7 +1025,9 @@ var ConversionInteractif = (function () {
             sauver(); remplir();
             var nb = Object.keys(B.trous).length;
             etat(nb + ' trou' + (nb > 1 ? 's' : '') + ' repéré' + (nb > 1 ? 's' : '') + ' sur ' + pages.length + ' page' + (pages.length > 1 ? 's' : '') +
-                (r.enCouleur ? ' (réponses en couleur).' : ' (pas de réponses en couleur : blancs et pointillés repérés, réponses à remplir ; supprimez les faux trous).') + ' Vérifiez les types et les réponses, puis faites l\'aperçu.');
+                ({ couleur: ' (réponses en couleur).', cadres: ' (cadres vides : réponses à taper ; supprimez les faux trous, par exemple des cases de figures).',
+                   pointilles: ' (pointillés : réponses à taper).', blancs: ' (aucun cadre ni pointillé : les grands blancs ont été pris comme trous, à vérifier de près).',
+                   rien: ' — aucune réponse en couleur : si c\'est une version à trous, choisissez « Version à trous » et relancez.' }[meta.reperage] || '.') + ' Vérifiez les types et les réponses, puis faites l\'aperçu.');
         }).catch(function (e) { etat('⚠ ' + (e && e.message || e)); console.error(e); }).then(function () { $('cv-analyser').disabled = false; });
     }
 
