@@ -90,6 +90,21 @@
 details.cg-corrige { margin-top: 14px; border-top: 1px dashed color-mix(in srgb, var(--c) 60%, transparent); padding-top: 8px; }
 details.cg-corrige > summary { cursor: pointer; font-size: 1.05rem; color: var(--c); font-weight: 600; }
 .cg-corrige-contenu { padding: 6px 0 2px; }
+label.cg-seul { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 2px; font-size: 1rem; color: var(--muted); cursor: pointer; }
+label.cg-seul input { width: 20px; height: 20px; accent-color: var(--c); }
+/* cadre en « version complétée seule » : on ne garde que la copie complétée */
+.cadre.cg-seul-complet > :not(details.cg-corrige) { display: none !important; }
+.cadre.cg-seul-complet > details.cg-corrige { margin-top: 0; border-top: 0; padding-top: 0; }
+.cadre.cg-seul-complet > details.cg-corrige > summary { display: none; }
+.cadre.cg-seul-complet label.cg-seul { margin-top: 0; }
+/* feuilles : choix par exercice « Affichage standard » / « À compléter en ligne » */
+.cg-affichage { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 -10px; }
+.cg-affichage label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); cursor: pointer; font-size: 1rem; }
+.cg-affichage input { width: 18px; height: 18px; margin: 0; accent-color: var(--c-seconde, #2979cc); }
+.cg-affichage label:has(input:checked) { border-color: var(--c-seconde, #2979cc); font-weight: 600; }
+.cadre.cg-standard .cg-pointilles { color: var(--muted); letter-spacing: 2px; }
+.cadre.cg-standard td:empty::after { content: "\00a0"; display: inline-block; min-width: 4em; }
+.cg-std-main { margin-top: 12px; }
 
 /* figures */
 .droite { margin: 8px 0; }

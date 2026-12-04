@@ -40,9 +40,9 @@
     var COMPTES = ['2H-TARTAGLIA', 'PROF-2NDE'];
 
     var LIBS = {
-        cours: { complet: 'Voir la version complétée', comparer: 'J\'ai écrit : comparer avec le cours', dans: 'Dans le cours :', relis: 'relis le cours, ou ouvre la version complétée en bas du cadre',
+        cours: { complet: 'Voir la version complétée', seul: 'N\'afficher que la version complétée', comparer: 'J\'ai écrit : comparer avec le cours', dans: 'Dans le cours :', relis: 'relis le cours, ou ouvre la version complétée en bas du cadre',
             verifier: 'Vérifier ce cadre', partie: 'Partie', raz: 'cette partie', razConfirm: 'de la partie', unite: 'trous complétés' },
-        feuille: { complet: 'Voir le corrigé', comparer: 'J\'ai écrit : comparer avec le corrigé', dans: 'Dans le corrigé :', relis: 'relis la consigne et le cours, ou ouvre le corrigé en bas de l\'exercice',
+        feuille: { complet: 'Voir le corrigé', seul: 'N\'afficher que le corrigé', comparer: 'J\'ai écrit : comparer avec le corrigé', dans: 'Dans le corrigé :', relis: 'relis la consigne et le cours, ou ouvre le corrigé en bas de l\'exercice',
             verifier: 'Vérifier mes réponses', partie: 'Exercice', raz: 'cet exercice', razConfirm: 'de l\'exercice', unite: 'réponses complétées' }
     };
     var LIB = LIBS.cours;
@@ -1227,8 +1227,9 @@
                 } else t.dataset.id = t.dataset.nom ? 'p' + p.num + '-' + t.dataset.nom : 'p' + p.num + '-' + (++rang);
             });
             // version complétée sous chaque cadre (copie faite AVANT de remplacer les trous)
-            sec.querySelectorAll('.cadre').forEach(function (cadre) {
+            sec.querySelectorAll('.cadre').forEach(function (cadre, ic) {
                 if (!cadre.querySelector('.t, .placer, .rep')) return;
+                var brut = opts.feuille && cadre.classList.contains('exo') ? cadre.cloneNode(true) : null;
                 var copie = cadre.cloneNode(true);
                 copie.classList.add('complet');
                 copie.removeAttribute('id');
@@ -1246,8 +1247,28 @@
                 var contenu = el('div', 'cg-corrige-contenu');
                 while (copie.firstChild) contenu.appendChild(copie.firstChild);
                 contenu.className += ' complet';
+                // option « N'afficher que la version complétée » : masque le cadre à compléter (mémorisé sur l'appareil)
+                var idCadre = 'p' + p.num + '-c' + (ic + 1);
+                var lab = el('label', 'cg-seul');
+                var coche = el('input'); coche.type = 'checkbox';
+                lab.appendChild(coche); lab.appendChild(document.createTextNode(' ' + LIB.seul));
+                function appliquerSeul(on) {
+                    cadre.classList.toggle('cg-seul-complet', on);
+                    coche.checked = on;
+                    if (on) det.open = true;
+                }
+                coche.onchange = function () {
+                    appliquerSeul(coche.checked);
+                    var seuls = lireLocal(cle + ':seul') || {};
+                    if (coche.checked) seuls[idCadre] = 1; else delete seuls[idCadre];
+                    ecrireLocal(cle + ':seul', seuls);
+                    if (!coche.checked) cadre.scrollIntoView({ block: 'nearest' });
+                };
+                det.appendChild(lab);
                 det.appendChild(contenu);
                 cadre.appendChild(det);
+                if ((lireLocal(cle + ':seul') || {})[idCadre]) appliquerSeul(true);
+                if (brut) installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1));
             });
             // trous -> champs
             sec.querySelectorAll('.t, .placer').forEach(function (t) {
@@ -1270,6 +1291,76 @@
                 cadre.insertBefore(b, det);
             });
         });
+
+        /* Feuilles : choix par exercice entre « Affichage standard » (l'énoncé comme sur la feuille papier,
+           réponse écrite à la main ou sur papier, corrigé en bas) et « À compléter en ligne » (champs guidés).
+           Choix mémorisé sur l'appareil (clé …:affichage) ; écriture à la main enregistrée comme un trou (idMain). */
+        function installerAffichage(sec, cadre, std, contenu, idCadre, idMain) {
+            std.classList.add('cg-standard');
+            std.removeAttribute('id');
+            std.querySelectorAll('.ligne-ex, .aide-champ, .rep-note').forEach(function (x) { x.remove(); });
+            std.querySelectorAll('.placer').forEach(function (pl) {
+                var fix = (pl.dataset.fixes || '').split(',').filter(Boolean).map(function (x) { var q = x.split(':'); return { nom: q[0], x: Number(q[1]) }; });
+                var dv = el('div', 'droite');
+                dv.innerHTML = droite({ min: Number(pl.dataset.min), max: Number(pl.dataset.max), pas: Number(pl.dataset.pas || 0.5), etiq: 'toutes', points: fix });
+                pl.parentNode.replaceChild(dv, pl);
+            });
+            std.querySelectorAll('.t').forEach(function (t) {
+                var parent = t.parentNode;
+                if (t.closest('td') || t.dataset.type === 'texte') t.remove();
+                else parent.replaceChild(el('span', 'cg-pointilles', '……'), t);
+                // pas de <br> laissé en fin de ligne
+                var der = parent.lastChild;
+                while (der && (der.nodeType === 3 && !der.textContent.trim() || der.nodeName === 'BR')) { var av = der.previousSibling; if (der.nodeName === 'BR') der.remove(); der = av; }
+            });
+            // écriture à la main
+            var bMain = el('button', 'cg-main-bouton', '✏️ Écrire à la main'); bMain.type = 'button';
+            bMain.title = 'Écrire au stylet, au doigt ou à la souris';
+            bMain.dataset.titre = bMain.title; indicateurs[idMain] = bMain; majIndicateur(idMain);
+            var zoneMain = el('div', 'cg-main-zone'), ard = null;
+            zoneMain.hidden = true;
+            bMain.onclick = function () {
+                if (!ard) { ard = ardoise({ traits: dessins[idMain], hauteur: 400, surChangement: function (tr) { ecrireDessin(idMain, tr); } }); ardoises[idMain] = ard; zoneMain.appendChild(ard.el); statutInitial(idMain); }
+                zoneMain.hidden = !zoneMain.hidden;
+                bMain.textContent = zoneMain.hidden ? '✏️ Écrire à la main' : '✏️ Masquer l\'écriture à la main';
+                if (!zoneMain.hidden) ard.dimensionner();
+            };
+            var blocMain = el('div', 'cg-std-main');
+            blocMain.appendChild(bMain); blocMain.appendChild(zoneMain);
+            std.appendChild(blocMain);
+            // corrigé
+            var det = el('details', 'cg-corrige');
+            det.appendChild(el('summary', null, LIB.complet));
+            det.appendChild(contenu.cloneNode(true));
+            std.appendChild(det);
+            cadre.parentNode.insertBefore(std, cadre.nextSibling);
+            if (dessins[idMain]) bMain.onclick();
+
+            // choix de l'affichage
+            var choix = el('div', 'cg-affichage'); choix.setAttribute('role', 'radiogroup'); choix.setAttribute('aria-label', 'Affichage de l\'exercice');
+            var radios = {};
+            [['standard', 'Affichage standard'], ['enligne', 'À compléter en ligne']].forEach(function (o) {
+                var lab = el('label'), r = el('input');
+                r.type = 'radio'; r.name = 'affichage-' + idCadre; r.value = o[0];
+                r.onchange = function () {
+                    appliquer(o[0]);
+                    var aff = lireLocal(cle + ':affichage') || {};
+                    if (o[0] === 'standard') aff[idCadre] = 'standard'; else delete aff[idCadre];
+                    ecrireLocal(cle + ':affichage', aff);
+                };
+                radios[o[0]] = r;
+                lab.appendChild(r); lab.appendChild(document.createTextNode(' ' + o[1]));
+                choix.appendChild(lab);
+            });
+            function appliquer(mode) {
+                var s = mode === 'standard';
+                cadre.hidden = s; std.hidden = !s;
+                radios[mode].checked = true;
+                if (s && ard && !zoneMain.hidden) ard.dimensionner();
+            }
+            cadre.parentNode.insertBefore(choix, cadre);
+            appliquer((lireLocal(cle + ':affichage') || {})[idCadre] === 'standard' ? 'standard' : 'enligne');
+        }
 
         function enregistrerEtat(t) {
             etat.t = Date.now();
@@ -1677,6 +1768,12 @@
         var liste = [];
         doc.querySelectorAll('#cours section.partie').forEach(function (sec, ip) {
             var num = ip + 1, rang = 0, court = sec.dataset.court || ('Partie ' + num);
+            // feuille : écriture à la main de l'« Affichage standard » (une par exercice, voir installerAffichage)
+            if (doc.querySelector('#cours.feuille')) sec.querySelectorAll('.cadre').forEach(function (cadre, ic) {
+                if (!cadre.classList.contains('exo') || !cadre.querySelector('.t, .placer, .rep')) return;
+                liste.push({ id: 'p' + num + '-ecrit' + (ic + 1), partie: num, court: court, type: 'standard',
+                    titre: (cadre.querySelector('.cadre-titre') || {}).textContent || '', contexte: 'Exercice fait en « Affichage standard » (énoncé seul)', rep: '' });
+            });
             sec.querySelectorAll('.t, .placer').forEach(function (t) {
                 var bloc = t.closest('li, .ligne-ex, td, .grille > div, p') || t.parentNode;
                 var cadre = t.closest('.cadre'), titre = cadre ? (cadre.querySelector('.cadre-titre') || {}).textContent || '' : '';
