@@ -117,6 +117,15 @@
   .coup-de-pouce .cdp-titre { display: block; font-size: 0.82em; color: #7a5a00; margin-bottom: 2px; }
   .coup-de-pouce svg { display: block; margin: 6px auto 0; }
   .modele { margin-top: 6px; padding: 6px 10px; background: var(--ok-fond); border-radius: 6px; color: var(--ink); }
+  /* Du coefficient multiplicateur au taux : trois méthodes (comme le corrigé de la Feuille 7) */
+  .meth3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; margin: 6px 0 2px; }
+  .meth3 > div { min-width: 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 6px; background: var(--panel); line-height: 1.6; }
+  .meth3 .mt { font-weight: 600; font-size: 0.72em; text-transform: uppercase; letter-spacing: .04em; color: #6741D9; }
+  .meth3 svg.barre2 { display: block; width: 100%; max-width: 20em; height: auto; margin: 2px auto; }
+  .nb { white-space: nowrap; }
+  details.meth { margin-top: 6px; }
+  details.meth > summary { cursor: pointer; color: var(--accent); }
+  @media (max-width: 760px) { .meth3 { grid-template-columns: 1fr; } }
 
   .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
   .opts.lignes { grid-template-columns: 1fr; }
@@ -487,6 +496,73 @@ function piegesTaux(t) {
   ];
 }
 
+/* ================= Du coefficient multiplicateur au taux : trois méthodes =================
+   1. la barre de l'activité « Découverte du coefficient multiplicateur » (départ 100 %, part ajoutée / retirée) ;
+   2. la formule t = (CM − 1) × 100 ;
+   3. le retour à la définition : CM = 1 ± t/100. */
+function accolade(x1, x2, y, haut) {
+  var a = Math.min(5, (x2 - x1) / 4), m = (x1 + x2) / 2, d = haut ? -1 : 1, y1 = y + d * a, y2 = y + 2 * d * a;
+  var P = function (x, yy) { return x.toFixed(1) + ',' + yy.toFixed(1); };
+  return '<path d="M' + P(x1, y) + ' Q' + P(x1, y1) + ' ' + P(x1 + a, y1) + ' L' + P(m - a, y1) + ' Q' + P(m, y1) + ' ' + P(m, y2) +
+    ' Q' + P(m, y1) + ' ' + P(m + a, y1) + ' L' + P(x2 - a, y1) + ' Q' + P(x2, y1) + ' ' + P(x2, y) + '" fill="none" stroke="#1D2733" stroke-width="1.2"/>';
+}
+function barreCM(cm) {
+  var P = net(cm * 100), hausse = P > 100, ecart = net(Math.abs(P - 100)), vis = Math.max(ecart, 12);
+  var fin = hausse ? 100 + vis : 100, k = 290 / Math.max(fin, 112);
+  var X = function (v) { return 20 + v * k; }, W = X(fin) + 20, yb = 62, hb = 26;
+  var t = function (x, y, txt, col, sz) {
+    return '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="middle" font-size="' + (sz || 13) + '" fill="' + (col || '#1D2733') + '">' + txt + '</text>';
+  };
+  var rect = function (x, w, fond, trait) {
+    return '<rect x="' + x.toFixed(1) + '" y="' + yb + '" width="' + w.toFixed(1) + '" height="' + hb + '" fill="' + fond + '" stroke="' + trait + '" stroke-width="1.5"/>';
+  };
+  var r = '<svg class="barre2" viewBox="0 0 ' + Math.round(W) + ' 152" font-family="Source Sans 3, Helvetica, Arial, sans-serif" role="img" aria-label="Barre des pourcentages">';
+  if (hausse) {
+    r += rect(X(0), 100 * k, '#E3F4F7', '#0B7285') + rect(X(100), vis * k, '#E6F9EE', '#2F9E44');
+    r += accolade(X(0), X(100), yb - 4, true) + t(X(50), yb - 18, 'départ : 100 %');
+    r += accolade(X(100), X(fin), yb - 4, true) + t((X(100) + X(fin)) / 2, yb - 18, '+' + frT(ecart) + ' %', '#2B8A3E', 14);
+    r += accolade(X(0), X(fin), yb + hb + 4, false) + t((X(0) + X(fin)) / 2, yb + hb + 30, 'arrivée : ' + frT(cm) + ' = ' + frT(P) + ' %');
+  } else {
+    var garde = 100 - vis;
+    r += rect(X(0), garde * k, '#E3F4F7', '#0B7285') + rect(X(garde), vis * k, '#FFF0F0', '#C2255C');
+    r += accolade(X(0), X(100), yb - 30, true) + t(X(50), yb - 44, 'départ : 100 %');
+    r += accolade(X(garde), X(100), yb - 4, true) + t((X(garde) + X(100)) / 2, yb - 18, '−' + frT(ecart) + ' %', '#C2255C', 14);
+    r += accolade(X(0), X(garde), yb + hb + 4, false) + t((X(0) + X(garde)) / 2, yb + hb + 30, 'arrivée : ' + frT(cm) + ' = ' + frT(P) + ' %');
+  }
+  if (ecart < 12) r += t(W / 2, 146, '(petite part agrandie : pas à l’échelle)', '#868E96', 11);
+  return r + '</svg>';
+}
+function nb(x) { return '<span class="nb">' + x + '</span>'; }
+/* cm : le coefficient (éventuellement déjà arrondi) ; o = { nom: '\\CM_g', tn: 't_g', dec, global, approx (cm déjà arrondi) } */
+function troisMethodes(cm, o) {
+  o = o || {};
+  var nom = o.nom || '\\CM', tn = o.tn || 't', h = cm > 1, P = net(cm * 100), t = net((cm - 1) * 100);
+  var tA = o.dec == null ? t : arr(t, o.dec), a = Math.abs(tA), env = o.approx || tA !== t, eq = env ? '\\approx' : '=';
+  var evo = (h ? 'hausse' : 'baisse') + (env ? ' d\'environ' : ' de') + ' $' + fr(a) + T`\,\%$` + (o.global ? ' globale' : '');
+  var c = fr(cm), ec = net(Math.abs(cm - 1)), sg = h ? '+' : '-';
+  var m1 = '<div><div class="mt">Avec la barre</div>' + barreCM(cm) +
+    nb('$' + c + '=' + fr(P) + T`\,\%$`) + ' de la valeur de départ : ' +
+    (h ? nb('$' + fr(P) + T`\,\%-100\,\%` + eq + fr(a) + T`\,\%$`) + ' en plus.'
+       : nb(T`$100\,\%-` + fr(P) + T`\,\%` + eq + fr(a) + T`\,\%$`) + ' en moins.') +
+    '<br>C\'est une ' + evo + '.</div>';
+  var m2 = '<div><div class="mt">Avec la formule</div>' + nb('$' + tn + '=(' + nom + '-1)\\times100$') + '<br>' +
+    nb('$' + tn + '=(' + c + '-1)\\times100$') + '<br>' + nb('$' + tn + eq + fr(tA) + '$') + '<br>' +
+    nb('$' + tn + (h ? '>' : '<') + '0$') + ' : c\'est une ' + evo + '.</div>';
+  var m3 = '<div><div class="mt">Retour à la définition</div>' + nb('$' + c + (h ? '>' : '<') + '1$') + ' : c\'est une ' + (h ? 'hausse' : 'baisse') +
+    ',<br>on l\'écrit ' + nb('$1' + sg + '\\dots$') + ' :<br>' +
+    nb('$' + c + '=1' + sg + fr(ec) + '$') + '<br>' + nb('$' + c + '=1' + sg + '\\dfrac{' + fr(net(ec * 100)) + '}{100}$') + '<br>' +
+    'donc c\'est une ' + evo + '.</div>';
+  return '<div class="meth3">' + m1 + m2 + m3 + '</div>';
+}
+// version repliée (tableaux, questions de cours, interro blanche)
+function methDetails(cm, o) {
+  return '<details class="meth"><summary>$' + ((o && o.nom) || '\\CM') + '=' + fr(cm) + '$ : trois façons de trouver l\'évolution</summary>' + troisMethodes(cm, o) + '</details>';
+}
+function methTitre(cm, o) {
+  return 'Trois façons de passer de $' + ((o && o.nom) || '\\CM') + '=' + fr(cm) + '$ au taux d\'évolution :' + troisMethodes(cm, o);
+}
+var AIDE_3M = T`<br>Autres façons : écrire le coefficient en pourcentage de la valeur de départ (la barre : on part de $100\,\%$), ou l'écrire sous la forme $1+\dots$ ou $1-\dots$`;
+
 /* ================= Exercice guidé « variation absolue et taux » (objectif 4) =================
    s = { v1, v2, u: ' €', dec, mot, phrase } */
 function etapesTaux(s) {
@@ -587,7 +663,8 @@ function etapesCM(s) {
       num: 3, titre: 'Le taux d\'évolution (en pourcentage)', kind: 'champs',
       gabarit: T`$t=(\CM-1)\times100=$ {0} $\,\%$`,
       specs: [{ a: tp, mode: 'pct', w: 5, pieges: piegesTaux(tp) }],
-      aide: T`On enlève $1$ au coefficient, puis on multiplie par $100$. Si $\CM<1$, le taux est négatif : c'est une baisse.`,
+      aide: T`On enlève $1$ au coefficient, puis on multiplie par $100$. Si $\CM<1$, le taux est négatif : c'est une baisse.` + AIDE_3M + ' : $' + fr(cm) + '=1' + (cm > 1 ? '+' : '-') + '\\dots$',
+      modele: methTitre(cm),
       copie: '<span class="num">2</span>$\\CM=\\dfrac{v_2}{v_1}=\\dfrac{' + fr(s.v2) + '}{' + fr(s.v1) + '}=' + fr(cm) + '$, donc $t=(\\CM-1)\\times100=(' + fr(cm) + '-1)\\times100=' + fr(tp) + '$ : c\'est une ' + evoTxt(tp) + '.' + (s.phrase ? '<br>' + s.phrase : '')
     });
   }
@@ -625,7 +702,8 @@ function etapesSucc(s) {
     gabarit: T`$t_g=(\CM_g-1)\times100$ ` + (exactT ? '$=$' : '$\\approx$') + T` {0} $\,\%$`,
     specs: [{ a: tg, mode: 'pct', dec: s.dec, mot: s.mot, w: 5,
               pieges: [{ v: somme, msg: 'Les taux ne s\'additionnent pas : ce sont les coefficients qui se multiplient. Utilise $\\CM_g$.' }].concat(piegesTaux(tg)) }],
-    aide: T`On enlève $1$ au coefficient global, puis on multiplie par $100$. Si $\CM_g<1$, c'est une baisse globale.`,
+    aide: T`On enlève $1$ au coefficient global, puis on multiplie par $100$. Si $\CM_g<1$, c'est une baisse globale.` + AIDE_3M + '.',
+    modele: methTitre(cmgA, { nom: '\\CM_g', tn: 't_g', dec: s.dec, global: true }),
     copie: '<span class="num">2</span>$\\CM_g=' + idx.map(function (i) { return '\\CM_' + i; }).join('\\times') + '=' + cms.map(fr).join('\\times') + (exactP ? '=' : '\\approx') + fr(cmgA) + '$.<br>' +
       '<span class="num">3</span>$t_g=(\\CM_g-1)\\times100' + (exactT ? '=' : '\\approx') + fr(tgA) + '$ : c\'est une ' + (exactT ? evoTxt(tgA) : evoEnviron(tgA)) + ' globale' +
       (somme !== tgA ? ' (et non ' + (somme === 0 ? 'une évolution nulle' : 'une ' + evoTxt(somme)) + ')' : '') + '.'
@@ -676,7 +754,8 @@ function etapesRec(s) {
     specs: [{ a: tr, mode: 'pct', dec: s.dec, mot: s.mot, w: 5,
               pieges: [{ v: -s.t, msg: 'Erreur fréquente : le taux réciproque d\'une ' + evoTxt(s.t) + ' n\'est pas une ' + evoTxt(-s.t) + '. Utilise $\\CM_{\\text{rec}}$.' },
                        { v: s.t, msg: 'Pour revenir au départ, il faut une évolution dans l\'autre sens.' }].concat(piegesTaux(tr)) }],
-    aide: T`On enlève $1$ au coefficient réciproque, puis on multiplie par $100$. Si $\CM_{\text{rec}}<1$, c'est une baisse.`,
+    aide: T`On enlève $1$ au coefficient réciproque, puis on multiplie par $100$. Si $\CM_{\text{rec}}<1$, c'est une baisse.` + AIDE_3M + '.',
+    modele: methTitre(recA, { nom: '\\CM_{\\text{rec}}', dec: s.dec, approx: !exact }),
     copie: '<span class="num">1</span>' + evoTxt(s.t).charAt(0).toUpperCase() + evoTxt(s.t).slice(1) + ' : $' + cmCalcul(s.t) + '$.<br>' +
       '<span class="num">2</span>$\\CM_{\\text{rec}}=\\dfrac{1}{\\CM}=\\dfrac{1}{' + fr(cm) + '}' + (exact ? '=' : '\\approx') + fr(recA) + '$, donc $t=(\\CM_{\\text{rec}}-1)\\times100' + (exact ? '=' : '\\approx') + fr(trA) + '$ : ' +
       'il faut une ' + (exact ? evoTxt(trA) : evoEnviron(trA)) + '.' + (s.phrase ? '<br>' + s.phrase : '')
@@ -853,10 +932,10 @@ var THEMES = [
       T`Il reste $100\,\%-t\,\%$ : $\CM=1-\dfrac{t}{100}$. Par exemple, $-30\,\%$ : $\CM=0{,}7$ (et non $0{,}3$ !).`),
     qc('Une quantité est multipliée par $0{,}85$. Elle :',
       [bon(T`baisse de $15\,\%$`), non(T`baisse de $85\,\%$`, 'Il reste $85\\,\\%$ de la valeur : elle a perdu $15\\,\\%$.'), non(T`augmente de $85\,\%$`, '$0{,}85<1$ : la quantité diminue.')],
-      T`$\CM<1$ : baisse. $t=(0{,}85-1)\times100=-15$ : baisse de $15\,\%$.`),
+      T`$\CM<1$ : baisse. $t=(0{,}85-1)\times100=-15$ : baisse de $15\,\%$.` + methDetails(0.85)),
     qc('Un prix triple. Son taux d\'évolution est :',
       [bon(T`$+200\,\%$`), non(T`$+300\,\%$`, '$\\CM=3$, donc $t=(3-1)\\times100$.'), non(T`$+3\,\%$`, 'Tripler, c\'est multiplier par $3$ : $\\CM=3$.')],
-      T`$\CM=3$, donc $t=(3-1)\times100=200$ : hausse de $200\,\%$ (et non de $300\,\%$).`),
+      T`$\CM=3$, donc $t=(3-1)\times100=200$ : hausse de $200\,\%$ (et non de $300\,\%$).` + methDetails(3)),
     qc('On connaît la valeur finale $v_2$ et le coefficient multiplicateur. La valeur initiale est :',
       [bon(T`$v_1=\dfrac{v_2}{\CM}$`), non('$v_1=v_2\\times\\CM$', 'On cherche la valeur de départ : on divise par $\\CM$.'),
        non('$v_2$ à laquelle on applique l\'évolution contraire', 'Erreur classique : le pourcentage portait sur $v_1$, pas sur $v_2$.')],
@@ -868,7 +947,7 @@ var THEMES = [
   { exemple: { source: 'Cours', enonce: T`Un article coûte $400$ €. Son prix baisse de $6\,\%$. Quel est le nouveau prix ?`,
     etapes: [T`On cherche la valeur finale $v_2$, on utilise donc la relation $v_2=v_1\times\CM$.`, T`$\CM=1-\dfrac{6}{100}=0{,}94$, donc $v_2=v_1\times\CM=400\times0{,}94=376$ €.`] } },
   { exemple: { source: 'Cours', enonce: T`Un loyer passe de $80$ € à $92$ € par semaine. Quel est le pourcentage d'évolution ?`,
-    etapes: [T`On cherche le taux $t$, on utilise donc la relation $\CM=\dfrac{v_2}{v_1}$, puis $t=(\CM-1)\times100$.`, T`$\CM=\dfrac{92}{80}=1{,}15$, donc $t=(1{,}15-1)\times100=15$ : c'est une hausse de $15\,\%$.`] } },
+    etapes: [T`On cherche le taux $t$, on utilise donc la relation $\CM=\dfrac{v_2}{v_1}$, puis $t=(\CM-1)\times100$.`, T`$\CM=\dfrac{92}{80}=1{,}15$.`, methTitre(1.15)] } },
   { exemple: { source: 'Cours', enonce: T`Après une hausse de $8\,\%$, un livre coûte $54$ €. Quel était son prix avant la hausse ?`,
     etapes: [T`On cherche la valeur initiale $v_1$, on utilise donc la relation $v_2=v_1\times\CM$.`, T`$v_1\times1{,}08=54$, donc $v_1=\dfrac{54}{1{,}08}=50$ €. (Et non $54\times0{,}92$ !)`] } },
   { titre: 'Exercices' },
@@ -881,12 +960,13 @@ var THEMES = [
         specs: [{ a: 1.08, w: 4.5, pieges: piegesCM(8) }, { a: 0.85, w: 4.5, pieges: piegesCM(-15) }, { a: 2, w: 4.5, pieges: piegesCM(100) }, { a: 0.975, w: 4.5, pieges: piegesCM(-2.5) }],
         modele: T`$1+\dfrac{8}{100}=1{,}08$ ; $1-\dfrac{15}{100}=0{,}85$ ; $1+\dfrac{100}{100}=2$ (doubler) ; $1-\dfrac{2{,}5}{100}=0{,}975$.` },
       { kind: 'champs', titre: 'Du coefficient multiplicateur au taux (écris un taux négatif pour une baisse) :',
-        aide: T`$t=(\CM-1)\times100$. Si $\CM<1$, le taux est négatif : c'est une baisse.`,
         gabarit: T`<div class="defile"><table class="tab"><tr><th>Coefficient multiplicateur</th><td>$1{,}35$</td><td>$0{,}6$</td><td>$2{,}2$</td></tr>` +
           T`<tr><th>Taux d'évolution</th><td>{0} $\,\%$</td><td>{1} $\,\%$</td><td>{2} $\,\%$</td></tr></table></div>`,
         specs: [{ a: 35, mode: 'pct', w: 4, pieges: piegesTaux(35) }, { a: -40, mode: 'pct', w: 4, pieges: piegesTaux(-40).concat([{ v: -60, msg: 'Il reste $60\\,\\%$ : on a perdu $40\\,\\%$.' }]) },
                 { a: 120, mode: 'pct', w: 4, pieges: piegesTaux(120) }],
-        modele: T`$(1{,}35-1)\times100=35$ : hausse de $35\,\%$ ; $(0{,}6-1)\times100=-40$ : baisse de $40\,\%$ ; $(2{,}2-1)\times100=120$ : hausse de $120\,\%$.` }
+        aide: T`$t=(\CM-1)\times100$. Si $\CM<1$, le taux est négatif : c'est une baisse.` + AIDE_3M + '.',
+        modele: T`$(1{,}35-1)\times100=35$ : hausse de $35\,\%$ ; $(0{,}6-1)\times100=-40$ : baisse de $40\,\%$ ; $(2{,}2-1)\times100=120$ : hausse de $120\,\%$.` +
+          methDetails(1.35) + methDetails(0.6) + methDetails(2.2) }
     ] }] } },
   { exo: { num: 2, niv: 1, comp: 'Calculer', enonce: T`Un abonnement mensuel coûte $45$ €. Son prix augmente de $4\,\%$. Calculer son nouveau prix.`,
     parts: [{ type: 'cm', cherche: 'v2', v1: 45, t: 4, v2: 46.8, u: ' €', phrase: T`Le nouveau prix est $46{,}80$ €.` }] } },
@@ -928,9 +1008,9 @@ var THEMES = [
   ]),
   { titre: 'Exemples du cours' },
   { exemple: { source: 'Cours', enonce: T`Un prix augmente de $20\,\%$ puis baisse de $10\,\%$. Quelle est l'évolution globale ?`,
-    etapes: [schema([bx('v_1'), bx('v_2'), bx('v_3')], ['\\times1{,}2', '\\times0{,}9'], '\\times1{,}08'), T`$\CM_g=1{,}2\times0{,}9=1{,}08$ : hausse globale de $8\,\%$ (et non de $10\,\%$).`] } },
+    etapes: [schema([bx('v_1'), bx('v_2'), bx('v_3')], ['\\times1{,}2', '\\times0{,}9'], '\\times1{,}08'), T`$\CM_g=1{,}2\times0{,}9=1{,}08$ : hausse globale de $8\,\%$ (et non de $10\,\%$).`, methTitre(1.08, { nom: '\\CM_g', tn: 't_g', global: true })] } },
   { exemple: { source: 'Cours', enonce: T`Une action baisse de $5\,\%$ trois jours de suite. Quelle est l'évolution globale ?`,
-    etapes: [T`$\CM_g=0{,}95\times0{,}95\times0{,}95=0{,}95^3=0{,}857\,375$.`, T`$t_g=(0{,}857\,375-1)\times100\approx-14{,}3$ : baisse globale d'environ $14{,}3\,\%$.`] } },
+    etapes: [T`$\CM_g=0{,}95\times0{,}95\times0{,}95=0{,}95^3=0{,}857\,375$.`, T`$t_g=(0{,}857\,375-1)\times100\approx-14{,}3$ : baisse globale d'environ $14{,}3\,\%$.`, methTitre(0.857375, { nom: '\\CM_g', tn: 't_g', dec: 1, global: true })] } },
   { titre: 'Exercices' },
   { exo: { num: 1, niv: 1, comp: 'Calculer', enonce: T`Un prix augmente de $30\,\%$, puis baisse de $20\,\%$. Quelle est l'évolution globale ?`,
     parts: [{ type: 'succ', evos: [30, -20] }] } },
@@ -951,7 +1031,7 @@ var THEMES = [
         gabarit: T`$\CM_2=\dfrac{\CM_g}{\CM_1}=$ {f:0:1} $=$ {2}, donc $t=(\CM_2-1)\times100=$ {3} $\,\%$`,
         specs: [{ a: 1.08, w: 4.5 }, { a: 0.8, w: 4.5 }, { a: 1.35, w: 4.5, pieges: [{ v: 0.864, msg: 'On cherche $\\CM_2$ : on divise $\\CM_g$ par $\\CM_1$, on ne multiplie pas.' }] },
                 { a: 35, mode: 'pct', w: 4, pieges: [{ v: 28, msg: 'Les taux ne s\'additionnent pas : passe par les coefficients.' }] }],
-        modele: T`$\CM_2=\dfrac{1{,}08}{0{,}8}=1{,}35$ : il faut une hausse de $35\,\%$ (et non de $28\,\%$). Vérification : $0{,}8\times1{,}35=1{,}08$.` }
+        modele: T`$\CM_2=\dfrac{1{,}08}{0{,}8}=1{,}35$ : il faut une hausse de $35\,\%$ (et non de $28\,\%$). Vérification : $0{,}8\times1{,}35=1{,}08$.` + methDetails(1.35, { nom: '\\CM_2' }) }
     ] }] } }
   ] },
 /* ---------------------------------------------------------------- */
@@ -979,9 +1059,9 @@ var THEMES = [
   ]),
   { titre: 'Exemples du cours' },
   { exemple: { source: 'Cours', enonce: T`Le prix d'un article augmente de $10\,\%$. Quelle évolution le ramène à son prix initial ?`,
-    etapes: [T`Hausse de $10\,\%$ : $\CM=1+\dfrac{10}{100}=1{,}1$.`, T`$\CM_{\text{rec}}=\dfrac{1}{1{,}1}\approx0{,}909\,1$, donc $t=(0{,}909\,1-1)\times100\approx-9{,}09$ : il faut une baisse d'environ $9{,}09\,\%$.`] } },
+    etapes: [T`Hausse de $10\,\%$ : $\CM=1+\dfrac{10}{100}=1{,}1$.`, T`$\CM_{\text{rec}}=\dfrac{1}{1{,}1}\approx0{,}909\,1$, donc $t=(0{,}909\,1-1)\times100\approx-9{,}09$ : il faut une baisse d'environ $9{,}09\,\%$.`, methTitre(0.9091, { nom: '\\CM_{\\text{rec}}', dec: 2, approx: true })] } },
   { exemple: { source: 'Cours', enonce: T`Un abonnement baisse de $20\,\%$. Quelle évolution le ramène à son prix initial ?`,
-    etapes: [T`Baisse de $20\,\%$ : $\CM=1-\dfrac{20}{100}=0{,}8$.`, T`$\CM_{\text{rec}}=\dfrac{1}{0{,}8}=1{,}25$, donc $t=(1{,}25-1)\times100=25$ : il faut une hausse de $25\,\%$.`] } },
+    etapes: [T`Baisse de $20\,\%$ : $\CM=1-\dfrac{20}{100}=0{,}8$.`, T`$\CM_{\text{rec}}=\dfrac{1}{0{,}8}=1{,}25$, donc $t=(1{,}25-1)\times100=25$ : il faut une hausse de $25\,\%$.`, methTitre(1.25, { nom: '\\CM_{\\text{rec}}' })] } },
   { titre: 'Exercices' },
   { exo: { num: 1, niv: 1, comp: 'Calculer', enonce: T`Le prix d'un article baisse de $50\,\%$. Quelle évolution le ramène à son prix initial ?`,
     parts: [{ type: 'rec', t: -50 }] } },
@@ -1042,7 +1122,7 @@ function sujetAleatoire() {
       gabarit: '<div class="defile"><table class="tab"><tr><th>Évolution</th><td>hausse de $' + a + T`\,\%$</td><td>baisse de $` + b + T`\,\%$</td><td>hausse de $` + c + T`\,\%$</td><td>{3} $\,\%$</td></tr>` +
         T`<tr><th>Coefficient multiplicateur</th><td>{0}</td><td>{1}</td><td>{2}</td><td>$` + fr(k) + '$</td></tr></table></div>',
       specs: [{ a: cmDe(a), w: 4.5, pieges: piegesCM(a) }, { a: cmDe(-b), w: 4.5, pieges: piegesCM(-b) }, { a: cmDe(c), w: 4.5, pieges: piegesCM(c) }, { a: tk, mode: 'pct', w: 4, pieges: piegesTaux(tk) }],
-      modele: '$' + fr(cmDe(a)) + '$ ; $' + fr(cmDe(-b)) + '$ ; $' + fr(cmDe(c)) + '$ ; $' + fr(k) + '$ correspond à une ' + evoTxt(tk) + ' ($1-' + fr(k) + '=' + fr(net(1 - k)) + '$).' }] },
+      modele: '$' + fr(cmDe(a)) + '$ ; $' + fr(cmDe(-b)) + '$ ; $' + fr(cmDe(c)) + '$ ; $' + fr(k) + '$ correspond à une ' + evoTxt(tk) + ' ($1-' + fr(k) + '=' + fr(net(1 - k)) + '$).' + methDetails(k) }] },
     { titre: '<span class="num">2</span> Un article coûte $' + w1 + '$ €. Son prix augmente de $' + t2 + T`\,\%$. Calculer son nouveau prix.`, etapes: [{ kind: 'champs', pts: 1, titre: 'Nouveau prix :', gabarit: '{0} €',
       specs: [{ a: w2, w: 5, pieges: [{ v: net(w1 * t2 / 100), msg: 'Ça, c\'est le montant de la hausse, pas le nouveau prix.' }, { v: w1 / cmDe(t2), msg: 'On cherche la valeur finale : on multiplie par le coefficient.' }] }],
       modele: '$' + cmCalcul(t2) + '$, donc $v_2=' + fr(w1) + '\\times' + fr(cmDe(t2)) + '=' + fr(w2) + '$ €.' }] },
@@ -1062,7 +1142,7 @@ function sujetAleatoire() {
       { titre: '<span class="num">2</span> En déduire le taux d\'évolution global. Le loyer est-il revenu à sa valeur de départ ?', etapes: [
         { kind: 'champs', pts: 0.5, titre: 'Taux d\'évolution global :', gabarit: T`$t_g=$ {0} $\,\%$`,
           specs: [{ a: tg, mode: 'pct', w: 5, pieges: [{ v: 0, msg: 'Les taux ne s\'additionnent pas : utilise $\\CM_g$.' }].concat(piegesTaux(tg)) }],
-          modele: '$t_g=(' + fr(cmg) + '-1)\\times100=' + fr(tg) + '$ : c\'est une ' + evoTxt(tg) + '.' },
+          modele: '$t_g=(' + fr(cmg) + '-1)\\times100=' + fr(tg) + '$ : c\'est une ' + evoTxt(tg) + '.' + methDetails(cmg, { nom: '\\CM_g', tn: 't_g', global: true }) },
         { kind: 'qcm', pts: 0.5, titre: 'Le loyer est-il revenu à sa valeur de départ ?', lignes: true,
           options: [{ t: 'Oui : les deux évolutions se compensent.', fb: 'Regarde $\\CM_g$ : il n\'est pas égal à $1$.' }, { t: 'Non : il a baissé.', ok: true }, { t: 'Non : il a augmenté.', fb: 'Regarde le signe de $t_g$.' }],
           modele: T`Non. Erreur fréquente : penser que les deux évolutions se compensent ; les deux pourcentages ne portent pas sur la même valeur.` }
@@ -1084,7 +1164,8 @@ function sujetAleatoire() {
                 pieges: [{ v: -R.t, msg: 'Erreur fréquente : le taux réciproque d\'une ' + evoTxt(R.t) + ' n\'est pas une ' + evoTxt(-R.t) + '.' },
                          { v: R.t, msg: 'Pour revenir au départ, il faut une évolution dans l\'autre sens.' }].concat(piegesTaux(tr)) }],
       modele: '$' + cmCalcul(R.t) + '$, donc $\\CM_{\\text{rec}}=\\dfrac{1}{' + fr(cmR) + '}' + (R.dec ? '\\approx' + fr(arr(rec, 4)) : '=' + fr(net(rec))) +
-        '$ et $t=(\\CM_{\\text{rec}}-1)\\times100' + (R.dec ? '\\approx' : '=') + fr(trA) + '$ : il faut une ' + (R.dec ? evoEnviron(trA) : evoTxt(trA)) + '. (Erreur fréquente : répondre une ' + evoTxt(-R.t) + '.)' }] }] });
+        '$ et $t=(\\CM_{\\text{rec}}-1)\\times100' + (R.dec ? '\\approx' : '=') + fr(trA) + '$ : il faut une ' + (R.dec ? evoEnviron(trA) : evoTxt(trA)) + '. (Erreur fréquente : répondre une ' + evoTxt(-R.t) + '.)' +
+        methDetails(R.dec ? arr(rec, 4) : net(rec), { nom: '\\CM_{\\text{rec}}', dec: R.dec, approx: !!R.dec }) }] }] });
   E.forEach(function (e, i) { e.num = i + 1; });
   return E;
 }
