@@ -2302,11 +2302,11 @@
             return '<div class="droite">' + droite(paramsColorier(co, lireColoriage(v), coul, true)) + '</div>';
         },
         versTex: versTex, champMaths: champMaths, ardoise: ardoise,   // ardoise : brouillon de seconde/serie11-evaluation.html
+        // clavier maths hors des pages de cours (brouillons de seconde/serie11-evaluation.html) : installé au premier appel
+        viserClavier: function (champ) { if (!clavier) installerClavier(); clavier.viser(champ); },
         // écriture d'un élève affichée en maths (vue prof) : HTML statique
         ecritureHtml: function (v, texte) { return '<span class="cm-lecture">' + champMaths(v, { texte: !!texte }).querySelector('.cm-vue').outerHTML + '</span>'; }, lireTrous: lireTrous, dessinerTraits: dessinerTraits, rendreMaths: rendreMaths,
         cleCours: cleCours, codeSession: codeSession,
         _verifier: verifier, _valeur: valeur, _classer: classer, _verifEnsembles: verifEnsembles
     };
 })();
-        // clavier maths hors des pages de cours (brouillons de seconde/serie11-evaluation.html) : installé au premier appel
-        viserClavier: function (champ) { if (!clavier) installerClavier(); clavier.viser(champ); },
