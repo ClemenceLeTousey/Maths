@@ -96,6 +96,7 @@ var CoursProf = (function () {
         var parties = {};
         liste.forEach(function (t) {
             var p = parties[t.partie] || (parties[t.partie] = { court: t.court, faits: 0, total: 0, revoir: 0, main: 0 });
+            if (t.type === 'standard') { if (mains[t.id]) p.main++; return; }   // écriture de l'« Affichage standard » : pas un trou
             p.total++;
             if (st[t.id] === 'ok' || st[t.id] === 'fait') p.faits++;
             if (st[t.id] === 'presque' || st[t.id] === 'faux') p.revoir++;
@@ -115,6 +116,7 @@ var CoursProf = (function () {
         var garde = liste.filter(function (t) {
             if (filtre === 'main') return !!mains[t.id];
             if (filtre === 'revoir') return st[t.id] === 'presque' || st[t.id] === 'faux';
+            if (t.type === 'standard') return !!mains[t.id];
             if (filtre === 'nonfaits') return !st[t.id];
             return true;
         });
@@ -124,10 +126,10 @@ var CoursProf = (function () {
             if (t.partie !== partieCourante) { partieCourante = t.partie; var h = document.createElement('h3'); h.textContent = t.partie + '. ' + t.court; zone.appendChild(h); }
             var carte = document.createElement('div');
             carte.className = 'cp-trou';
-            var lib = LIBELLES[st[t.id]] || ['— pas fait', 'vide'];
+            var lib = t.type === 'standard' ? ['✏️ affichage standard', 'vide'] : LIBELLES[st[t.id]] || ['— pas fait', 'vide'];
             var html = '<div class="cp-trou-tete"><span class="cp-titre">' + COURS_GC.rendreMaths(esc(t.titre.trim() || '')) + '</span><span class="cp-statut ' + lib[1] + '">' + lib[0] + '</span></div>' +
                 '<div class="cp-contexte">' + COURS_GC.rendreMaths(t.contexte) + '</div>' +
-                '<div class="cp-ligne"><span class="cp-lab">Attendu</span><span class="vert">' + (t.type === 'placer' ? 'abscisse ' + esc(t.rep) : COURS_GC.rendreMaths(t.rep)) + '</span></div>';
+                (t.type === 'standard' ? '' : '<div class="cp-ligne"><span class="cp-lab">Attendu</span><span class="vert">' + (t.type === 'placer' ? 'abscisse ' + esc(t.rep) : COURS_GC.rendreMaths(t.rep)) + '</span></div>');
             if (v[t.id] != null && v[t.id] !== '') {
                 var tape = t.type === 'placer' ? 'placé en ' + v[t.id] : t.type === 'choix' || t.type === 'ensnb' ? esc(v[t.id]) : COURS_GC.ecritureHtml(v[t.id], t.type === 'texte');
                 html += '<div class="cp-ligne"><span class="cp-lab">Tapé</span><span>' + tape + '</span></div>';
