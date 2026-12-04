@@ -637,28 +637,30 @@ def page(fn, theme, nom_feuille, sortie):
     style = modele[modele.index("<style>") + 7:modele.index("</style>")]
     corps = ['<div class="objs">' + "".join(f'<div><b>Objectif {n}&nbsp;:</b> {conv(t)}</div>' for n, t in objs) + "</div>"]
     nav = []
-    for code, titre, coul in RUBS:
-        groupe = [k for k in cles if RUB.get(k, "classe") == code]
-        if not groupe:
-            continue
-        if titre:
-            corps.append(f'<h2 class="rub{" red" if code == "approf" else ""}">{esc(titre)}</h2>')
-        for k in groupe:
-            n = k.split("-")[1] if "-" in k else k
-            e = EXOS[k]
-            etiquette = f'Ex {n} p {esc(e["page"])}' if e["page"] else f"Exercice {n}"
-            maison = " 🏠" if code == "maison" else ""
-            temps = f'<span class="temps">⏱ {TEMPS[k]} min</span>' if k in TEMPS else ""
-            nav.append(f'<a class="nb{coul}" href="#ex{n}">{n}</a>')
-            corr = DETAILS.get(k) or CORRS.get(k)
-            corr_html = (f'<details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">{conv(corr)}</div></details>'
-                         if corr else '<p class="aide">Corrigé à venir.</p>')
-            corps.append(
-                f'<article class="exo" id="ex{n}"><div class="exo-h"><span class="pill{coul}">{etiquette}</span>'
-                f'{etoiles(e["niv"])}{temps}{maison}<span class="comp"><span class="objn">Objectif {obj_exo.get(k, "?")}</span> · {esc(e["comp"])}</span></div>'
-                f'<div class="exo-b"><div class="consigne">{conv(e["corps"])}</div>'
-                + (f'<p class="aide" style="text-align:right;font-style:italic">{esc(e["source"])}</p>' if e.get("source") else "")
-                + f'{corr_html}</div></article>')
+    # Exercices dans l'ordre croissant (ordre de la feuille) ; la rubrique du plan de travail
+    # reste visible par la couleur et par une étiquette dans l'en-tête de l'exercice.
+    rubs = {code: (titre, coul) for code, titre, coul in RUBS}
+    etiq_rub = {"temps": "Si le temps le permet"}
+    for k in cles:
+        code = RUB.get(k, "classe")
+        titre, coul = rubs.get(code, rubs["classe"])
+        n = k.split("-")[1] if "-" in k else k
+        e = EXOS[k]
+        etiquette = f'Ex {n} p {esc(e["page"])}' if e["page"] else f"Exercice {n}"
+        maison = " 🏠" if code == "maison" else ""
+        rub_txt = etiq_rub.get(code, titre)
+        rub = f'<span class="rubtag{coul}">{esc(rub_txt)}</span>' if code != "classe" and rub_txt else ""
+        temps = f'<span class="temps">⏱ {TEMPS[k]} min</span>' if k in TEMPS else ""
+        nav.append(f'<a class="nb{coul}" href="#ex{n}">{n}</a>')
+        corr = DETAILS.get(k) or CORRS.get(k)
+        corr_html = (f'<details class="corr"><summary>Voir le corrigé</summary><div class="corr-b">{conv(corr)}</div></details>'
+                     if corr else '<p class="aide">Corrigé à venir.</p>')
+        corps.append(
+            f'<article class="exo" id="ex{n}"><div class="exo-h"><span class="pill{coul}">{etiquette}</span>'
+            f'{etoiles(e["niv"])}{temps}{maison}{rub}<span class="comp"><span class="objn">Objectif {obj_exo.get(k, "?")}</span> · {esc(e["comp"])}</span></div>'
+            f'<div class="exo-b"><div class="consigne">{conv(e["corps"])}</div>'
+            + (f'<p class="aide" style="text-align:right;font-style:italic">{esc(e["source"])}</p>' if e.get("source") else "")
+            + f'{corr_html}</div></article>')
     nav_css = (".exnav a.nb { flex: none; border: 1px solid var(--sky); background: var(--paper); color: var(--sky); border-radius: 6px; padding: 3px 10px; text-decoration: none; font-weight: 500; font-size: 15px; }\n"
                ".exnav a.nb:hover { background: var(--calc-soft); }\n.exnav a.nb.red { border-color: var(--star-red); color: var(--star-red); }\n.exnav a.nb.gris { border-color: #868E96; color: #868E96; }\n.exnav a.nb.maison { border-color: #E8A200; color: #9C6B00; }\n")
     doc = f"""<!doctype html>
