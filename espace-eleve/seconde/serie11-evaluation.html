@@ -16,7 +16,7 @@
     <script src="../config.js"></script>
     <script src="../expr.js?v=20261026"></script>
     <script src="../moteur.js?v=20261201b"></script>
-    <script src="../cours-gc.js?v=20261204s11"></script>
+    <script src="../cours-gc.js?v=20261204s11b"></script>
     <style>
         /* Évaluation Série 11 en ligne : QCM à cocher, brouillon dépliable, validation unique à la fin */
         .ev { --n1: #12805C; --n2: #2455B8; --n3: #9C2B3E; --ok: #1b8a3a; --faux: #c41e3a; }
@@ -60,7 +60,9 @@
         @media (max-width: 900px) { .ev-paire { grid-template-columns: 1fr; } }
         .ev-barre { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; padding: 0.5em 0.9em; margin: 1em -0.5em 0;
             background: var(--surface); border-top: 2px solid var(--line); font-size: 0.8em; }
-        .ev-barre a { margin-left: auto; }
+        .ev-barre { padding-right: 230px; }   /* place du bouton « Clavier maths », fixé en bas à droite */
+        body.cg-clavier-ouvert .ev-barre { display: none; }
+        .cg-pave .act-valider { display: none !important; }   /* « Vérifier » : rien à vérifier dans un brouillon */
         .ev-valider { border: 3px solid var(--c-seconde); border-radius: 14px; padding: 0.8em 1em; margin: 1.5em 0; }
         .interactif .ev-valider button, .interactif .ev-confirmer button { font: inherit; font-size: 1em; font-weight: 700; padding: 0.4em 1.1em; border-radius: 10px; }
         .interactif .ev-confirmer button.ev-retour { background: var(--surface); color: var(--text); border: 2px solid var(--line); }
@@ -278,10 +280,13 @@
                 corps.dataset.pret = '1';
                 var zone = COURS_GC.champMaths(etat.b[q.id] || '', { texte: true });
                 zone.classList.add('cg-champ-texte');
+                zone.dataset.clavier = 'texte';   // clavier maths des cours : touches de rédaction (⟺, <, ≤, =, fraction, racine…)
+                zone.addEventListener('focus', function () { COURS_GC.viserClavier(zone); });
                 zone.querySelector('.cm-saisie').setAttribute('aria-label', 'Brouillon de la question ' + q.n + ' ' + ETOILES[q.niv]);
                 zone.addEventListener('input', function () { etat.b[q.id] = zone.value; sauver(); majSum(); });
                 corps.appendChild(zone);
-                corps.appendChild(el('p', 'ev-etat', 'Au clavier : / pour une fraction, ^ pour une puissance. Le brouillon n\'est pas noté.'));
+                COURS_GC.viserClavier(zone);   // fait apparaître le bouton « ⌨︎ Clavier maths »
+                corps.appendChild(el('p', 'ev-etat', 'Touche le brouillon puis « ⌨︎ Clavier maths » (en bas à droite), ou au clavier : / pour une fraction, ^ pour une puissance. Le brouillon n\'est pas noté.'));
                 var bMain = el('button', 'cg-main-bouton', '✏️ Écrire à la main'); bMain.type = 'button';
                 var zoneMain = el('div', 'cg-main-zone'); zoneMain.hidden = true;
                 var ard = null;
