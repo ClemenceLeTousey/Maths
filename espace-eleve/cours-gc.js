@@ -2221,7 +2221,7 @@
             if (!document.documentElement.classList.contains('accessibilite')) return;
             etat.hl = etat.hl || {};   // (etat.h : anciens surlignages, formule = 1 caractère, abandonnés)
             var COULEURS = { j: { nom: 'jaune', hex: '#ffd43b' }, v: { nom: 'vert', hex: '#69db7c' }, r: { nom: 'rose', hex: '#f783ac' } };
-            var EXCLUS = 'button, input, textarea, select, svg, canvas, .cg-trou, .cg-corrige, .cg-postit, .cg-retour, .placer, .colorier, .katex-mathml, .cg-indic, .cg-affichage, .cg-std-main, .cg-sur';
+            var EXCLUS = 'button, input, textarea, select, svg, canvas, .cg-trou, .cg-corrige, .cg-postit, .cg-retour, .placer, .colorier, .katex-mathml, .cg-indic, .cg-affichage, .cg-std-main, .cg-sur, .cg-surl-calque';
             // cadres à compléter (p<partie>-n<rang>) et énoncés de l'« Affichage standard » des feuilles (p<partie>-s<rang>),
             // chacun avec ses propres surlignages
             var cadres = [];   // { el, id }
@@ -2296,6 +2296,55 @@
                         milieu.parentNode.insertBefore(m, milieu); m.appendChild(milieu);
                     });
                 });
+                fond(c);
+            }
+            /* Fond des surlignages : les <mark> ne donnent que la couleur du texte ; le fond est un calque derrière le
+               texte du cadre, UN rectangle à coins arrondis par ligne et par zone (pas de petits blocs séparés dans les
+               formules KaTeX). Recalculé quand le cadre change de taille (partie ouverte, zoom, case remplie…). */
+            function fond(c) {
+                var calque = c.el.querySelector(':scope > .cg-surl-calque');
+                var zones = etat.hl[c.id] || [];
+                if (!zones.length) { if (calque) calque.remove(); return; }
+                if (!calque) {
+                    calque = el('div', 'cg-surl-calque'); calque.setAttribute('aria-hidden', 'true');
+                    c.el.appendChild(calque); c.el.classList.add('cg-surl-porteur');
+                }
+                calque.textContent = '';
+                if (!c.el.offsetParent) return;
+                var us = unites(c.el), cr = c.el.getBoundingClientRect();
+                var ox = cr.left + c.el.clientLeft, oy = cr.top + c.el.clientTop;
+                function point(pos, fin) {
+                    for (var i = 0; i < us.length; i++) {
+                        var u = us[i];
+                        if (fin ? (pos > u.a && pos <= u.b) : (pos >= u.a && pos < u.b)) return [u.n, pos - u.a];
+                    }
+                    return null;
+                }
+                zones.forEach(function (z) {
+                    var d = point(z[0], false), f = point(z[1], true);
+                    if (!d || !f) return;
+                    var r = document.createRange();
+                    try { r.setStart(d[0], d[1]); r.setEnd(f[0], f[1]); } catch (e) { return; }
+                    // regroupe les rectangles par ligne (chevauchement vertical) puis réunion horizontale
+                    var lignes = [];
+                    Array.prototype.forEach.call(r.getClientRects(), function (q) {
+                        if (q.width < 2 || q.height < 2) return;   // (MathML masqué de KaTeX : 1 px)
+                        for (var i = 0; i < lignes.length; i++) {
+                            var L = lignes[i], h = Math.min(q.bottom, L.b) - Math.max(q.top, L.t);
+                            if (h > 0.4 * Math.min(q.height, L.b - L.t)) {
+                                L.l = Math.min(L.l, q.left); L.r = Math.max(L.r, q.right);
+                                L.t = Math.min(L.t, q.top); L.b = Math.max(L.b, q.bottom); return;
+                            }
+                        }
+                        lignes.push({ l: q.left, r: q.right, t: q.top, b: q.bottom });
+                    });
+                    lignes.forEach(function (L) {
+                        var b = el('div', 'cg-surl-fond cg-surl-' + z[2]);
+                        b.style.left = (L.l - ox - 2) + 'px'; b.style.top = (L.t - oy) + 'px';
+                        b.style.width = (L.r - L.l + 4) + 'px'; b.style.height = (L.b - L.t) + 'px';
+                        calque.appendChild(b);
+                    });
+                });
             }
             // zones [s, e[ retirées de la liste (gomme, ou avant de poser une autre couleur)
             function retirer(zones, s, e) {
@@ -2341,6 +2390,23 @@
             }
 
             cadres.forEach(dessiner);
+            // le fond suit la mise en page : taille du cadre, polices chargées, cases remplies
+            var aRedessiner = new Set(), prevu = false;
+            function plusTard(c) {
+                if (!etat.hl[c.id]) return;
+                aRedessiner.add(c);
+                if (prevu) return; prevu = true;
+                requestAnimationFrame(function () { prevu = false; aRedessiner.forEach(fond); aRedessiner.clear(); });
+            }
+            if (window.ResizeObserver) {
+                var obs = new ResizeObserver(function (es) {
+                    es.forEach(function (e) { cadres.forEach(function (c) { if (c.el === e.target) plusTard(c); }); });
+                });
+                cadres.forEach(function (c) { obs.observe(c.el); });
+            }
+            window.addEventListener('resize', function () { cadres.forEach(plusTard); });
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { cadres.forEach(plusTard); });
+            document.addEventListener('input', function (ev) { cadres.forEach(function (c) { if (c.el.contains(ev.target)) plusTard(c); }); });
 
             // ---- palette ----
             function icone(coul) {
@@ -2356,50 +2422,45 @@
                 '<g transform="rotate(-40 12 12)" stroke="#2b2b2b" stroke-width="1.2" stroke-linejoin="round">' +
                 '<rect x="3.5" y="8" width="17" height="8" rx="1.6" fill="#fff"/><path d="M11 8h8a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-8z" fill="#74c0fc"/></g></svg>';
 
-            /* Rond : clic = surligneur actif pour UNE sélection (il s'éteint ensuite) ; appui long = il reste actif ;
-               clic quand il est actif = on l'éteint. Palette verticale au-dessus du rond : ronds de couleur + gomme. */
-            var outil = 'j', actif = false, maintenu = false;
+            /* Rond, trois états : vide (éteint) → clic : contour en pointillés + palette ouverte (choix de la couleur
+               ou de la gomme) → clic : contour plein, palette fermée, surligneur ACTIF (il le reste) → clic : éteint. */
+            var outil = 'j', etatRond = 'off', actif = false;
             var rond = el('button', 'cg-surl-rond'); rond.type = 'button';
+            rond.addEventListener('contextmenu', function (e) { e.preventDefault(); });
             var palette = el('div', 'cg-surl-palette'); palette.hidden = true;
             palette.setAttribute('role', 'group'); palette.setAttribute('aria-label', 'Couleur du surligneur');
             var boutons = {};
-            function appuiLong(b, court, long) {
-                var minu = null, fait = false;
-                b.addEventListener('pointerdown', function () { fait = false; clearTimeout(minu); minu = setTimeout(function () { fait = true; long(); }, 500); });
-                ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { b.addEventListener(t, function () { clearTimeout(minu); }); });
-                b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-                b.addEventListener('click', function () { if (fait) { fait = false; return; } court(); });
-            }
             Object.keys(COULEURS).concat('gomme').forEach(function (k) {
                 var b = el('button', 'cg-surl-outil' + (k === 'gomme' ? ' gomme' : '')); b.type = 'button';
                 if (k === 'gomme') b.innerHTML = GOMME; else b.style.setProperty('--surl', COULEURS[k].hex);
                 b.title = k === 'gomme' ? 'Gomme : sélectionne ou clique sur un surlignage pour l\'effacer' : 'Surligneur ' + COULEURS[k].nom;
                 b.setAttribute('aria-label', b.title);
-                appuiLong(b, function () { choisir(k, maintenu); }, function () { choisir(k, true); });
+                b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+                b.addEventListener('click', function () { outil = k; majRond(); });
                 boutons[k] = b; palette.appendChild(b);
             });
             document.body.appendChild(palette); document.body.appendChild(rond);
-            function choisir(k, garder) {
-                if (k) outil = k;
-                actif = !!k; maintenu = actif && !!garder;
-                palette.hidden = !actif;
+            function passer(e) { etatRond = e; actif = e === 'actif'; majRond(); }
+            function majRond() {
+                palette.hidden = etatRond !== 'choix';
                 Object.keys(boutons).forEach(function (x) { boutons[x].setAttribute('aria-pressed', x === outil ? 'true' : 'false'); });
                 document.body.classList.toggle('cg-surl-mode', actif);
                 document.body.classList.toggle('cg-surl-gomme', actif && outil === 'gomme');
                 rond.innerHTML = outil === 'gomme' ? GOMME : icone(COULEURS[outil].hex);
+                rond.classList.toggle('choix', etatRond === 'choix');
                 rond.classList.toggle('actif', actif);
-                rond.classList.toggle('maintenu', maintenu);
                 rond.setAttribute('aria-pressed', actif ? 'true' : 'false');
-                rond.title = actif ? 'Éteindre le surligneur' + (maintenu ? ' (reste actif)' : ' (une seule fois)')
-                    : 'Surligneur : clic = une fois, appui long = reste actif';
+                rond.setAttribute('aria-expanded', etatRond === 'choix' ? 'true' : 'false');
+                rond.title = etatRond === 'choix' ? 'Choisis la couleur, puis clique ici pour activer le surligneur'
+                    : actif ? 'Éteindre le surligneur' : 'Surligneur : choisir la couleur';
                 rond.setAttribute('aria-label', rond.title);
             }
-            appuiLong(rond, function () { if (actif) choisir(null); else choisir(outil, false); }, function () { choisir(outil, true); });
+            rond.addEventListener('click', function () { passer(etatRond === 'off' ? 'choix' : etatRond === 'choix' ? 'actif' : 'off'); });
             document.addEventListener('keydown', function (ev) {
-                if (ev.key === 'Escape' && actif) { choisir(null); rond.focus(); }
+                if (ev.key === 'Escape' && etatRond !== 'off') { passer('off'); rond.focus(); }
             });
-            function apresUsage() { if (actif && !maintenu) choisir(null); }
-            choisir(null);
+            function apresUsage() {}
+            passer('off');
 
             // ---- surligner / gommer à la fin d'une sélection ----
             function appliquer() {

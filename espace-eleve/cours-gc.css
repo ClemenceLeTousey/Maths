@@ -607,8 +607,8 @@ body.cg-clavier-ouvert .cadre.cg-focus-cadre { padding-bottom: 320px; }
 button.cg-surl-rond { position: fixed; right: 8px; bottom: 60px; z-index: 60; width: 44px; height: 44px; padding: 0; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer;
     box-shadow: 0 2px 6px rgba(0,0,0,.18); -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-button.cg-surl-rond.actif { border: 3px dashed var(--c-seconde, #2979cc); }
-button.cg-surl-rond.maintenu { border: 3px solid var(--c-seconde, #2979cc); box-shadow: 0 0 0 3px rgba(41,121,204,.25), 0 2px 6px rgba(0,0,0,.18); }
+button.cg-surl-rond.choix { border: 3px dashed var(--c-seconde, #2979cc); }
+button.cg-surl-rond.actif { border: 3px solid var(--c-seconde, #2979cc); box-shadow: 0 0 0 3px rgba(41,121,204,.25), 0 2px 6px rgba(0,0,0,.18); }
 button.cg-surl-rond:focus-visible, button.cg-surl-outil:focus-visible { outline: 3px solid var(--c-seconde, #2979cc); outline-offset: 2px; }
 /* palette verticale au-dessus du rond */
 .cg-surl-palette { position: fixed; right: 18px; bottom: 108px; z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 0;
@@ -621,14 +621,18 @@ button.cg-surl-outil:not(.gomme)::before { content: ""; width: 14px; height: 14p
 button.cg-surl-outil.gomme svg { width: 13px; height: 13px; }
 button.cg-surl-outil[aria-pressed="true"]::before { box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--text); }
 button.cg-surl-outil.gomme[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--text); }
-mark.cg-surl, .cg-surl { color: #111; border-radius: 3px; padding: 0.05em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.katex .cg-surl, .katex mark.cg-surl { padding: 0; border-radius: 2px; }
+/* <mark> = couleur du texte seulement ; le fond est dessiné derrière le texte (calque, un rectangle arrondi par ligne) */
+mark.cg-surl, .cg-surl { color: #111; background: none; padding: 0; }
 .katex.cg-surl .katex-html, .katex .cg-surl * { color: #111; }
-.cg-surl-j { background: rgba(255, 212, 59, .75); }
-.cg-surl-v { background: rgba(105, 219, 124, .7); }
-.cg-surl-r { background: rgba(247, 131, 172, .7); }
+.cadre.cg-surl-porteur { position: relative; isolation: isolate; }
+.cadre > .cg-surl-calque { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.cg-surl-fond { position: absolute; border-radius: 5px; }
+.cg-surl-fond.cg-surl-j { background: rgba(255, 212, 59, .75); }
+.cg-surl-fond.cg-surl-v { background: rgba(105, 219, 124, .7); }
+.cg-surl-fond.cg-surl-r { background: rgba(247, 131, 172, .7); }
 body.cg-surl-mode .cadre { cursor: text; }
-body.cg-surl-gomme .cg-surl { cursor: pointer; outline: 2px dashed #e03131; }
+body.cg-surl-gomme .cg-surl { cursor: pointer; }
+body.cg-surl-gomme .cg-surl-fond { outline: 2px dashed #e03131; }
 
 /* coche ✓ à gauche du 📝 : version complétée par-dessus le cadre (cours-gc.js, surexposition) */
 .cadre.cg-avec-sur { position: relative; }
