@@ -2190,10 +2190,16 @@
             etat.h = etat.h || {};
             var COULEURS = { j: { nom: 'jaune', hex: '#ffd43b' }, v: { nom: 'vert', hex: '#69db7c' }, r: { nom: 'rose', hex: '#f783ac' } };
             var EXCLUS = 'button, input, textarea, select, svg, canvas, .cg-trou, .cg-corrige, .cg-postit, .cg-retour, .placer, .colorier, .katex-mathml, .cg-indic, .cg-affichage, .cg-std-main';
+            // cadres à compléter (p<partie>-n<rang>) et énoncés de l'« Affichage standard » des feuilles (p<partie>-s<rang>),
+            // chacun avec ses propres surlignages
             var cadres = [];   // { el, id }
             parties.forEach(function (p) {
-                Array.prototype.filter.call(p.el.querySelectorAll('.cadre'), function (c) { return !c.parentNode.closest('.cadre') && !c.closest('.cg-corrige') && !c.classList.contains('cg-standard'); })
-                    .forEach(function (c, k) { cadres.push({ el: c, id: 'p' + p.num + '-n' + (k + 1) }); });
+                var kn = 0, ks = 0;
+                Array.prototype.filter.call(p.el.querySelectorAll('.cadre'), function (c) { return !c.parentNode.closest('.cadre') && !c.closest('.cg-corrige'); })
+                    .forEach(function (c) {
+                        var std = c.classList.contains('cg-standard');
+                        cadres.push({ el: c, id: 'p' + p.num + (std ? '-s' + (++ks) : '-n' + (++kn)) });
+                    });
             });
             if (!cadres.length) return;
 
