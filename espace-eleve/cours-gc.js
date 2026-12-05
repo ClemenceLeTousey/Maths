@@ -2074,7 +2074,7 @@
             sel.innerHTML = '';
             var opt = function (v, t) { var o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
             ctx.cadres.forEach(function (t, i) { opt('c' + i, t); });
-            if (partieLib) opt('partie', 'Toute la ' + partieLib.charAt(0).toLowerCase() + partieLib.slice(1));
+            if (partieLib) opt('partie', (/^exercice/i.test(partieLib) ? 'Tout l\'' : 'Toute la ') + partieLib.charAt(0).toLowerCase() + partieLib.slice(1));
             opt('', 'Rien de précis');
             var i0 = ctx.cadres.indexOf(ctx.cadre);
             sel.value = i0 >= 0 ? 'c' + i0 : partieLib ? 'partie' : '';

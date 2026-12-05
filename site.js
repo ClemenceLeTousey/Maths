@@ -1422,3 +1422,209 @@ document.addEventListener('click', function (e) {
     window.addEventListener('interactif-session', actualiser);
     window.addEventListener('storage', function (e) { if (e.key === 'interactif-session') actualiser(); });   // autre onglet
 })();
+
+/* Mode « accessibilité » (pensé pour une élève qui zoome la page à 200 %) : on libère un maximum d'écran.
+   - la barre de navigation (Accueil, Espace élève, Calendrier, Espace professeure, Sombre, cloche…) devient
+     un menu déroulant, ouvert par un rond « ≡ » placé juste à côté de « Année 2026-2027 - Lycée Lebrun » ;
+   - plus de grand en-tête (titre + sous-titre) ni de ligne « Connecté(e) : … » (« Se déconnecter » passe dans le menu) ;
+   - ronds flottants des cours / feuilles (cours-gc.js) : 📄 Feuilles et 🧑‍🎓 Espace élève passent dans le menu,
+     la bulle 💬 et le clavier maths deviennent deux petits ronds dans les coins du bas.
+   Indépendant des modes Matrix / BTTF / Noël (il peut se cumuler avec eux).
+   Activation : ajouter ?accessibilite à l'adresse d'une page (retenu sur cet appareil) ; ?accessibilite=0 pour l'enlever,
+   ou « Quitter le mode accessibilité » en bas du menu. */
+(function () {
+    var CLE = 'site-maths-accessibilite', racine = document.documentElement, actif = false;
+    try {
+        var q = location.search.match(/[?&]accessibilite(=([^&]*))?/);
+        if (q) localStorage.setItem(CLE, q[2] === '0' ? '' : '1');
+        actif = !!localStorage.getItem(CLE);
+    } catch (e) {}
+    if (!actif) {
+        // mode normal : bouton « Accessibilité » dans la barre (à côté de « Sombre »), qui active le mode
+        document.addEventListener('DOMContentLoaded', function () {
+            var menu = document.querySelector('.navbar .nav-links');
+            if (!menu) return;
+            var li = document.createElement('li'), b = document.createElement('button');
+            b.type = 'button'; b.className = 'theme-toggle bouton-accessibilite';
+            b.textContent = '👁 Accessibilité';
+            b.title = 'Mode accessibilité : page épurée, pratique quand on zoome beaucoup';
+            b.onclick = function () { try { localStorage.setItem(CLE, '1'); } catch (e) {} location.reload(); };
+            li.appendChild(b); menu.appendChild(li);
+        });
+        return;
+    }
+    racine.classList.add('accessibilite');        // tout de suite, avant l'affichage : pas de barre qui « saute »
+
+    var A = ':root.accessibilite ';
+    var css = document.createElement('style');
+    css.textContent =
+        /* barre réduite au titre + rond du menu */
+        A + '.navbar { flex-wrap: nowrap; justify-content: flex-start; padding: 0 12px; }' +
+        A + '.logo { padding: 8px 0; min-width: 0; }' +
+        A + '.logo > a { min-width: 0; }' +
+        '.menu-rond { flex: none; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;' +
+        ' width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line, #ccd); background: var(--surface, #fff);' +
+        ' color: var(--text, #222); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08); }' +
+        '.menu-rond > i { display: block; width: 18px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .2s, opacity .2s; }' +
+        '.menu-rond:hover, .menu-rond:focus-visible { border-color: var(--text, #222); outline: none; }' +
+        '.menu-rond[aria-expanded="true"] > i:nth-child(1) { transform: translateY(6px) rotate(45deg); }' +
+        '.menu-rond[aria-expanded="true"] > i:nth-child(2) { opacity: 0; }' +
+        '.menu-rond[aria-expanded="true"] > i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }' +
+        /* le menu déroulant */
+        A + '.nav-links { display: none; position: absolute; top: 100%; left: 12px; flex-direction: column; flex-wrap: nowrap;' +
+        ' min-width: min(260px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100vh - 80px); overflow-y: auto;' +
+        ' background: var(--surface, #fff); border: 1px solid var(--line, #ccd); border-radius: 0 0 12px 12px; box-shadow: 0 10px 24px rgba(20,33,61,.18); padding: 4px 0; }' +
+        A + '.navbar.menu-ouvert .nav-links { display: flex; }' +
+        A + '.nav-links > li { border-bottom: 1px solid var(--line, #ccd); }' +
+        A + '.nav-links > li:last-child { border-bottom: 0; }' +
+        A + '.nav-links a { padding: 12px 18px; color: var(--text, #222); }' +
+        A + '.nav-links a:hover, ' + A + '.nav-links a:focus-visible { background: var(--bg, #f4f6fa); box-shadow: none; }' +
+        A + '.nav-links a.active { box-shadow: inset 4px 0 0 var(--text, #222); font-weight: 700; }' +
+        A + '.theme-toggle { margin: 10px 18px; }' +
+        A + '.nav-links .cloche > button { width: 100%; gap: 10px; padding: 12px 18px; color: var(--text, #222); font: inherit; font-size: 0.9rem; }' +
+        A + '.nav-links .cloche > button::after { content: "Notifications"; }' +
+        A + '.nav-links .cloche .compte { position: static; order: 2; }' +
+        '.menu-bouton { display: block; width: 100%; text-align: left; padding: 12px 18px; background: none; border: 0;' +
+        ' color: var(--text, #222); font: inherit; font-size: 0.9rem; cursor: pointer; }' +
+        '.menu-bouton.discret { color: var(--muted, #667); font-size: 0.85rem; }' +
+        '.menu-bouton:hover, .menu-bouton:focus-visible { background: var(--bg, #f4f6fa); outline: none; }' +
+        /* plus d'en-tête ni de ligne « Connecté(e) » */
+        A + 'body > header { display: none; }' +
+        A + '#bandeau .connecte { display: none; }' +
+        /* ronds flottants : navigation dans le menu, 💬 et clavier en petits ronds dans les coins */
+        A + '.cg-nav-flottante { display: none !important; }' +
+        A + 'button.cg-retour-bouton { left: 8px; bottom: 8px; width: 44px; height: 44px; padding: 0; justify-content: center; border-width: 1.5px; box-shadow: 0 2px 6px rgba(0,0,0,.18); }' +
+        A + 'button.cg-retour-bouton .cg-retour-icone { font-size: 1.25rem; }' +
+        A + 'button.cg-retour-bouton .cg-retour-texte { display: none; }' +
+        A + 'button.cg-bouton-clavier { right: 8px; bottom: 8px; width: 44px; height: 44px; padding: 0; font-size: 0 !important; line-height: 1; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.18); }' +
+        A + 'button.cg-bouton-clavier > span { font-size: 1.35rem; }' +
+        A + 'body { padding-bottom: 60px; }' +
+        /* fenêtre « Dis-moi ! » (💬) : au-dessus de la barre, compacte pour tenir à l'écran à 200 % */
+        A + '.cg-retour-fond { z-index: 1200; padding: 6px; }' +
+        A + '.cg-retour-boite { font-size: 1rem; padding: 12px 14px; max-height: calc(100vh - 12px); border-radius: 12px; }' +
+        A + '.cg-retour-boite h2 { font-size: 1.2rem; margin: 0 0 8px; padding-right: 40px; }' +
+        A + 'button.cg-retour-fermer { top: 8px; right: 8px; width: 34px; height: 34px; font-size: 1rem; }' +
+        A + '.cg-retour-genres { gap: 6px; margin-bottom: 8px; }' +
+        A + '.cg-retour-genres button { padding: 6px 10px; font-size: 1rem; border-radius: 10px; }' +
+        A + '.cg-retour-boite textarea { font-size: 1rem; padding: 6px 10px; }' +
+        A + '.cg-retour-lieu { margin-bottom: 8px; font-size: 1rem; }' +
+        A + '.cg-retour-actions { margin: 8px 0 4px; }' +
+        A + 'button.cg-retour-envoyer { padding: 8px 18px; font-size: 1rem; }' +
+        /* cours / feuilles : grille de pastilles d'exercices -> une ligne « ◀ [menu des exercices] ▶ » ; plus d'avancement global */
+        A + '#avancement, ' + A + '.exo-objectif, ' + A + 'p.aide:has(+ #parties), ' + A + 'p.aide:has(+ .exo-menu) { display: none !important; }' +
+        A + '#parties.remplace-menu { display: none !important; }' +
+        '.exo-menu { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }' +
+        '.exo-menu select { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 1.05rem; font-weight: 600; padding: 8px 10px; border-radius: 10px;' +
+        ' border: 2px solid var(--c-seconde, #2979cc); background: var(--surface, #fff); color: var(--text, #222); }' +
+        '.exo-menu button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--c-seconde, #2979cc);' +
+        ' background: var(--surface, #fff); color: var(--c-seconde, #2979cc); font-size: 1.1rem; cursor: pointer; padding: 0; }' +
+        '.exo-menu button:disabled { opacity: .3; cursor: default; }';    // la fin de la page peut remonter au-dessus des deux ronds
+    (document.head || racine).appendChild(css);
+
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var nav = document.querySelector('.navbar'), menu = nav && nav.querySelector('.nav-links'), logo = nav && nav.querySelector('.logo');
+        if (!menu || !logo) return;
+        if (!menu.id) menu.id = 'menu-site';
+
+        var bt = el('button', 'menu-rond');
+        bt.type = 'button';
+        bt.setAttribute('aria-controls', menu.id);
+        bt.innerHTML = '<i></i><i></i><i></i>';
+        logo.appendChild(bt);                     // juste après « Année 2026-2027 - Lycée Lebrun »
+
+        /* entrées propres à la page, recalculées à chaque ouverture (elles apparaissent après le chargement) :
+           📄 / 🧑‍🎓 des ronds flottants, « Se déconnecter », puis « Quitter le mode accessibilité » tout en bas */
+        function entreesPage() {
+            menu.querySelectorAll('.menu-page').forEach(function (x) { x.remove(); });
+            var ajouts = [];
+            document.querySelectorAll('.cg-nav-flottante a').forEach(function (a) {
+                var b = el('a', null, (a.querySelector('.cg-retour-icone') || {}).textContent + ' ' + (a.getAttribute('aria-label') || ''));
+                b.href = a.href; ajouts.push(b);
+            });
+            var deco = document.querySelector('#bandeau .connecte button');
+            if (deco) {
+                var code = (document.querySelector('#bandeau .connecte strong') || {}).textContent || '';
+                var d = el('button', 'menu-bouton', 'Se déconnecter' + (code ? ' (' + code + ')' : ''));
+                d.type = 'button'; d.onclick = function () { ouvrir(false); deco.click(); };
+                ajouts.push(d);
+            }
+            var quitter = el('button', 'menu-bouton discret', 'Quitter le mode accessibilité');
+            quitter.type = 'button';
+            quitter.onclick = function () { try { localStorage.setItem(CLE, ''); } catch (e) {} location.reload(); };
+            ajouts.push(quitter);
+            ajouts.forEach(function (x) { var li = el('li', 'menu-page'); li.appendChild(x); menu.appendChild(li); });
+        }
+
+        function ouvrir(oui) {
+            if (oui) entreesPage();
+            nav.classList.toggle('menu-ouvert', oui);
+            bt.setAttribute('aria-expanded', oui ? 'true' : 'false');
+            bt.setAttribute('aria-label', oui ? 'Fermer le menu' : 'Ouvrir le menu');
+            bt.title = bt.getAttribute('aria-label');
+        }
+        ouvrir(false);
+        bt.addEventListener('click', function (e) { e.stopPropagation(); ouvrir(!nav.classList.contains('menu-ouvert')); });
+        // un clic dehors ferme le menu ; un clic sur un lien aussi (la cloche et « Sombre » le laissent ouvert)
+        document.addEventListener('click', function (e) {
+            if (!nav.classList.contains('menu-ouvert')) return;
+            if (!menu.contains(e.target) || (e.target.closest && e.target.closest('.nav-links a'))) ouvrir(false);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && nav.classList.contains('menu-ouvert')) { ouvrir(false); bt.focus(); }
+        });
+    });
+
+    /* Pastilles d'exercices (cours-gc.js, #parties) remplacées par « ◀ [menu] ▶ ». Les pastilles restent dans la page,
+       masquées : le menu les « clique », et se met à jour quand elles changent (exercice ouvert, réponses faites). */
+    document.addEventListener('DOMContentLoaded', function () {
+        var grille = document.getElementById('parties');
+        if (!grille) return;
+        var barre = null, choix, prec, suiv;
+        function onglets() { return Array.prototype.slice.call(grille.querySelectorAll('.cg-onglet')); }
+        function libelle(b) {
+            var num = (b.querySelector('.cg-onglet-num') || {}).textContent || '';
+            var et = b.querySelector('.cg-onglet-etoiles'), n = 0;
+            if (et) { var vide = et.querySelector('.vide'); n = et.textContent.length - (vide ? vide.textContent.length : 0); }
+            var court = (b.title.match(/:\s*(.*?)\s*(\(\d étoiles?\))?$/) || [])[1]
+                || (et ? '' : ((b.querySelector('.cg-onglet-titre') || {}).textContent || ''));
+            var av = ((b.querySelector('.cg-onglet-av') || {}).textContent || '').replace(/\s+/g, ' ').trim();
+            return num + '. ' + (n ? '★★★'.slice(0, n) + '☆☆☆'.slice(n) + ' ' : '') + court + (av ? ' — ' + av : '');
+        }
+        function majMenu() {
+            var liste = onglets();
+            if (!liste.length) return;
+            if (!barre) {
+                barre = el('div', 'exo-menu');
+                prec = el('button', null, '◀'); prec.type = 'button'; prec.setAttribute('aria-label', 'Exercice précédent');
+                suiv = el('button', null, '▶'); suiv.type = 'button'; suiv.setAttribute('aria-label', 'Exercice suivant');
+                choix = el('select'); choix.setAttribute('aria-label', 'Choisir l\'exercice');
+                barre.appendChild(prec); barre.appendChild(choix); barre.appendChild(suiv);
+                grille.parentNode.insertBefore(barre, grille);
+                grille.classList.add('remplace-menu');
+                choix.onchange = function () { var b = onglets()[+choix.value]; if (b) b.click(); };
+                prec.onclick = function () { var b = onglets()[+choix.value - 1]; if (b) b.click(); };
+                suiv.onclick = function () { var b = onglets()[+choix.value + 1]; if (b) b.click(); };
+            }
+            // options regroupées par objectif (data-objectif des sections, une section par pastille)
+            var sections = document.querySelectorAll('section.partie');
+            if (sections.length !== liste.length) sections = [];
+            choix.innerHTML = '';
+            var groupe = choix, objectif = null, actif = 0;
+            liste.forEach(function (b, i) {
+                var obj = sections[i] && sections[i].dataset.objectif;
+                if (obj && obj !== objectif) { objectif = obj; groupe = el('optgroup'); groupe.label = obj; choix.appendChild(groupe); }
+                var o = el('option', null, libelle(b)); o.value = i;
+                if (b.getAttribute('aria-selected') === 'true') actif = i;
+                groupe.appendChild(o);
+            });
+            choix.value = actif;
+            prec.disabled = actif === 0; suiv.disabled = actif === liste.length - 1;
+        }
+        var attente = null;
+        new MutationObserver(function () { clearTimeout(attente); attente = setTimeout(majMenu, 30); })
+            .observe(grille, { childList: true, subtree: true, attributes: true, characterData: true, attributeFilter: ['aria-selected', 'class'] });
+        majMenu();
+    });
+})();
