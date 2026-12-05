@@ -145,11 +145,78 @@ document.addEventListener('click', function (e) {
         }
     }
 
+    /* Titre « étiquette » (05/12/2026), en mode classique seulement (style.css, « TITRES ÉTIQUETTE ») :
+       pas de bandeau ni de stylo ; le sous-titre devient une petite ligne en capitales au-dessus du titre
+       et ses liens (Jour 1 · Jour 2…) passent sous le titre. Ici, on range seulement le sous-titre en morceaux
+       (sans rien changer à son affichage dans les modes Matrix, BTTF, Halloween et Noël, qui gardent le bandeau) :
+       <p><span.etiquette>texte</span><span.etiquette-sep> · </span><span.etiquette-liens>liens</span></p>,
+       avec « semaine » dans <span.mot-semaine>, masqué en mode classique pour tenir sur téléphone. */
+    var MODES_TITRE_STYLO = ['matrix', 'futur', 'halloween', 'noel'];
+    function modeClassique() {
+        var r = document.documentElement.classList;
+        return !MODES_TITRE_STYLO.some(function (m) { return r.contains(m); });
+    }
+    function preparerEtiquette() {
+        var header = document.querySelector('body > header');
+        if (!header || document.body.classList.contains('sans-bandeau')) return;
+        var chemin = decodeURIComponent(location.pathname).toLowerCase();
+        var classe = /premiere/.test(chemin) ? 'premiere' : /terminale|tst2s/.test(chemin) ? 'tst2s' : /seconde/.test(chemin) ? 'seconde' : '';
+        header.classList.add('titre-etiquette');
+        if (classe) header.dataset.classe = classe;
+        var p = header.querySelector(':scope > p');
+        if (!p || p.querySelector('.etiquette')) return;
+        var noeuds = Array.from(p.childNodes);
+        var i = noeuds.findIndex(function (n) { return n.nodeType === 1 && (n.matches('a') || n.querySelector('a')); });
+        var texte = document.createElement('span'), liens = null, sep = null;
+        texte.className = 'etiquette';
+        noeuds.slice(0, i < 0 ? noeuds.length : i).forEach(function (n) { texte.appendChild(n); });
+        if (i >= 0) {
+            liens = document.createElement('span');
+            liens.className = 'etiquette-liens';
+            noeuds.slice(i).forEach(function (n) { liens.appendChild(n); });
+            var fin = texte.lastChild, m = fin && fin.nodeType === 3 && fin.data.match(/\s*·\s*$/);
+            if (m) {
+                fin.data = fin.data.slice(0, m.index);
+                sep = document.createElement('span');
+                sep.className = 'etiquette-sep';
+                sep.textContent = m[0];
+            }
+        }
+        Array.from(texte.childNodes).forEach(function (n) {
+            var m = n.nodeType === 3 && n.data.match(/\bsemaine\s+/i);
+            if (!m) return;
+            var apres = n.splitText(m.index), reste = apres.splitText(m[0].length), mot = document.createElement('span');
+            mot.className = 'mot-semaine';
+            mot.textContent = apres.data;
+            apres.replaceWith(mot);
+            void reste;
+        });
+        if (!texte.textContent.trim()) texte.classList.add('vide');
+        p.appendChild(texte);
+        if (sep) p.appendChild(sep);
+        if (liens) p.appendChild(liens);
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        preparerEtiquette();
         var titres = document.querySelectorAll('header h1');
         if (!titres.length) return;
         filtreStylo();
-        titres.forEach(crayonner);
+        // titre étiquette en mode classique : texte normal ; dans les autres modes : titre au stylo, comme avant
+        function appliquer() {
+            titres.forEach(function (h) {
+                var etiquette = h.closest('header.titre-etiquette') && modeClassique();
+                if (etiquette && h.classList.contains('titre-stylo')) {
+                    h.textContent = texteTitre(h);
+                    h.classList.remove('titre-stylo', 'ecrit');
+                    h.removeAttribute('aria-label');
+                } else if (!etiquette && !h.classList.contains('titre-stylo')) {
+                    crayonner(h);
+                }
+            });
+        }
+        appliquer();
+        new MutationObserver(appliquer).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     });
 
     // appelé par le mode Matrix : réécrit le titre avec son nouveau nom
@@ -1142,9 +1209,8 @@ document.addEventListener('click', function (e) {
         var css = document.createElement('style');
         css.textContent = '.appli-installee .espace-prof, .appli-installee .lien-espace-prof { display: none !important; }';
         (document.head || document.documentElement).appendChild(css);
-    } else {
-        LIENS.push({ texte: 'Espace professeure', href: 'espace-eleve/prof.html', actif: /\/espace-eleve\/prof\.html$/ });
     }
+    // « Espace professeure » n'est plus un lien du menu : cadenas 🔒 à gauche de la cloche (voir plus bas)
     // Calendrier de l'Avent : lien affiché pendant la période du mode Noël (28 novembre - 6 janvier, ou aperçu ?noel)
     var jour = new Date(), apercuNoel = '';
     try { apercuNoel = localStorage.getItem('site-maths-apercu-noel') || ''; } catch (e) {}
@@ -1160,6 +1226,10 @@ document.addEventListener('click', function (e) {
         }
         var menu = document.querySelector('.nav-links');
         if (!menu || !base) return;
+        // liens retirés du menu (05/12/2026) : Espace professeure (→ cadenas) et Numworks
+        menu.querySelectorAll(':scope > li > a').forEach(function (a) {
+            if (a.textContent.trim() === 'Espace professeure' || /(^|\/)numworks\.html$/i.test(a.getAttribute('href') || '')) a.parentNode.remove();
+        });
         var liens = Array.from(menu.querySelectorAll(':scope > li > a'));
         var apres = menu.querySelector(':scope > li');
         LIENS.forEach(function (l) {
@@ -1174,6 +1244,44 @@ document.addEventListener('click', function (e) {
             menu.insertBefore(li, apres ? apres.nextSibling : menu.firstChild);
             apres = li;
         });
+    });
+})();
+
+/* Cadenas 🔒 « Espace professeure » dans la barre, juste à gauche de la cloche des notifications
+   (remplace le lien du menu depuis le 05/12/2026) : ouvre espace-eleve/prof.html, qui demande le mot de passe.
+   Masqué dans l'appli installée (comme l'ancien lien). */
+(function () {
+    var script = document.currentScript;
+    var base = script ? script.src.replace(/site\.js(\?.*)?$/, '') : '';
+    var css = document.createElement('style');
+    css.textContent =
+        '.cadenas-prof { display: flex; align-items: center; }' +
+        '.cadenas-prof > a { display: flex; align-items: center; padding: 10px 12px; color: var(--muted); border: 0; background: none; }' +
+        '.cadenas-prof > a:hover, .cadenas-prof > a:focus-visible, .cadenas-prof > a.active { color: var(--text); outline: none; }' +
+        '.cadenas-prof > a::after { content: none !important; }' +
+        '.cadenas-prof svg { width: 20px; height: 20px; }' +
+        ':root.accessibilite .nav-links .cadenas-prof > a { width: 100%; gap: 10px; padding: 12px 18px; color: var(--text, #222); font-size: 0.9rem; }' +
+        ':root.accessibilite .nav-links .cadenas-prof > a::after { content: "Espace professeure" !important; }' +
+        '.appli-installee .cadenas-prof { display: none !important; }' +
+        '@media print { .cadenas-prof { display: none !important; } }';
+    (document.head || document.documentElement).appendChild(css);
+    document.addEventListener('DOMContentLoaded', function () {
+        // après les autres boutons de la barre (Sombre, Vue épurée…) installés au même moment
+        setTimeout(function () {
+            var menu = document.querySelector('.navbar .nav-links');
+            if (!menu || !base || menu.querySelector('.cadenas-prof')) return;
+            var li = document.createElement('li'), a = document.createElement('a');
+            li.className = 'cadenas-prof';
+            a.href = base + 'espace-eleve/prof.html';
+            a.title = 'Espace professeure (mot de passe)';
+            a.setAttribute('aria-label', 'Espace professeure');
+            if (/\/espace-eleve\/prof\.html$/.test(location.pathname)) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
+            a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+            li.appendChild(a);
+            var cloche = menu.querySelector(':scope > .cloche');
+            menu.insertBefore(li, cloche || null);
+        }, 0);
     });
 })();
 
@@ -1302,7 +1410,9 @@ document.addEventListener('click', function (e) {
         bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
         compte.className = 'compte'; compte.hidden = true;
-        bt.appendChild(compte); li.appendChild(bt); menu.appendChild(li);
+        bt.appendChild(compte); li.appendChild(bt);
+        var cadenas = menu.querySelector(':scope > .cadenas-prof');   // cloche juste à droite du cadenas 🔒
+        menu.insertBefore(li, cadenas ? cadenas.nextSibling : null);
 
         var panneau = document.createElement('div');
         panneau.className = 'cloche-panneau'; panneau.hidden = true;

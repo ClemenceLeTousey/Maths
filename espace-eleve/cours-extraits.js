@@ -160,23 +160,31 @@ window.COURS_EXTRAITS = (function () {
         (document.querySelector('.interactif') || document.body).appendChild(dlg);
         return dlg;
     }
-    function ouvrir(ref) {
-        var x = lire(ref);
-        if (!x) return;
-        var d = fenetre(), e = x.e;
-        d.dataset.type = e.type;
-        d.querySelector('#extrait-source').textContent = e.cours + ' · page ' + e.page;
-        d.querySelector('#extrait-titre').textContent = nom(e) + ' · ' + e.titre;
+    /* fenêtre générique : o = { type, source, titre, remplir(corps) } (sert aussi au triangle magique de cartes.js) */
+    function montrer(o) {
+        var d = fenetre();
+        d.dataset.type = o.type || '';
+        d.querySelector('#extrait-source').textContent = o.source || '';
+        d.querySelector('#extrait-titre').textContent = o.titre || '';
         var corps = d.querySelector('#extrait-corps');
-        corps.innerHTML = e.html;
-        rendreMaths(corps);
-        if (x.q) { var li = corps.querySelector('li[data-q="' + x.q + '"]'); if (li) li.classList.add('extrait-vise'); }
+        corps.textContent = '';
+        o.remplir(corps);
         if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
         corps.scrollTop = 0;
         var vise = corps.querySelector('.extrait-vise');
         if (vise && vise.scrollIntoView) vise.scrollIntoView({ block: 'nearest' });
         d.querySelector('.extrait-fermer').focus();
     }
+    function ouvrir(ref) {
+        var x = lire(ref);
+        if (!x) return;
+        var e = x.e;
+        montrer({ type: e.type, source: e.cours + ' · page ' + e.page, titre: nom(e) + ' · ' + e.titre, remplir: function (corps) {
+            corps.innerHTML = e.html;
+            rendreMaths(corps);
+            if (x.q) { var li = corps.querySelector('li[data-q="' + x.q + '"]'); if (li) li.classList.add('extrait-vise'); }
+        } });
+    }
 
-    return { extraits: EXTRAITS, existe: function (ref) { return !!lire(ref); }, libelle: libelle, ouvrir: ouvrir };
+    return { extraits: EXTRAITS, existe: function (ref) { return !!lire(ref); }, libelle: libelle, ouvrir: ouvrir, montrer: montrer, rendreMaths: rendreMaths };
 })();

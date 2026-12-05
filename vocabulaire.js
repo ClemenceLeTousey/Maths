@@ -102,6 +102,8 @@
         var menu = document.querySelector('.barre-site ul'), site = false;
         if (!menu) { menu = document.querySelector('.navbar .nav-links'); site = true; }
         equiperQuestions();
+        // pages de questions (espace élève) : le bouton 📖 est déjà sur chaque question, pas de bouton en haut
+        if (document.getElementById('exercice')) return;
         if (!menu || menu.querySelector('.b-vocab')) return;
         if (site) racine.classList.add('vocab-site');
         var li = document.createElement('li');

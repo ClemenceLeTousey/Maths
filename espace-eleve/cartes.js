@@ -16,6 +16,8 @@
      formule  : (facultatif) formule affichée en grand en haut du dos (cartes « Formules »)
      cours    : (facultatif) renvois au cours, ex. ['s4-def3', 's4-ex9:1'] : boutons « Voir dans le cours »
                 au dos, qui ouvrent l'extrait en fenêtre (extraits dans cours-extraits.js)
+     triangle : (facultatif) bouton « Triangle magique » au dos : 'evol:v1' (v₂ en haut, v₁ × CM en bas)
+                ou 'prop:N' (n en haut, p × N en bas) ; après « : », la lettre cachée au départ (celle qu'on cherche)
    Maths entre $…$ (KaTeX), gras entre **…**.
    Plus tard : cartes ajoutées depuis l'espace professeure (table Supabase), fusionnées via CARTES.ajouter(liste). */
 window.CARTES = (function () {
@@ -176,7 +178,7 @@ window.CARTES = (function () {
         /* ---------- Proportions (Séquence 4 - Information chiffrée) ----------
            Notations du cours : N effectif de la population (le tout), n de la sous-population (la partie), p = n/N. */
         {
-            id: 'prop-calculer', niveau: 'seconde', theme: 'Proportions',
+            id: 'prop-calculer', niveau: 'seconde', theme: 'Proportions', triangle: 'prop:p',
             titre: 'Calculer une proportion',
             exemples: ['Dans une classe de ${30}$ élèves, ${12}$ sont externes. Quelle est la proportion d\'externes ?', 'Quel pourcentage des élèves de la classe sont externes ?'],
             verso: [
@@ -199,7 +201,7 @@ window.CARTES = (function () {
             memo: 'À connaître par cœur : ${\\dfrac{1}{2}=50\\,\\%}$, ${\\dfrac{1}{4}=25\\,\\%}$, ${\\dfrac{3}{4}=75\\,\\%}$, ${\\dfrac{1}{5}=20\\,\\%}$, ${\\dfrac{1}{10}=10\\,\\%}$.'
         },
         {
-            id: 'prop-partie', niveau: 'seconde', theme: 'Proportions',
+            id: 'prop-partie', niveau: 'seconde', theme: 'Proportions', triangle: 'prop:n',
             titre: 'Calculer une partie (prendre un pourcentage d\'une quantité)',
             exemples: ['Un lycée compte ${1\\,200}$ élèves dont ${35\\,\\%}$ sont demi-pensionnaires. Combien y a-t-il de demi-pensionnaires ?', 'Calculer ${15\\,\\%}$ de ${80}$ €.'],
             verso: [
@@ -213,7 +215,7 @@ window.CARTES = (function () {
             memo: 'Prendre ${t\\,\\%}$ d\'une quantité, c\'est la multiplier par ${\\dfrac{t}{100}}$. « de » se traduit par « × ».'
         },
         {
-            id: 'prop-tout', niveau: 'seconde', theme: 'Proportions',
+            id: 'prop-tout', niveau: 'seconde', theme: 'Proportions', triangle: 'prop:N',
             titre: 'Retrouver le tout connaissant une partie',
             exemples: ['Une remise de ${30\\,\\%}$ fait économiser ${36}$ €. Quel était le prix de la veste ?', '${42}$ élèves, soit ${12\\,\\%}$ des élèves du lycée, font du théâtre. Combien le lycée compte-t-il d\'élèves ?'],
             verso: [
@@ -296,7 +298,7 @@ window.CARTES = (function () {
             analogie: 'Un jean passe de ${50}$ € à ${60}$ €, une voiture de ${15\\,000}$ € à ${15\\,010}$ € : même variation **absolue** (${+10}$ €), mais ${+20\\,\\%}$ pour le jean et à peine ${+0{,}07\\,\\%}$ pour la voiture. La variation **relative** dit si le changement est gros ou petit **par rapport au départ**.'
         },
         {
-            id: 'evol-cm', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-def4', 's4-prop4', 's4-ex8'],
+            id: 'evol-cm', niveau: 'seconde', theme: 'Évolutions', triangle: 'evol:CM', cours: ['s4-def4', 's4-prop4', 's4-ex8'],
             titre: 'Déterminer le coefficient multiplicateur associé à une évolution',
             exemples: ['Quel est le coefficient multiplicateur associé à une hausse de ${12\\,\\%}$ ?', 'Par quel nombre multiplie-t-on un prix qui baisse de ${30\\,\\%}$ ?'],
             verso: [
@@ -317,12 +319,15 @@ window.CARTES = (function () {
                 'On retrouve le taux avec ${t=(\\textsf{CM}-1)\\times100}$ :',
                 '• ${t=(0{,}85-1)\\times100=-15}$ : **baisse** de ${15\\,\\%}$.',
                 '• ${t=(1{,}4-1)\\times100=40}$ : **hausse** de ${40\\,\\%}$.',
-                '• ${\\textsf{CM}=3}$ : ${t=(3-1)\\times100=200}$ : **hausse** de ${200\\,\\%}$ (et non de ${300\\,\\%}$).'
+                '• ${\\textsf{CM}=3}$ : ${t=(3-1)\\times100=200}$ : **hausse** de ${200\\,\\%}$ (et non de ${300\\,\\%}$).',
+                'Avec la barre des pourcentages :',
+                '@figure'
             ],
+            figure: 'barresInterpreter',
             memo: 'On compare ${\\textsf{CM}}$ à ${1}$, pas à ${0}$ : ${0{,}85}$ est positif, mais c\'est une baisse !'
         },
         {
-            id: 'evol-valeur-finale', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-methode-3q', 's4-ex9:1'],
+            id: 'evol-valeur-finale', niveau: 'seconde', theme: 'Évolutions', triangle: 'evol:v2', cours: ['s4-methode-3q', 's4-ex9:1'],
             titre: 'Appliquer une évolution (calculer la valeur finale)',
             exemples: ['Un article coûte ${400}$ €. Son prix baisse de ${6\\,\\%}$. Quel est le nouveau prix ?', 'Un loyer de ${600}$ € augmente de ${2\\,\\%}$. Calculer le nouveau loyer.'],
             verso: [
@@ -334,7 +339,7 @@ window.CARTES = (function () {
             memo: 'Un seul calcul ! Pas besoin de calculer la remise puis de la soustraire.'
         },
         {
-            id: 'evol-valeur-initiale', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-methode-3q', 's4-ex9:3'],
+            id: 'evol-valeur-initiale', niveau: 'seconde', theme: 'Évolutions', triangle: 'evol:v1', cours: ['s4-methode-3q', 's4-ex9:3'],
             titre: 'Retrouver la valeur initiale (avant l\'évolution)',
             exemples: ['Après une hausse de ${8\\,\\%}$, un livre coûte ${54}$ €. Quel était son prix avant la hausse ?', 'Soldé à ${-30\\,\\%}$, un manteau coûte ${84}$ €. Quel était son prix avant les soldes ?'],
             verso: [
@@ -397,16 +402,18 @@ window.CARTES = (function () {
             id: 'formule-cm-hausse', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop4', 's4-ex8'],
             titre: 'Coefficient multiplicateur d\'une hausse de ${t\\,\\%}$',
             formule: '${\\textsf{CM}=1+\\dfrac{t}{100}}$',
-            verso: ['Pour transformer une hausse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${+12\\,\\%}$ donne ${\\textsf{CM}=1{,}12}$.']
+            verso: ['Pour transformer une hausse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${+12\\,\\%}$ donne ${\\textsf{CM}=1{,}12}$.', '@figure'],
+            figure: 'barreHausse12'
         },
         {
             id: 'formule-cm-baisse', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop4', 's4-ex8'],
             titre: 'Coefficient multiplicateur d\'une baisse de ${t\\,\\%}$',
             formule: '${\\textsf{CM}=1-\\dfrac{t}{100}}$',
-            verso: ['Pour transformer une baisse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${-30\\,\\%}$ donne ${\\textsf{CM}=0{,}7}$ (et pas ${0{,}3}$).']
+            verso: ['Pour transformer une baisse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${-30\\,\\%}$ donne ${\\textsf{CM}=0{,}7}$ (et pas ${0{,}3}$).', '@figure'],
+            figure: 'barreBaisse30'
         },
         {
-            id: 'formule-cm-valeurs', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-def4', 's4-ex9:2'],
+            id: 'formule-cm-valeurs', niveau: 'seconde', theme: 'Formules · Évolutions', triangle: 'evol:CM', cours: ['s4-def4', 's4-ex9:2'],
             titre: 'Coefficient multiplicateur entre ${v_1}$ et ${v_2}$',
             formule: '${\\textsf{CM}=\\dfrac{v_2}{v_1}}$',
             verso: ['Quand on connaît les deux valeurs : par combien a-t-on **multiplié** ${v_1}$ pour obtenir ${v_2}$ ?', '${\\textsf{CM}>1}$ : hausse ; ${\\textsf{CM}<1}$ : baisse.']
@@ -415,16 +422,17 @@ window.CARTES = (function () {
             id: 'formule-taux-depuis-cm', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop4', 's4-ex9:2'],
             titre: 'Taux d\'évolution à partir du coefficient multiplicateur',
             formule: '${t=(\\textsf{CM}-1)\\times100}$',
-            verso: ['Pour retrouver le pourcentage d\'évolution quand on connaît ${\\textsf{CM}}$.', 'Ex. : ${\\textsf{CM}=0{,}85}$ donne ${t=-15}$ : baisse de ${15\\,\\%}$.']
+            verso: ['Pour retrouver le pourcentage d\'évolution quand on connaît ${\\textsf{CM}}$.', 'Ex. : ${\\textsf{CM}=0{,}85}$ donne ${t=-15}$ : baisse de ${15\\,\\%}$.', '@figure'],
+            figure: 'barreCM085'
         },
         {
-            id: 'formule-valeur-finale', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-methode-3q', 's4-ex9:1'],
+            id: 'formule-valeur-finale', niveau: 'seconde', theme: 'Formules · Évolutions', triangle: 'evol:v2', cours: ['s4-methode-3q', 's4-ex9:1'],
             titre: 'Valeur finale ${v_2}$',
             formule: '${v_2=v_1\\times\\textsf{CM}}$',
             verso: ['Pour appliquer une évolution : on part de ${v_1}$ et on **multiplie** par le coefficient multiplicateur.']
         },
         {
-            id: 'formule-valeur-initiale', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-methode-3q', 's4-ex9:3'],
+            id: 'formule-valeur-initiale', niveau: 'seconde', theme: 'Formules · Évolutions', triangle: 'evol:v1', cours: ['s4-methode-3q', 's4-ex9:3'],
             titre: 'Valeur initiale ${v_1}$',
             formule: '${v_1=\\dfrac{v_2}{\\textsf{CM}}}$',
             verso: ['Pour retrouver la valeur **avant** l\'évolution : on **divise** la valeur finale par le coefficient multiplicateur.']
@@ -710,6 +718,52 @@ window.CARTES = (function () {
         return svg(155, 'Schéma : v 1 multipliée par CM donne v 2 ; pour revenir de v 2 à v 1, on multiplie par le coefficient réciproque CM rec, égal à 1 divisé par CM.', s);
     };
 
+    /* Barre des pourcentages (activité « Découverte du coefficient multiplicateur ») :
+       départ 100 %, part ajoutée (verte) ou retirée (rouge), arrivée = CM en %. P = arrivée en %. */
+    var VERT = '#2f9e44', ROUGE = '#c2255c';
+    function accoladeB(x1, x2, y, haut) {
+        var a = Math.min(6, (x2 - x1) / 4), m = (x1 + x2) / 2, d = haut ? -1 : 1, y1 = y + d * a, y2 = y + 2 * d * a;
+        var P = function (x, yy) { return x.toFixed(1) + ',' + yy.toFixed(1); };
+        return '<path d="M' + P(x1, y) + ' Q' + P(x1, y1) + ' ' + P(x1 + a, y1) + ' L' + P(m - a, y1) + ' Q' + P(m, y1) + ' ' + P(m, y2) +
+            ' Q' + P(m, y1) + ' ' + P(m + a, y1) + ' L' + P(x2 - a, y1) + ' Q' + P(x2, y1) + ' ' + P(x2, y) + '" fill="none" style="stroke:currentColor" stroke-width="1.4"/>';
+    }
+    function fr(n) { return String(n).replace('.', ','); }
+    function barrePct(P, oy, k, x0) {   // renvoie le dessin d'une barre, haut à oy, k px pour 1 %
+        var hausse = P > 100, ecart = Math.round(Math.abs(P - 100) * 100) / 100, yb = oy + 62, hb = 30, s = '';
+        var px = function (v) { return x0 + v * k; };
+        function rect(a, b, coul, plein) {
+            return '<rect x="' + px(a).toFixed(1) + '" y="' + yb + '" width="' + ((b - a) * k).toFixed(1) + '" height="' + hb + '" style="fill:' + coul + ';stroke:' + coul + '" fill-opacity="' + (plein ? 0.22 : 0.06) + '" stroke-width="2"' + (plein ? '' : ' stroke-dasharray="5 4"') + '/>';
+        }
+        var arrivee = 'arrivée : ' + fr(P) + ' %  →  ' + cmS() + ' = ' + fr(P / 100);
+        if (hausse) {
+            s += rect(0, 100, X, true) + rect(100, P, VERT, true);
+            s += accoladeB(px(0), px(100), yb - 5, true) + evTexte(px(50), yb - 22, 'départ : 100 %', 16);
+            s += accoladeB(px(100), px(P), yb - 5, true) + evTexte((px(100) + px(P)) / 2, yb - 22, '+ ' + fr(ecart) + ' %', 17, VERT, true);
+            s += accoladeB(px(0), px(P), yb + hb + 5, false) + evTexte((px(0) + px(P)) / 2, yb + hb + 34, arrivee, 16, X, true);
+        } else {
+            s += rect(0, P, X, true) + rect(P, 100, ROUGE, false);
+            s += accoladeB(px(0), px(100), yb - 34, true) + evTexte(px(50), yb - 51, 'départ : 100 %', 16);
+            s += accoladeB(px(P), px(100), yb - 5, true) + evTexte((px(P) + px(100)) / 2, yb - 22, '− ' + fr(ecart) + ' %', 17, ROUGE, true);
+            s += accoladeB(px(0), px(P), yb + hb + 5, false) + evTexte((px(0) + px(P)) / 2, yb + hb + 34, arrivee, 16, X, true);
+        }
+        return s;
+    }
+    FIGURES.barreHausse12 = function () {
+        return svg(140, 'Barre des pourcentages : on part de 100 pour cent et on ajoute 12 pour cent ; on arrive à 112 pour cent, donc CM égale 1,12.', barrePct(112, 0, 4, 50));
+    };
+    FIGURES.barreBaisse30 = function () {
+        return svg(140, 'Barre des pourcentages : on part de 100 pour cent et on retire 30 pour cent ; il reste 70 pour cent, donc CM égale 0,7 et non 0,3.', barrePct(70, 0, 5, 50));
+    };
+    FIGURES.barreCM085 = function () {
+        return svg(140, 'Barre des pourcentages : CM égale 0,85, soit 85 pour cent de la valeur de départ ; il manque 15 pour cent pour arriver à 100 pour cent : baisse de 15 pour cent.', barrePct(85, 0, 5, 50));
+    };
+    FIGURES.barresInterpreter = function () {
+        var s = barrePct(85, 0, 3.4, 30) +
+            '<line x1="20" y1="150" x2="580" y2="150" stroke-dasharray="4 5" style="stroke:var(--line)" stroke-width="1.5"/>' +
+            barrePct(140, 160, 3.4, 30);
+        return svg(300, 'Deux barres des pourcentages. CM égale 0,85 : on arrive à 85 pour cent, il manque 15 pour cent, c\'est une baisse de 15 pour cent. CM égale 1,4 : on arrive à 140 pour cent, on a ajouté 40 pour cent, c\'est une hausse de 40 pour cent.', s);
+    };
+
     /* Proportions : le triangle magique du cours (n en haut, p × N en bas) ; on cache ce qu'on cherche. */
     FIGURES.triangleProportion = function () {
         var s = '', M = 'font-size="26" ' + POLICE_MATH + ' style="fill:currentColor"';
@@ -729,6 +783,68 @@ window.CARTES = (function () {
         s += separateur(200, 20, 165) + separateur(400, 20, 165);
         return svg(195, 'Le triangle magique : n en haut, p fois N en bas. On cache ce qu\'on cherche : si on cache n, il reste p fois N, donc n égale p fois N. Si on cache N, il reste n sur p, donc N égale n divisé par p.', s);
     };
+
+    /* ---------- Triangle magique interactif (bouton au dos des cartes avec « triangle ») ----------
+       haut = produit des deux du bas ; on cache la lettre cherchée, il reste le calcul à faire. */
+    var TRIANGLES = {
+        evol: { nom: 'Évolutions', source: 'Cours Séquence 4 · méthode « Les trois questions types »',
+            haut: 'v2', bas: ['v1', 'CM'],
+            lettres: { v2: { svg: function () { return vS(2); }, tex: 'v_2', mot: 'la valeur finale' },
+                       v1: { svg: function () { return vS(1); }, tex: 'v_1', mot: 'la valeur initiale' },
+                       CM: { svg: function () { return cmS(); }, tex: '\\textsf{CM}', mot: 'le coefficient multiplicateur' } } },
+        prop: { nom: 'Proportions', source: 'Cours Séquence 4 · Partie 1 · Proportions',
+            haut: 'n', bas: ['p', 'N'],
+            lettres: { n: { svg: function () { return '<tspan ' + POLICE_MATH + '>n</tspan>'; }, tex: 'n', mot: 'la partie' },
+                       p: { svg: function () { return '<tspan ' + POLICE_MATH + '>p</tspan>'; }, tex: 'p', mot: 'la proportion' },
+                       N: { svg: function () { return '<tspan ' + POLICE_MATH + '>N</tspan>'; }, tex: 'N', mot: 'le tout' } } }
+    };
+    function triangleSVG(t, cache) {
+        var pos = {}; pos[t.haut] = [150, 92]; pos[t.bas[0]] = [100, 160]; pos[t.bas[1]] = [200, 160];
+        var s = '<path d="M30 185 H270 L150 20 Z" fill="none" stroke-width="3" style="stroke:' + X + '"/>' +
+            '<line x1="73" y1="125" x2="227" y2="125" stroke-width="2.5" style="stroke:' + X + '"/>' +
+            '<text x="150" y="168" text-anchor="middle" font-size="26" style="fill:currentColor">×</text>';
+        Object.keys(pos).forEach(function (k) {
+            var x = pos[k][0], y = pos[k][1];
+            s += k === cache
+                ? '<circle cx="' + x + '" cy="' + (y - 9) + '" r="19" style="fill:' + Y + '"/><text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">?</text>'
+                : '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="28" ' + POLICE_SERIF + ' style="fill:currentColor">' + t.lettres[k].svg() + '</text>';
+        });
+        var l = t.lettres;
+        return svg(200, 'Triangle magique : ' + l[t.haut].mot + ' en haut, ' + l[t.bas[0]].mot + ' fois ' + l[t.bas[1]].mot + ' en bas.' + (cache ? ' On cache ' + l[cache].mot + '.' : ''), s, 300);
+    }
+    function triangleFormule(t, cache) {
+        var l = t.lettres, h = l[t.haut].tex, a = l[t.bas[0]].tex, b = l[t.bas[1]].tex;
+        if (cache === t.haut) return '$' + h + '=' + a + '\\times ' + b + '$';
+        var autre = cache === t.bas[0] ? b : a;
+        return '$' + l[cache].tex + '=\\dfrac{' + h + '}{' + autre + '}$';
+    }
+    function ouvrirTriangle(ref) {
+        var p = String(ref).split(':'), t = TRIANGLES[p[0]];
+        if (!t || !window.COURS_EXTRAITS || !COURS_EXTRAITS.montrer) return;
+        var cache = t.lettres[p[1]] ? p[1] : t.haut;
+        COURS_EXTRAITS.montrer({ type: 'Méthode', source: t.source, titre: '🔺 Triangle magique · ' + t.nom, remplir: function (corps) {
+            texte(el('p', '', corps), 'On **cache** ce qu\'on cherche : ce qui reste donne le calcul. Côte à côte, on **multiplie** ; l\'un au-dessus de l\'autre, on **divise**.');
+            var boite = el('div', 'triangle-magique', corps);
+            var fig = el('div', 'triangle-figure', boite);
+            var droite = el('div', 'triangle-droite', boite);
+            el('p', 'triangle-question', droite).textContent = 'Je cherche :';
+            var choix = el('div', 'triangle-choix', droite);
+            var res = el('p', 'triangle-formule', droite);
+            res.setAttribute('aria-live', 'polite');
+            function maj() {
+                fig.innerHTML = triangleSVG(t, cache);
+                res.textContent = '';
+                texte(res, triangleFormule(t, cache));
+                Array.prototype.forEach.call(choix.children, function (b) { b.setAttribute('aria-pressed', b.dataset.l === cache ? 'true' : 'false'); });
+            }
+            [t.haut].concat(t.bas).forEach(function (k) {
+                var b = el('button', 'cartes-filtre', choix); b.type = 'button'; b.dataset.l = k;
+                texte(b, '$' + t.lettres[k].tex + '$ · ' + t.lettres[k].mot);
+                b.onclick = function () { cache = k; maj(); };
+            });
+            maj();
+        } });
+    }
 
     /* ---------- Mémoire de l'élève (sur l'appareil) : { id: 'sait' | 'revoir' } ---------- */
     var code = '', etat = {};
@@ -886,15 +1002,22 @@ window.CARTES = (function () {
         if (c.memo) { var mm = el('div', 'carte-memo', verso); el('strong', '', mm).textContent = 'Pour retenir · '; texte(mm, c.memo); }
         if (c.analogie) { var an = el('div', 'carte-analogie', verso); el('strong', '', an).textContent = (c.icone || '☕') + ' Pour comprendre · '; texte(an, c.analogie); }
         var refs = window.COURS_EXTRAITS ? (c.cours || []).filter(COURS_EXTRAITS.existe) : [];
-        if (refs.length) {   // « Voir dans le cours » : l'extrait du cours s'ouvre en fenêtre, la carte ne se retourne pas
+        var triangle = c.triangle && window.COURS_EXTRAITS && TRIANGLES[String(c.triangle).split(':')[0]];
+        if (refs.length || triangle) {   // « Voir dans le cours » : l'extrait du cours s'ouvre en fenêtre, la carte ne se retourne pas
             var vc = el('div', 'carte-cours', verso);
-            el('span', 'carte-cours-titre', vc).textContent = '📖 Voir dans le cours :';
+            if (refs.length) el('span', 'carte-cours-titre', vc).textContent = '📖 Voir dans le cours :';
             refs.forEach(function (r) {
                 var b = el('button', 'carte-cours-bouton', vc); b.type = 'button';
                 b.textContent = COURS_EXTRAITS.libelle(r);
                 if (!retournee) b.tabIndex = -1;   // face cachée : pas de focus clavier
                 b.onclick = function () { COURS_EXTRAITS.ouvrir(r); };
             });
+            if (triangle) {
+                var bt = el('button', 'carte-cours-bouton carte-triangle', vc); bt.type = 'button';
+                bt.textContent = '🔺 Triangle magique';
+                if (!retournee) bt.tabIndex = -1;
+                bt.onclick = function () { ouvrirTriangle(c.triangle); };
+            }
         }
 
         function retourner() { retournee = !retournee; dessiner(); var n = zone.querySelector('.carte'); if (n) n.focus(); }

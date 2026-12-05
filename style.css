@@ -294,6 +294,55 @@ header {
    et l'espace prof : ajouter class="sans-bandeau" au <body> de la page. */
 body.sans-bandeau > header { display: none; }
 
+/* TITRES ÉTIQUETTE (05/12/2026) — autres pages, en mode classique seulement
+   (les modes Matrix, BTTF, Halloween et Noël gardent le bandeau et le titre au stylo).
+   Plus de bandeau : petite ligne en capitales (couleur de la classe), titre en gras, liens dessous.
+   Le sous-titre est découpé par site.js (preparerEtiquette). */
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border-bottom: 0;
+    padding: 22px 0 0;
+}
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette > p { display: contents; }
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette > *,
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette > p > span {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette .etiquette {
+    order: -1;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--couleur-classe, var(--muted));
+}
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette h1 {
+    font-family: var(--f-texte);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: var(--text);
+}
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette .etiquette-liens {
+    order: 1;
+    font-size: 0.92rem;
+    color: var(--muted);
+}
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette .etiquette-sep,
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette .mot-semaine,
+:root:not(.matrix):not(.futur):not(.halloween):not(.noel) header.titre-etiquette .etiquette.vide { display: none; }
+header.titre-etiquette[data-classe="seconde"]  { --couleur-classe: var(--c-seconde); }
+header.titre-etiquette[data-classe="premiere"] { --couleur-classe: var(--c-premiere); }
+header.titre-etiquette[data-classe="tst2s"]    { --couleur-classe: var(--c-tst2s); }
+
 .header-inner,
 header > h1,
 header > p {
