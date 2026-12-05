@@ -1525,7 +1525,7 @@ document.addEventListener('click', function (e) {
         ' background: var(--surface, #fff); color: var(--c-seconde, #2979cc); font-size: 1.1rem; cursor: pointer; padding: 0; }' +
         '.exo-menu button:disabled { opacity: .3; cursor: default; }' +
         /* trois icônes à droite : 📓 affichage standard, 💻 en ligne, ✓ corrigé (inversées quand actives) */
-        A + '.cg-affichage { display: none !important; }' +
+        A + '.cg-affichage, ' + A + 'label.cg-seul { display: none !important; }' +
         '.exo-menu .exo-vues { display: flex; gap: 6px; margin-left: 6px; }' +
         '.exo-menu .exo-vues[hidden] { display: none; }' +
         '.exo-menu .exo-vues button svg { width: 24px; height: 24px; display: block; margin: auto; }' +
@@ -1549,6 +1549,12 @@ document.addEventListener('click', function (e) {
         '.exo-tuile .fait { position: absolute; top: 4px; right: 6px; font-size: 1.1rem; font-weight: 800; line-height: 1; }' +
         '.exo-tuile .mot { font-size: .95rem; font-weight: 600; }' +
         '.exo-tuile .num { font-size: 1.9rem; font-weight: 800; }' +
+        /* cours : sommaire en bandes larges « 1  Titre de la partie » */
+        '.exo-tuiles.sommaire { grid-template-columns: 1fr; }' +
+        '.exo-tuiles.sommaire .exo-tuile { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 3em; padding: 8px 40px 8px 14px; text-align: left; }' +
+        '.exo-tuiles.sommaire .exo-tuile .num { font-size: 1.5rem; }' +
+        '.exo-tuiles.sommaire .exo-tuile .mot { font-size: 1.1rem; font-weight: 700; }' +
+        '.exo-tuiles.sommaire .exo-tuile .fait { top: 50%; right: 12px; transform: translateY(-50%); font-size: 1.3rem; }' +
         '.exo-tuile.vert { background: #2b8a3e; } .exo-tuile.bleu { background: #1864ab; } .exo-tuile.rouge { background: #c92a2a; }' +
         '.exo-tuile[aria-current="true"] { border-color: var(--text, #222); box-shadow: 0 0 0 3px var(--surface, #fff) inset; }' +
         '.exo-tuile:focus-visible { outline: 3px solid var(--text, #222); outline-offset: 2px; }' +
@@ -1652,16 +1658,30 @@ document.addEventListener('click', function (e) {
             return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[nom] + '</svg>';
         }
         // les choix « Affichage » (cours-gc.js) de l'exercice ouvert
+        function secActive() { return Array.prototype.filter.call(document.querySelectorAll('section.partie'), function (x) { return !x.hidden; })[0]; }
         function radiosActifs() {
-            var sec = Array.prototype.filter.call(document.querySelectorAll('section.partie'), function (x) { return !x.hidden; })[0];
+            var sec = secActive();
             return sec ? Array.prototype.slice.call(sec.querySelectorAll('.cg-affichage input[type="radio"]')) : [];
+        }
+        // cours : cases « N'afficher que la version complétée » des cadres de la partie
+        function casesActives() {
+            var sec = secActive();
+            return sec ? Array.prototype.filter.call(sec.querySelectorAll('label.cg-seul input[type="checkbox"]'), function (c) { return !c.parentNode.hidden; }) : [];
         }
         function modeActif() {
             var r = radiosActifs().filter(function (x) { return x.checked; })[0];
-            return r ? r.value : null;
+            if (r) return r.value;
+            var cs = casesActives();
+            if (!cs.length) return null;
+            return cs.every(function (c) { return c.checked; }) ? 'corrige' : 'enligne';
         }
         function choisirMode(mode) {
-            radiosActifs().forEach(function (r) { if (r.value === mode && !r.checked) r.click(); });
+            var rs = radiosActifs();
+            if (rs.length) rs.forEach(function (r) { if (r.value === mode && !r.checked) r.click(); });
+            else {
+                casesActives().forEach(function (c) { if (c.checked !== (mode === 'corrige')) c.click(); });
+                window.scrollTo({ top: barre.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' });
+            }
             majVues();
         }
         function majVues() {
@@ -1676,7 +1696,8 @@ document.addEventListener('click', function (e) {
             var num = (b.querySelector('.cg-onglet-num') || {}).textContent || '';
             var et = b.querySelector('.cg-onglet-etoiles');
             var niv = et ? (/\b(vert|bleu|rouge)\b/.exec(et.className) || [])[1] || '' : '';
-            return { num: num, niv: niv, mot: /^Exercice/.test(b.title || '') ? 'Exercice' : 'Partie' };
+            return { num: num, niv: niv, mot: /^Exercice/.test(b.title || '') ? 'Exercice' : 'Partie',
+                     court: et ? '' : ((b.querySelector('.cg-onglet-titre') || {}).textContent || '') };
         }
         function fermer() { fond.hidden = true; changer.focus(); }
         function ouvrirTuiles() {
@@ -1686,9 +1707,10 @@ document.addEventListener('click', function (e) {
                 var x = infos(b), t = el('button', 'exo-tuile' + (x.niv ? ' ' + x.niv : ''));
                 t.type = 'button';
                 var fini = b.classList.contains('fini');
-                t.appendChild(el('span', 'mot', x.mot)); t.appendChild(el('span', 'num', x.num));
+                if (x.mot === 'Partie') { t.appendChild(el('span', 'num', x.num)); t.appendChild(el('span', 'mot', x.court)); }
+                else { t.appendChild(el('span', 'mot', x.mot)); t.appendChild(el('span', 'num', x.num)); }
                 if (fini) { var f = el('span', 'fait', '✓'); f.setAttribute('aria-hidden', 'true'); t.appendChild(f); }
-                t.setAttribute('aria-label', x.mot + ' ' + x.num + ({ vert: ', facile', bleu: ', moyen', rouge: ', difficile' }[x.niv] || '') + (fini ? ', terminé' : ''));
+                t.setAttribute('aria-label', x.mot + ' ' + x.num + (x.court ? ' : ' + x.court : '') + ({ vert: ', facile', bleu: ', moyen', rouge: ', difficile' }[x.niv] || '') + (fini ? ', terminé' : ''));
                 if (i === actif) t.setAttribute('aria-current', 'true');
                 t.onclick = function () { fond.hidden = true; b.click(); changer.focus(); };
                 tuiles.appendChild(t);
@@ -1705,11 +1727,13 @@ document.addEventListener('click', function (e) {
                 barre = el('div', 'exo-menu');
                 prec = el('button', null, '◀'); prec.type = 'button'; prec.setAttribute('aria-label', mot + ' précédent' + (mot === 'Partie' ? 'e' : ''));
                 suiv = el('button', null, '▶'); suiv.type = 'button'; suiv.setAttribute('aria-label', mot + ' suivant' + (mot === 'Partie' ? 'e' : ''));
-                changer = el('button', 'exo-changer', mot === 'Partie' ? 'Changer de partie' : 'Changer d\'exercice'); changer.type = 'button';
+                changer = el('button', 'exo-changer', mot === 'Partie' ? 'Menu de la séquence' : 'Changer d\'exercice'); changer.type = 'button';
                 changer.setAttribute('aria-haspopup', 'dialog');
                 barre.appendChild(prec); barre.appendChild(changer); barre.appendChild(suiv);
                 vues = el('div', 'exo-vues'); vues.setAttribute('role', 'group'); vues.setAttribute('aria-label', 'Affichage de l\'exercice');
-                [['standard', 'Affichage standard (comme sur la feuille)'], ['enligne', 'À compléter en ligne'], ['corrige', 'Voir le corrigé']].forEach(function (o) {
+                (mot === 'Partie'
+                    ? [['enligne', 'Version à compléter (saisie ou clic)'], ['corrige', 'Version complétée']]
+                    : [['standard', 'Affichage standard (comme sur la feuille)'], ['enligne', 'À compléter en ligne'], ['corrige', 'Voir le corrigé']]).forEach(function (o) {
                     var b = el('button', o[0]); b.type = 'button'; b.innerHTML = svg(o[0]);
                     b.title = o[1]; b.setAttribute('aria-label', o[1]);
                     b.onclick = function () {
@@ -1727,9 +1751,9 @@ document.addEventListener('click', function (e) {
                 fond = el('div', 'exo-tuiles-fond'); fond.hidden = true;
                 var boite = el('div', 'exo-tuiles-boite');
                 boite.setAttribute('role', 'dialog'); boite.setAttribute('aria-modal', 'true'); boite.setAttribute('aria-labelledby', 'exo-tuiles-titre');
-                var h = el('h2', null, mot === 'Partie' ? 'Choisis une partie' : 'Choisis un exercice'); h.id = 'exo-tuiles-titre';
+                var h = el('h2', null, mot === 'Partie' ? 'Sommaire' : 'Choisis un exercice'); h.id = 'exo-tuiles-titre';
                 var x = el('button', 'exo-tuiles-fermer', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer');
-                tuiles = el('div', 'exo-tuiles');
+                tuiles = el('div', 'exo-tuiles' + (mot === 'Partie' ? ' sommaire' : ''));
                 boite.appendChild(x); boite.appendChild(h); boite.appendChild(tuiles); fond.appendChild(boite);
                 document.body.appendChild(fond);
                 changer.onclick = ouvrirTuiles;
