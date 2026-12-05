@@ -623,7 +623,14 @@ document.addEventListener('click', function (e) {
         f.className = 'travaux-mode';
         f.setAttribute('role', 'dialog');
         f.setAttribute('aria-label', 'Style ou mode en travaux');
-        f.innerHTML = '<div class="convecteur-seul" aria-hidden="true">' + CONVECTEUR + '</div><p>Style ou mode en travaux</p>';
+        // étiquette Dymo (lettres embossées un peu de travers) + clin d'œil au film
+        var dymo = 'EN TRAVAUX'.split('').map(function (l, i) {
+            return l === ' ' ? '<span class="espace"> </span>' : '<span style="--dy:' + [0, -0.6, 0.5, -0.3, 0.7, -0.5, 0.2, -0.7, 0.4][i % 9] + 'px">' + l + '</span>';
+        }).join('');
+        f.innerHTML = '<div class="convecteur-seul" aria-hidden="true">' + CONVECTEUR + '</div>' +
+            '<span class="dymo-travaux" aria-hidden="true">' + dymo + '</span>' +
+            '<p class="travaux-phrase">Ce mode n\'existe pas encore… à cette époque.</p>' +
+            '<p class="travaux-futur">Revenez dans le futur</p>';
         function fermer() { f.remove(); document.removeEventListener('keydown', echap); }
         function echap(e) { if (e.key === 'Escape') fermer(); }
         f.addEventListener('click', fermer);

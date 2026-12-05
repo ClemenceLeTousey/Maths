@@ -1385,12 +1385,32 @@ header p + .flammes { margin: -16px 0 -4px; }
 /* Mode BTTF en travaux (05/12/2026) : écran noir, un convecteur qui clignote et « Style ou mode en travaux » */
 .travaux-mode {
     position: fixed; inset: 0; z-index: 10000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
-    background: rgba(8, 9, 11, 0.94); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #08090b; cursor: pointer;
 }
-.travaux-mode p {
-    margin: 0; color: #ffb320; font-family: var(--f-titre, sans-serif); font-weight: 700;
-    font-size: 1.4rem; letter-spacing: 0.04em; text-align: center;
+.travaux-mode .convecteur-seul { margin-bottom: 26px; }
+/* étiquette Dymo : ruban plastique sombre, lettres blanches en relief, un peu de travers */
+.dymo-travaux {
+    display: inline-block; white-space: nowrap;
+    padding: 6px 16px 7px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.28)),
+        #7a1712;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    color: #f6f6f6;
+    font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    font-stretch: condensed; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.22em;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.22);
+    transform: rotate(-1.5deg);
+}
+.dymo-travaux span { display: inline-block; transform: translateY(var(--dy, 0)); }
+.dymo-travaux .espace { width: 0.5em; }
+.travaux-phrase {
+    margin: 28px 0 0; color: #e8e8e8; font-size: 1.05rem; font-style: italic; text-align: center;
+}
+.travaux-futur {
+    margin: 8px 0 0; color: #ffb320; font-size: 0.8rem; letter-spacing: 0.18em; text-transform: uppercase;
 }
 .convecteur-seul {
     width: 140px;
