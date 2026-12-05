@@ -955,7 +955,8 @@
                à la première question passée (dans l'ordre). Le bandeau des numéros mène à la question de son choix
                tant qu'il reste du temps. « Terminer » ou 0:00 : les réponses saisies sont relevées et corrigées d'un coup,
                le résultat n'est enregistré qu'à ce moment (bilan complet). Les champs restent modifiables jusque-là.
-               def.antiTriche : mode surveillé (anti-triche.js) — sortie de la page = bilan bloqué, code de la professeure. */
+               def.antiTriche : mode surveillé (anti-triche.js) — sortie de la page = bilan bloqué ; l'élève demande
+               le déblocage, la professeure l'accorde dans l'onglet Messages (3 fois au plus, maj-deblocages.sql). */
             function chronoGlobal() {
                 var lis = [], faites = [], k = -1, fin = 0, minuteur = null, total = def.chronoTotal, fini = false;
                 var fiche = (window.INTERACTIF_CATALOGUE || []).filter(function (ex) { return ex.id === def.id; })[0] || {};
@@ -1001,13 +1002,14 @@
                     '<li>Les questions arrivent une par une. « Valider » (ou Entrée) garde ta réponse et passe à la suivante ; « Je passe » la laisse pour plus tard.</li>' +
                     '<li>Après la dernière question, tu reviens aux questions passées, dans l\'ordre. Les numéros en haut mènent aussi à la question de ton choix, tant qu\'il reste du temps : tu peux encore changer une réponse.</li>' +
                     '<li>Clique sur « Terminer » quand tu as fini. À 0:00, tes réponses sont relevées telles qu\'elles sont. La correction s\'affiche à la fin.</li>' +
-                    (def.antiTriche ? '<li>Mode surveillé : le bilan s\'affiche en plein écran. Si tu quittes la page (autre onglet, autre application, sortie du plein écran, rechargement…), <b>le bilan se bloque</b> : seule ta professeure pourra le débloquer.</li>' : '') +
+                    (def.antiTriche ? '<li>Mode surveillé : le bilan s\'affiche en plein écran. Si tu quittes la page (autre onglet, autre application, sortie du plein écran, rechargement…), <b>le bilan se bloque</b> : il faudra demander à ta professeure de le débloquer (3 fois au plus).</li>' : '') +
                     (etoiles ? '<li>⭐ <b>' + etoiles.seuil + ' / ' + def.nb + ' ou plus : ' + etoiles.n + ' étoiles.</b> Tu peux le refaire autant de fois que tu veux, avec d\'autres nombres : c\'est ton meilleur score qui compte.</li>' : '') +
                     '</ul><p>Prépare un brouillon !</p>';
 
                 var garde = null;
                 if (def.antiTriche && window.AntiTriche) garde = AntiTriche.proteger({
                     id: def.id, carte: zone, formulaire: deroule, actif: true, nom: 'bilan', intro: intro,
+                    enLigne: { titre: fiche.court ? fiche.court.replace(/^S(\d+)/, 'Série $1') + ' facultatif' : def.id },   // déblocage demandé à la prof (messagerie), pas de code
                     surCommencer: demarrer,
                     surSortie: function () { fini = true; clearInterval(minuteur); lancer(); }   // essai abandonné, non enregistré
                 });

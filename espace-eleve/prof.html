@@ -16,7 +16,7 @@
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261205j4"></script>
+    <script src="moteur.js?v=20261205d"></script>
     <script src="soutien.js"></script>
     <script src="plan-travail.js"></script>
     <script src="suivi-eval.js?v=20261118"></script>
@@ -1084,10 +1084,15 @@
         }
 
         /* ---------- Messages des élèves (toutes classes, les plus récents d'abord) ---------- */
-        var messages = null;
+        var messages = null, deblocages = {};   // demandes de déblocage du J4 facultatif, par message (maj-deblocages.sql)
         function chargerMessages() {
             var etat = document.getElementById('messages-etat');
             Interactif.rpc('prof_messages', { p_mdp: mdp }).then(function (l) {
+                return Interactif.rpc('prof_deblocages', { p_mdp: mdp }).then(function (d) {
+                    deblocages = {};
+                    (d || []).forEach(function (x) { if (x.message_id) deblocages[x.message_id] = x; });
+                }, function () { deblocages = {}; }).then(function () { return l; });
+            }).then(function (l) {
                 messages = l || [];
                 messages.forEach(function (m) { m.nouveau = m.lu_prof === false; });   // reste marqué « nouveau » jusqu'au prochain chargement
                 afficherMessages(); marquerMessagesLus();
@@ -1143,6 +1148,22 @@
                         }, function (x) { voir.textContent = '📎 voir la capture (' + x.message + ')'; });
                     };
                     bloc.appendChild(voir);
+                }
+                var db = deblocages[m.id];
+                if (db) {
+                    var ld = document.createElement('p'); ld.style.margin = '6px 0 0';
+                    if (db.accorde_le) ld.textContent = '🔓 Débloqué le ' + new Date(db.accorde_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' (' + db.accordes + ' sur 3 pour ce bilan).';
+                    else if (db.accordes >= 3) ld.textContent = 'Déjà 3 déblocages pour ce bilan : plus de déblocage possible.';
+                    else {
+                        var bd = document.createElement('button'); bd.type = 'button';
+                        bd.textContent = '🔓 Débloquer (' + (db.accordes + 1) + ' sur 3)';
+                        bd.onclick = function () {
+                            bd.disabled = true;
+                            Interactif.rpc('prof_debloquer', { p_mdp: mdp, p_id: db.id }).then(chargerMessages, function (x) { bd.disabled = false; alert(x.message); });
+                        };
+                        ld.appendChild(bd);
+                    }
+                    bloc.appendChild(ld);
                 }
                 bloc.appendChild(blocReponse(m));
                 zone.appendChild(bloc);

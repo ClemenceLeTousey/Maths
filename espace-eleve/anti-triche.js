@@ -11,7 +11,9 @@
    - Pas de contrôle dans la vue professeure ni en mode professeure (le TP passe actif: false).
    Limite : rien n'empêche un autre appareil (téléphone) ; le blocage est gardé sur l'appareil.
    Aussi pour le J4 facultatif des automatismes (moteur.js, def.antiTriche) avec les options :
-   nom ('bilan'), intro (HTML du panneau de départ), surCommencer(), surSortie() ; g.actif dit si la garde agit.
+   nom ('bilan'), intro (HTML du panneau de départ), surCommencer(), surSortie() ; g.actif dit si la garde agit ;
+   enLigne: { titre } = pas de code : l'élève demande le déblocage, la professeure l'accorde depuis l'onglet
+   Messages de l'espace prof (3 fois au plus par bilan ; maj-deblocages.sql, rpc deblocage_demander / deblocage_etat).
    ========================================================================== */
 (function () {
     'use strict';
@@ -54,7 +56,7 @@
     function proteger(o) {
         if (courant) courant.detacher();
         var g = { terminer: function () {}, confirmer: function (m) { return confirm(m); }, detacher: function () {} };
-        if (!o.actif || !window.INTERACTIF_CODE_DEBLOCAGE) return g;
+        if (!o.actif || (!window.INTERACTIF_CODE_DEBLOCAGE && !o.enLigne)) return g;
         // comptes JIMMY et COLYBES : pas de quiz surveillé (ni plein écran ni blocage)
         try { var ses = window.Interactif && Interactif.session(); if (ses && ['JIMMY', 'COLYBES'].indexOf(String(ses.code || '').toUpperCase()) >= 0) return g; } catch (x) {}
 
@@ -116,12 +118,54 @@
             carte.scrollIntoView({ block: 'start' });
             if (o.surCommencer) o.surCommencer();
         }
+        // Déblocage à distance (o.enLigne) : demande dans la messagerie de la professeure, vérifiée toutes les 20 s
+        var sonde = null;
+        function bloqueEnLigne() {
+            panneau.innerHTML = '<h3>🔒 Bilan bloqué</h3><p>Tu as quitté la page du bilan' +
+                (etat.sorties > 1 ? ' (' + etat.sorties + ' sorties)' : '') +
+                '. Demande à ta professeure de le débloquer : ta demande arrive dans sa messagerie. Ce bilan peut être débloqué 3 fois au plus.</p>' +
+                '<p class="at-statut"></p><p class="retour"></p>';
+            var statut = panneau.querySelector('.at-statut'), r = panneau.querySelector('.retour');
+            var bDem = el('button', null, 'Demander le déblocage'); bDem.type = 'button';
+            var bVer = el('button', 'secondaire', 'Vérifier'); bVer.type = 'button';
+            panneau.insertBefore(bDem, r); panneau.insertBefore(bVer, r);
+            bDem.hidden = bVer.hidden = true;
+            function ses() { return window.Interactif && Interactif.session(); }
+            function verifier() {
+                var s = ses();
+                if (!s) { statut.textContent = 'Connecte-toi d’abord (en haut de la page), puis demande le déblocage.'; return; }
+                Interactif.rpc('deblocage_etat', { p_jeton: s.jeton, p_exercice: id }).then(function (l) {
+                    l = l || [];
+                    var attente = l.filter(function (d) { return !d.accorde_le; })[0];
+                    var accordee = etat.demande && l.filter(function (d) { return d.id === etat.demande && d.accorde_le; })[0];
+                    if (accordee) { clearInterval(sonde); delete etat.demande; etat.etat = 'pret'; ecrire(id, etat); montrer(); return; }
+                    if (attente) { etat.demande = attente.id; ecrire(id, etat); }
+                    var n = l.filter(function (d) { return d.accorde_le; }).length;
+                    bDem.hidden = !!attente || n >= 3; bVer.hidden = !attente;
+                    statut.textContent = attente ? '📨 Demande envoyée le ' + new Date(attente.demande_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) +
+                            ' : en attente. Le bilan se débloquera tout seul sur cette page dès que ta professeure l’aura accepté.'
+                        : n >= 3 ? 'Ce bilan a déjà été débloqué 3 fois : plus de déblocage possible.'
+                        : (n ? 'Déjà ' + n + ' déblocage' + (n > 1 ? 's' : '') + ' sur 3 pour ce bilan.' : '');
+                    if (attente && !sonde) sonde = setInterval(function () { if (!panneau.isConnected || etat.etat !== 'bloque') { clearInterval(sonde); sonde = null; return; } verifier(); }, 20000);
+                }, function (x) { statut.textContent = 'Impossible de vérifier pour l’instant (' + x.message + ').'; bVer.hidden = false; });
+            }
+            bDem.onclick = function () {
+                var s = ses(); if (!s) return verifier();
+                bDem.disabled = true; r.className = 'retour'; r.textContent = 'Envoi…';
+                Interactif.rpc('deblocage_demander', { p_jeton: s.jeton, p_exercice: id, p_titre: o.enLigne.titre || '' }).then(function (n) {
+                    etat.demande = n; ecrire(id, etat); r.textContent = ''; bDem.disabled = false; verifier();
+                }, function (x) { bDem.disabled = false; r.className = 'retour ko'; r.textContent = '✗ ' + x.message; });
+            };
+            bVer.onclick = verifier;
+            verifier();
+        }
         function montrer() {
             var bloque = etat.etat === 'bloque', enCours = etat.etat === 'en-cours' && actif;
             fq.hidden = !enCours;
             panneau.hidden = enCours;
             panneau.className = 'at-panneau' + (bloque ? ' bloque' : '');
-            if (bloque) {
+            if (bloque && o.enLigne) bloqueEnLigne();
+            else if (bloque) {
                 panneau.innerHTML = '<h3>🔒 ' + (nom === 'quiz' ? 'Quiz' : 'Bilan') + ' bloqué</h3><p>Tu as quitté la page du ' + nom +
                     (etat.sorties > 1 ? ' (' + etat.sorties + ' sorties)' : '') +
                     '. Appelle ta professeure : elle seule peut le débloquer.</p>' +
