@@ -902,7 +902,7 @@ document.addEventListener('click', function (e) {
         var vitesse = (XV - X0) * 1.9 / (ARRIVEE - DEPART);                    // px/ms au moment de la disparition
         var FEU = ARRIVEE + 50, COURSE = Math.max(900, Math.min(2600, (d.fin - d.debut) / vitesse)), PLEIN = COURSE + 900, EXTINCTION = 1100;
         var cartes = cartesFeu(), etats = cartes.map(function () { return 0; }), convDeclenche = false;
-        var FONDU = 1200, tFondu = 0, eclair = null, coup = false, blanc = document.createElement('div');
+        var FONDU = 500, tFondu = 0, eclair = null, coup = false, blanc = document.createElement('div');
         blanc.className = 'flash-88';
         document.body.appendChild(blanc);
         d.traces = [{ base: R.y - 1, ech: 1.25, parts: [] }, { base: R.y - 9, ech: 0.9, parts: [] }];
