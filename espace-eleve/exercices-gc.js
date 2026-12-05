@@ -29,6 +29,9 @@ var EXOS_GC = (function () {
         }
     ];
 
+    // mode accessibilité : thème de chaque séquence, et sous-titre court d'une feuille quand il diffère de son titre
+    var THEMES = { 'Séquence 4': 'Information chiffrée', 'Séquence 5': 'Ensembles de nombres' };
+    var SOUS_TITRES = { 'seconde-s4-f7': 'Bilan proportions et évolutions' };
     function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
     function visible(s) { return !!(window.COURS_GC && COURS_GC.visible(s)); }
     function trouver(id) { return CORRIGES.filter(function (c) { return c.id === id; })[0]; }
@@ -79,7 +82,14 @@ var EXOS_GC = (function () {
         function carte(c, lf) {
             var a = el('a', 'cg-carte');
             a.href = c.url;
-            a.innerHTML = '<span class="cg-carte-seq">' + c.sequence + '</span><span class="cg-carte-titre">' + c.titre + '</span>' +
+            var seq = c.sequence, titre = c.titre;
+            // mode accessibilité (site.js) : « Séquence 4 - Information chiffrée » / « F7 - Bilan proportions et évolutions »
+            if (document.documentElement.classList.contains('accessibilite')) {
+                var m = /^Feuille (\d+)\s*·\s*(.*)$/.exec(c.titre);
+                if (THEMES[c.sequence]) seq = c.sequence + ' - ' + THEMES[c.sequence];
+                if (m) titre = 'F' + m[1] + ' - ' + (SOUS_TITRES[c.id] || m[2]);
+            }
+            a.innerHTML = '<span class="cg-carte-seq">' + seq + '</span><span class="cg-carte-titre">' + titre + '</span>' +
                 '<span class="cg-carte-barre"><span></span></span><span class="cg-carte-av">Pas encore commencée</span>';
             lf.appendChild(a);
             cartes[c.id] = a;

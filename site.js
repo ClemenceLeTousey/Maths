@@ -1511,7 +1511,7 @@ document.addEventListener('click', function (e) {
         A + '.cg-retour-actions { margin: 8px 0 4px; }' +
         A + 'button.cg-retour-envoyer { padding: 8px 18px; font-size: 1rem; }' +
         /* cours / feuilles : grille de pastilles d'exercices -> une ligne « ◀ [menu des exercices] ▶ » ; plus d'avancement global */
-        A + '#avancement, ' + A + '.nav-links > li:has(> a[href$="prof.html"]), ' + A + '.exo-objectif { display: none !important; }' +
+        A + '#avancement, ' + A + '.nav-links > li:has(> a[href$="prof.html"]), ' + A + '.exo-objectif, ' + A + '.cg-carte-barre, ' + A + '.cg-carte-av { display: none !important; }' +
         /* textes d'explication (p.aide, consignes de saisie .aide-champ) : masqués, réaffichés par le bouton « ? » ;
            on garde les messages d'état (id, aria-live) et les « Pas encore de… » (.groupe-vide) */
         AA + 'p.aide:not([id]):not([aria-live]):not(.groupe-vide), ' + AA + '.aide-champ { display: none !important; }' +
