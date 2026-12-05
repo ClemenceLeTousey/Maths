@@ -1247,7 +1247,7 @@ header p + .flammes { margin: -16px 0 -4px; }
 :root.futur .class-card.feu-braise { filter: drop-shadow(0 -4px 10px rgba(255, 106, 0, 0.55)); }
 
 /* Accueil, écran large : un convecteur temporel au centre, une classe au bout de chaque branche du Y */
-.convecteur, .branches { display: none; }
+.convecteur, .branches, .tuile-classe { display: none; }
 
 /* de la place au-dessus des tuiles pour la route de la voiture (sous la barre) */
 :root.futur-accueil .grid-classes { margin-top: 44px; }
@@ -1256,17 +1256,33 @@ header p + .flammes { margin: -16px 0 -4px; }
     :root.futur-accueil .grid-classes {
         position: relative;
         grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
-        grid-template-areas: "s m p" ". c ." "t t t";
+        grid-template-areas: "s m p" ". c ." "t t t" "d d d";
         column-gap: 48px;
         row-gap: 0;
     }
 
-    :root.futur-accueil .grid-classes > .class-column { grid-area: s; }
-    :root.futur-accueil .grid-classes > .classe-premiere { grid-area: p; }
-    :root.futur-accueil .grid-classes > .classe-tst2s { grid-area: t; justify-self: center; width: min(100%, 560px); }
-
+    /* trois tuiles réduites au bout des branches ; le menu de la classe se déploie en dessous du Y */
     :root.futur-accueil .grid-classes > .class-column,
-    :root.futur-accueil .grid-classes > .class-card { position: relative; z-index: 1; }
+    :root.futur-accueil .grid-classes > .classe-premiere,
+    :root.futur-accueil .grid-classes > .classe-tst2s { display: none; grid-area: d; margin-top: 32px; }
+    :root.futur-accueil .grid-classes > .class-column.deployee { display: flex; }
+    :root.futur-accueil .grid-classes > .classe-premiere.deployee,
+    :root.futur-accueil .grid-classes > .classe-tst2s.deployee { display: block; justify-self: center; width: min(100%, 760px); }
+    :root.futur-accueil .grid-classes > .class-column.deployee { justify-self: center; width: min(100%, 760px); }
+
+    :root.futur-accueil .grid-classes > .tuile-classe {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 250px; padding: 18px 12px; cursor: pointer; font: inherit; color: #fff;
+        position: relative; z-index: 1;
+    }
+    :root.futur-accueil .grid-classes > .tuile-seconde { grid-area: s; justify-self: end; align-self: end; }
+    :root.futur-accueil .grid-classes > .tuile-premiere { grid-area: p; justify-self: start; align-self: end; }
+    :root.futur-accueil .grid-classes > .tuile-tst2s { grid-area: t; justify-self: center; }
+    :root.futur-accueil .grid-classes > .tuile-classe .class-title { margin: 0; font-size: 1.1rem; }
+    :root.futur-accueil .tuile-fleche { color: var(--c); font-size: 1.1rem; transition: transform 0.2s; }
+    :root.futur-accueil .tuile-classe[aria-expanded="true"] .tuile-fleche { transform: rotate(180deg); }
+    :root.futur-accueil .tuile-classe[aria-expanded="true"] { outline: 3px solid var(--c); outline-offset: 3px; }
+    :root.futur-accueil .tuile-classe:focus-visible { outline: 3px solid #ffb320; outline-offset: 3px; }
 
     :root.futur-accueil .convecteur {
         display: block;
@@ -1336,11 +1352,11 @@ header p + .flammes { margin: -16px 0 -4px; }
         :root.futur-accueil .flux { animation: flux 0.7s linear infinite; }
         :root.futur-accueil .flux.vite { animation: flux-vite 0.4s linear infinite; }
         :root.futur-accueil .convecteur .coeur { animation: coeur 1s ease-in-out infinite; }
-        :root.futur-accueil .grid-classes:has(.class-column:hover) .b1,
-        :root.futur-accueil .grid-classes:has(.classe-premiere:hover) .b2,
-        :root.futur-accueil .grid-classes:has(.classe-tst2s:hover) .b3,
+        :root.futur-accueil .grid-classes:has(.tuile-seconde:hover) .b1,
+        :root.futur-accueil .grid-classes:has(.tuile-premiere:hover) .b2,
+        :root.futur-accueil .grid-classes:has(.tuile-tst2s:hover) .b3,
         :root.futur-accueil .convecteur-emballe .flux { animation-duration: 0.15s; }
-        :root.futur-accueil .grid-classes:has(.class-card:hover) .coeur,
+        :root.futur-accueil .grid-classes:has(.tuile-classe:hover) .coeur,
         :root.futur-accueil .convecteur-emballe .coeur { animation-duration: 0.3s; }
     }
 }
@@ -1526,7 +1542,10 @@ header p + .flammes { margin: -16px 0 -4px; }
 
 @media print {
     .circuits, .effet-futur, .flammes, .araignee, .effet-nuee, .effet-halloween,
-    .delorean-scene, .compteur-88, .flash-88, .convecteur, .branches { display: none !important; }
+    .delorean-scene, .compteur-88, .flash-88, .convecteur, .branches, .tuile-classe { display: none !important; }
+    :root.futur-accueil .grid-classes > .class-column { display: flex !important; }
+    :root.futur-accueil .grid-classes > .classe-premiere,
+    :root.futur-accueil .grid-classes > .classe-tst2s { display: block !important; }
 }
 
 /* --------------------------------------------------------------------------

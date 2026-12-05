@@ -86,6 +86,20 @@ window.STRIKES_CONFIG = {
     seuil: 3
 };
 
+// Troc d'étoiles (troc-etoiles.js, maj-troc-etoiles.sql) : étoiles → points de devoir / d'interro, ou strikes effacés.
+// Prix et plafonds : identiques dans maj-troc-etoiles.sql (_troc_points, _troc_plafond, _troc_strikes).
+// Remise à zéro : seules les étoiles publiées (notes) ou gagnées (J4) à partir de « depuis » comptent.
+// Les comptes d'essai voient toutes leurs étoiles tant que la date « depuis » n'est pas arrivée.
+// Ouvrir aux élèves en janvier : niveaux: ['seconde'] (ou plus).
+window.TROC_ETOILES = {
+    niveaux: [],
+    comptes: ['PROF-2NDE'],
+    depuis: '2027-01-01',
+    devoir:  { paquet: 25, points: 0.25, plafond: 1 },   // devoir /20 coef 4
+    interro: { paquet: 25, points: 0.5,  plafond: 2 },   // interro /10 coef 2 : même effet sur la moyenne
+    strikes: { 1: 25, 2: 40, 3: 50 }                      // nombre de strikes effacés : prix en étoiles
+};
+
 window.INTERACTIF_CATALOGUE = [
     { niveau: 'seconde', id: 'seconde/serie9-j1', groupe: 'Série 9 · semaine du 16 au 20 novembre', titre: 'Jour 1', court: 'S9 · J1', url: 'seconde/serie9.html?j=1' },
     { niveau: 'seconde', id: 'seconde/serie9-j2', groupe: 'Série 9 · semaine du 16 au 20 novembre', titre: 'Jour 2', court: 'S9 · J2', url: 'seconde/serie9.html?j=2' },

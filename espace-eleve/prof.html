@@ -25,7 +25,8 @@
     <script src="remediation-suivi.js?v=20261118"></script>
     <script src="sondage.js?v=20261118d"></script>
     <script src="reunion-pp.js?v=20261118"></script>
-    <script src="strikes.js?v=20261205"></script>
+    <script src="strikes.js?v=20261205b"></script>
+    <script src="troc-etoiles.js?v=20261205"></script>
     <script src="groupes.js?v=20261126"></script>
     <script src="cours-gc.js?v=20261205y"></script>
     <script src="cours-prof.js?v=20261204d"></script>
@@ -261,6 +262,7 @@
                 <button type="button" role="tab" id="onglet-sondage" aria-controls="panneau-sondage" data-onglet="sondage">Sondage</button>
                 <button type="button" role="tab" id="onglet-reunion-pp" aria-controls="panneau-reunion-pp" data-onglet="reunion-pp">Réunion P-P</button>
                 <button type="button" role="tab" id="onglet-strikes" aria-controls="panneau-strikes" data-onglet="strikes">Strikes</button>
+                <button type="button" role="tab" id="onglet-troc" aria-controls="panneau-troc" data-onglet="troc">Étoiles</button>
                 <button type="button" role="tab" id="onglet-messages" aria-controls="panneau-messages" data-onglet="messages">Messages</button>
                 <button type="button" role="tab" id="onglet-comptes" aria-controls="panneau-comptes" data-onglet="comptes">Comptes</button>
             </div>
@@ -500,6 +502,14 @@
                 <div id="sk-zone"></div>
             </div>
 
+            <div class="panneau" role="tabpanel" id="panneau-troc" aria-labelledby="onglet-troc" hidden>
+                <h2>Étoiles · échanges demandés par les élèves</h2>
+                <p class="aide">Les élèves échangent leurs étoiles d'automatismes dans leur onglet ★ : devoir 25 ★ = +0,25 pt (au plus 1 pt par devoir), interro 25 ★ = +0,5 pt (au plus 2 pts par interro), strikes en cours : 1 = 25 ★, 2 = 40 ★, 3 = 50 ★. « Valider » un échange de points : reporter le bonus dans Pronote. « Valider » un échange de strikes : les strikes les plus anciens sont effacés (marqués « rachetés », ce n'est pas une colle). « Refuser » rend les étoiles. Réglages : <code>TROC_ETOILES</code> de config.js (remise à zéro le 1er janvier, ouverture par niveaux). Nécessite le script maj-troc-etoiles.sql dans Supabase.</p>
+                <div class="outils"><button type="button" id="te-actualiser" class="secondaire">Actualiser</button></div>
+                <p class="aide" id="te-etat" aria-live="polite"></p>
+                <div id="te-zone"></div>
+            </div>
+
             <div class="panneau" role="tabpanel" id="panneau-comptes" aria-labelledby="onglet-comptes" hidden>
                 <h2>Comptes des élèves</h2>
                 <p class="aide">Chargez ici les fichiers <code>comptes-*.csv</code> (dossier « Site - Coulisses/Comptes/&lt;classe&gt; » sur cet ordinateur) pour afficher les noms à la place des codes dans tous les onglets. Les fichiers sont lus par le navigateur et ne sont jamais envoyés ; seuls le nom et le code sont gardés (pas les mots de passe).</p>
@@ -591,6 +601,7 @@
                 if (!document.getElementById('panneau-sondage').hidden) SONDAGE.demarrer();
                 if (!document.getElementById('panneau-reunion-pp').hidden) ReunionPP.demarrer();
                 if (!document.getElementById('panneau-strikes').hidden) Strikes.demarrer();
+                if (!document.getElementById('panneau-troc').hidden) TrocEtoiles.demarrer();
                 if (!document.getElementById('panneau-groupes').hidden) Groupes.demarrer();
                 if (!document.getElementById('panneau-cours').hidden) CoursProf.demarrer();
                 var sel = document.getElementById('classe'), avant = sel.value;
@@ -881,6 +892,7 @@
             if (window.SONDAGE && !document.getElementById('panneau-sondage').hidden) SONDAGE.demarrer();
             if (window.ReunionPP) ReunionPP.peindre();
             if (window.Strikes) Strikes.peindre();
+            if (window.TrocEtoiles) TrocEtoiles.peindre();
             if (window.Groupes) Groupes.peindre();
             if (inscriptions) afficherSoutien();
         }
@@ -1398,6 +1410,7 @@
             if (nom === 'sondage' && !document.getElementById('vue').hidden) SONDAGE.demarrer();
             if (nom === 'reunion-pp' && !document.getElementById('vue').hidden) ReunionPP.demarrer();
             if (nom === 'strikes' && !document.getElementById('vue').hidden) Strikes.demarrer();
+            if (nom === 'troc' && !document.getElementById('vue').hidden) TrocEtoiles.demarrer();
             if (nom === 'groupes' && !document.getElementById('vue').hidden) Groupes.demarrer();
             if (nom === 'cours' && !document.getElementById('vue').hidden) CoursProf.demarrer();
             if (nom === 'conversion') ConversionInteractif.demarrer();

@@ -21,7 +21,8 @@
     <script src="cours-gc.js?v=20261205y"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
     <script src="sondage.js?v=20261118d"></script>
-    <script src="strikes.js?v=20261205"></script>
+    <script src="strikes.js?v=20261205b"></script>
+    <script src="troc-etoiles.js?v=20261205"></script>
     <style>
         .soutien { margin-top: 4px; }
         table.res tr.entetes th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
@@ -1111,29 +1112,36 @@
         // Les étoiles des interros voyagent dans le détail des notes publiées (detail.etoiles) : aucune table en plus.
         // J4 facultatif (fiche du catalogue avec etoiles: { n: 5, seuil: 8 }) : n étoiles si le MEILLEUR score
         // enregistré atteint le seuil, une seule fois par série (calculé ici depuis mes_resultats).
-        var etoilesNotes = [];
+        var etoilesNotes = [], toutesNotes = [];
         function compteurEtoiles(liste) {
+            toutesNotes = liste;   // pour le troc d'étoiles (choix du devoir ou de l'interro)
             etoilesNotes = liste.filter(function (n) { return n.detail && typeof n.detail.etoiles === 'number'; });
             peindreEtoiles();
         }
         function etoilesJ4() {
             var res = derniersResultats || [];
             return (window.INTERACTIF_CATALOGUE || []).filter(function (ex) { return ex.etoiles; }).map(function (ex) {
-                var meilleur = res.filter(function (r) { return r.exercice === ex.id; })
-                    .reduce(function (m, r) { return Math.max(m, Number(r.score) || 0); }, -1);
+                var siens = res.filter(function (r) { return r.exercice === ex.id; });
+                var meilleur = siens.reduce(function (m, r) { return Math.max(m, Number(r.score) || 0); }, -1);
                 if (meilleur < ex.etoiles.seuil) return null;
                 var num = (/Série (\d+)/.exec(ex.groupe || '') || [])[1];
-                return { nom: (num ? 'Série ' + num + ' · ' : '') + 'J4 facultatif (meilleur score : ' + meilleur + ' / 10)', n: ex.etoiles.n };
+                // date : premier résultat qui a atteint le seuil (remise à zéro du troc d'étoiles)
+                var date = siens.filter(function (r) { return (Number(r.score) || 0) >= ex.etoiles.seuil; })
+                    .map(function (r) { return r.fait_le; }).sort()[0];
+                return { nom: (num ? 'Série ' + num + ' · ' : '') + 'J4 facultatif (meilleur score : ' + meilleur + ' / 10)', n: ex.etoiles.n, date: date };
             }).filter(Boolean);
         }
         function peindreEtoiles() {
             var ancien = document.getElementById('mes-etoiles'); if (ancien) ancien.remove();
             var lignes = (etoilesNotes || []).map(function (n) {
-                return { nom: n.evaluation, n: n.detail.etoiles, det: n.detail.etoilesDet };
+                return { nom: n.evaluation, n: n.detail.etoiles, det: n.detail.etoilesDet, date: n.publie_le };
             }).concat(etoilesJ4());
             // les étoiles ont leur propre onglet « Étoiles » (mode classique et mode accessibilité, depuis le 05/12/2026)
-            var onglet = document.getElementById('onglet-etoiles');
-            onglet.hidden = !lignes.length;
+            var onglet = document.getElementById('onglet-etoiles'), sess = Interactif.session();
+            var troc = window.TrocEtoiles && TrocEtoiles.visible(sess);   // troc d'étoiles (troc-etoiles.js, TROC_ETOILES)
+            onglet.hidden = !lignes.length && !troc;
+            if (troc) TrocEtoiles.eleve(sess, { gains: lignes, notes: toutesNotes });
+            else { var t0 = document.getElementById('troc-etoiles'); if (t0) t0.remove(); }
             if (!lignes.length) return;
             var total = lignes.reduce(function (s, l) { return s + l.n; }, 0);
             var bloc = el('details', 'mes-etoiles'); bloc.id = 'mes-etoiles';
@@ -1213,7 +1221,7 @@
         }
 
         function mesNotes(s) {
-            document.querySelectorAll('#panneau-evaluations .ma-note, #autres-notes, #mes-etoiles, #groupe-autos .evals:not(.evals-en-ligne) li, #panneau-evaluations .mon-trimestre, #mes-appreciations > *').forEach(function (x) { x.remove(); });
+            document.querySelectorAll('#panneau-evaluations .ma-note, #autres-notes, #mes-etoiles, #troc-etoiles, #groupe-autos .evals:not(.evals-en-ligne) li, #panneau-evaluations .mon-trimestre, #mes-appreciations > *').forEach(function (x) { x.remove(); });
             document.getElementById('appreciations-vide').hidden = false;
             document.querySelectorAll('.aide-notes').forEach(function (x) { x.hidden = true; });
             compterGroupes();

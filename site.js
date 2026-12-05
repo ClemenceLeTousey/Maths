@@ -586,9 +586,29 @@ document.addEventListener('click', function (e) {
         svg.setAttribute('aria-hidden', 'true');
         c.grille.appendChild(boite);
         c.grille.insertBefore(svg, c.grille.firstChild);
-        conv = { grille: c.grille, boite: boite, svg: svg, c: c };
+        // des tuiles réduites au bout des branches ; un clic déploie le menu de la classe sous le Y
+        var menus = { seconde: c.seconde.closest('.class-column') || c.seconde, premiere: c.premiere, tst2s: c.tst2s };
+        var tuiles = {};
+        [['seconde', '2nde', 'Seconde'], ['premiere', '1re', 'Première'], ['tst2s', 'Tle', 'Terminale']].forEach(function (t) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'class-card tuile-classe tuile-' + t[0];
+            b.style.setProperty('--c', 'var(--c-' + t[0] + ')');
+            b.setAttribute('aria-expanded', 'false');
+            b.innerHTML = '<span class="class-title"><span class="badge">' + t[1] + '</span> ' + t[2] + '</span><span class="tuile-fleche" aria-hidden="true">▾</span>';
+            b.addEventListener('click', function () {
+                var ouvrir = !menus[t[0]].classList.contains('deployee');
+                Object.keys(menus).forEach(function (k) {
+                    menus[k].classList.toggle('deployee', ouvrir && k === t[0]);
+                    tuiles[k].setAttribute('aria-expanded', String(ouvrir && k === t[0]));
+                });
+            });
+            tuiles[t[0]] = b;
+            c.grille.appendChild(b);
+        });
+        conv = { grille: c.grille, boite: boite, svg: svg, c: tuiles, menus: menus };
         var obs = window.ResizeObserver ? new ResizeObserver(function () { tracerBranches(); redessinerScene(); }) : null;
-        if (obs) { obs.observe(c.grille); [c.seconde, c.premiere, c.tst2s].forEach(function (e) { obs.observe(e); }); }
+        if (obs) { obs.observe(c.grille); [tuiles.seconde, tuiles.premiere, tuiles.tst2s].forEach(function (e) { obs.observe(e); }); }
         conv.obs = obs;
         window.addEventListener('resize', tracerBranches);
         tracerBranches();
@@ -605,10 +625,11 @@ document.addEventListener('click', function (e) {
         var b = conv.boite.getBoundingClientRect(), s = b.width / 148;
         var cx = b.left - g.left + 74 * s, cy = b.top - g.top + 88 * s;
         var r1 = conv.c.seconde.getBoundingClientRect(), r2 = conv.c.premiere.getBoundingClientRect(), r3 = conv.c.tst2s.getBoundingClientRect();
+        // chaque câble part du milieu de sa tuile (caché dessous) et rejoint le cœur
         var bouts = [
-            [r1.right - g.left - 40, r1.bottom - g.top - 30, 'var(--c-seconde)', 'b1'],
-            [r2.left - g.left + 40, r2.bottom - g.top - 30, 'var(--c-premiere)', 'b2'],
-            [cx, r3.top - g.top + 30, 'var(--c-tst2s)', 'b3']
+            [(r1.left + r1.right) / 2 - g.left, (r1.top + r1.bottom) / 2 - g.top, 'var(--c-seconde)', 'b1'],
+            [(r2.left + r2.right) / 2 - g.left, (r2.top + r2.bottom) / 2 - g.top, 'var(--c-premiere)', 'b2'],
+            [cx, (r3.top + r3.bottom) / 2 - g.top, 'var(--c-tst2s)', 'b3']
         ];
         conv.svg.innerHTML = bouts.map(function (p) {
             var d = 'M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' L' + cx.toFixed(1) + ',' + cy.toFixed(1);
@@ -624,6 +645,7 @@ document.addEventListener('click', function (e) {
         if (conv.obs) conv.obs.disconnect();
         window.removeEventListener('resize', tracerBranches);
         conv.boite.remove(); conv.svg.remove();
+        Object.keys(conv.c).forEach(function (k) { conv.c[k].remove(); conv.menus[k].classList.remove('deployee'); });
         conv = null;
     }
 
@@ -709,6 +731,7 @@ document.addEventListener('click', function (e) {
     function cartesFeu() {
         var c = accueil() && cartesAccueil();
         if (!c) return [];
+        if (convecteurVisible()) c = conv.c;   // ce sont les tuiles qui s'allument
         var liste = [c.seconde, c.premiere];
         if (!convecteurVisible()) liste.push(c.tst2s);
         return liste.filter(Boolean).map(function (el) {

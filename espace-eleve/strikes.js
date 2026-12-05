@@ -168,12 +168,14 @@ var Strikes = (function () {
             lignes.forEach(function (l) {
                 var colle = l.o.length >= seuil;
                 var soldes = {};
-                l.tous.forEach(function (x) { if (x.solde_le) soldes[x.solde_le] = (soldes[x.solde_le] || 0) + 1; });
+                l.tous.forEach(function (x) { if (x.solde_le && !x.rachete) soldes[x.solde_le] = (soldes[x.solde_le] || 0) + 1; });   // rachetés (troc d'étoiles) : pas des colles
+                var rachetes = l.tous.filter(function (x) { return x.rachete; }).length;
                 html += '<tr' + (colle ? ' class="sk-colle"' : '') + '><td>' + nomDe(l.e.code) + '</td><td>' + pions(l.o.length, seuil) + '</td><td>' +
                     (l.o.map(function (x) { return '<span title="' + esc(x.motif) + '">' + esc(x.serie) + '</span>'; }).join(', ') || '—') + '</td><td>' +
                     (colle ? '🔒 <b>à donner</b> <button type="button" data-colle="' + esc(l.e.code) + '">Colle faite</button>' : '—') + '</td><td>' +
                     (Object.keys(soldes).length ? Object.keys(soldes).sort().map(function (k) { return dateCourte(k); }).join(', ') +
-                        ' <button type="button" class="lien" data-annuler="' + esc(l.e.code) + '" title="Annuler la dernière colle">annuler</button>' : '—') + '</td></tr>';
+                        ' <button type="button" class="lien" data-annuler="' + esc(l.e.code) + '" title="Annuler la dernière colle">annuler</button>' : '—') +
+                    (rachetes ? ' <span class="n-tent">(' + rachetes + ' racheté' + (rachetes > 1 ? 's' : '') + ' ★)</span>' : '') + '</td></tr>';
             });
             html += '</table></div>';
         }
@@ -281,8 +283,9 @@ var Strikes = (function () {
             if (o.length) html += '<ul>' + o.map(function (x) {
                 return '<li><b>' + esc(x.serie) + '</b>' + (x.motif ? ' · ' + esc(x.motif) : '') + ' <span class="sk-regle">(le ' + dateCourte(x.donne_le) + ')</span></li>';
             }).join('') + '</ul>';
-            var soldes = l.length - o.length;
+            var rachetes = l.filter(function (x) { return x.solde_le && x.rachete; }).length, soldes = l.length - o.length - rachetes;
             if (soldes) html += '<p class="sk-regle">Strikes effacés après une colle : ' + soldes + '.</p>';
+            if (rachetes) html += '<p class="sk-regle">Strikes effacés avec tes étoiles : ' + rachetes + '.</p>';
             html += '<p class="sk-regle">Série verte (obligatoire) pas faite le vendredi soir = 1 strike. À ' + seuil + ' strikes : colle.</p>';
             bloc.innerHTML = html;
             bloc.classList.toggle('alerte', o.length > 0);
