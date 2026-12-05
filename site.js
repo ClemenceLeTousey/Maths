@@ -1455,7 +1455,7 @@ document.addEventListener('click', function (e) {
     }
     racine.classList.add('accessibilite');        // tout de suite, avant l'affichage : pas de barre qui « saute »
 
-    var A = ':root.accessibilite ';
+    var A = ':root.accessibilite ', AA = ':root.accessibilite:not(.montrer-aides) ';
     var css = document.createElement('style');
     css.textContent =
         /* barre réduite au titre + rond du menu */
@@ -1511,7 +1511,14 @@ document.addEventListener('click', function (e) {
         A + '.cg-retour-actions { margin: 8px 0 4px; }' +
         A + 'button.cg-retour-envoyer { padding: 8px 18px; font-size: 1rem; }' +
         /* cours / feuilles : grille de pastilles d'exercices -> une ligne « ◀ [menu des exercices] ▶ » ; plus d'avancement global */
-        A + '#avancement, ' + A + '.exo-objectif, ' + A + 'p.aide:has(+ #parties), ' + A + 'p.aide:has(+ .exo-menu) { display: none !important; }' +
+        A + '#avancement, ' + A + '.nav-links > li:has(> a[href$="prof.html"]), ' + A + '.exo-objectif { display: none !important; }' +
+        /* textes d'explication (p.aide, consignes de saisie .aide-champ) : masqués, réaffichés par le bouton « ? » ;
+           on garde les messages d'état (id, aria-live) et les « Pas encore de… » (.groupe-vide) */
+        AA + 'p.aide:not([id]):not([aria-live]):not(.groupe-vide), ' + AA + '.aide-champ { display: none !important; }' +
+        '.aide-rond { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line, #ccd); background: var(--surface, #fff);' +
+        ' color: var(--text, #222); font: 700 1.2rem/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08); }' +
+        '.aide-rond:hover, .aide-rond:focus-visible { border-color: var(--text, #222); outline: none; }' +
+        '.aide-rond[aria-pressed="true"] { background: var(--c-seconde, #2979cc); border-color: var(--c-seconde, #2979cc); color: #fff; }' +
         A + '#parties.remplace-menu { display: none !important; }' +
         '.exo-menu { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }' +
         '.exo-menu select { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 1.05rem; font-weight: 600; padding: 8px 10px; border-radius: 10px;' +
@@ -1533,6 +1540,19 @@ document.addEventListener('click', function (e) {
         bt.setAttribute('aria-controls', menu.id);
         bt.innerHTML = '<i></i><i></i><i></i>';
         logo.appendChild(bt);                     // juste après « Année 2026-2027 - Lycée Lebrun »
+
+        // bouton « ? » à droite du menu : affiche / masque les textes d'explication de la page (masqués à chaque arrivée)
+        var aide = el('button', 'aide-rond', '?');
+        aide.type = 'button';
+        function majAides(oui) {
+            racine.classList.toggle('montrer-aides', oui);
+            aide.setAttribute('aria-pressed', oui ? 'true' : 'false');
+            aide.title = oui ? 'Masquer les explications' : 'Afficher les explications';
+            aide.setAttribute('aria-label', aide.title);
+        }
+        majAides(false);
+        aide.onclick = function () { majAides(!racine.classList.contains('montrer-aides')); };
+        logo.appendChild(aide);
 
         /* entrées propres à la page, recalculées à chaque ouverture (elles apparaissent après le chargement) :
            📄 / 🧑‍🎓 des ronds flottants, « Se déconnecter », puis « Quitter le mode accessibilité » tout en bas */
