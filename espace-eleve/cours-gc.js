@@ -2069,7 +2069,7 @@
             aEnvoyer = false;
             Interactif.rpc('enregistrer', {
                 p_jeton: se.jeton, p_exercice: 'cours:' + opts.id, p_score: etat.score || 0, p_total: etat.total || 0,
-                p_details: { v: etat.v, s: etat.s, n: etat.n, h: etat.h, t: etat.t }, p_duree: 0
+                p_details: { v: etat.v, s: etat.s, n: etat.n, hl: etat.hl, t: etat.t }, p_duree: 0
             }).then(function () { majEtatEnvoi('✓ Avancement enregistré en ligne.'); },
                 function () { aEnvoyer = true; majEtatEnvoi('Avancement gardé sur cet appareil.'); });
         }
@@ -2213,14 +2213,15 @@
         /* 7. Surligneur (mode accessibilité de site.js seulement) : rond en bas à droite, au-dessus du clavier,
            qui ouvre une palette jaune / vert / rose + gomme. Couleur choisie : chaque texte sélectionné dans un
            cadre (souris, ou Maj + flèches) est surligné ; gomme : sélectionner efface, cliquer sur un surlignage l'enlève.
-           Une formule KaTeX se surligne en entier. Pas dans les champs ni dans les corrigés dépliés.
-           Enregistré avec l'avancement : etat.h[p<partie>-n<rang>] = [[début, fin, couleur], …], positions comptées
-           dans le texte du cadre (une formule = 1 caractère). */
+           Dans une formule KaTeX, on surligne ce qu'on veut (un nombre d'un ensemble…) ; un morceau entièrement couvert
+           est coloré d'un bloc. Pas dans les champs ni dans les corrigés dépliés.
+           Enregistré avec l'avancement : etat.hl[p<partie>-n<rang>] = [[début, fin, couleur], …], positions comptées
+           en caractères dans le texte du cadre (formules comprises, sans leur MathML). */
         function surligneur() {
             if (!document.documentElement.classList.contains('accessibilite')) return;
-            etat.h = etat.h || {};
+            etat.hl = etat.hl || {};   // (etat.h : anciens surlignages, formule = 1 caractère, abandonnés)
             var COULEURS = { j: { nom: 'jaune', hex: '#ffd43b' }, v: { nom: 'vert', hex: '#69db7c' }, r: { nom: 'rose', hex: '#f783ac' } };
-            var EXCLUS = 'button, input, textarea, select, svg, canvas, .cg-trou, .cg-corrige, .cg-postit, .cg-retour, .placer, .colorier, .katex-mathml, .cg-indic, .cg-affichage, .cg-std-main';
+            var EXCLUS = 'button, input, textarea, select, svg, canvas, .cg-trou, .cg-corrige, .cg-postit, .cg-retour, .placer, .colorier, .katex-mathml, .cg-indic, .cg-affichage, .cg-std-main, .cg-sur';
             // cadres à compléter (p<partie>-n<rang>) et énoncés de l'« Affichage standard » des feuilles (p<partie>-s<rang>),
             // chacun avec ses propres surlignages
             var cadres = [];   // { el, id }
@@ -2234,7 +2235,7 @@
             });
             if (!cadres.length) return;
 
-            // morceaux de texte du cadre, dans l'ordre : nœuds texte et formules KaTeX (atomiques)
+            // morceaux de texte du cadre, dans l'ordre : nœuds texte (y compris ceux des formules KaTeX, caractère par caractère)
             function unites(cadre) {
                 var l = [], pos = 0;
                 (function parcourir(n) {
@@ -2242,7 +2243,6 @@
                         if (c.nodeType === 3) { l.push({ n: c, a: pos, b: pos + c.data.length }); pos += c.data.length; }
                         else if (c.nodeType === 1) {
                             if (c.matches(EXCLUS)) continue;
-                            if (c.classList.contains('katex')) { l.push({ n: c, a: pos, b: pos + 1, k: true }); pos += 1; continue; }
                             parcourir(c);
                         }
                     }
@@ -2255,20 +2255,38 @@
                     while (m.firstChild) par.insertBefore(m.firstChild, m);
                     par.removeChild(m); par.normalize();
                 });
-                cadre.querySelectorAll('.katex.cg-surl').forEach(function (k) { k.classList.remove('cg-surl', 'cg-surl-j', 'cg-surl-v', 'cg-surl-r'); delete k.dataset.surl; });
+                cadre.querySelectorAll('.cg-surl:not(mark)').forEach(function (k) { k.classList.remove('cg-surl', 'cg-surl-j', 'cg-surl-v', 'cg-surl-r'); delete k.dataset.surl; });
             }
             function dessiner(c) {
                 effacerMarques(c.el);
-                var zones = etat.h[c.id] || [];
+                var zones = etat.hl[c.id] || [];
                 if (!zones.length) return;
-                unites(c.el).forEach(function (u) {
+                var us = unites(c.el), parNoeud = new Map(), faits = new Set();
+                us.forEach(function (u) { parNoeud.set(u.n, u); });
+                // formules : le plus grand morceau (formule entière, ensemble, nombre…) couvert par UNE zone est
+                // coloré d'un bloc (fond continu, espaces compris) ; sinon on descend jusqu'aux caractères
+                function couvrir(e) {
+                    var tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), t, a = null, b = null, liste = [];
+                    while ((t = tw.nextNode())) { var u = parNoeud.get(t); if (!u) continue; liste.push(u); if (a === null) a = u.a; b = u.b; }
+                    if (a === null || a === b) return;
+                    for (var i = 0; i < zones.length; i++) {
+                        if (zones[i][0] <= a && zones[i][1] >= b) {
+                            e.classList.add('cg-surl', 'cg-surl-' + zones[i][2]); e.dataset.surl = i;
+                            liste.forEach(function (u) { faits.add(u); });
+                            return;
+                        }
+                    }
+                    Array.prototype.forEach.call(e.children, function (x) { if (!x.matches(EXCLUS)) couvrir(x); });
+                }
+                c.el.querySelectorAll('.katex').forEach(function (k) { if (!k.closest(EXCLUS)) couvrir(k); });
+                us.forEach(function (u) {
+                    if (faits.has(u)) return;
                     var segs = [];
                     zones.forEach(function (z, i) {
                         var s = Math.max(z[0], u.a), e = Math.min(z[1], u.b);
                         if (s < e) segs.push({ s: s - u.a, e: e - u.a, c: z[2], i: i });
                     });
                     if (!segs.length) return;
-                    if (u.k) { var z0 = segs[0]; u.n.classList.add('cg-surl', 'cg-surl-' + z0.c); u.n.dataset.surl = z0.i; return; }
                     segs.sort(function (x, y) { return y.s - x.s; }).forEach(function (sg) {
                         var t = u.n;
                         if (!/\S/.test(t.data.slice(sg.s, sg.e))) return;    // espaces seuls entre deux blocs : rien
@@ -2299,7 +2317,7 @@
                 return res;
             }
             function enregistrer(c, zones) {
-                if (zones.length) etat.h[c.id] = zones; else delete etat.h[c.id];
+                if (zones.length) etat.hl[c.id] = zones; else delete etat.hl[c.id];
                 dessiner(c); enregistrerEtat(true);
             }
             // sélection -> [début, fin[ dans le texte du cadre
@@ -2307,8 +2325,7 @@
                 var s = null, e = null;
                 unites(c.el).forEach(function (u) {
                     var a, b;
-                    if (u.k) { if (!r.intersectsNode(u.n)) return; a = u.a; b = u.b; }
-                    else {
+                    {
                         var lg = u.n.data.length;
                         var da = u.n === r.startContainer ? r.startOffset : (r.comparePoint(u.n, 0) === 0 ? 0 : -1);
                         if (da < 0) return;
@@ -2399,7 +2416,7 @@
                 if (!aFaire.length) return;
                 sel.removeAllRanges();
                 aFaire.forEach(function (x) {
-                    var zones = retirer(etat.h[x.c.id] || [], x.bn[0], x.bn[1]);
+                    var zones = retirer(etat.hl[x.c.id] || [], x.bn[0], x.bn[1]);
                     if (outil !== 'gomme') zones = fusionner(zones.concat([[x.bn[0], x.bn[1], outil]]));
                     enregistrer(x.c, zones);
                 });
@@ -2418,7 +2435,7 @@
                 if (sel && !sel.isCollapsed) return;
                 var c = cadres.filter(function (x) { return x.el.contains(m); })[0];
                 if (!c) return;
-                var i = Number(m.dataset.surl), zones = (etat.h[c.id] || []).slice();
+                var i = Number(m.dataset.surl), zones = (etat.hl[c.id] || []).slice();
                 if (!(i >= 0 && i < zones.length)) return;
                 zones.splice(i, 1);
                 ev.preventDefault();
@@ -2462,7 +2479,7 @@
             Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
                 var r = (l || []).filter(function (x) { return x.exercice === 'cours:' + opts.id; })[0];
                 if (r && r.details && (r.details.t || 0) > (etat.t || 0)) {
-                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.n = r.details.n || etat.n; etat.h = r.details.h || etat.h; etat.t = r.details.t;
+                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.n = r.details.n || etat.n; etat.hl = r.details.hl || etat.hl; etat.t = r.details.t;
                     ecrireLocal(cle, etat);
                     location.reload();
                 }
