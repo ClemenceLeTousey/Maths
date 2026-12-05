@@ -431,6 +431,25 @@ pre.code-py { font-size: 0.75em; background: var(--surface); border: 1.5px solid
 }
 @media (max-width: 519px) { .cg-pave button.cg-pave-mode { display: none; } }
 .cg-pave[hidden] { display: none !important; }
+/* clavier en bas compact (écran étroit, fort zoom, ou « Clavier en bas ») : pas de bandeau d'actions,
+   croix dans la ligne d'onglets, une seule ligne par groupe de touches (touches rétrécies pour tenir) */
+body.cg-clavier-compact .cg-pave { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+body.cg-clavier-compact .cg-actions, body.cg-clavier-compact .cg-groupe-titre { display: none; }
+body.cg-clavier-compact .cg-pave-onglets { flex-wrap: nowrap; align-items: center; overflow-x: auto; margin-bottom: 6px; gap: 5px; }
+body.cg-clavier-compact .cg-pave button.cg-pave-croix { position: static; flex: 0 0 auto; --cg-croix: 26px; width: 26px; height: 26px; font-size: 14px; margin-right: 4px; }
+body.cg-clavier-compact .cg-pave button.cg-pave-onglet { min-height: 32px; font-size: .9rem; padding: 0 10px; white-space: nowrap; flex: 0 0 auto; }
+body.cg-clavier-compact .cg-pave button.cg-pave-mode { min-height: 32px; font-size: .85rem; padding: 0 10px; white-space: nowrap; flex: 0 0 auto; }
+body.cg-clavier-compact .cg-touches { max-height: none; overflow: visible; }
+body.cg-clavier-compact .cg-touches.cg-jeu { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+body.cg-clavier-compact .cg-utiles, body.cg-clavier-compact .cg-chiffres { flex: 0 0 auto; }
+body.cg-clavier-compact .cg-utiles .cg-grille, body.cg-clavier-compact .cg-chiffres .cg-grille,
+body.cg-clavier-compact .cg-touches:not(.cg-jeu) { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+body.cg-clavier-compact .cg-touches:not(.cg-jeu) { display: grid; grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); }
+body.cg-clavier-compact .cg-pave button { min-width: 0; padding: 0; border-radius: 8px; }
+body.cg-clavier-compact .cg-pave .cg-utiles button { min-height: 40px; font-size: 1.15rem; }
+body.cg-clavier-compact .cg-pave .cg-chiffres button, body.cg-clavier-compact .cg-touches:not(.cg-jeu) button { min-height: 36px; font-size: 1.05rem; }
+body.cg-clavier-compact .cg-pave button .katex { font-size: .8em; }
+body.cg-clavier-compact.cg-clavier-ouvert { padding-bottom: 160px; }
 
 /* bouton « Un souci ? Une idée ? » (cours-gc.js, retours) — hors de .interactif : styles complets */
 button.cg-retour-bouton { position: fixed; left: 16px; bottom: 16px; z-index: 60; font: inherit; font-size: 1.1rem; font-weight: 600;

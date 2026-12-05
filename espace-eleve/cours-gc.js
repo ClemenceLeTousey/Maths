@@ -947,8 +947,8 @@
         var croix = el('button', 'cg-pave-croix', '✕'); croix.type = 'button';   // croix de fermeture façon fenêtre du Mac
         croix.title = 'Fermer le clavier'; croix.setAttribute('aria-label', 'Fermer le clavier');
         croix.onclick = function () { appuyer({ a: 'fermer' }); };
-        pave.appendChild(croix);
         var tete = el('div', 'cg-pave-onglets'); pave.appendChild(tete);
+        tete.appendChild(croix);   // dans la ligne d'onglets : toujours visible en mode bas (en colonne, elle reste en haut à gauche)
         var MODE_CLE = 'cours-gc:clavier-mode', mode = 'cote';
         try { mode = localStorage.getItem(MODE_CLE) || 'cote'; } catch (e) {}
         document.body.classList.toggle('cg-clavier-cote', mode === 'cote');
@@ -962,8 +962,20 @@
             tete.appendChild(b);
         });
         var bMode = el('button', 'cg-pave-mode'); bMode.type = 'button';
+        // clavier en bas (choisi, ou forcé par un écran étroit / un fort zoom) : version compacte,
+        // sans bandeau d'actions, une ligne de touches par groupe
+        function compact() { return mode !== 'cote' || innerWidth < 520; }
+        var etaitCompact = null;
+        function majCompact() {
+            var c = compact();
+            document.body.classList.toggle('cg-clavier-compact', c);
+            if (etaitCompact !== null && c !== etaitCompact && !pave.hidden) dessiner();
+            etaitCompact = c;
+        }
+        addEventListener('resize', majCompact);
         function majMode() {
             document.body.classList.toggle('cg-clavier-cote', mode === 'cote');
+            majCompact();
             bMode.textContent = mode === 'cote' ? '⬇︎ Clavier en bas' : '➡︎ Clavier à droite';
             bMode.title = mode === 'cote' ? 'Mettre le clavier en bas de l\'écran' : 'Mettre le clavier en colonne à droite';
         }
@@ -993,8 +1005,13 @@
                 (ongletActif === 'symboles' ? SYMBOLES : LETTRES).forEach(function (k) { touches.appendChild(touche(k)); });
                 return;
             }
-            [{ l: 'Pour cette case', c: 'cg-utiles', liste: cible ? touchesUtiles(cible) : UTILES.nombre },
-             { l: 'Chiffres', c: 'cg-chiffres', liste: CHIFFRES }].forEach(function (g) {
+            var utiles = cible ? touchesUtiles(cible) : UTILES.nombre, chiffres = CHIFFRES;
+            if (compact()) {   // plus de bandeau d'actions : « case suivante » et « effacer » rejoignent les touches
+                utiles = utiles.concat([{ a: 'case', l: '⇥', titre: 'Case suivante (fraction, racine…)' }]);
+                chiffres = chiffres.concat([{ a: 'efface', l: '⌫', titre: 'Effacer' }]);
+            }
+            [{ l: 'Pour cette case', c: 'cg-utiles', liste: utiles },
+             { l: 'Chiffres', c: 'cg-chiffres', liste: chiffres }].forEach(function (g) {
                 var bloc = el('div', 'cg-groupe-touches ' + g.c);
                 bloc.appendChild(el('div', 'cg-groupe-titre', g.l));
                 var grille = el('div', 'cg-grille'); bloc.appendChild(grille);
