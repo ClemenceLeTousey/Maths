@@ -196,6 +196,7 @@ window.CARTES = (function () {
                 'Un pourcentage, c\'est une fraction de dénominateur ${100}$ : ${t\\,\\%=\\dfrac{t}{100}}$.',
                 '• Fraction → décimal : on divise. ${\\dfrac{3}{8}=3\\div8=0{,}375}$.',
                 '• Décimal → pourcentage : on multiplie par ${100}$. ${0{,}375=37{,}5\\,\\%}$.',
+                '• De tête, avec une fraction connue : ${\\dfrac{3}{8}}$, c\'est la **moitié** de ${\\dfrac{3}{4}}$, donc la moitié de ${75\\,\\%}$, soit ${37{,}5\\,\\%}$.',
                 '• Pourcentage → décimal → fraction : ${7\\,\\%=\\dfrac{7}{100}=0{,}07}$.'
             ],
             memo: 'À connaître par cœur : ${\\dfrac{1}{2}=50\\,\\%}$, ${\\dfrac{1}{4}=25\\,\\%}$, ${\\dfrac{3}{4}=75\\,\\%}$, ${\\dfrac{1}{5}=20\\,\\%}$, ${\\dfrac{1}{10}=10\\,\\%}$.'
@@ -454,12 +455,17 @@ window.CARTES = (function () {
         {
             id: 'eq-pas-de-solution', niveau: 'seconde', theme: 'Équations et inéquations',
             titre: 'Résoudre une équation… et les $x$ disparaissent',
-            exemples: ['Résoudre l\'équation ${(2x+1)^2=(2x+3)(2x-1)}$. Que peut-on conclure ?', 'Résoudre l\'équation ${2x+3=2x+5}$.'],
+            exemples: ['Résoudre l\'équation ${(2x+1)^2=(2x+3)(2x-1).}$ Que peut-on conclure ?', 'Résoudre l\'équation ${2x+3=2x+5.}$'],
             verso: [
-                'On développe et on regroupe comme d\'habitude. Si les $x$ s\'en vont des deux membres, il reste une égalité **sans** $x$ :',
-                '• elle est **fausse** (${1=-3}$, ${3=5}$) : aucun nombre ne convient, l\'équation n\'a **pas de solution** : ${S=\\varnothing}$ ;',
-                '• elle est **toujours vraie** (${0=0}$) : **tout réel** est solution.',
-                'Ex. : ${4x^2+4x+1=4x^2+4x-3 \\iff 1=-3}$ : impossible, ${S=\\varnothing}$.'
+                'On développe et on regroupe comme d\'habitude. Si les $x$ s\'en vont des deux membres, il reste une égalité **sans** $x$.',
+                '**Équation 1** : ${(2x+1)^2=(2x+3)(2x-1)}$',
+                '• Membre de gauche (identité remarquable) : ${(2x+1)^2=4x^2+4x+1}$.',
+                '• Membre de droite (double distributivité) : ${(2x+3)(2x-1)=4x^2-2x+6x-3=4x^2+4x-3}$.',
+                '• L\'équation devient ${4x^2+4x+1=4x^2+4x-3}$. On soustrait ${4x^2+4x}$ aux deux membres : ${1=-3}$.',
+                '• ${1=-3}$ est **fausse**, quelle que soit la valeur de $x$ : l\'équation n\'a **pas de solution**, ${S=\\varnothing}$.',
+                '**Équation 2** : ${2x+3=2x+5}$',
+                '• On soustrait ${2x}$ aux deux membres : ${3=5}$, ce qui est **faux** : ${S=\\varnothing}$.',
+                'Si l\'égalité qui reste est **toujours vraie** (par exemple ${0=0}$), **tout réel** est solution.'
             ],
             memo: 'Si les ${x^2}$ s\'en vont mais pas les $x$, on finit comme une équation du premier degré.'
         },
@@ -1210,6 +1216,7 @@ window.CARTES = (function () {
 
     return {
         cartes: CARTES,
+        figures: FIGURES,   // dessins des dos de cartes (page de relecture)
         // « comptes » : seuls ces comptes voient l'onglet Cartes (en préparation) ; null = tous les élèves des niveaux concernés
         comptes: null,
         visible: function (s) { var l = this.comptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
