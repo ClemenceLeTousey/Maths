@@ -7,7 +7,9 @@
     <script>
         // Élève connecté à l'espace élève : l'accueil n'affiche que la page de sa classe
         // (même règle que Interactif.niveauClasse : 2… Seconde, 1… Première, T… TST2S, TEST… tout voir)
+        // Sur ordinateur (souris + survol), pas de redirection : on voit les trois classes.
         try {
+            if (matchMedia('(hover: hover) and (pointer: fine)').matches) throw 0;
             var s = JSON.parse(localStorage.getItem('interactif-session'));
             var c = String((s && s.classe) || '').toUpperCase();
             var page = /^2/.test(c) ? 'seconde/' : /^1/.test(c) ? 'premiere/' : /^T(?!EST)/.test(c) ? 'tst2s/' : '';
@@ -22,7 +24,7 @@
     <link rel="stylesheet" href="style.css">
     <script src="site.js"></script>
 </head>
-<body>  
+<body class="sans-bandeau">  
 
     <!-- Barre de navigation -->
     <nav class="navbar">
