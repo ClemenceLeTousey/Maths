@@ -18,7 +18,8 @@
                 au dos, qui ouvrent l'extrait en fenêtre (extraits dans cours-extraits.js)
      triangle : (facultatif) bouton « Triangle magique » au dos : 'evol:v1' (v₂ en haut, v₁ × CM en bas)
                 ou 'prop:N' (n en haut, p × N en bas) ; après « : », la lettre cachée au départ (celle qu'on cherche)
-   Maths entre $…$ (KaTeX), gras entre **…**.
+   Maths entre $…$ (KaTeX), gras entre **…**, code en ligne entre `…`,
+   script en bloc entre ```…``` (ex. 'Que vaut `a` ?\n```\na = 3\na = a + 2\n```' ; décalage = 4 espaces).
    Plus tard : cartes ajoutées depuis l'espace professeure (table Supabase), fusionnées via CARTES.ajouter(liste). */
 window.CARTES = (function () {
     'use strict';
@@ -571,48 +572,48 @@ window.CARTES = (function () {
         {
             id: 'py-range', niveau: 'seconde', theme: 'Python · boucle for',
             titre: 'Quelles valeurs prend la variable d\'une boucle for ?',
-            exemples: ['Quelles valeurs prend ${\\texttt{i}}$ dans ${\\texttt{for i in range(3, 7):}}$ ?', 'Combien de fois les lignes décalées sous ${\\texttt{for k in range(6):}}$ sont-elles exécutées ?'],
+            exemples: ['Quelles valeurs prend `i` dans `for i in range(3, 7):` ?', 'Combien de fois les lignes décalées sous `for k in range(6):` sont-elles exécutées ?'],
             verso: [
-                '${\\texttt{range}}$ commence à la première valeur (${0}$ par défaut) et s\'arrête **juste avant** la valeur de fin.',
-                '• ${\\texttt{range(5)}}$ : ${0}$, ${1}$, ${2}$, ${3}$, ${4}$ : ${5}$ tours ;',
-                '• ${\\texttt{range(2, 6)}}$ : ${2}$, ${3}$, ${4}$, ${5}$ ;',
-                '• ${\\texttt{range(3, 7)}}$ : ${3}$, ${4}$, ${5}$, ${6}$.'
+                '`range` commence à la première valeur (${0}$ par défaut) et s\'arrête **juste avant** la valeur de fin.',
+                '• `range(5)` : ${0}$, ${1}$, ${2}$, ${3}$, ${4}$ : ${5}$ tours ;',
+                '• `range(2, 6)` : ${2}$, ${3}$, ${4}$, ${5}$ ;',
+                '• `range(3, 7)` : ${3}$, ${4}$, ${5}$, ${6}$.'
             ],
-            memo: 'La valeur de fin n\'est **jamais** prise : ${\\texttt{range(1, 10)}}$ s\'arrête à ${9}$.'
+            memo: 'La valeur de fin n\'est **jamais** prise : `range(1, 10)` s\'arrête à ${9}$.'
         },
         {
             id: 'py-decalage', niveau: 'seconde', theme: 'Python · boucle for',
             titre: 'Combien de lignes ce script affiche-t-il ?',
-            exemples: ['${\\begin{array}{l}\\texttt{for k in range(3):}\\\\\\quad\\texttt{print("Salut")}\\\\\\texttt{print("Bravo")}\\end{array}}$'],
+            exemples: ['Combien de lignes ce script affiche-t-il ?\n```\nfor k in range(3):\n    print("Salut")\nprint("Bravo")\n```'],
             verso: [
-                'Seules les lignes **décalées** sous le ${\\texttt{for}}$ sont répétées, à chaque tour.',
+                'Seules les lignes **décalées** sous le `for` sont répétées, à chaque tour.',
                 'Une ligne qui n\'est plus décalée est exécutée **une seule fois**, **après** la boucle.',
-                'Ici : ${\\texttt{Salut}}$ ${3}$ fois, puis ${\\texttt{Bravo}}$ ${1}$ fois : ${4}$ lignes.'
+                'Ici : `Salut` ${3}$ fois, puis `Bravo` ${1}$ fois : ${4}$ lignes.'
             ],
-            memo: 'Deux-points à la fin de la ligne ${\\texttt{for}}$, puis je regarde le décalage : décalé = répété.'
+            memo: 'Deux-points à la fin de la ligne `for`, puis je regarde le décalage : décalé = répété.'
         },
         {
             id: 'py-affectation', niveau: 'seconde', theme: 'Python · boucle for',
             titre: 'Que vaut la variable après cette ligne ?',
-            exemples: ['Après les deux lignes ${\\texttt{a = 3}}$ puis ${\\texttt{a = a + 2}}$, que vaut ${\\texttt{a}}$ ?'],
+            exemples: ['Après ces deux lignes, que vaut `a` ?\n```\na = 3\na = a + 2\n```'],
             verso: [
-                'On calcule **d\'abord à droite** du signe ${\\texttt{=}}$, avec l\'**ancienne** valeur : ${3+2=5}$.',
-                'Puis on **range** le résultat dans la variable de gauche : l\'ancienne valeur est **remplacée**. ${\\texttt{a}}$ vaut ${5}$.',
-                'Un **accumulateur** (comme ${\\texttt{somme}}$) s\'initialise **avant** la boucle, puis ${\\texttt{somme = somme + i}}$ dans la boucle.'
+                'On calcule **d\'abord à droite** du signe `=`, avec l\'**ancienne** valeur : ${3+2=5}$.',
+                'Puis on **range** le résultat dans la variable de gauche : l\'ancienne valeur est **remplacée**. `a` vaut ${5}$.',
+                'Un **accumulateur** (comme `somme`) s\'initialise **avant** la boucle, puis `somme = somme + i` dans la boucle.'
             ],
-            memo: '${\\texttt{=}}$ donne une valeur à une variable ; ${\\texttt{==}}$ compare deux valeurs.'
+            memo: '`=` donne une valeur à une variable ; `==` compare deux valeurs.'
         },
         {
             id: 'py-suivi', niveau: 'seconde', theme: 'Python · boucle for',
             titre: 'Qu\'affiche ce script ? (tableau de suivi)',
-            exemples: ['${\\begin{array}{l}\\texttt{s = 2}\\\\\\texttt{for i in range(3):}\\\\\\quad\\texttt{s = s * 3}\\\\\\texttt{print(s)}\\end{array}}$'],
+            exemples: ['Qu\'affiche ce script ?\n```\ns = 2\nfor i in range(3):\n    s = s * 3\nprint(s)\n```'],
             verso: [
                 'On note la valeur des variables **à chaque tour** dans un tableau de suivi :',
                 '${\\begin{array}{|l|c|c|c|c|}\\hline & \\text{avant} & \\text{tour 1} & \\text{tour 2} & \\text{tour 3}\\\\\\hline \\texttt{i} & \\text{—} & 0 & 1 & 2\\\\\\hline \\texttt{s} & 2 & 6 & 18 & 54\\\\\\hline\\end{array}}$',
-                'Le ${\\texttt{print}}$ n\'est **pas décalé** : il est exécuté une fois, après la boucle. Le script affiche seulement ${54}$.',
+                'Le `print` n\'est **pas décalé** : il est exécuté une fois, après la boucle. Le script affiche seulement ${54}$.',
                 'S\'il était décalé, il afficherait ${6}$, puis ${18}$, puis ${54}$.'
             ],
-            memo: 'Avant de répondre, je regarde si le ${\\texttt{print}}$ est dans la boucle (décalé) ou après.'
+            memo: 'Avant de répondre, je regarde si le `print` est dans la boucle (décalé) ou après.'
         }
     ];
 
@@ -1030,13 +1031,22 @@ window.CARTES = (function () {
     function lire() { try { return JSON.parse(localStorage.getItem(cle())) || {}; } catch (e) { return {}; } }
     function ecrire() { try { localStorage.setItem(cle(), JSON.stringify(etat)); } catch (e) {} }
 
-    /* ---------- Rendu d'un texte : **gras** et $maths$ ---------- */
+    /* ---------- Rendu d'un texte : **gras**, $maths$, `code` (en ligne) et ```script``` (bloc) ---------- */
     function texte(el, s) {
-        String(s).split(/(\*\*[^*]+\*\*)/).forEach(function (m) {
-            if (!m) return;
-            var gras = /^\*\*[^*]+\*\*$/.test(m), span = document.createElement(gras ? 'strong' : 'span');
-            if (window.MathsTexte) MathsTexte.rendu(span, gras ? m.slice(2, -2) : m); else span.textContent = gras ? m.slice(2, -2) : m;
-            el.appendChild(span);
+        String(s).split(/(```[\s\S]*?```)/).forEach(function (b) {
+            if (!b) return;
+            if (/^```[\s\S]*```$/.test(b)) {   // script : bloc en police de code, lignes et décalages conservés
+                var pre = document.createElement('pre'); pre.className = 'carte-code';
+                pre.textContent = b.slice(3, -3).replace(/^\n/, '').replace(/\n$/, '');
+                el.appendChild(pre); return;
+            }
+            b.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(function (m) {
+                if (!m) return;
+                if (/^`[^`]+`$/.test(m)) { var c = document.createElement('code'); c.className = 'carte-code-ligne'; c.textContent = m.slice(1, -1); el.appendChild(c); return; }
+                var gras = /^\*\*[^*]+\*\*$/.test(m), span = document.createElement(gras ? 'strong' : 'span');
+                if (window.MathsTexte) MathsTexte.rendu(span, gras ? m.slice(2, -2) : m); else span.textContent = gras ? m.slice(2, -2) : m;
+                el.appendChild(span);
+            });
         });
         return el;
     }

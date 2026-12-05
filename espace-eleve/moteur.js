@@ -1001,7 +1001,7 @@
                 var intro = '<h3>⏱ ' + def.nb + ' questions en ' + duree(total) + '</h3><ul>' +
                     '<li>Les questions arrivent une par une. « Valider » (ou Entrée) garde ta réponse et passe à la suivante ; « Je passe » la laisse pour plus tard.</li>' +
                     '<li>Après la dernière question, tu reviens aux questions passées, dans l\'ordre. Les numéros en haut mènent aussi à la question de ton choix, tant qu\'il reste du temps : tu peux encore changer une réponse.</li>' +
-                    '<li>Clique sur « Terminer » quand tu as fini. À 0:00, tes réponses sont relevées telles qu\'elles sont. La correction s\'affiche à la fin.</li>' +
+                    '<li>Clique sur « Terminer » quand tu as fini. Si le temps est écoulé, tes réponses sont relevées telles qu\'elles sont. La correction s\'affiche à la fin.</li>' +
                     (def.antiTriche ? '<li>Mode surveillé : le bilan s\'affiche en plein écran. Si tu quittes la page (autre onglet, autre application, sortie du plein écran, rechargement…), <b>le bilan se bloque</b> : il faudra demander à ta professeure de le débloquer (3 fois au plus).</li>' : '') +
                     (etoiles ? '<li>⭐ <b>' + etoiles.seuil + ' / ' + def.nb + ' ou plus : ' + etoiles.n + ' étoiles.</b> Tu peux le refaire autant de fois que tu veux, avec d\'autres nombres : c\'est ton meilleur score qui compte.</li>' : '') +
                     '</ul><p>Prépare un brouillon !</p>';
