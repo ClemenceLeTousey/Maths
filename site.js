@@ -1521,11 +1521,29 @@ document.addEventListener('click', function (e) {
         '.aide-rond[aria-pressed="true"] { background: var(--c-seconde, #2979cc); border-color: var(--c-seconde, #2979cc); color: #fff; }' +
         A + '#parties.remplace-menu { display: none !important; }' +
         '.exo-menu { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }' +
-        '.exo-menu select { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 1.05rem; font-weight: 600; padding: 8px 10px; border-radius: 10px;' +
-        ' border: 2px solid var(--c-seconde, #2979cc); background: var(--surface, #fff); color: var(--text, #222); }' +
         '.exo-menu button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--c-seconde, #2979cc);' +
         ' background: var(--surface, #fff); color: var(--c-seconde, #2979cc); font-size: 1.1rem; cursor: pointer; padding: 0; }' +
         '.exo-menu button:disabled { opacity: .3; cursor: default; }' +
+        '.exo-menu button.exo-changer { flex: 1 1 auto; width: auto; min-width: 0; border-radius: 12px; padding: 6px 14px; font: inherit;' +
+        ' font-size: 1.1rem; font-weight: 700; background: var(--c-seconde, #2979cc); color: #fff; }' +
+        /* fenêtre « Changer d'exercice » : tuiles « Exercice n » dans la couleur du niveau */
+        '.exo-tuiles-fond { position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 6px; }' +
+        '.exo-tuiles-fond[hidden] { display: none; }' +
+        '.exo-tuiles-boite { position: relative; background: var(--surface, #fff); color: var(--text, #222); border-radius: 14px; padding: 12px 14px 16px;' +
+        ' width: min(46rem, 100%); max-height: calc(100vh - 12px); overflow-y: auto; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.35); }' +
+        '.exo-tuiles-boite h2 { font-size: 1.25rem; margin: 2px 48px 12px 0; }' +
+        '.exo-tuiles-fermer { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid currentColor;' +
+        ' background: transparent; color: inherit; font-size: 1.1rem; cursor: pointer; padding: 0; }' +
+        '.exo-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5em, 1fr)); gap: 10px; }' +
+        '.exo-tuile { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 4.6em; padding: 6px 4px;' +
+        ' border-radius: 12px; border: 3px solid transparent; background: var(--c-seconde, #2979cc); color: #fff; font: inherit; cursor: pointer; line-height: 1.1; }' +
+        '.exo-tuile { position: relative; }' +
+        '.exo-tuile .fait { position: absolute; top: 4px; right: 6px; font-size: 1.1rem; font-weight: 800; line-height: 1; }' +
+        '.exo-tuile .mot { font-size: .95rem; font-weight: 600; }' +
+        '.exo-tuile .num { font-size: 1.9rem; font-weight: 800; }' +
+        '.exo-tuile.vert { background: #2b8a3e; } .exo-tuile.bleu { background: #1864ab; } .exo-tuile.rouge { background: #c92a2a; }' +
+        '.exo-tuile[aria-current="true"] { border-color: var(--text, #222); box-shadow: 0 0 0 3px var(--surface, #fff) inset; }' +
+        '.exo-tuile:focus-visible { outline: 3px solid var(--text, #222); outline-offset: 2px; }' +
         /* titre d'exercice allégé : « Exercice 3 ★ » (étoiles pleines seulement, dans la couleur du niveau) ;
            compétence et référence du manuel masquées */
         A + '.cadre.exo .exo-comp, ' + A + '.cadre.exo .exo-manuel { display: none; }' +
@@ -1610,50 +1628,69 @@ document.addEventListener('click', function (e) {
         });
     });
 
-    /* Pastilles d'exercices (cours-gc.js, #parties) remplacées par « ◀ [menu] ▶ ». Les pastilles restent dans la page,
-       masquées : le menu les « clique », et se met à jour quand elles changent (exercice ouvert, réponses faites). */
+    /* Pastilles d'exercices (cours-gc.js, #parties) remplacées par « ◀ [Changer d'exercice] ▶ ». Le bouton du milieu ouvre
+       une fenêtre de grosses tuiles « Exercice n » (couleur du niveau, rien d'autre). Les pastilles restent dans la page,
+       masquées : les tuiles les « cliquent ». */
     document.addEventListener('DOMContentLoaded', function () {
         var grille = document.getElementById('parties');
         if (!grille) return;
-        var barre = null, choix, prec, suiv;
+        var barre = null, changer, prec, suiv, fond, tuiles, actif = 0;
         function onglets() { return Array.prototype.slice.call(grille.querySelectorAll('.cg-onglet')); }
-        function libelle(b) {
+        function infos(b) {
             var num = (b.querySelector('.cg-onglet-num') || {}).textContent || '';
-            var et = b.querySelector('.cg-onglet-etoiles'), n = 0;
-            if (et) { var vide = et.querySelector('.vide'); n = et.textContent.length - (vide ? vide.textContent.length : 0); }
-            var court = (b.title.match(/:\s*(.*?)\s*(\(\d étoiles?\))?$/) || [])[1]
-                || (et ? '' : ((b.querySelector('.cg-onglet-titre') || {}).textContent || ''));
-            // avancement sans chiffres : rien si pas commencé, jauge si en cours, ✅ si fini (tout juste ou comparé au corrigé)
-            var jauge = (b.querySelector('.cg-onglet-barre span') || { style: {} }).style.width, pc = parseFloat(jauge) || 0, av = '';
-            if (b.classList.contains('fini')) av = '  ✅';
-            else if (pc > 0) { var k = Math.max(1, Math.min(4, Math.round(pc / 20))); av = '  ' + '▰▰▰▰▰'.slice(0, k) + '▱▱▱▱▱'.slice(k); }
-            var ex = /^Exercice/.test(b.title || '');
-            return (ex ? 'Ex ' + num : num + '.') + '  ' + (n ? '★★★'.slice(0, n) + '☆☆☆'.slice(n) + '  ' : '') + court + av;
+            var et = b.querySelector('.cg-onglet-etoiles');
+            var niv = et ? (/\b(vert|bleu|rouge)\b/.exec(et.className) || [])[1] || '' : '';
+            return { num: num, niv: niv, mot: /^Exercice/.test(b.title || '') ? 'Exercice' : 'Partie' };
+        }
+        function fermer() { fond.hidden = true; changer.focus(); }
+        function ouvrirTuiles() {
+            var liste = onglets();
+            tuiles.innerHTML = '';
+            liste.forEach(function (b, i) {
+                var x = infos(b), t = el('button', 'exo-tuile' + (x.niv ? ' ' + x.niv : ''));
+                t.type = 'button';
+                var fini = b.classList.contains('fini');
+                t.appendChild(el('span', 'mot', x.mot)); t.appendChild(el('span', 'num', x.num));
+                if (fini) { var f = el('span', 'fait', '✓'); f.setAttribute('aria-hidden', 'true'); t.appendChild(f); }
+                t.setAttribute('aria-label', x.mot + ' ' + x.num + ({ vert: ', facile', bleu: ', moyen', rouge: ', difficile' }[x.niv] || '') + (fini ? ', terminé' : ''));
+                if (i === actif) t.setAttribute('aria-current', 'true');
+                t.onclick = function () { fond.hidden = true; b.click(); changer.focus(); };
+                tuiles.appendChild(t);
+            });
+            fond.hidden = false;
+            var c = tuiles.querySelector('[aria-current]') || tuiles.firstChild;
+            if (c) c.focus();
         }
         function majMenu() {
             var liste = onglets();
             if (!liste.length) return;
             if (!barre) {
+                var mot = infos(liste[0]).mot;
                 barre = el('div', 'exo-menu');
-                prec = el('button', null, '◀'); prec.type = 'button'; prec.setAttribute('aria-label', 'Exercice précédent');
-                suiv = el('button', null, '▶'); suiv.type = 'button'; suiv.setAttribute('aria-label', 'Exercice suivant');
-                choix = el('select'); choix.setAttribute('aria-label', 'Choisir l\'exercice');
-                barre.appendChild(prec); barre.appendChild(choix); barre.appendChild(suiv);
+                prec = el('button', null, '◀'); prec.type = 'button'; prec.setAttribute('aria-label', mot + ' précédent' + (mot === 'Partie' ? 'e' : ''));
+                suiv = el('button', null, '▶'); suiv.type = 'button'; suiv.setAttribute('aria-label', mot + ' suivant' + (mot === 'Partie' ? 'e' : ''));
+                changer = el('button', 'exo-changer', mot === 'Partie' ? 'Changer de partie' : 'Changer d\'exercice'); changer.type = 'button';
+                changer.setAttribute('aria-haspopup', 'dialog');
+                barre.appendChild(prec); barre.appendChild(changer); barre.appendChild(suiv);
                 grille.parentNode.insertBefore(barre, grille);
                 grille.classList.add('remplace-menu');
-                choix.onchange = function () { var b = onglets()[+choix.value]; if (b) b.click(); };
-                prec.onclick = function () { var b = onglets()[+choix.value - 1]; if (b) b.click(); };
-                suiv.onclick = function () { var b = onglets()[+choix.value + 1]; if (b) b.click(); };
+                prec.onclick = function () { var b = onglets()[actif - 1]; if (b) b.click(); };
+                suiv.onclick = function () { var b = onglets()[actif + 1]; if (b) b.click(); };
+                fond = el('div', 'exo-tuiles-fond'); fond.hidden = true;
+                var boite = el('div', 'exo-tuiles-boite');
+                boite.setAttribute('role', 'dialog'); boite.setAttribute('aria-modal', 'true'); boite.setAttribute('aria-labelledby', 'exo-tuiles-titre');
+                var h = el('h2', null, mot === 'Partie' ? 'Choisis une partie' : 'Choisis un exercice'); h.id = 'exo-tuiles-titre';
+                var x = el('button', 'exo-tuiles-fermer', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer');
+                tuiles = el('div', 'exo-tuiles');
+                boite.appendChild(x); boite.appendChild(h); boite.appendChild(tuiles); fond.appendChild(boite);
+                document.body.appendChild(fond);
+                changer.onclick = ouvrirTuiles;
+                x.onclick = fermer;
+                fond.addEventListener('click', function (e) { if (e.target === fond) fermer(); });
+                fond.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
             }
-            choix.innerHTML = '';
-            var actif = 0;
-            liste.forEach(function (b, i) {
-                var o = el('option', null, libelle(b)); o.value = i;
-                o.setAttribute('aria-label', libelle(b).replace(/\s*✅/, ', terminé').replace(/\s*[▰▱]+/, ', en cours'));
-                if (b.getAttribute('aria-selected') === 'true') actif = i;
-                choix.appendChild(o);
-            });
-            choix.value = actif;
+            actif = 0;
+            liste.forEach(function (b, i) { if (b.getAttribute('aria-selected') === 'true') actif = i; });
             prec.disabled = actif === 0; suiv.disabled = actif === liste.length - 1;
         }
         var attente = null;
