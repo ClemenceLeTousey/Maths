@@ -1215,8 +1215,33 @@ document.addEventListener('click', function (e) {
     var jour = new Date(), apercuNoel = '';
     try { apercuNoel = localStorage.getItem('site-maths-apercu-noel') || ''; } catch (e) {}
     if ((jour.getMonth() === 10 && jour.getDate() >= 28) || jour.getMonth() === 11 || (jour.getMonth() === 0 && jour.getDate() <= 6) || apercuNoel || /calendrier-avent\.html$/.test(location.pathname)) {
-        LIENS.splice(1, 0, { texte: 'Calendrier de l’Avent', href: 'calendrier-avent.html', actif: /calendrier-avent\.html$/ });
+        LIENS.splice(1, 0, { texte: 'Calendrier de l’Avent', href: 'calendrier-avent.html', actif: /calendrier-avent\.html$/, icone: iconeCalendrier });
     }
+    // Icône du calendrier de l'Avent (05/12/2026, à la place du texte) : page de calendrier (mois + jour du jour) avec un nœud de Noël vert
+    function iconeCalendrier() {
+        var d = new Date(), mois = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'][d.getMonth()];
+        return '<svg class="icone-calendrier" viewBox="0 0 32 32" aria-hidden="true">' +
+            '<rect x="3" y="7" width="26" height="23" rx="5" fill="#fff" stroke="#c9ced8"/>' +
+            '<path d="M3 12V12a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v2.5H3z" fill="#e5383b"/>' +
+            '<text x="16" y="13.2" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="5.4" font-weight="700" fill="#fff" letter-spacing=".2">' + mois + '</text>' +
+            '<text x="16" y="27" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700" fill="#1d2330">' + d.getDate() + '</text>' +
+            // nœud : deux boucles, deux pans, un nœud central
+            '<path d="M16 6.2 12.6 10.6M16 6.2 19.4 10.6" stroke="#178a48" stroke-width="1.8" stroke-linecap="round" fill="none"/>' +
+            '<path d="M16 6.2C13.5 3 9.8 2.6 9.6 5.2 9.4 7.6 13.3 7.4 16 6.2Z" fill="#1fa35a" stroke="#137a3e" stroke-width=".8" stroke-linejoin="round"/>' +
+            '<path d="M16 6.2C18.5 3 22.2 2.6 22.4 5.2 22.6 7.6 18.7 7.4 16 6.2Z" fill="#1fa35a" stroke="#137a3e" stroke-width=".8" stroke-linejoin="round"/>' +
+            '<circle cx="16" cy="6.2" r="1.7" fill="#f2b705" stroke="#b98600" stroke-width=".6"/>' +
+            '</svg>';
+    }
+    var cssCal = document.createElement('style');
+    cssCal.textContent =
+        '.nav-links a.lien-icone { display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }' +
+        '.nav-links a.lien-icone::after { content: none !important; }' +
+        '.icone-calendrier { width: 30px; height: 30px; display: block; transition: transform .15s; }' +
+        '.nav-links a.lien-icone:hover .icone-calendrier, .nav-links a.lien-icone:focus-visible .icone-calendrier { transform: rotate(-6deg) scale(1.08); }' +
+        '.nav-links a.lien-icone.active .icone-calendrier { filter: drop-shadow(0 0 3px rgba(229,56,59,.55)); }' +
+        ':root.accessibilite .nav-links a.lien-icone { gap: 10px; }' +
+        ':root.accessibilite .nav-links a.lien-icone::after { content: attr(aria-label) !important; }';
+    (document.head || document.documentElement).appendChild(cssCal);
     document.addEventListener('DOMContentLoaded', function () {
         if (appli) {   // liens masqués dans l'appli : Espace professeure, NumWorks, Installer l'appli
             document.querySelectorAll('.nav-links a').forEach(function (a) {
@@ -1238,8 +1263,11 @@ document.addEventListener('click', function (e) {
             if (deja) { apres = deja.parentNode; return; }
             var li = document.createElement('li'), a = document.createElement('a');
             a.href = base + l.href;
-            a.textContent = l.texte;
-            if (l.actif.test(location.pathname)) a.className = 'active';
+            if (l.icone) {   // lien en icône seule : le texte reste en aria-label et en infobulle
+                a.innerHTML = l.icone(); a.classList.add('lien-icone');
+                a.setAttribute('aria-label', l.texte); a.title = l.texte;
+            } else a.textContent = l.texte;
+            if (l.actif.test(location.pathname)) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
             li.appendChild(a);
             menu.insertBefore(li, apres ? apres.nextSibling : menu.firstChild);
             apres = li;
