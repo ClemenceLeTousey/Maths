@@ -85,6 +85,7 @@
   .t:hover:not([disabled]) { border-color: var(--accent); background: var(--accent-doux); }
   .t .katex { font-size: 1.12em; white-space: nowrap; }
   .t { flex-direction: column; gap: 4px; }
+  .desc { display: block; font-size: 0.78em; line-height: 1.25; color: var(--ink); opacity: .8; margin-top: 2px; white-space: normal; }
   .note { display: block; color: var(--muted); font-size: 0.8em; }
   .t .note .katex, #q .note .katex { font-size: 1em; }
   .t[disabled] { cursor: default; border-width: 2px; }
@@ -270,13 +271,15 @@ $("#board").addEventListener("click",e=>{
  const b=e.target.closest(".t");if(!b||b.disabled||cur>=deck.length)return;
  const x=deck[cur],id=+b.dataset.id;
  if(id===x.id){
-  b.disabled=true;b.classList.remove("show");b.classList.add(tries===0?"s1":tries===1?"s2":tries===2?"s3":"s4");
+  b.disabled=true;b.classList.remove("show","wrong");
+  {const e=document.createElement("span");e.className="desc";if(mode==="pin")e.textContent=x.d;else formule(x,e);b.append(e)}
+  b.classList.add(tries===0?"s1":tries===1?"s2":tries===2?"s3":"s4");
   if(tries===0)firstOk++;res.push({...x,tries});
   $("#hint").textContent=tries===0?"Bien vu !":"Trouvée.";cur++;tries=0;
   if(cur>=deck.length)return finish();ask();
  }else{
   tries++;const other=deck.find(y=>y.id===id);
-  b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");
+  b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");clearTimeout(b._w);b._w=setTimeout(()=>b.classList.remove("wrong"),400);
   const h=$("#hint");h.innerHTML="";
   if(mode==="pin"){h.textContent="Non : celle-ci, c’est « "+other.d+" »."}
   else{const s=document.createElement("span");tex(other.f,s);h.append("Non : cette description va avec ",s)}
