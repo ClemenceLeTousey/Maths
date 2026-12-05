@@ -2257,8 +2257,18 @@
                         var std = c.classList.contains('cg-standard');
                         cadres.push({ el: c, id: 'p' + p.num + (std ? '-s' + (++ks) : '-n' + (++kn)) });
                     });
+                // texte posé hors cadre, directement dans la partie (paragraphes, listes, tableaux, sous-titres) :
+                // chaque bloc a ses propres surlignages (p<partie>-h<rang>)
+                var kh = 0;
+                Array.prototype.forEach.call(p.el.children, function (b) {
+                    if (!b.matches('p, ul, ol, h3, h4, .tableau, table, blockquote') || b.matches(EXCLUS) || b.querySelector('.cadre')) return;
+                    if (!/\S/.test(b.textContent)) return;
+                    cadres.push({ el: b, id: 'p' + p.num + '-h' + (++kh) });
+                });
             });
             if (!cadres.length) return;
+            // affiché à l'écran ? (pas offsetParent : il vaut null pour le cadre du plein écran, en position fixed)
+            function affiche(x) { return x.getClientRects().length > 0; }
 
             // morceaux de texte du cadre, dans l'ordre : nœuds texte (y compris ceux des formules KaTeX, caractère par caractère)
             function unites(cadre) {
@@ -2335,9 +2345,10 @@
                     c.el.appendChild(calque); c.el.classList.add('cg-surl-porteur');
                 }
                 calque.textContent = '';
-                if (!c.el.offsetParent) return;
+                if (!affiche(c.el)) return;
+                // (cadre en plein écran : position fixed + défilement interne → on compte le défilement)
                 var us = unites(c.el), cr = c.el.getBoundingClientRect();
-                var ox = cr.left + c.el.clientLeft, oy = cr.top + c.el.clientTop;
+                var ox = cr.left + c.el.clientLeft - c.el.scrollLeft, oy = cr.top + c.el.clientTop - c.el.scrollTop;
                 function point(pos, fin) {
                     for (var i = 0; i < us.length; i++) {
                         var u = us[i];
@@ -2495,7 +2506,7 @@
                 // toutes les bornes d'abord : redessiner un cadre modifie les nœuds de la sélection
                 var r = sel.getRangeAt(0), aFaire = [];
                 cadres.forEach(function (c) {
-                    if (!c.el.offsetParent || !r.intersectsNode(c.el)) return;
+                    if (!affiche(c.el) || !r.intersectsNode(c.el)) return;
                     var bn = bornes(c, r);
                     if (bn) aFaire.push({ c: c, bn: bn });
                 });
