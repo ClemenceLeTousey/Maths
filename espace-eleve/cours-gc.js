@@ -2053,7 +2053,15 @@
             });
             try { history.replaceState(null, '', '#partie' + n); } catch (e) {}
             etat.partie = n; ecrireLocal(cle, etat);
-            if (defiler) window.scrollTo({ top: nav.getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' });
+            // saut direct (pas de défilement doux) en haut de l'exercice, sous le bandeau collant
+            if (defiler) {
+                var aller = function () {
+                    var bandeau = document.querySelector('.navbar');
+                    var h = bandeau && /sticky|fixed/.test(getComputedStyle(bandeau).position) ? bandeau.getBoundingClientRect().height : 0;
+                    window.scrollTo({ top: Math.max(0, nav.getBoundingClientRect().top + window.scrollY - h - 8), behavior: 'instant' });
+                };
+                aller(); requestAnimationFrame(aller);
+            }
         }
 
         // 5. envoi en ligne (au plus toutes les 5 min, et quand on quitte la page : mes_resultats ne renvoie que les 200 derniers résultats)
@@ -2624,6 +2632,12 @@
             '<label class="cg-retour-lieu"><span>C\'est à propos de :</span> <select></select></label>' +
             '<label class="cg-retour-lab" for="cg-retour-texte"></label>' +
             '<textarea id="cg-retour-texte" rows="5" maxlength="1600"></textarea>' +
+            '<div class="cg-retour-pj">' +
+            '<button type="button" class="cg-retour-capturer"><span aria-hidden="true">📷</span> Capturer l\'écran</button>' +
+            '<label class="cg-retour-fichier"><span aria-hidden="true">📎</span> Joindre une image <input type="file" accept="image/*" hidden></label>' +
+            '<span class="cg-retour-apercu" hidden><img alt="Capture jointe"> <button type="button" class="cg-retour-retirer">retirer</button></span>' +
+            '</div>' +
+            '<p class="aide cg-retour-pj-aide">Tu peux aussi coller une capture dans le message (Ctrl+V / ⌘V). Vérifie qu\'elle ne montre que la page du cours.</p>' +
             '<div class="cg-retour-actions"><button type="button" class="cg-retour-envoyer">Envoyer</button><span class="cg-retour-etat" aria-live="polite"></span></div>' +
             '<details class="cg-retour-mes"><summary>Mes messages</summary><div class="cg-retour-liste"></div>' +
             '<p class="aide"><a href="' + '../../index.html#echange' + '">Tous mes messages</a></p></details>' +
@@ -2633,6 +2647,64 @@
             lieu = fond.querySelector('.cg-retour-lieu'), etatEl = fond.querySelector('.cg-retour-etat'),
             lab = fond.querySelector('.cg-retour-lab'), envoyerB = fond.querySelector('.cg-retour-envoyer');
         var genre = null, ctx = null;
+
+        // Capture jointe : réduite (JPEG, 1600 px de large au plus, < 900 000 caractères) comme dans l'onglet Messages
+        var image = null, apercuPj = fond.querySelector('.cg-retour-apercu'), champPj = fond.querySelector('.cg-retour-fichier input'),
+            capturerB = fond.querySelector('.cg-retour-capturer');
+        function retirerImage() { image = null; apercuPj.hidden = true; champPj.value = ''; }
+        function depuisCanvas(src, w, h) {
+            var k = Math.min(1, 1600 / w), cv = document.createElement('canvas');
+            cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+            var c2 = cv.getContext('2d');
+            c2.fillStyle = '#fff'; c2.fillRect(0, 0, cv.width, cv.height);
+            c2.drawImage(src, 0, 0, cv.width, cv.height);
+            var q = 0.82, d = cv.toDataURL('image/jpeg', q);
+            while (d.length > 900000 && q > 0.3) { q -= 0.15; d = cv.toDataURL('image/jpeg', q); }
+            if (d.length > 900000) { etatEl.textContent = 'Capture trop lourde, essaie d\'en prendre une plus petite.'; etatEl.className = 'cg-retour-etat faux'; return; }
+            image = d;
+            apercuPj.querySelector('img').src = d;
+            apercuPj.hidden = false; etatEl.textContent = ''; etatEl.className = 'cg-retour-etat';
+        }
+        function prendreImage(fichier) {
+            if (!fichier || !/^image\//.test(fichier.type)) return;
+            etatEl.textContent = 'Préparation de la capture…'; etatEl.className = 'cg-retour-etat';
+            var url = URL.createObjectURL(fichier), img = new Image();
+            img.onload = function () { URL.revokeObjectURL(url); depuisCanvas(img, img.width, img.height); };
+            img.onerror = function () { URL.revokeObjectURL(url); etatEl.textContent = 'Ce fichier n\'est pas une image lisible.'; etatEl.className = 'cg-retour-etat faux'; };
+            img.src = url;
+        }
+        champPj.onchange = function () { prendreImage(champPj.files[0]); };
+        fond.querySelector('.cg-retour-retirer').onclick = retirerImage;
+        texte.addEventListener('paste', function (e) {
+            var items = (e.clipboardData && e.clipboardData.items) || [];
+            for (var i = 0; i < items.length; i++) {
+                if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { e.preventDefault(); prendreImage(items[i].getAsFile()); return; }
+            }
+        });
+        // « Capturer l'écran » : la fenêtre se cache, le navigateur demande quoi partager (cet onglet proposé
+        // d'abord), on prend une image puis la fenêtre revient. Sans getDisplayMedia (iPad, iPhone) : bouton caché.
+        var peutCapturer = !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && !/iPad|iPhone|Android/.test(appareil());
+        capturerB.hidden = !peutCapturer;
+        capturerB.onclick = function () {
+            fond.style.visibility = 'hidden';
+            var flux = null;
+            navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'browser' }, audio: false, preferCurrentTab: true, selfBrowserSurface: 'include' }).then(function (f) {
+                flux = f;
+                var v = document.createElement('video');
+                v.muted = true; v.playsInline = true; v.srcObject = f;
+                return v.play().then(function () {
+                    return new Promise(function (ok) { setTimeout(ok, 350); });   // laisser la fenêtre disparaître de l'image
+                }).then(function () { depuisCanvas(v, v.videoWidth, v.videoHeight); });
+            }).catch(function (x) {
+                if (x && x.name !== 'NotAllowedError' && x.name !== 'AbortError') {
+                    etatEl.textContent = 'Capture impossible ici : utilise « Joindre une image » ou colle ta capture.'; etatEl.className = 'cg-retour-etat presque';
+                }
+            }).then(function () {
+                if (flux) flux.getTracks().forEach(function (t) { t.stop(); });
+                fond.style.visibility = '';
+                capturerB.focus();
+            });
+        };
 
         function choisir(g) {
             genre = g;
@@ -2671,7 +2743,7 @@
         function envoyerUn(r) {
             var se = window.Interactif && Interactif.session();
             if (!se) return Promise.reject(new Error('pas connecté'));
-            return Interactif.rpc('envoyer_message', { p_jeton: se.jeton, p_texte: r.texte, p_image: null });
+            return Interactif.rpc('envoyer_message', { p_jeton: se.jeton, p_texte: r.texte, p_image: r.image || null });
         }
         function appareil() {
             var ua = navigator.userAgent;
@@ -2689,7 +2761,7 @@
             var g = /^⚠️ Souci/.test(x.texte || '') ? 'souci' : /^💡 Idée/.test(x.texte || '') ? 'idee' : null;
             if (!g) return null;
             var corps = x.texte.split('\n\n');
-            return { genre: g, message: corps.length >= 3 ? corps.slice(1, -1).join('\n\n') : x.texte, envoye_le: x.envoye_le, reponse: x.reponse, repondu_le: x.repondu_le };
+            return { genre: g, message: corps.length >= 3 ? corps.slice(1, -1).join('\n\n') : x.texte, image: !!x.image, envoye_le: x.envoye_le, reponse: x.reponse, repondu_le: x.repondu_le };
         }
         function viderAttente() {
             var l = attente();
@@ -2709,30 +2781,30 @@
                 c.partie = ctx.partie; c.court = ctx.court;
                 if (v !== 'partie') { c.cadre = ctx.cadres[Number(v.slice(1))]; if (c.cadre === ctx.cadre) c.trou = ctx.trou; }
             }
-            var r = { genre: genre, message: m, texte: rediger(genre, m, c) };
+            var r = { genre: genre, message: m, texte: rediger(genre, m, c), image: image };
             envoyerB.disabled = true; etatEl.textContent = 'Envoi…'; etatEl.className = 'cg-retour-etat';
             envoyerUn(r).then(function () {
-                texte.value = '';
+                texte.value = ''; retirerImage();
                 etatEl.textContent = '✓ Merci ! Ton message est envoyé.'; etatEl.className = 'cg-retour-etat ok';
                 chargerListe();
             }, function (x) {
                 if (/trop long|Écris|beaucoup/i.test(x && x.message || '')) { etatEl.textContent = x.message; etatEl.className = 'cg-retour-etat faux'; return; }
                 var l = attente(); l.push(r); ecrireLocal(cleAttente, l);
-                texte.value = '';
+                texte.value = ''; retirerImage();
                 etatEl.textContent = 'Message gardé sur cet appareil : il partira dès que la connexion revient.'; etatEl.className = 'cg-retour-etat presque';
                 afficherListe();
             }).then(function () { envoyerB.disabled = false; });
         };
 
         function afficherListe() {
-            var zone = fond.querySelector('.cg-retour-liste'), l = attente().map(function (r) { return { genre: r.genre, message: r.message, attente: true }; }).concat(mesRetours);
+            var zone = fond.querySelector('.cg-retour-liste'), l = attente().map(function (r) { return { genre: r.genre, message: r.message, image: !!r.image, attente: true }; }).concat(mesRetours);
             fond.querySelector('.cg-retour-mes summary').textContent = 'Mes messages' + (l.length ? ' (' + l.length + ')' : '');
             if (!l.length) { zone.innerHTML = '<p class="aide">Aucun message pour l\'instant.</p>'; return; }
             zone.innerHTML = '';
             l.forEach(function (r) {
                 var d = el('div', 'cg-retour-item' + (r.attente ? ' attente' : r.reponse ? ' fait' : ''));
                 var tete = el('div', 'cg-retour-item-tete', GENRES[r.genre].icone + ' ' + GENRES[r.genre].court +
-                    (r.envoye_le ? ' · ' + new Date(r.envoye_le).toLocaleDateString('fr-FR') : '') + ' · ' + (r.attente ? 'Pas encore envoyé' : r.reponse ? 'Répondu' : 'Envoyé'));
+                    (r.envoye_le ? ' · ' + new Date(r.envoye_le).toLocaleDateString('fr-FR') : '') + (r.image ? ' · 📎 capture jointe' : '') + ' · ' + (r.attente ? 'Pas encore envoyé' : r.reponse ? 'Répondu' : 'Envoyé'));
                 d.appendChild(tete);
                 d.appendChild(el('p', null, r.message));
                 if (r.reponse) d.appendChild(el('p', 'cg-retour-reponse', 'Réponse : ' + r.reponse));
