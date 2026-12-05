@@ -349,9 +349,7 @@ document.addEventListener('click', function (e) {
     function futur() {
         var racine = document.documentElement;
         if (racine.classList.toggle('futur')) {
-            racine.classList.toggle('futur-accueil', accueil() && bttfComplet());
-            // élèves (05/12/2026) : seulement un convecteur qui clignote ; la version complète, en travaux, reste à la prof
-            if (!bttfComplet()) { installerConvecteurSeul(); return; }
+            racine.classList.toggle('futur-accueil', accueil());
             // pages sans bandeau : convecteur sur l'accueil, puis la voiture (pas de titre ni de time circuits)
             if (sansBandeau()) { installerConvecteur(); delorean(); return; }
             if (!calme) {
@@ -363,8 +361,7 @@ document.addEventListener('click', function (e) {
             eteindreFlammes();
             arreterDelorean();
             retirerConvecteur();
-            retirerConvecteurSeul();
-            racine.classList.remove('futur-accueil', 'futur-intro', 'futur-simple');
+            racine.classList.remove('futur-accueil', 'futur-intro');
             document.querySelectorAll('.circuits, .effet-futur').forEach(function (e) { e.remove(); });
         }
     }
@@ -607,31 +604,31 @@ document.addEventListener('click', function (e) {
         '<rect x="22" y="7" width="104" height="6" rx="1.5" fill="#fff" opacity="0.08"/>' +
         '<text x="74" y="19.6" text-anchor="middle" font-family="Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="1.6" fill="#f2f2f2" stroke="#000" stroke-width="0.3">CONVECTEUR</text></g></svg>';
 
-    /* Mode BTTF des élèves (05/12/2026) : rien qu'un convecteur temporel qui clignote, au-dessus des classes de l'accueil
-       (ailleurs, seul le rond du logo pulse). La version complète (voiture, foudre, feu, tuiles), en travaux,
-       n'est jouée que dans le navigateur de la professeure : connexion à l'espace prof (ou ?bttf=1 / ?bttf=0). */
+    /* Mode BTTF en travaux (05/12/2026) : pour les élèves, le mode ne s'active pas ; le bouton affiche seulement
+       un convecteur qui clignote et « Style ou mode en travaux » (clic ou Échap pour fermer).
+       La version complète n'est jouée que dans le navigateur de la professeure : connexion à l'espace prof
+       (ou ?bttf=1 ; ?bttf=0 pour voir comme les élèves). Fin des travaux : faire renvoyer true à bttfComplet(). */
     function bttfComplet() {
         try {
             var q = location.search.match(/[?&]bttf=([01])/);
             if (q) localStorage.setItem('site-maths-bttf-complet', q[1]);
             var v = localStorage.getItem('site-maths-bttf-complet');
-            if (v === '0') return false;          // ?bttf=0 : voir le site comme les élèves, même connectée
+            if (v === '0') return false;
             return v === '1' || !!sessionStorage.getItem('interactif-prof');
         } catch (e) { return false; }
     }
-    function installerConvecteurSeul() {
-        document.documentElement.classList.add('futur-simple');
-        if (!accueil() || document.querySelector('.convecteur-seul')) return;
-        var g = document.querySelector('.grid-classes');
-        if (!g) return;
-        var b = document.createElement('div');
-        b.className = 'convecteur-seul';
-        b.setAttribute('aria-hidden', 'true');
-        b.innerHTML = CONVECTEUR;
-        g.parentNode.insertBefore(b, g);
-    }
-    function retirerConvecteurSeul() {
-        document.querySelectorAll('.convecteur-seul').forEach(function (e) { e.remove(); });
+    function afficherTravaux() {
+        if (document.querySelector('.travaux-mode')) return;
+        var f = document.createElement('div');
+        f.className = 'travaux-mode';
+        f.setAttribute('role', 'dialog');
+        f.setAttribute('aria-label', 'Style ou mode en travaux');
+        f.innerHTML = '<div class="convecteur-seul" aria-hidden="true">' + CONVECTEUR + '</div><p>Style ou mode en travaux</p>';
+        function fermer() { f.remove(); document.removeEventListener('keydown', echap); }
+        function echap(e) { if (e.key === 'Escape') fermer(); }
+        f.addEventListener('click', fermer);
+        document.addEventListener('keydown', echap);
+        document.body.appendChild(f);
     }
 
     var conv = null;      // { grille, boite, svg, obs }
@@ -1635,6 +1632,7 @@ document.addEventListener('click', function (e) {
     }
     // active un mode (ou le coupe s'il est déjà actif) ; un seul mode à la fois
     function basculer(nom) {
+        if (nom === 'futur' && !bttfComplet()) { afficherTravaux(); return; }
         var actif = modeActif();
         if (actif) MODES[actif]();
         if (nom && nom !== actif) MODES[nom]();
@@ -1644,12 +1642,12 @@ document.addEventListener('click', function (e) {
     /* Le mode choisi reste actif d'une page à l'autre, jusqu'à ce qu'on le change */
     var CLE_MODE = 'site-maths-mode', memorise = '';
     try { memorise = localStorage.getItem(CLE_MODE) || ''; } catch (e) {}
+    if (memorise === 'futur' && !bttfComplet()) memorise = '';     // BTTF en travaux : coupé pour les élèves
     if (MODES[memorise]) {
         document.documentElement.classList.add(memorise);          // tout de suite, sans animation
         if (memorise === 'matrix') document.addEventListener('DOMContentLoaded', demarrerPluie);
         // BTTF déjà actif : directement l'état final (braises et trois menus), sans time circuits
-        if (memorise === 'futur' && !bttfComplet()) document.addEventListener('DOMContentLoaded', installerConvecteurSeul);
-        else if (memorise === 'futur') {
+        if (memorise === 'futur') {
             document.documentElement.classList.toggle('futur-accueil', accueil());
             document.addEventListener('DOMContentLoaded', function () {
                 // sans bandeau : directement l'état final (convecteur, braises, classes qui rougeoient) ; le compteur rejoue
