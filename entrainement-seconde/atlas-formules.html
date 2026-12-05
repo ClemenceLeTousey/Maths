@@ -23,6 +23,11 @@
     --accent: #2f6fdf; --accent-doux: #edf3ff;
     --ok: #2b8a3e; --ok-fond: #ebfbee; --ko: #c92a2a; --ko-fond: #fff5f5; --warn: #b35c00; --warn-fond: #fff4e6;
     --jaune: #a07800; --jaune-fond: #fff9db;
+    /* tuiles trouvées : vert pastel, jaune solaire, orange funky, rouge rosé */
+    --e1: #9bdcae; --e1-bord: #3fa565;
+    --e2: #ffe066; --e2-bord: #f0b400;
+    --e3: #ffa94d; --e3-bord: #f76707;
+    --e4: #ffb3c6; --e4-bord: #e64980;
   }
   * { box-sizing: border-box; min-width: 0; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); }
@@ -89,10 +94,10 @@
   .note { display: block; color: var(--muted); font-size: 0.8em; }
   .t .note .katex, #q .note .katex { font-size: 1em; }
   .t[disabled] { cursor: default; border-width: 2px; }
-  .t.s1 { background: var(--ok-fond); border-color: var(--ok); }
-  .t.s2 { background: var(--jaune-fond); border-color: var(--jaune); }
-  .t.s3 { background: var(--warn-fond); border-color: var(--warn); }
-  .t.s4 { background: var(--ko-fond); border-color: var(--ko); }
+  .t.s1 { background: var(--e1); border-color: var(--e1-bord); }
+  .t.s2 { background: var(--e2); border-color: var(--e2-bord); }
+  .t.s3 { background: var(--e3); border-color: var(--e3-bord); }
+  .t.s4 { background: var(--e4); border-color: var(--e4-bord); }
   .t.wrong { animation: shake .35s; border-color: var(--ko); }
   .t.show { border: 2px solid var(--accent); animation: blink .9s infinite; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
@@ -124,7 +129,7 @@
     <button class="chip" data-mode="inv" aria-pressed="false">Trouver la description</button>
     <button class="go" id="start">Nouvelle partie</button>
   </div>
-  <div class="legend"><span><i style="background:var(--ok-fond);border-color:var(--ok)"></i>du premier coup</span><span><i style="background:var(--jaune-fond);border-color:var(--jaune)"></i>2e essai</span><span><i style="background:var(--warn-fond);border-color:var(--warn)"></i>3e essai</span><span><i style="background:var(--ko-fond);border-color:var(--ko)"></i>ratée</span></div>
+  <div class="legend"><span><i style="background:var(--e1);border-color:var(--e1-bord)"></i>du premier coup</span><span><i style="background:var(--e2);border-color:var(--e2-bord)"></i>2e essai</span><span><i style="background:var(--e3);border-color:var(--e3-bord)"></i>3e essai</span><span><i style="background:var(--e4);border-color:var(--e4-bord)"></i>ratée</span></div>
 </header>
 <div class="bar" aria-live="polite">
   <div class="barin">
