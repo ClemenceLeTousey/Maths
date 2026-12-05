@@ -63,7 +63,7 @@
         .onglets .pastille-onglet { position: absolute; top: -4px; right: -2px; margin: 0; z-index: 1; }
         .interactif .onglets button:focus-visible { outline: 2px solid var(--c-seconde); outline-offset: 2px; }
         /* ordinateur : on réserve la hauteur des tuiles agrandies (loupe ×1,8) pour que la page ne saute pas */
-        @media (hover: hover) and (pointer: fine) { .onglets.loupe-active { min-height: 128px; } }
+        .onglets.loupe-active { min-height: 128px; }
         /* tablette et téléphone : tuiles plus petites, toujours sur une seule ligne qui défile */
         @media (max-width: 760px) { .onglets .ico { width: 38px; height: 38px; border-radius: 10px; } .onglets .lib { font-size: 0.7rem; } .onglets { gap: 4px; } }
         @media (max-width: 400px) { .onglets .ico { width: 34px; height: 34px; } .onglets .lib { font-size: 0.66rem; } .onglets { gap: 2px; } }
@@ -1347,9 +1347,11 @@
         });
         (function () {
             var barre = document.querySelector('.onglets'), FORCE = 1.8, PORTEE = 200;   // réglages choisis sur la maquette
-            var souris = window.matchMedia('(hover: hover) and (pointer: fine)'), calme = window.matchMedia('(prefers-reduced-motion: reduce)');
-            function active() { return souris.matches && !calme.matches && !document.documentElement.classList.contains('accessibilite'); }
-            function majClasse() { barre.classList.toggle('loupe-active', active()); }
+            // souris détectée au premier vrai mouvement de souris/trackpad (pointerType), pas par media query (peu fiable selon les navigateurs) ;
+            // « réduire les animations » coupe seulement le fondu (CSS), le mode accessibilité coupe la loupe
+            var souris = window.matchMedia('(any-pointer: fine)').matches;   // hauteur réservée d'emblée si une souris est probable (pas de saut au 1er mouvement)
+            function active() { return souris && !document.documentElement.classList.contains('accessibilite'); }
+            function majClasse() { barre.classList.toggle('loupe-active', active()); if (!active()) barre.querySelectorAll('[role="tab"]').forEach(function (o) { o.style.setProperty('--s', '1'); }); }
             majClasse();
             if (window.MutationObserver) new MutationObserver(majClasse).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             var px = null, raf = 0;
@@ -1364,8 +1366,15 @@
                     o.style.setProperty('--s', s.toFixed(3));
                 });
             }
-            barre.addEventListener('mousemove', function (e) { if (!active()) return; px = e.clientX; if (!raf) raf = requestAnimationFrame(appliquer); });
-            barre.addEventListener('mouseleave', function () { px = null; if (!raf) raf = requestAnimationFrame(appliquer); });
+            function bouger(e) {
+                if (e.pointerType && e.pointerType !== 'mouse') return;   // doigt ou stylet : pas de loupe
+                if (!souris) { souris = true; majClasse(); }
+                if (!active()) return;
+                px = e.clientX; if (!raf) raf = requestAnimationFrame(appliquer);
+            }
+            function sortir() { px = null; if (!raf) raf = requestAnimationFrame(appliquer); }
+            if (window.PointerEvent) { barre.addEventListener('pointermove', bouger); barre.addEventListener('pointerleave', sortir); }
+            else { barre.addEventListener('mousemove', bouger); barre.addEventListener('mouseleave', sortir); }
         })();
 
         var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglets [role="tab"]'));
