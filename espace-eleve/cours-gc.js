@@ -1953,10 +1953,10 @@
         var m = /#partie(\d+)/.exec(location.hash);
         ouvrir(m ? Number(m[1]) : (etat.partie || 1), false);
         installerClavier();
-        if (opts.feuille) pleinEcran();
+        pleinEcran();
 
-        /* 6. Plein écran (feuilles) : seulement l'intitulé de l'exercice, UNE question (li de la liste
-           numérotée du cadre) et ses champs. Les vrais éléments sont gardés (classes CSS), pas copiés :
+        /* 6. Plein écran. Feuilles : seulement l'intitulé de l'exercice, UNE question (li de la liste
+           numérotée du cadre) et ses champs. Cours : un encadré entier à la fois (Définition, Exemple…). Les vrais éléments sont gardés (classes CSS), pas copiés :
            saisie, vérification, clavier et enregistrement fonctionnent comme d'habitude. */
         function pleinEcran() {
             var etapes = [], k = -1, actuel = null, ecranTotal = false;
@@ -1971,9 +1971,11 @@
             barre.appendChild(bPrec); barre.appendChild(info); barre.appendChild(bSuiv);
 
             parties.forEach(function (p) {
-                Array.prototype.filter.call(p.el.querySelectorAll('.cadre.exo'), function (c) {
+                var rang = 0;
+                Array.prototype.filter.call(p.el.querySelectorAll(opts.feuille ? '.cadre.exo' : '.cadre'), function (c) {
                     return !c.parentNode.closest('.cadre') && !c.closest('.cg-corrige') && !c.classList.contains('cg-standard');
-                }).forEach(function (cadre) {
+                }).forEach(function (cadre, i, tous) {
+                    if (!opts.feuille) { etapes.push({ p: p, cadre: cadre, li: null, i: ++rang, n: tous.length }); return; }
                     var ol = cadre.querySelector(':scope > ol');
                     var qs = ol ? Array.prototype.filter.call(ol.children, function (x) { return x.tagName === 'LI'; }) : [];
                     // numéro gardé quand les autres questions sont masquées
@@ -1992,7 +1994,7 @@
                 b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
                     '<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>' +
                     '<circle cx="11" cy="11" r="3.3"/><path d="M13.4 13.4L16.2 16.2"/></svg>';
-                b.title = 'Plein écran : une question à la fois'; b.setAttribute('aria-label', b.title);
+                b.title = opts.feuille ? 'Plein écran : une question à la fois' : 'Plein écran : un encadré à la fois'; b.setAttribute('aria-label', b.title);
                 b.onclick = function () { var n = depart(); if (n >= 0) entrer(n); };
                 logo.appendChild(b);
             }
@@ -2018,7 +2020,8 @@
                 b.hidden = j < 0;
                 if (j < 0) return;
                 var autre = etapes[j].cadre !== actuel.cadre;
-                b.title = sens < 0 ? (autre ? 'Exercice précédent' : 'Question précédente') : (autre ? 'Exercice suivant' : 'Question suivante');
+                b.title = !opts.feuille ? (sens < 0 ? 'Encadré précédent' : 'Encadré suivant')
+                    : sens < 0 ? (autre ? 'Exercice précédent' : 'Question précédente') : (autre ? 'Exercice suivant' : 'Question suivante');
                 b.setAttribute('aria-label', b.title);
                 b.onclick = function () { montrer(j); };
             }
@@ -2030,7 +2033,7 @@
                 k = n; actuel = e;
                 e.cadre.classList.add('cg-focus-cadre');
                 if (e.li) { e.cadre.classList.add('cg-focus-avec-q'); e.li.classList.add('cg-focus-q'); }
-                info.textContent = e.li ? e.i + ' / ' + e.n : '';
+                info.textContent = e.li || !opts.feuille ? e.i + ' / ' + e.n : '';
                 libelle(bPrec, voisin(-1), -1); libelle(bSuiv, voisin(1), 1);
                 e.cadre.appendChild(barre);
                 bQuitter.hidden = false;
@@ -2336,7 +2339,6 @@
         zone.innerHTML = '';
         if (!s) return;
         var code = codeSession(s);
-        zone.appendChild(el('h2', null, 'Mes cours à compléter'));
         zone.appendChild(el('p', 'aide', 'Le cours en grands caractères, à compléter comme sur la feuille. Ton avancement est enregistré : tu peux t\'arrêter et reprendre plus tard.'));
         var liste = el('div', 'cg-liste');
         zone.appendChild(liste);

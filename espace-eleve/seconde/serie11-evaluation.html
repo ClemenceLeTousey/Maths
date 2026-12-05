@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../../style.css">
     <link rel="stylesheet" href="../interactif.css?v=20261203">
-    <link rel="stylesheet" href="../cours-gc.css?v=20261205i">
+    <link rel="stylesheet" href="../cours-gc.css?v=20261205k">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
     <script src="../../site.js"></script>
@@ -62,6 +62,17 @@
             background: var(--surface); border-top: 2px solid var(--line); font-size: 0.8em; }
         .ev-barre { padding-right: 230px; }   /* place du bouton « Clavier maths », fixé en bas à droite */
         body.cg-clavier-ouvert .ev-barre { display: none; }
+        .ev-menu { display: flex; align-items: center; gap: 0.4em; flex-wrap: wrap; }
+        .ev-menu a { display: inline-flex; align-items: center; min-height: 2.2em; padding: 0 0.7em; border: 2px solid var(--n, var(--c-seconde)); border-radius: 999px;
+            color: var(--n, var(--text)); text-decoration: none; font-weight: 700; white-space: nowrap; }
+        .ev-menu a:hover, .ev-menu a:focus-visible { background: color-mix(in srgb, var(--n, var(--c-seconde)) 12%, var(--surface)); }
+        .ev-menu a.n1 { --n: var(--n1); } .ev-menu a.n2 { --n: var(--n2); } .ev-menu a.n3 { --n: var(--n3); }
+        .ev h2, .ev-carte, .ev-valider { scroll-margin-top: 5.5em; }
+        .ev h2:focus, .ev-carte:focus, .ev-valider:focus { outline: none; }
+        .ev-arrivee { outline: 5px solid var(--n, var(--c-seconde)) !important; outline-offset: 5px; border-radius: 12px; animation: ev-arrivee 2.2s ease-out forwards; }
+        #niveau1.ev-arrivee { --n: var(--n1); } #niveau2.ev-arrivee { --n: var(--n2); }
+        @keyframes ev-arrivee { 0%, 70% { outline-color: var(--n, var(--c-seconde)); } 100% { outline-color: transparent; } }
+        @media (prefers-reduced-motion: reduce) { .ev-arrivee { animation: none; } }   /* sous la barre de navigation collante */
         .cg-pave .act-valider { display: none !important; }   /* « Vérifier » : rien à vérifier dans un brouillon */
         .ev-valider { border: 3px solid var(--c-seconde); border-radius: 14px; padding: 0.8em 1em; margin: 1.5em 0; }
         .interactif .ev-valider button, .interactif .ev-confirmer button { font: inherit; font-size: 1em; font-weight: 700; padding: 0.4em 1.1em; border-radius: 10px; }
@@ -307,12 +318,12 @@
         }
 
         /* ---------- Niveau 1 ---------- */
-        var h1 = el('h2'); h1.innerHTML = 'Niveau 1 <span class="ev-et" style="color:var(--n1)">★</span>';
+        var h1 = el('h2'); h1.id = 'niveau1'; h1.innerHTML = 'Niveau 1 <span class="ev-et" style="color:var(--n1)">★</span>';
         racine.appendChild(h1);
         N1.forEach(function (q) { racine.appendChild(carte(q)); });
 
         /* ---------- Niveaux 2 et 3 (facultatifs), côte à côte ---------- */
-        var h23 = el('h2'); h23.innerHTML = 'Niveaux <span class="ev-et" style="color:var(--n2)">★★</span> et <span class="ev-et" style="color:var(--n3)">★★★</span> · facultatifs';
+        var h23 = el('h2'); h23.id = 'niveau2'; h23.innerHTML = 'Niveaux <span class="ev-et" style="color:var(--n2)">★★</span> et <span class="ev-et" style="color:var(--n3)">★★★</span> · facultatifs';
         racine.appendChild(h23);
         racine.appendChild(el('p', null, 'Pour chaque question, commence par le niveau ★★.'));
         N1.forEach(function (q) {
@@ -328,7 +339,25 @@
 
         var barre = el('div', 'ev-barre');
         var barreTxt = el('span'); barre.appendChild(barreTxt);
-        var barreLien = el('a', null, 'Aller à la validation ↓'); barreLien.href = '#valider'; barre.appendChild(barreLien);
+        // Menu de navigation : ★ (niveau 1), ★★ (niveaux 2-3), ★★★ (première question rouge), validation
+        var menu = el('nav', 'ev-menu'); menu.setAttribute('aria-label', 'Aller à une partie de l\'évaluation');
+        [['n1', '★', 'niveau1', 'Aller au niveau 1'], ['n2', '★★', 'niveau2', 'Aller au niveau 2'], ['n3', '★★★', 'q1r', 'Aller au niveau 3'],
+         ['', 'Validation ↓', 'valider', 'Aller à la validation']].forEach(function (m) {
+            var a = el('a', m[0] || null, m[1]); a.href = '#' + m[2]; a.setAttribute('aria-label', m[3]); a.title = m[3];
+            a.onclick = function (e) { e.preventDefault(); allerA(document.getElementById(m[2])); };
+            menu.appendChild(a);
+        });
+        barre.appendChild(menu);
+        /* Saut direct (pas de défilement animé, illisible avec un fort zoom) + cadre d'arrivée de 2 s
+           + focus sur la cible, pour que loupe d'écran et lecteur d'écran s'y placent. */
+        function allerA(cible) {
+            cible.scrollIntoView({ block: 'start' });
+            if (!cible.hasAttribute('tabindex')) cible.setAttribute('tabindex', '-1');
+            cible.focus({ preventScroll: true });
+            cible.classList.remove('ev-arrivee'); void cible.offsetWidth; cible.classList.add('ev-arrivee');
+            clearTimeout(cible._arrivee);
+            cible._arrivee = setTimeout(function () { cible.classList.remove('ev-arrivee'); }, 2200);
+        }
         racine.appendChild(barre);
 
         function repondues(liste) { return liste.filter(function (q) { return etat.r[q.id] != null; }); }

@@ -170,7 +170,7 @@ label.cg-seul input { width: 20px; height: 20px; accent-color: var(--c); }
 body.cg-clavier-ouvert { padding-bottom: 300px; }
 
 /* onglet « Cours » de l'espace élève */
-.cg-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
+.cg-liste:not(.cg-trou) { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin: 14px 0; }
 .cg-carte { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; }
 .cg-carte:hover { border-color: var(--c-seconde); }
 .cg-carte-seq { font-size: 0.9rem; color: var(--muted); }
@@ -270,7 +270,7 @@ body.cg-clavier-ouvert { padding-bottom: 300px; }
 .cg-ardoise-feuille { width: 100%; border: 2px solid #8a94a8; border-radius: 8px; background-color: var(--surface);
     background-image: linear-gradient(to bottom, transparent calc(100% - 1px), color-mix(in srgb, var(--c-seconde) 22%, transparent) calc(100% - 1px)); overflow: hidden; }
 .cg-ardoise-feuille canvas { display: block; touch-action: none; }
-.interactif button.cg-stylet { min-width: 44px; min-height: 40px; padding: 2px 8px; font-size: 1.1rem; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface); }
+.interactif button.cg-stylet { flex: none; width: auto; min-width: 0; min-height: 0; padding: 3px 6px; font-size: 0.85rem; line-height: 1; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); }
 .interactif button.cg-stylet[aria-pressed="true"] { border-color: var(--c-seconde); background: var(--bleu-doux); }
 .interactif button.cg-main-bouton { align-self: flex-start; font-size: 1rem; padding: 6px 12px; background: var(--surface); color: var(--text); border: 1.5px solid var(--line); }
 /* espace prof · onglet Cours (cours-prof.js) */
@@ -564,3 +564,15 @@ body.cg-clavier-ouvert .cadre.cg-focus-cadre { padding-bottom: 320px; }
     body.cg-clavier-cote.cg-clavier-ouvert button.cg-focus-quitter { right: calc(var(--cg-cote) + 10px); }
 }
 @media print { .cg-plein-rond, button.cg-focus-quitter { display: none !important; } }
+
+/* Onglet Exercices · « Feuilles actuelles » + bouton − / + vers les anciennes feuilles (tuiles par séquence) */
+.cg-feuilles-tete { display: flex; align-items: center; gap: 14px; }
+.cg-feuilles-tete h2 { margin-right: 0; }
+.cg-replier { width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; border: 2px solid var(--c-seconde, #1c7ed6); background: var(--surface); color: var(--c-seconde, #1c7ed6); font-size: 1.7rem; font-weight: 700; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.cg-replier:hover, .cg-replier:focus-visible { background: var(--c-seconde, #1c7ed6); color: #fff; }
+.cg-seq-tuile { cursor: pointer; }
+.cg-seq-tuile > summary { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.cg-seq-tuile > summary::-webkit-details-marker { display: none; }
+.cg-seq-tuile[open] { grid-column: 1 / -1; border-color: var(--c-seconde); cursor: default; }
+.cg-seq-tuile[open] > summary { cursor: pointer; }
+.cg-seq-tuile .cg-liste { margin-bottom: 0; }

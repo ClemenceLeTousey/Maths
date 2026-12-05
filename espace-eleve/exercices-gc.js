@@ -1,7 +1,8 @@
 /* ==========================================================================
    Onglet « Exercices » de l'espace élève, dans cet ordre :
-   - « Feuilles en cours » puis « Anciennes feuilles » : feuilles d'exercices à compléter (entrées type: 'feuille'
-     de COURS_GC.cours, cours-gc.js, avec ancienne: true pour les anciennes), avec leur avancement ;
+   - « Feuilles actuelles » : feuilles d'exercices à compléter (entrées type: 'feuille' de COURS_GC.cours,
+     cours-gc.js), avec leur avancement ; le bouton − les replie et montre les « Anciennes feuilles »
+     (ancienne: true dans cours-gc.js), une tuile par séquence qui s'ouvre sur ses feuilles ; + pour revenir ;
    - « Correction » : corrigés en grands caractères, par séquence puis par séance (« Exercices du 03.12 », repliable).
    Mêmes comptes que l'onglet « Cours » (COURS_GC.comptes, cours-gc.js).
 
@@ -71,14 +72,6 @@ var EXOS_GC = (function () {
             a.querySelector('.cg-carte-av').textContent = f === n ? '✓ Terminée (' + n + ' réponses)' : f + ' / ' + n + ' réponses complétées';
         }
         function lire(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
-        function bloc(titre, aide, liste) {
-            if (!liste.length) return;
-            zone.appendChild(el('h2', null, titre));
-            if (aide) zone.appendChild(el('p', 'aide', aide));
-            var lf = el('div', 'cg-liste');
-            liste.forEach(function (c) { carte(c, lf); });
-            zone.appendChild(lf);
-        }
         function carte(c, lf) {
             var a = el('a', 'cg-carte');
             a.href = c.url;
@@ -96,9 +89,62 @@ var EXOS_GC = (function () {
             var loc = lire(COURS_GC.cleCours(code, c.id));
             if (loc && loc.total) majCarte(a, loc.score, loc.total);
         }
-        bloc('Feuilles en cours', 'Les feuilles d\'exercices à compléter : choisis l\'exercice, réponds au clavier ou à la main. Ton avancement est enregistré.',
-            feuilles.filter(function (c) { return !c.ancienne; }));
-        bloc('Anciennes feuilles', null, feuilles.filter(function (c) { return c.ancienne; }));
+        // « Feuilles actuelles » + bouton − / + : replie les feuilles actuelles et montre les anciennes,
+        // rangées par séquence (une tuile par séquence, qui s'ouvre sur les tuiles de ses feuilles)
+        var actuelles = feuilles.filter(function (c) { return !c.ancienne; });
+        var anciennes = feuilles.filter(function (c) { return c.ancienne; });
+        if (feuilles.length) {
+            var tete = el('div', 'cg-feuilles-tete');
+            tete.appendChild(el('h2', null, 'Feuilles actuelles'));
+            var bouton = el('button', 'cg-replier');
+            bouton.type = 'button';
+            tete.appendChild(bouton);
+            zone.appendChild(tete);
+            var blocAct = el('div', 'cg-actuelles');
+            blocAct.id = 'cg-actuelles';
+            blocAct.appendChild(el('p', 'aide', 'Les feuilles d\'exercices à compléter : choisis l\'exercice, réponds au clavier ou à la main. Ton avancement est enregistré.'));
+            var la = el('div', 'cg-liste');
+            actuelles.forEach(function (c) { carte(c, la); });
+            if (!actuelles.length) blocAct.appendChild(el('p', 'aide', 'Pas de feuille en ce moment.'));
+            blocAct.appendChild(la);
+            zone.appendChild(blocAct);
+            var blocAnc = el('div', 'cg-anciennes');
+            blocAnc.appendChild(el('h2', null, 'Anciennes feuilles'));
+            if (!anciennes.length) blocAnc.appendChild(el('p', 'aide', 'Pas encore d\'anciennes feuilles.'));
+            else blocAnc.appendChild(el('p', 'aide', 'Choisis la séquence pour retrouver ses feuilles.'));
+            var grille = el('div', 'cg-liste cg-sequences');
+            var seqs = [];
+            anciennes.forEach(function (c) { if (seqs.indexOf(c.sequence) < 0) seqs.push(c.sequence); });
+            seqs.forEach(function (sq) {
+                var fs = anciennes.filter(function (c) { return c.sequence === sq; });
+                var d = el('details', 'cg-carte cg-seq-tuile');
+                var sum = el('summary');
+                sum.appendChild(el('span', 'cg-carte-seq', fs.length + (fs.length > 1 ? ' feuilles' : ' feuille')));
+                sum.appendChild(el('span', 'cg-carte-titre', sq + (THEMES[sq] ? ' - ' + THEMES[sq] : '')));
+                d.appendChild(sum);
+                var lf = el('div', 'cg-liste');
+                fs.forEach(function (c) { carte(c, lf); });
+                d.appendChild(lf);
+                grille.appendChild(d);
+            });
+            blocAnc.appendChild(grille);
+            zone.appendChild(blocAnc);
+            var CLE = 'exos-gc:anciennes';
+            function montrer(anc) {
+                blocAct.hidden = anc;
+                blocAnc.hidden = !anc;
+                bouton.textContent = anc ? '+' : '−';
+                bouton.setAttribute('aria-expanded', anc ? 'false' : 'true');
+                bouton.setAttribute('aria-controls', 'cg-actuelles');
+                bouton.title = anc ? 'Revenir aux feuilles actuelles' : 'Replier et voir les anciennes feuilles';
+                bouton.setAttribute('aria-label', bouton.title);
+                try { localStorage.setItem(CLE, anc ? '1' : ''); } catch (e) {}
+            }
+            var dejaAnc = false;
+            try { dejaAnc = localStorage.getItem(CLE) === '1'; } catch (e) {}
+            montrer(dejaAnc);
+            bouton.addEventListener('click', function () { montrer(!blocAct.hidden); });
+        }
         if (window.Interactif) Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
             feuilles.forEach(function (c) {
                 var r = (l || []).filter(function (x) { return x.exercice === 'cours:' + c.id; })[0];
