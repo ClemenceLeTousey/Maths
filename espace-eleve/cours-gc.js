@@ -31,12 +31,14 @@
    Progression : localStorage (« cours-gc:CODE:id ») + table des résultats (exercice « cours:id »).
    3. Feuille d'exercices à compléter (seconde/exercices/sequenceN-feuilleM.html) : même page, avec
       COURS_GC.page({ id, feuille: true }) : une <section class="partie"> par exercice (data-court, data-niveau
-      vert|bleu|rouge, data-objectif), libellés « corrigé » et « Exercice n », vignettes compactes. */
+      vert|bleu|rouge, data-objectif), libellés « corrigé » et « Exercice n », vignettes compactes à la suite (sans regroupement par objectif). */
 (function () {
     'use strict';
 
     var COURS = [
-        { id: 'seconde-s5', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Ensembles de nombres', url: 'seconde/cours/sequence5.html' },
+        { id: 'seconde-s5', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Ensembles de nombres', url: 'seconde/cours/sequence5.html',
+          // titres des <section class="partie" data-court="…"> du cours, dans l'ordre (liens #partieN de la tuile)
+          parties: ['Les ensembles de nombres', 'La droite numérique et les intervalles', 'Intersection et réunion', 'Distance et valeur absolue', 'Encadrement et arrondi'] },
         // feuilles d'exercices à compléter : onglet « Exercices » (exercices-gc.js), pas dans l'onglet « Cours »
         { id: 'seconde-s4-f7', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 4', titre: 'Feuille 7 · Information chiffrée', url: 'seconde/exercices/sequence4-feuille7.html' },
         { id: 'seconde-s5-f8', type: 'feuille', niveau: 'seconde', sequence: 'Séquence 5', titre: 'Feuille 8 · Ensembles de nombres', url: 'seconde/exercices/sequence5-feuille8.html' },
@@ -76,7 +78,30 @@
     }
     function tex(t, bloc) {
         if (!window.katex) return t;
-        return katex.renderToString(preparerTex(t), { throwOnError: false, displayMode: !!bloc, macros: MACROS });
+        var h = katex.renderToString(preparerTex(t), { throwOnError: false, displayMode: !!bloc, macros: MACROS });
+        return bloc ? h : souder(h);
+    }
+    /* Calcul en ligne : KaTeX autorise une coupure après chaque + − × et chaque = ≈ <.
+       On regroupe les morceaux pour ne couper qu'après une relation (= ≈ < …), jamais au milieu d'un calcul. */
+    function souder(h) {
+        if (h.indexOf('class="base"') < 0) return h;
+        var d = document.createElement('div'); d.innerHTML = h;
+        var html = d.querySelector('.katex-html');
+        if (!html) return h;
+        var bases = Array.prototype.filter.call(html.children, function (x) { return x.classList.contains('base'); });
+        if (bases.length < 2) return h;
+        var groupe = null;
+        bases.forEach(function (b) {
+            if (!groupe) {
+                if (b.previousSibling) { var z = document.createElement('span'); z.className = 'cg-coupe'; z.textContent = '\u200b'; html.insertBefore(z, b); }
+                groupe = document.createElement('span'); groupe.className = 'cg-soude'; html.insertBefore(groupe, b);
+            }
+            groupe.appendChild(b);
+            var der = null;
+            for (var i = b.children.length - 1; i >= 0; i--) { var c = b.children[i]; if (!c.classList.contains('mspace') && !c.classList.contains('strut')) { der = c; break; } }
+            if (der && der.classList.contains('mrel')) groupe = null;
+        });
+        return d.innerHTML;
     }
     function rendreMaths(html) {
         return html.replace(/\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g, function (tout, bloc, enLigne) {
@@ -1340,7 +1365,7 @@
                 det.appendChild(contenu);
                 cadre.appendChild(det);
                 if ((lireLocal(cle + ':seul') || {})[idCadre]) appliquerSeul(true);
-                if (brut) installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1));
+                if (brut) { lab.hidden = true; installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1), appliquerSeul); }
             });
             // trous -> champs
             sec.querySelectorAll('.t, .placer, .colorier').forEach(function (t) {
@@ -1402,9 +1427,10 @@
         }
 
         /* Feuilles : choix par exercice entre « Affichage standard » (l'énoncé comme sur la feuille papier,
-           réponse écrite à la main ou sur papier, corrigé en bas) et « À compléter en ligne » (champs guidés).
+           réponse écrite à la main ou sur papier, corrigé en bas), « À compléter en ligne » (champs guidés)
+           et « Seulement le corrigé » (remplace la case « N'afficher que le corrigé », masquée ici).
            Choix mémorisé sur l'appareil (clé …:affichage) ; écriture à la main enregistrée comme un trou (idMain). */
-        function installerAffichage(sec, cadre, std, contenu, idCadre, idMain) {
+        function installerAffichage(sec, cadre, std, contenu, idCadre, idMain, appliquerSeul) {
             std.classList.add('cg-standard');
             std.removeAttribute('id');
             std.querySelectorAll('.ligne-ex, .aide-champ, .rep-note').forEach(function (x) { x.remove(); });
@@ -1453,14 +1479,17 @@
             // choix de l'affichage
             var choix = el('div', 'cg-affichage'); choix.setAttribute('role', 'radiogroup'); choix.setAttribute('aria-label', 'Affichage de l\'exercice');
             var radios = {};
-            [['standard', 'Affichage standard'], ['enligne', 'À compléter en ligne']].forEach(function (o) {
+            [['standard', 'Affichage standard'], ['enligne', 'À compléter en ligne'], ['corrige', 'Seulement le corrigé']].forEach(function (o) {
                 var lab = el('label'), r = el('input');
                 r.type = 'radio'; r.name = 'affichage-' + idCadre; r.value = o[0];
                 r.onchange = function () {
                     appliquer(o[0]);
                     var aff = lireLocal(cle + ':affichage') || {};
-                    if (o[0] === 'standard') aff[idCadre] = 'standard'; else delete aff[idCadre];
+                    if (o[0] === 'enligne') delete aff[idCadre]; else aff[idCadre] = o[0];
                     ecrireLocal(cle + ':affichage', aff);
+                    var seuls = lireLocal(cle + ':seul') || {};
+                    if (seuls[idCadre]) { delete seuls[idCadre]; ecrireLocal(cle + ':seul', seuls); }
+                    choix.scrollIntoView({ block: 'nearest' });
                 };
                 radios[o[0]] = r;
                 lab.appendChild(r); lab.appendChild(document.createTextNode(' ' + o[1]));
@@ -1469,11 +1498,13 @@
             function appliquer(mode) {
                 var s = mode === 'standard';
                 cadre.hidden = s; std.hidden = !s;
+                appliquerSeul(mode === 'corrige');
                 radios[mode].checked = true;
                 if (s && ard && !zoneMain.hidden) ard.dimensionner();
             }
             cadre.parentNode.insertBefore(choix, cadre);
-            appliquer((lireLocal(cle + ':affichage') || {})[idCadre] === 'standard' ? 'standard' : 'enligne');
+            var memo = (lireLocal(cle + ':affichage') || {})[idCadre];
+            appliquer(memo === 'standard' || memo === 'corrige' ? memo : (lireLocal(cle + ':seul') || {})[idCadre] ? 'corrige' : 'enligne');
         }
 
         function enregistrerEtat(t) {
@@ -1844,7 +1875,6 @@
         // 4. sous-onglets + avancement
         var nav = document.getElementById('parties');
         var barreG = document.getElementById('avancement');
-        var objectifPrec = null;
         parties.forEach(function (p) {
             var b = el('button', 'cg-onglet'); b.type = 'button'; b.setAttribute('role', 'tab');
             var niv = p.el.dataset.niveau, nEt = { vert: 1, bleu: 2, rouge: 3 }[niv] || 0;
@@ -1853,8 +1883,6 @@
             if (opts.feuille) { b.title = 'Exercice ' + p.num + ' : ' + p.court + (nEt ? ' (' + nEt + ' étoile' + (nEt > 1 ? 's' : '') + ')' : ''); b.setAttribute('aria-label', b.title); }
             b.onclick = function () { ouvrir(p.num, true); };
             p.bouton = b;
-            var obj = p.el.dataset.objectif;
-            if (obj && obj !== objectifPrec) { objectifPrec = obj; nav.appendChild(el('span', 'cg-parties-objectif', obj)); }
             nav.appendChild(b);
             // bas de partie : navigation
             var pied = el('div', 'cg-pied');
@@ -1925,6 +1953,117 @@
         var m = /#partie(\d+)/.exec(location.hash);
         ouvrir(m ? Number(m[1]) : (etat.partie || 1), false);
         installerClavier();
+        if (opts.feuille) pleinEcran();
+
+        /* 6. Plein écran (feuilles) : seulement l'intitulé de l'exercice, UNE question (li de la liste
+           numérotée du cadre) et ses champs. Les vrais éléments sont gardés (classes CSS), pas copiés :
+           saisie, vérification, clavier et enregistrement fonctionnent comme d'habitude. */
+        function pleinEcran() {
+            var etapes = [], k = -1, actuel = null, ecranTotal = false;
+            var barre = el('div', 'cg-focus-barre'); barre.hidden = true;
+            var bQuitter = el('button', 'cg-focus-quitter', '✕ Quitter le plein écran'); bQuitter.type = 'button';
+            var info = el('span', 'cg-focus-info');
+            var bPrec = el('button', 'cg-focus-nav'); bPrec.type = 'button';
+            var bSuiv = el('button', 'cg-focus-nav suivant'); bSuiv.type = 'button';
+            barre.appendChild(bQuitter); barre.appendChild(info); barre.appendChild(bPrec); barre.appendChild(bSuiv);
+            document.body.appendChild(barre);
+
+            parties.forEach(function (p) {
+                Array.prototype.filter.call(p.el.querySelectorAll('.cadre.exo'), function (c) {
+                    return !c.parentNode.closest('.cadre') && !c.closest('.cg-corrige') && !c.classList.contains('cg-standard');
+                }).forEach(function (cadre) {
+                    var ol = cadre.querySelector(':scope > ol');
+                    var qs = ol ? Array.prototype.filter.call(ol.children, function (x) { return x.tagName === 'LI'; }) : [];
+                    // numéro gardé quand les autres questions sont masquées
+                    qs.forEach(function (li, i) { if (!li.hasAttribute('value')) li.value = (ol.start || 1) + i; });
+                    if (qs.length) qs.forEach(function (li, i) { etapes.push({ p: p, cadre: cadre, li: li, i: i + 1, n: qs.length }); });
+                    else etapes.push({ p: p, cadre: cadre, li: null });
+                });
+            });
+
+            // bouton rond ⛶ dans le bandeau du haut (à côté de ☰ et ?) : toujours visible
+            function bouton() {
+                var logo = document.querySelector('.navbar .logo');
+                if (!logo || logo.querySelector('.cg-plein-rond')) return;
+                var b = el('button', 'cg-plein-rond'); b.type = 'button';
+                /* 4 coins « plein écran » + loupe au centre */
+                b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                    '<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>' +
+                    '<circle cx="11" cy="11" r="3.3"/><path d="M13.4 13.4L16.2 16.2"/></svg>';
+                b.title = 'Plein écran : une question à la fois'; b.setAttribute('aria-label', b.title);
+                b.onclick = function () { var n = depart(); if (n >= 0) entrer(n); };
+                logo.appendChild(b);
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bouton); else bouton();
+            // question de départ : celle de la dernière case touchée dans l'exercice ouvert, sinon celle au milieu de l'écran
+            function depart() {
+                var p = parties.filter(function (x) { return !x.el.hidden; })[0], mieux = Infinity, n = -1, mil = window.innerHeight / 2;
+                etapes.forEach(function (e, j) {
+                    if (e.p !== p || !visible(e)) return;
+                    if (n < 0) n = j;
+                    var z = e.li || e.cadre;
+                    if (dernierTrou && z.contains(dernierTrou)) { mieux = -1; n = j; return; }
+                    if (mieux < 0) return;
+                    var r = z.getBoundingClientRect(); if (!r.height) return;
+                    var d = r.top <= mil && r.bottom >= mil ? 0 : Math.min(Math.abs(r.top - mil), Math.abs(r.bottom - mil));
+                    if (d < mieux) { mieux = d; n = j; }
+                });
+                return n >= 0 ? n : etapes.findIndex(visible);
+            }
+            function visible(e) { return e && !e.cadre.hidden && !e.cadre.classList.contains('cg-seul-complet'); }
+            function voisin(sens) { for (var j = k + sens; j >= 0 && j < etapes.length; j += sens) if (visible(etapes[j])) return j; return -1; }
+            function libelle(b, j, sens) {
+                b.hidden = j < 0;
+                if (j < 0) return;
+                var autre = etapes[j].cadre !== actuel.cadre;
+                b.textContent = sens < 0 ? '← ' + (autre ? 'Exercice précédent' : 'Question précédente') : (autre ? 'Exercice suivant' : 'Question suivante') + ' →';
+                b.onclick = function () { montrer(j); };
+            }
+            function montrer(n) {
+                var e = etapes[n];
+                if (!e) return;
+                if (actuel) { actuel.cadre.classList.remove('cg-focus-cadre', 'cg-focus-avec-q'); if (actuel.li) actuel.li.classList.remove('cg-focus-q'); }
+                if (e.p.el.hidden) ouvrir(e.p.num, false);
+                k = n; actuel = e;
+                e.cadre.classList.add('cg-focus-cadre');
+                if (e.li) { e.cadre.classList.add('cg-focus-avec-q'); e.li.classList.add('cg-focus-q'); }
+                info.textContent = e.li ? 'Question ' + e.i + ' / ' + e.n : '';
+                libelle(bPrec, voisin(-1), -1); libelle(bSuiv, voisin(1), 1);
+                barre.hidden = false;
+                document.body.classList.add('cg-focus');
+                document.body.style.setProperty('--cg-focus-haut', barre.offsetHeight + 'px');
+                e.cadre.scrollTop = 0;
+            }
+            function entrer(n) {
+                var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+                if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+                    try { var pr = f.call(d); ecranTotal = true; if (pr && pr.catch) pr.catch(function () { ecranTotal = false; }); } catch (x) { ecranTotal = false; }
+                }
+                montrer(n);
+            }
+            function quitter() {
+                if (!actuel) return;
+                var e = actuel;
+                e.cadre.classList.remove('cg-focus-cadre', 'cg-focus-avec-q');
+                if (e.li) e.li.classList.remove('cg-focus-q');
+                actuel = null; k = -1;
+                barre.hidden = true;
+                document.body.classList.remove('cg-focus');
+                if (ecranTotal && (document.fullscreenElement || document.webkitFullscreenElement)) {
+                    var s = document.exitFullscreen || document.webkitExitFullscreen;
+                    try { var pr = s.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (x) {}
+                }
+                ecranTotal = false;
+                (e.li || e.cadre).scrollIntoView({ block: 'center' });
+            }
+            bQuitter.onclick = quitter;
+            ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+                document.addEventListener(ev, function () { if (!(document.fullscreenElement || document.webkitFullscreenElement) && ecranTotal) { ecranTotal = false; quitter(); } });
+            });
+            document.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape' && actuel && !ev.defaultPrevented && !document.body.classList.contains('cg-retour-ouvert')) quitter();
+            });
+        }
 
         // bouton « Un souci ? Une idée ? » : contexte = partie ouverte + cadre de la dernière case touchée
         var dernierTrou = null;
@@ -2199,10 +2338,24 @@
         zone.appendChild(liste);
         var cartes = {};
         COURS.filter(function (c) { return c.type !== 'feuille'; }).forEach(function (c) {
-            var a = el('a', 'cg-carte');
-            a.href = c.url;
-            a.innerHTML = '<span class="cg-carte-seq">' + c.sequence + '</span><span class="cg-carte-titre">' + c.titre + '</span>' +
+            // tuile : titre = lien vers le cours ; dessous, un lien vers chaque partie (#partieN)
+            var a = el('div', 'cg-carte');
+            a.innerHTML = '<span class="cg-carte-seq">' + c.sequence + '</span><a class="cg-carte-titre" href="' + c.url + '">' + c.titre + '</a>' +
                 '<span class="cg-carte-barre"><span></span></span><span class="cg-carte-av">Pas encore commencé</span>';
+            if (c.parties && c.parties.length) {
+                // sommaire repliable (icône table des matières) : titres des \section du .tex = parties du cours
+                var som = el('details', 'cg-carte-sommaire'), sum = el('summary');
+                sum.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+                    '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>Sommaire';
+                som.appendChild(sum);
+                var ol = el('ol', 'cg-carte-parties');
+                c.parties.forEach(function (t, i) {
+                    var li = el('li'), lien = el('a', null, t);
+                    lien.href = c.url + '#partie' + (i + 1);
+                    li.appendChild(lien); ol.appendChild(li);
+                });
+                som.appendChild(ol); a.appendChild(som);
+            }
             liste.appendChild(a);
             cartes[c.id] = a;
             var loc = lireLocal(cleCours(code, c.id));

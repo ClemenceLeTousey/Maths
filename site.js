@@ -1525,7 +1525,21 @@ document.addEventListener('click', function (e) {
         ' border: 2px solid var(--c-seconde, #2979cc); background: var(--surface, #fff); color: var(--text, #222); }' +
         '.exo-menu button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--c-seconde, #2979cc);' +
         ' background: var(--surface, #fff); color: var(--c-seconde, #2979cc); font-size: 1.1rem; cursor: pointer; padding: 0; }' +
-        '.exo-menu button:disabled { opacity: .3; cursor: default; }';    // la fin de la page peut remonter au-dessus des deux ronds
+        '.exo-menu button:disabled { opacity: .3; cursor: default; }' +
+        /* titre d'exercice allégé : « Exercice 3 ★ » (étoiles pleines seulement, dans la couleur du niveau) ;
+           compétence et référence du manuel masquées */
+        A + '.cadre.exo .exo-comp, ' + A + '.cadre.exo .exo-manuel { display: none; }' +
+        A + '.cadre.exo .cadre-titre { align-items: center; gap: 4px 12px; }' +
+        A + '.cadre.exo.niv-vert .cadre-titre::after { content: "★"; }' +
+        A + '.cadre.exo.niv-bleu .cadre-titre::after { content: "★★"; }' +
+        A + '.cadre.exo.niv-rouge .cadre-titre::after { content: "★★★"; font-size: 1em; }' +
+        /* questions numérotées : numéro dans un cadre simple calé à gauche, grand espace, énoncés tous alignés */
+        A + '.feuille ol { list-style: none; padding-left: 0; }' +
+        A + '.feuille ol > li { position: relative; padding-left: 3.4em; min-height: 2em; }' +
+        A + '.feuille ol > li::before { content: counter(list-item); position: absolute; left: 0; top: 0;' +
+        ' min-width: 2em; height: 2em; padding: 0 4px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;' +
+        ' border: 1.5px solid currentColor; border-radius: 6px; font-weight: 700; line-height: 1; }' +
+        A + '.feuille ol[type="a"] > li::before { content: counter(list-item, lower-alpha); }';    // la fin de la page peut remonter au-dessus des deux ronds
     (document.head || racine).appendChild(css);
 
     function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -1609,8 +1623,12 @@ document.addEventListener('click', function (e) {
             if (et) { var vide = et.querySelector('.vide'); n = et.textContent.length - (vide ? vide.textContent.length : 0); }
             var court = (b.title.match(/:\s*(.*?)\s*(\(\d étoiles?\))?$/) || [])[1]
                 || (et ? '' : ((b.querySelector('.cg-onglet-titre') || {}).textContent || ''));
-            var av = ((b.querySelector('.cg-onglet-av') || {}).textContent || '').replace(/\s+/g, ' ').trim();
-            return num + '. ' + (n ? '★★★'.slice(0, n) + '☆☆☆'.slice(n) + ' ' : '') + court + (av ? ' — ' + av : '');
+            // avancement sans chiffres : rien si pas commencé, jauge si en cours, ✅ si fini (tout juste ou comparé au corrigé)
+            var jauge = (b.querySelector('.cg-onglet-barre span') || { style: {} }).style.width, pc = parseFloat(jauge) || 0, av = '';
+            if (b.classList.contains('fini')) av = '  ✅';
+            else if (pc > 0) { var k = Math.max(1, Math.min(4, Math.round(pc / 20))); av = '  ' + '▰▰▰▰▰'.slice(0, k) + '▱▱▱▱▱'.slice(k); }
+            var ex = /^Exercice/.test(b.title || '');
+            return (ex ? 'Ex ' + num : num + '.') + '  ' + (n ? '★★★'.slice(0, n) + '☆☆☆'.slice(n) + '  ' : '') + court + av;
         }
         function majMenu() {
             var liste = onglets();
@@ -1627,17 +1645,13 @@ document.addEventListener('click', function (e) {
                 prec.onclick = function () { var b = onglets()[+choix.value - 1]; if (b) b.click(); };
                 suiv.onclick = function () { var b = onglets()[+choix.value + 1]; if (b) b.click(); };
             }
-            // options regroupées par objectif (data-objectif des sections, une section par pastille)
-            var sections = document.querySelectorAll('section.partie');
-            if (sections.length !== liste.length) sections = [];
             choix.innerHTML = '';
-            var groupe = choix, objectif = null, actif = 0;
+            var actif = 0;
             liste.forEach(function (b, i) {
-                var obj = sections[i] && sections[i].dataset.objectif;
-                if (obj && obj !== objectif) { objectif = obj; groupe = el('optgroup'); groupe.label = obj; choix.appendChild(groupe); }
                 var o = el('option', null, libelle(b)); o.value = i;
+                o.setAttribute('aria-label', libelle(b).replace(/\s*✅/, ', terminé').replace(/\s*[▰▱]+/, ', en cours'));
                 if (b.getAttribute('aria-selected') === 'true') actif = i;
-                groupe.appendChild(o);
+                choix.appendChild(o);
             });
             choix.value = actif;
             prec.disabled = actif === 0; suiv.disabled = actif === liste.length - 1;
