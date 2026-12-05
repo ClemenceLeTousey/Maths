@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../style.css">
     <link rel="stylesheet" href="interactif.css?v=20261203">
-    <link rel="stylesheet" href="cours-gc.css?v=20261205u">
+    <link rel="stylesheet" href="cours-gc.css?v=20261205v">
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
@@ -17,7 +17,7 @@
     <script src="soutien.js"></script>
     <script src="cartes.js?v=20261203"></script>
     <script src="logique.js?v=20261129e"></script>
-    <script src="cours-gc.js?v=20261205u"></script>
+    <script src="cours-gc.js?v=20261205v"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
     <script src="sondage.js?v=20261118d"></script>
     <script src="strikes.js?v=20261122b"></script>
@@ -40,7 +40,7 @@
         .interactif button.onglets-fleche[hidden] { display: none; }
         .interactif button.onglets-fleche:focus-visible { outline: 2px solid var(--c-seconde); outline-offset: -2px; }
         /* Onglets en tuiles « icône + nom » (icônes ajoutées par le script, cf. ICONES_ONGLETS).
-           Effet loupe façon Dock du Mac à la souris (--s) ; coupé au tactile et en mode accessibilité. */
+           Effet loupe façon Dock du Mac à la souris (--s) ; coupé au tactile, actif aussi en mode accessibilité. */
         .onglets { align-items: flex-end; gap: 6px; padding: 6px 4px 8px; }
         .interactif .onglets button {
             --s: 1; position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px;
@@ -1348,9 +1348,9 @@
         (function () {
             var barre = document.querySelector('.onglets'), FORCE = 1.8, PORTEE = 200;   // réglages choisis sur la maquette
             // souris détectée au premier vrai mouvement de souris/trackpad (pointerType), pas par media query (peu fiable selon les navigateurs) ;
-            // « réduire les animations » coupe seulement le fondu (CSS), le mode accessibilité coupe la loupe
+            // « réduire les animations » coupe seulement le fondu (CSS) ; loupe aussi en mode accessibilité (essai depuis le 05/12/2026)
             var souris = window.matchMedia('(any-pointer: fine)').matches;   // hauteur réservée d'emblée si une souris est probable (pas de saut au 1er mouvement)
-            function active() { return souris && !document.documentElement.classList.contains('accessibilite'); }
+            function active() { return souris; }
             function majClasse() { barre.classList.toggle('loupe-active', active()); if (!active()) barre.querySelectorAll('[role="tab"]').forEach(function (o) { o.style.setProperty('--s', '1'); }); }
             majClasse();
             if (window.MutationObserver) new MutationObserver(majClasse).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
