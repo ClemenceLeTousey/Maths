@@ -31,7 +31,8 @@
    Progression : localStorage (« cours-gc:CODE:id ») + table des résultats (exercice « cours:id »).
    3. Feuille d'exercices à compléter (seconde/exercices/sequenceN-feuilleM.html) : même page, avec
       COURS_GC.page({ id, feuille: true }) : une <section class="partie"> par exercice (data-court, data-niveau
-      vert|bleu|rouge, data-objectif), libellés « corrigé » et « Exercice n », vignettes compactes à la suite (sans regroupement par objectif). */
+      vert|bleu|rouge, data-objectif), libellés « corrigé » et « Exercice n », vignettes compactes à la suite (sans regroupement par objectif).
+      En mode « À compléter en ligne » (et en plein écran), coche ✓ à gauche de chaque question : déplie sa correction (coches()). */
 (function () {
     'use strict';
 
@@ -1364,6 +1365,7 @@
                 det.appendChild(lab);
                 det.appendChild(contenu);
                 cadre.appendChild(det);
+                if (opts.feuille && cadre.classList.contains('exo') && !contenu.classList.contains('cg-scan')) coches(cadre, contenu);
                 if ((lireLocal(cle + ':seul') || {})[idCadre]) appliquerSeul(true);
                 if (brut) { lab.hidden = true; installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1), appliquerSeul); }
             });
@@ -1392,6 +1394,48 @@
             Array.prototype.filter.call(sec.querySelectorAll('.cadre'), function (c) { return !c.parentNode.closest('.cadre'); })
                 .forEach(function (cadre, k) { postIt(cadre, 'p' + p.num + '-n' + (k + 1)); });
         });
+
+        /* Feuilles, mode « À compléter en ligne » (et plein écran) : coche ✓ à gauche de chaque question
+           (li de la liste numérotée du cadre) qui déplie, sous la question, SA correction (copie du li du corrigé).
+           Exercice sans liste de questions : une seule coche devant le titre, correction en bas du cadre.
+           Classe cg-corrige : les réponses copiées ne deviennent pas des champs (étape « trous -> champs »). */
+        function coches(cadre, contenu) {
+            function lis(ol) { return ol ? Array.prototype.filter.call(ol.children, function (x) { return x.tagName === 'LI'; }) : []; }
+            function installer(hote, avant, sources, libelle) {
+                var bloc = el('div', 'cg-corrige cg-q-corrige'); bloc.hidden = true;
+                var cont = el('div', 'cg-corrige-contenu complet');
+                cont.appendChild(el('p', 'cg-q-corrige-titre', 'Correction'));
+                sources.forEach(function (n) { cont.appendChild(n.cloneNode(true)); });
+                bloc.appendChild(cont);
+                var b = el('button', 'cg-q-coche'); b.type = 'button';
+                b.innerHTML = '<span aria-hidden="true">✓</span>';
+                function maj() {
+                    var ouvert = !bloc.hidden;
+                    b.setAttribute('aria-pressed', ouvert ? 'true' : 'false');
+                    b.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+                    b.title = (ouvert ? 'Masquer la correction ' : 'Voir la correction ') + libelle;
+                    b.setAttribute('aria-label', b.title);
+                }
+                b.onclick = function () { bloc.hidden = !bloc.hidden; maj(); if (!bloc.hidden) bloc.scrollIntoView({ block: 'nearest' }); };
+                maj();
+                hote.classList.add('cg-avec-coche');
+                hote.insertBefore(b, hote.firstChild);
+                (avant ? avant.parentNode : hote).insertBefore(bloc, avant || null);
+            }
+            var ol = cadre.querySelector(':scope > ol'), qs = lis(ol), qc = lis(contenu.querySelector(':scope > ol'));
+            if (qs.length && qs.length === qc.length) {
+                ol.classList.add('cg-ol-coches');
+                qs.forEach(function (li, i) {
+                    var num = li.hasAttribute('value') ? li.value : (ol.start || 1) + i;
+                    installer(li, null, Array.prototype.slice.call(qc[i].childNodes), 'de la question ' + num);
+                });
+                return;
+            }
+            var titre = cadre.querySelector(':scope > .cadre-titre');
+            if (!titre) return;
+            var srcs = Array.prototype.filter.call(contenu.childNodes, function (n) { return !(n.classList && n.classList.contains('cadre-titre')); });
+            installer(titre, cadre.querySelector(':scope > details.cg-corrige'), srcs, 'de l\'exercice');
+        }
 
         function postIt(cadre, id) {
             var b = el('button', 'cg-postit-bouton'); b.type = 'button';
