@@ -1520,10 +1520,18 @@ document.addEventListener('click', function (e) {
         '.aide-rond:hover, .aide-rond:focus-visible { border-color: var(--text, #222); outline: none; }' +
         '.aide-rond[aria-pressed="true"] { background: var(--c-seconde, #2979cc); border-color: var(--c-seconde, #2979cc); color: #fff; }' +
         A + '#parties.remplace-menu { display: none !important; }' +
-        '.exo-menu { display: flex; align-items: center; gap: 8px; margin: 4px 0 14px; }' +
+        '.exo-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; }' +
         '.exo-menu button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--c-seconde, #2979cc);' +
         ' background: var(--surface, #fff); color: var(--c-seconde, #2979cc); font-size: 1.1rem; cursor: pointer; padding: 0; }' +
         '.exo-menu button:disabled { opacity: .3; cursor: default; }' +
+        /* trois icônes à droite : 📓 affichage standard, 💻 en ligne, ✓ corrigé (inversées quand actives) */
+        A + '.cg-affichage { display: none !important; }' +
+        '.exo-menu .exo-vues { display: flex; gap: 6px; margin-left: 6px; }' +
+        '.exo-menu .exo-vues[hidden] { display: none; }' +
+        '.exo-menu .exo-vues button svg { width: 24px; height: 24px; display: block; margin: auto; }' +
+        '.exo-menu .exo-vues button[aria-pressed="true"] { background: var(--c-seconde, #2979cc); color: #fff; }' +
+        '.exo-menu .exo-vues button.corrige { border-color: #2b8a3e; color: #2b8a3e; }' +
+        '.exo-menu .exo-vues button.corrige[aria-pressed="true"] { background: #2b8a3e; color: #fff; }' +
         '.exo-menu button.exo-changer { flex: 1 1 auto; width: auto; min-width: 0; border-radius: 12px; padding: 6px 14px; font: inherit;' +
         ' font-size: 1.1rem; font-weight: 700; background: var(--c-seconde, #2979cc); color: #fff; }' +
         /* fenêtre « Changer d'exercice » : tuiles « Exercice n » dans la couleur du niveau */
@@ -1634,7 +1642,35 @@ document.addEventListener('click', function (e) {
     document.addEventListener('DOMContentLoaded', function () {
         var grille = document.getElementById('parties');
         if (!grille) return;
-        var barre = null, changer, prec, suiv, fond, tuiles, actif = 0;
+        var barre = null, changer, prec, suiv, fond, tuiles, vues, boutonsVue = {}, actif = 0, dernier = {};
+        var SVG = {
+            standard: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18"/><path d="M4 7h4M4 12h4M4 17h4M10 8h6M10 12h6"/>',
+            enligne: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
+            corrige: '<path d="M7.5 12.5l3 3 6-6.5"/>'
+        };
+        function svg(nom) {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[nom] + '</svg>';
+        }
+        // les choix « Affichage » (cours-gc.js) de l'exercice ouvert
+        function radiosActifs() {
+            var sec = Array.prototype.filter.call(document.querySelectorAll('section.partie'), function (x) { return !x.hidden; })[0];
+            return sec ? Array.prototype.slice.call(sec.querySelectorAll('.cg-affichage input[type="radio"]')) : [];
+        }
+        function modeActif() {
+            var r = radiosActifs().filter(function (x) { return x.checked; })[0];
+            return r ? r.value : null;
+        }
+        function choisirMode(mode) {
+            radiosActifs().forEach(function (r) { if (r.value === mode && !r.checked) r.click(); });
+            majVues();
+        }
+        function majVues() {
+            if (!vues) return;
+            var m = modeActif();
+            vues.hidden = !m;
+            if (m && m !== 'corrige') dernier[actif] = m;
+            Object.keys(boutonsVue).forEach(function (k) { boutonsVue[k].setAttribute('aria-pressed', m === k ? 'true' : 'false'); });
+        }
         function onglets() { return Array.prototype.slice.call(grille.querySelectorAll('.cg-onglet')); }
         function infos(b) {
             var num = (b.querySelector('.cg-onglet-num') || {}).textContent || '';
@@ -1672,6 +1708,18 @@ document.addEventListener('click', function (e) {
                 changer = el('button', 'exo-changer', mot === 'Partie' ? 'Changer de partie' : 'Changer d\'exercice'); changer.type = 'button';
                 changer.setAttribute('aria-haspopup', 'dialog');
                 barre.appendChild(prec); barre.appendChild(changer); barre.appendChild(suiv);
+                vues = el('div', 'exo-vues'); vues.setAttribute('role', 'group'); vues.setAttribute('aria-label', 'Affichage de l\'exercice');
+                [['standard', 'Affichage standard (comme sur la feuille)'], ['enligne', 'À compléter en ligne'], ['corrige', 'Voir le corrigé']].forEach(function (o) {
+                    var b = el('button', o[0]); b.type = 'button'; b.innerHTML = svg(o[0]);
+                    b.title = o[1]; b.setAttribute('aria-label', o[1]);
+                    b.onclick = function () {
+                        // ✓ : un 2e appui revient à l'affichage d'avant
+                        if (o[0] === 'corrige' && modeActif() === 'corrige') choisirMode(dernier[actif] || 'enligne');
+                        else choisirMode(o[0]);
+                    };
+                    boutonsVue[o[0]] = b; vues.appendChild(b);
+                });
+                barre.appendChild(vues);
                 grille.parentNode.insertBefore(barre, grille);
                 grille.classList.add('remplace-menu');
                 prec.onclick = function () { var b = onglets()[actif - 1]; if (b) b.click(); };
@@ -1692,6 +1740,7 @@ document.addEventListener('click', function (e) {
             actif = 0;
             liste.forEach(function (b, i) { if (b.getAttribute('aria-selected') === 'true') actif = i; });
             prec.disabled = actif === 0; suiv.disabled = actif === liste.length - 1;
+            majVues();
         }
         var attente = null;
         new MutationObserver(function () { clearTimeout(attente); attente = setTimeout(majMenu, 30); })
