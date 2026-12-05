@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<!--
+  Atlas des formules (Séquences 1 à 8 de Seconde) : jeu façon carte muette, inspiré de Seterra
+  (https://www.geoguessr.com/fr/vgp/3007?gamemode=pin). Formules reprises des cours « Version complétée ».
+  Rien n'est enregistré sur le serveur (record par thème dans le navigateur seulement).
+-->
+<title>Atlas des formules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: jeu de classe, net et encourageant, lisible par des élèves malvoyants.
+   IDEA: une carte muette de géographie, mais les « pays » sont des formules.
+   PICTURE: le plateau de tuiles-formules posé sur une mer bleu encre, colorées une fois trouvées.
+   COLOUR and TYPE: mer bleu encre, tuiles blanches, accent jaune balise ; Atkinson Hyperlegible.
+   LAYOUT: titre + réglages, bandeau de question collant, plateau en grille, bilan en fin de partie. */
+:root{color-scheme:light dark;
+--sea:light-dark(#1d3f73,#0d1f3d);--sea2:light-dark(#24508f,#14294d);
+--tile:light-dark(#ffffff,#1c2638);--ink:light-dark(#10213d,#eef3fb);--mut:light-dark(#4b5b75,#a9b6cc);
+--bg:light-dark(#eef2f8,#0a1426);--acc:#ffc83d;
+--ok1:#2e9d5b;--ok2:#e3b419;--ok3:#e47b25;--bad:#d43a2f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.top{padding:22px max(4vw,16px) 14px;max-width:1240px;margin:auto}
+.retour{display:inline-block;margin:0 0 12px;padding:8px 14px;border:2px solid var(--sea2);border-radius:10px;color:var(--ink);text-decoration:none}
+.retour:hover,.retour:focus-visible{border-color:var(--acc)}
+.top p{margin:0 0 14px;color:var(--mut);max-width:68ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-weight:700;margin-inline-end:4px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chip{border:2px solid var(--sea2);background:transparent;color:var(--ink);padding:6px 14px}
+.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+.go{background:var(--acc);color:#10213d;border:0;padding:8px 22px;font-weight:700}
+.sea{background:var(--sea);min-height:60vh}
+.bar{position:sticky;top:0;z-index:5;background:var(--sea2);color:#fff;box-shadow:0 3px 10px #0004}
+.barin{max-width:1240px;margin:auto;padding:12px max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+#q{font-size:clamp(20px,3vw,27px);font-weight:700;line-height:1.25}
+#q .katex{font-size:1.15em}
+#hint{grid-column:1/-1;min-height:1.5em;font-size:16px;color:#ffe9a8}
+.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:16px}
+.stats b{font-size:20px}
+.board{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.board.txt{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.t{position:relative;background:var(--tile);color:var(--ink);border:3px solid transparent;border-radius:14px;padding:16px 10px;min-height:92px;
+display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 0 #0003;transition:transform .12s}
+.t:hover:not([disabled]){transform:translateY(-2px);border-color:var(--acc)}
+.t .katex{font-size:1.15em;white-space:nowrap}
+.t.w{grid-column:span 2}.t{overflow-x:auto}
+.t[disabled]{cursor:default;color:#fff;box-shadow:none}
+.t.s1{background:var(--ok1)}.t.s2{background:var(--ok2);color:#10213d}.t.s3{background:var(--ok3)}.t.s4{background:var(--bad)}
+.t.wrong{animation:shake .35s;border-color:var(--bad)}
+.t.show{border-color:var(--acc);animation:blink .8s infinite}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes blink{50%{box-shadow:0 0 0 6px var(--acc)}}
+@media(prefers-reduced-motion:reduce){.t,.t.wrong,.t.show{animation:none;transition:none}}
+.empty{grid-column:1/-1;color:#dce6f7;text-align:center;padding:60px 10px;font-size:19px}
+.end{grid-column:1/-1;background:var(--tile);color:var(--ink);border-radius:16px;padding:24px clamp(16px,3vw,32px)}
+.end h2{margin:0 0 4px;font-size:32px;line-height:1.1}
+.big{font-size:clamp(44px,8vw,72px);font-weight:700;line-height:1;color:var(--ok1)}
+.miss{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
+.miss li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-top:1px solid #8884;padding-top:8px}
+.miss .katex{white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px}
+@media(max-width:600px){.barin{grid-template-columns:1fr}.stats{gap:12px}.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.t .katex{font-size:1.05em}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
+  <h1>Atlas des formules</h1>
+  <p>Une description s’affiche : clique sur la formule qui lui correspond. Trois essais par formule, puis la bonne réponse clignote.</p>
+  <div class="row" id="themes" role="group" aria-label="Thèmes"><span class="lab">Thème</span></div>
+  <div class="row" style="margin-top:8px" role="group" aria-label="Mode">
+    <span class="lab">Mode</span>
+    <button class="chip" data-mode="pin" aria-pressed="true">Trouver la formule</button>
+    <button class="chip" data-mode="inv" aria-pressed="false">Trouver la description</button>
+    <button class="go" id="start">Nouvelle partie</button>
+  </div>
+  <div class="legend"><span><i style="background:var(--ok1)"></i>du premier coup</span><span><i style="background:var(--ok2)"></i>2e essai</span><span><i style="background:var(--ok3)"></i>3e essai</span><span><i style="background:var(--bad)"></i>ratée</span></div>
+</header>
+<main class="sea">
+  <div class="bar" aria-live="polite">
+    <div class="barin">
+      <div id="q">Choisis un thème puis lance une partie.</div>
+      <div class="stats"><span><b id="prog">0/0</b> trouvées</span><span><b id="sc">–</b> score</span><span><b id="tm">0:00</b></span></div>
+      <div id="hint"></div>
+    </div>
+  </div>
+  <div class="board" id="board"><div class="empty">Le plateau apparaîtra ici.</div></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+{
+const R=String.raw;
+const DATA=[
+["Séq. 1 · Calculs numériques",[
+ ["Multiplier le numérateur et le dénominateur par un même nombre k non nul",R`\dfrac{a}{b}=\dfrac{a\times k}{b\times k}`],
+ ["Signe d’une fraction",R`\dfrac{-a}{b}=\dfrac{a}{-b}=-\dfrac{a}{b}`],
+ ["Égalité de deux fractions",R`\dfrac{a}{b}=\dfrac{c}{d}\ \text{ équivaut à }\ ad=bc`],
+ ["Somme de deux fractions de même dénominateur",R`\dfrac{a}{b}+\dfrac{c}{b}=\dfrac{a+c}{b}`],
+ ["Produit de deux fractions",R`\dfrac{a}{b}\times\dfrac{c}{d}=\dfrac{ac}{bd}`],
+ ["Quotient de deux fractions",R`\dfrac{a}{b}\div\dfrac{c}{d}=\dfrac{a}{b}\times\dfrac{d}{c}`],
+ ["Écriture scientifique",R`a\times10^n\ \text{ avec }\ 1\leqslant a<10`],
+ ["Puissance d’exposant négatif",R`a^{-n}=\dfrac{1}{a^n}`],
+ ["Puissance d’exposant 0",R`a^0=1`],
+ ["Produit de deux puissances d’un même nombre",R`a^m\times a^n=a^{m+n}`],
+ ["Quotient de deux puissances d’un même nombre",R`\dfrac{a^m}{a^n}=a^{m-n}`],
+ ["Puissance d’une puissance",R`(a^m)^n=a^{m\times n}`],
+ ["Puissance d’un produit",R`(a\times b)^n=a^n\times b^n`],
+ ["Puissance d’un quotient",R`\left(\dfrac{a}{b}\right)^n=\dfrac{a^n}{b^n}`],
+ ["Carré d’une racine carrée",R`(\sqrt{a})^2=a`],
+ ["Racine carrée d’un produit",R`\sqrt{a\times b}=\sqrt{a}\times\sqrt{b}`],
+ ["Racine carrée d’un quotient",R`\sqrt{\dfrac{a}{b}}=\dfrac{\sqrt{a}}{\sqrt{b}}`],
+ ["Racine carrée d’une somme",R`\sqrt{a+b}\leqslant\sqrt{a}+\sqrt{b}`]]],
+["Séq. 2 · Vecteurs",[
+ ["A′ est l’image de A par la translation de vecteur u",R`\overrightarrow{AA'}=\vec u`],
+ ["Caractérisation par un parallélogramme",R`\overrightarrow{AB}=\overrightarrow{CD}\iff ABDC\ \text{parallélogramme}`],
+ ["Vecteur opposé au vecteur AB",R`-\overrightarrow{AB}=\overrightarrow{BA}`],
+ ["Relation de Chasles",R`\overrightarrow{AB}=\overrightarrow{AM}+\overrightarrow{MB}`],
+ ["L’ordre dans une somme de vecteurs n’a pas d’importance",R`\vec u+\vec v=\vec v+\vec u`],
+ ["Vecteurs colinéaires",R`\vec v=k\vec u`]]],
+["Séq. 3 · Calcul littéral",[
+ ["Distributivité simple",R`k\times(a+b)=k\times a+k\times b`],
+ ["Double distributivité",R`(a+b)(c+d)=a\times c+a\times d+b\times c+b\times d`],
+ ["Première identité remarquable",R`(a+b)^2=a^2+2ab+b^2`],
+ ["Deuxième identité remarquable",R`(a-b)^2=a^2-2ab+b^2`],
+ ["Troisième identité remarquable",R`(a-b)(a+b)=a^2-b^2`],
+ ["Ajouter un même nombre aux deux membres d’une égalité",R`x=y\iff x+k=y+k`],
+ ["Multiplier les deux membres d’une égalité par un réel k non nul",R`x=y\iff x\times k=y\times k`],
+ ["Ajouter un même nombre aux deux membres d’une inégalité",R`x<y\iff x+k<y+k`],
+ ["Multiplier les deux membres d’une inégalité par k > 0",R`x<y\iff x\times k<y\times k`],
+ ["Multiplier les deux membres d’une inégalité par k < 0",R`x<y\iff x\times k>y\times k`]]],
+["Séq. 4 · Information chiffrée",[
+ ["Proportion d’une sous-population",R`p=\dfrac{n}{N}`],
+ ["Effectif de la sous-population (la partie)",R`n=p\times N`],
+ ["Effectif de la population (le tout)",R`N=\dfrac{n}{p}`],
+ ["Proportion de proportion",R`p=p_1\times p_2`],
+ ["Prendre t % d’une quantité",R`\times\dfrac{t}{100}`],
+ ["Taux d’évolution de v₁ à v₂",R`t=\dfrac{v_2-v_1}{v_1}`],
+ ["Coefficient multiplicateur de v₁ à v₂",R`\text{CM}=\dfrac{v_2}{v_1}`],
+ ["Coefficient multiplicateur à partir du taux",R`\text{CM}=1+t`],
+ ["Taux à partir du coefficient multiplicateur",R`t=\text{CM}-1`],
+ ["Augmenter de t %",R`\times\left(1+\dfrac{t}{100}\right)`],
+ ["Diminuer de t %",R`\times\left(1-\dfrac{t}{100}\right)`],
+ ["Valeur finale",R`v_2=v_1\times\text{CM}`],
+ ["Évolutions successives",R`\text{CM}_g=\text{CM}_1\times\text{CM}_2`],
+ ["Évolution réciproque",R`\text{CM}_{\text{rec}}=\dfrac{1}{\text{CM}}`]]],
+["Séq. 5 · Ensembles de nombres",[
+ ["Nombre décimal",R`\dfrac{a}{10^n}\ \text{ avec }\ a\in\mathbb{Z},\ n\in\mathbb{N}`],
+ ["Nombre rationnel",R`\dfrac{a}{b}\ \text{ avec }\ a\in\mathbb{Z},\ b\in\mathbb{Z},\ b\neq0`],
+ ["Les ensembles de nombres sont emboîtés",R`\mathbb{N}\subset\mathbb{Z}\subset\mathbb{D}\subset\mathbb{Q}\subset\mathbb{R}`],
+ ["Intervalle [a ; b]",R`a\leqslant x\leqslant b`],
+ ["Intersection de A et B",R`A\cap B`],
+ ["Réunion de A et B",R`A\cup B`],
+ ["Racine carrée d’un carré",R`\sqrt{x^2}=|x|`],
+ ["Distance entre deux réels a et b",R`|a-b|`],
+ ["Intervalle de centre a et de rayon r",R`|x-a|\leqslant r\iff x\in[a-r\,;\,a+r]`]]],
+["Séq. 6 · Fonctions",[
+ ["La fonction f qui à x associe f(x)",R`f\colon x\longmapsto f(x)`],
+ ["Ensemble de définition de f",R`\mathscr{D}_f`],
+ ["Courbe représentative de f",R`\mathscr{C}_f`],
+ ["Un point appartient à la courbe de f",R`M(a\,;\,b)\in\mathscr{C}_f\iff f(a)=b`],
+ ["Points de la courbe représentative",R`\big(x\,;\,f(x)\big)`]]],
+["Séq. 7 · Repérage",[
+ ["Vecteur dans la base (i, j)",R`\vec u=x\,\vec\imath+y\,\vec\jmath`],
+ ["Coordonnées du vecteur AB",R`\overrightarrow{AB}\begin{pmatrix}x_B-x_A\\y_B-y_A\end{pmatrix}`],
+ ["Coordonnées de la somme de deux vecteurs",R`\vec u+\vec v\begin{pmatrix}x+x'\\y+y'\end{pmatrix}`],
+ ["Coordonnées du produit d’un vecteur par un réel",R`k\vec u\begin{pmatrix}kx\\ky\end{pmatrix}`],
+ ["Norme d’un vecteur (repère orthonormé)",R`\|\vec u\|=\sqrt{x^2+y^2}`],
+ ["Distance entre deux points (repère orthonormé)",R`AB=\sqrt{(x_B-x_A)^2+(y_B-y_A)^2}`],
+ ["Coordonnées du milieu de [AB]",R`M\left(\dfrac{x_A+x_B}{2}\,;\,\dfrac{y_A+y_B}{2}\right)`],
+ ["Caractérisation vectorielle du milieu",R`\overrightarrow{AM}=\overrightarrow{MB}`],
+ ["Déterminant de deux vecteurs",R`\det(\vec u,\vec v)=xy'-yx'`],
+ ["Critère de colinéarité",R`\det(\vec u,\vec v)=0`]]],
+["Séq. 8 · Fonctions affines",[
+ ["Fonction affine",R`f(x)=mx+p`],
+ ["Fonction linéaire",R`f(x)=mx`],
+ ["Fonction constante",R`f(x)=p`],
+ ["Équation de la droite représentant une fonction affine",R`y=mx+p`],
+ ["Taux d’accroissement (coefficient directeur)",R`m=\dfrac{f(b)-f(a)}{b-a}`],
+ ["La droite passe par ce point (ordonnée à l’origine)",R`(0\,;\,p)`],
+ ["Valeur où s’annule une fonction affine",R`x=-\dfrac{p}{m}`]]]
+];
+const ALL="Tout mélangé (Séq. 1 à 8)";
+const $=s=>document.querySelector(s);
+const tex=(s,el,d)=>{try{katex.render(s,el,{throwOnError:false,displayMode:false})}catch(e){el.textContent=s}};
+let theme=DATA[0][0],mode="pin",deck=[],cur=0,tries=0,res=[],t0=0,timer=null,firstOk=0;
+
+const th=$("#themes");
+th.insertAdjacentHTML("beforeend",[...DATA.map(d=>d[0]),ALL].map(n=>`<button class="chip" aria-pressed="${n===theme}">${n}</button>`).join(""));
+th.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;theme=b.textContent;
+ th.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));start()});
+document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;
+ document.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-pressed",x===b));start()}));
+$("#start").addEventListener("click",start);
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function pool(){return theme===ALL?shuffle(DATA.flatMap(d=>d[1].map(x=>({d:x[0],f:x[1]})))).slice(0,24)
+ :DATA.find(d=>d[0]===theme)[1].map(x=>({d:x[0],f:x[1]}))}
+function key(){return "atlas:"+theme+":"+mode}
+function best(){try{return localStorage.getItem(key())}catch(e){return null}}
+
+function start(){startWith(pool())}
+function tick(){const s=Math.floor((Date.now()-t0)/1000);$("#tm").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function ask(){
+ const q=$("#q"),x=deck[cur];q.innerHTML="";
+ if(mode==="pin"){q.textContent=x.d}else{const s=document.createElement("span");tex(x.f,s);q.append("Que dit cette formule ?  ",s)}
+ $("#prog").textContent=cur+"/"+deck.length;
+ $("#sc").textContent=cur?Math.round(100*firstOk/cur)+" %":"–";
+}
+$("#board").addEventListener("click",e=>{
+ const b=e.target.closest(".t");if(!b||b.disabled||cur>=deck.length)return;
+ const x=deck[cur],id=+b.dataset.id;
+ if(id===x.id){
+  b.disabled=true;b.classList.remove("show");b.classList.add(tries===0?"s1":tries===1?"s2":tries===2?"s3":"s4");
+  if(tries===0)firstOk++;res.push({...x,tries});
+  $("#hint").textContent=tries===0?"Bien vu !":"Trouvée.";cur++;tries=0;
+  if(cur>=deck.length)return finish();ask();
+ }else{
+  tries++;const other=deck.find(y=>y.id===id);
+  b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong");
+  const h=$("#hint");h.innerHTML="";
+  if(mode==="pin"){h.textContent="Non : celle-ci, c’est « "+other.d+" »."}
+  else{const s=document.createElement("span");tex(other.f,s);h.append("Non : cette description va avec ",s)}
+  if(tries>=3){document.querySelector(`.t[data-id="${x.id}"]`).classList.add("show");h.append(" — La bonne réponse clignote.")}
+ }
+});
+function finish(){
+ clearInterval(timer);
+ const pct=Math.round(100*firstOk/deck.length),time=$("#tm").textContent,prev=best();
+ let rec=false;try{if(prev===null||pct>+prev.split("|")[0]){localStorage.setItem(key(),pct+"|"+time);rec=true}}catch(e){}
+ $("#q").textContent="Partie terminée : "+pct+" % du premier coup.";$("#hint").textContent="";$("#prog").textContent=deck.length+"/"+deck.length;$("#sc").textContent=pct+" %";
+ const miss=res.filter(r=>r.tries>0);
+ const end=document.createElement("section");end.className="end";
+ end.innerHTML=`<h2>${pct===100?"Sans faute !":"Bilan"}</h2><div class="big">${pct} %</div>
+ <p>${firstOk} formule${firstOk>1?"s":""} sur ${deck.length} du premier coup, en ${time}.${rec?" Nouveau record pour ce thème.":prev?" Record pour ce thème : "+prev.split("|")[0]+" %.":""}</p>
+ ${miss.length?"<p><b>À revoir :</b></p><ul class='miss'></ul>":""}
+ <div class="row"><button class="go" id="again">Rejouer</button>${miss.length?'<button class="chip" id="redo">Rejouer seulement les erreurs</button>':""}</div>`;
+ const ul=end.querySelector(".miss");
+ miss.forEach(r=>{const li=document.createElement("li");const d=document.createElement("span");d.textContent=r.d;const f=document.createElement("span");tex(r.f,f);li.append(d,f);ul.appendChild(li)});
+ const board=$("#board");board.prepend(end);
+ end.querySelector("#again").addEventListener("click",start);
+ const rd=end.querySelector("#redo");
+ if(rd)rd.addEventListener("click",()=>{const keep=miss.map(m=>({d:m.d,f:m.f}));
+  startWith(keep)});
+ end.scrollIntoView({block:"start"});
+}
+function startWith(items){
+ deck=shuffle(items.map((x,i)=>({...x,id:i})));
+ const board=$("#board");board.className="board"+(mode==="inv"?" txt":"");board.innerHTML="";
+ shuffle([...deck]).forEach(x=>{const b=document.createElement("button");b.className="t";b.dataset.id=x.id;
+  if(mode==="pin"){tex(x.f,b);if(x.f.replace(/\\[a-z]+|[{}]/g,"").length>26)b.classList.add("w")}else b.textContent=x.d;board.appendChild(b)});
+ $("#hint").textContent="";
+ cur=0;tries=0;res=[];firstOk=0;t0=Date.now();clearInterval(timer);timer=setInterval(tick,500);tick();ask();
+}
+if(window.katex)start();else window.addEventListener("load",start);
+}
+</script>
+</body>
+</html>
