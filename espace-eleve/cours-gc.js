@@ -2356,7 +2356,7 @@
                     }
                     return null;
                 }
-                zones.forEach(function (z) {
+                zones.forEach(function (z, iz) {
                     var d = point(z[0], false), f = point(z[1], true);
                     if (!d || !f) return;
                     var r = document.createRange();
@@ -2375,7 +2375,7 @@
                         lignes.push({ l: q.left, r: q.right, t: q.top, b: q.bottom });
                     });
                     lignes.forEach(function (L) {
-                        var b = el('div', 'cg-surl-fond cg-surl-' + z[2]);
+                        var b = el('div', 'cg-surl-fond cg-surl-' + z[2]); b.dataset.surl = iz;
                         b.style.left = (L.l - ox - 2) + 'px'; b.style.top = (L.t - oy) + 'px';
                         b.style.width = (L.r - L.l + 4) + 'px'; b.style.height = (L.b - L.t) + 'px';
                         calque.appendChild(b);
@@ -2402,6 +2402,8 @@
                 return res;
             }
             function enregistrer(c, zones) {
+                var txt = unites(c.el).map(function (u) { return u.n.data; }).join('');
+                zones = zones.filter(function (z) { return /\S/.test(txt.slice(z[0], z[1])); });
                 if (zones.length) etat.hl[c.id] = zones; else delete etat.hl[c.id];
                 dessiner(c); enregistrerEtat(true);
             }
@@ -2425,6 +2427,13 @@
                 return s === null ? null : [s, e];
             }
 
+            // (anciens surlignages réduits à des espaces : retirés au chargement)
+            cadres.forEach(function (c) {
+                var zs = etat.hl[c.id]; if (!zs) return;
+                var txt = unites(c.el).map(function (u) { return u.n.data; }).join('');
+                zs = zs.filter(function (z) { return /\S/.test(txt.slice(z[0], z[1])); });
+                if (zs.length) etat.hl[c.id] = zs; else delete etat.hl[c.id];
+            });
             cadres.forEach(dessiner);
             // le fond suit la mise en page : taille du cadre, polices chargées, cases remplies
             var aRedessiner = new Set(), prevu = false;
@@ -2527,6 +2536,16 @@
             document.addEventListener('click', function (ev) {
                 if (!actif || outil !== 'gomme') return;
                 var m = ev.target.closest && ev.target.closest('.cg-surl');
+                if (!m) {
+                    // pas sur une lettre surlignée : un fond de surlignage sous le clic, à 6 px près (espace, caractère seul…)
+                    var MARGE = 6, mieux = Infinity;
+                    document.querySelectorAll('.cg-surl-fond').forEach(function (f) {
+                        var q = f.getBoundingClientRect();
+                        var dx = Math.max(q.left - ev.clientX, 0, ev.clientX - q.right), dy = Math.max(q.top - ev.clientY, 0, ev.clientY - q.bottom);
+                        var d = Math.max(dx, dy);
+                        if (d <= MARGE && d < mieux) { mieux = d; m = f; }
+                    });
+                }
                 if (!m) return;
                 var sel = window.getSelection();
                 if (sel && !sel.isCollapsed) return;
