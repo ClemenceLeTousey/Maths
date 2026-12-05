@@ -966,7 +966,7 @@
         bMode.onclick = function () {
             mode = mode === 'cote' ? 'bas' : 'cote';
             try { localStorage.setItem(MODE_CLE, mode); } catch (e) {}
-            majMode(); setTimeout(visible, 50);
+            var a = ancre(); majMode(); retablir(a); setTimeout(visible, 50);
         };
         majMode();
         tete.appendChild(bMode);
@@ -1040,9 +1040,29 @@
             c.focus();
             try { c.setSelectionRange(a, b); } catch (e) {}
         }
+        // ouvrir/fermer change la largeur (colonne) ou le bas de page : le texte se remet en forme et la page
+        // « saute » (on se retrouvait 2 ou 3 questions plus loin). On garde le champ visé (ou ce qui est en haut) à sa place.
+        function ancre() {
+            var e = cible && cible.isConnected && cible.getClientRects().length ? cible : null;
+            if (!e) {
+                var focus = document.querySelector('.cadre.cg-focus-cadre');
+                var r0 = focus ? focus.getBoundingClientRect() : { left: 0, top: 0 };
+                e = document.elementFromPoint(r0.left + Math.min(innerWidth / 3, 200), Math.max(r0.top, 0) + 90);
+            }
+            return e ? { e: e, top: e.getBoundingClientRect().top } : null;
+        }
+        function retablir(a) {
+            if (!a || !a.e.isConnected) return;
+            var d = a.e.getBoundingClientRect().top - a.top;
+            if (Math.abs(d) < 2) return;
+            var boite = a.e.closest && a.e.closest('.cg-focus-cadre');
+            if (boite) boite.scrollTop += d; else window.scrollBy({ top: d, behavior: 'instant' });
+        }
         function basculer(ouvrir) {
+            var a = ancre();
             pave.hidden = !ouvrir;
             document.body.classList.toggle('cg-clavier-ouvert', ouvrir);
+            retablir(a);
             bouton.setAttribute('aria-expanded', String(ouvrir));
             bouton.hidden = ouvrir;
             if (TACTILE) document.querySelectorAll('.cg-champ, .cm-saisie, .cg-texte textarea').forEach(function (c) { c.inputMode = ouvrir ? 'none' : ''; });
@@ -1052,7 +1072,7 @@
         function visible() {
             if (pave.hidden || !cible) return;
             var r = cible.getBoundingClientRect();
-            if (mode === 'cote' && innerWidth >= 700) {   // colonne à droite : le champ reste à gauche, il suffit qu'il soit à l'écran
+            if (mode === 'cote' && innerWidth >= 520) {   // colonne à droite : le champ reste à gauche, il suffit qu'il soit à l'écran
                 if (r.bottom > innerHeight - 20 || r.top < 0) cible.scrollIntoView({ block: 'center', behavior: 'smooth' });
                 return;
             }
@@ -1494,7 +1514,13 @@
         function postIt(cadre, id) {
             var b = el('button', 'cg-postit-bouton'); b.type = 'button';
             b.setAttribute('aria-label', 'Commentaires'); b.title = 'Commentaires';
-            b.innerHTML = '<span class="cg-retour-icone" aria-hidden="true">📝</span><span class="cg-retour-texte" aria-hidden="true">Commentaires</span>';
+            // icône façon « Notes » du Mac : carré arrondi blanc, bandeau jaune, lignes grises
+            b.innerHTML = '<svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" focusable="false">'
+                + '<defs><clipPath id="cg-notes-' + id + '"><rect x="2" y="2" width="28" height="28" rx="7"/></clipPath></defs>'
+                + '<g clip-path="url(#cg-notes-' + id + ')"><rect x="2" y="2" width="28" height="28" fill="#fff"/>'
+                + '<rect x="2" y="2" width="28" height="8.5" fill="#ffd60a"/><rect x="2" y="10.5" width="28" height="1" fill="#e6b800"/>'
+                + '<path d="M7 16.5h18M7 21h18M7 25.5h12" stroke="#c7c7cc" stroke-width="1.3" stroke-linecap="round"/></g>'
+                + '<rect x="2.5" y="2.5" width="27" height="27" rx="6.5" fill="none" stroke="rgba(0,0,0,.18)"/></svg>';
             var note = el('div', 'cg-postit'); note.hidden = true;
             var zone = el('textarea'); zone.rows = 2; zone.maxLength = 1500;
             zone.placeholder = 'Mon commentaire sur ce cadre : une remarque, une question à poser, un point à revoir…';

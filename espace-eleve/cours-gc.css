@@ -402,7 +402,7 @@ pre.code-py { font-size: 0.75em; background: var(--surface); border: 1.5px solid
 .cg-pave button.cg-pave-mode { min-height: 40px; font-size: 0.95rem; padding: 0 14px; border-radius: 999px; margin-left: auto; }
 
 /* mode « colonne à droite » : sur toute la hauteur, le cours se resserre à gauche */
-@media (min-width: 700px) {
+@media (min-width: 520px) {
     body.cg-clavier-cote { --cg-cote: clamp(210px, 18vw, 300px); }
     body.cg-clavier-cote .cg-pave { top: 0; left: auto; width: var(--cg-cote); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;
         border-top: none; border-left: 2px solid var(--line); box-shadow: -6px 0 18px rgba(0,0,0,.14); overflow-y: auto;
@@ -421,7 +421,7 @@ pre.code-py { font-size: 0.75em; background: var(--surface); border: 1.5px solid
     body.cg-clavier-cote .act-case, body.cg-clavier-cote .act-valider, body.cg-clavier-cote .act-fermer { grid-column: 1 / -1; }
     body.cg-clavier-cote .cg-pave button.valider { margin-left: 0; }
 }
-@media (max-width: 699px) { .cg-pave button.cg-pave-mode { display: none; } }
+@media (max-width: 519px) { .cg-pave button.cg-pave-mode { display: none; } }
 .cg-pave[hidden] { display: none !important; }
 
 /* bouton « Un souci ? Une idée ? » (cours-gc.js, retours) — hors de .interactif : styles complets */
@@ -502,20 +502,17 @@ button.cg-retour-envoyer:disabled { opacity: .6; cursor: wait; }
 .cg-seance-pli[open] > summary::before { transform: rotate(90deg); }
 .cg-seance-pli[open] > summary { margin-bottom: 6px; }
 
-/* post-it 📝 de chaque cadre (cours-gc.js, postIt) : bouton rond en haut à droite, « Commentaires » au survol */
-button.cg-postit-bouton { float: right; position: relative; display: inline-flex; align-items: center; margin: -6px -8px 4px 10px; padding: 5px 8px;
-    font: inherit; font-size: 0.95rem; font-weight: 600; border-radius: 999px; border: 2px solid #e0b800; background: var(--surface, #fff);
-    color: #8a6d00; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-button.cg-postit-bouton .cg-retour-icone { font-size: 1.15rem; }
-button.cg-postit-bouton:hover, button.cg-postit-bouton:focus-visible { background: #fff3a3; }
-button.cg-postit-bouton:hover .cg-retour-texte, button.cg-postit-bouton:focus-visible .cg-retour-texte { max-width: 200px; opacity: 1; margin-left: 6px; }
-/* commentaire écrit : bouton orange plein, qui clignote quelques instants à l'ouverture de la page */
-button.cg-postit-bouton.rempli { background: #f59f00; border-color: #d9480f; color: #fff; animation: cg-postit-clignote 0.7s ease-in-out 4; }
-button.cg-postit-bouton.rempli:hover, button.cg-postit-bouton.rempli:focus-visible { background: #e8590c; }
-@keyframes cg-postit-clignote { 0%, 100% { transform: scale(1); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-    50% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(245,159,0,.45); } }
+/* post-it de chaque cadre (cours-gc.js, postIt) : simple icône façon « Notes » du Mac, en haut à droite (« Commentaires » en info-bulle) */
+button.cg-postit-bouton { float: right; position: relative; display: inline-flex; align-items: center; justify-content: center; margin: -8px -10px 4px 10px;
+    padding: 2px; border: 0; border-radius: 9px; background: transparent; cursor: pointer; line-height: 0; }
+button.cg-postit-bouton svg { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.2)); transition: transform .12s; }
+button.cg-postit-bouton:hover svg { transform: scale(1.08); }
+button.cg-postit-bouton:focus-visible { outline: 3px solid #e0b800; outline-offset: 1px; }
+/* commentaire écrit : pastille rouge, l'icône clignote quelques instants à l'ouverture de la page */
+button.cg-postit-bouton.rempli { animation: cg-postit-clignote 0.7s ease-in-out 4; }
+@keyframes cg-postit-clignote { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.18); } }
 @media (prefers-reduced-motion: reduce) { button.cg-postit-bouton.rempli { animation: none; } }
-button.cg-postit-bouton.rempli::after { content: ""; position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: #d9480f; border: 2px solid var(--surface, #fff); }
+button.cg-postit-bouton.rempli::after { content: ""; position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: #ff3b30; border: 2px solid var(--surface, #fff); }
 .cg-postit { margin: 8px 0 12px; padding: 8px 10px 6px; background: #fff3a3; border-left: 4px solid #e0b800; border-radius: 2px 2px 10px 2px;
     box-shadow: 0 3px 8px rgba(0,0,0,.15); color: #3d3000; }
 .cg-postit[hidden] { display: none; }
@@ -559,7 +556,7 @@ button.cg-focus-quitter[hidden] { display: none; }
 .cadre.cg-focus-cadre > details.cg-corrige { display: none !important; }
 .cadre.cg-focus-avec-q > ol > li:not(.cg-focus-q) { display: none; }
 body.cg-clavier-ouvert .cadre.cg-focus-cadre { padding-bottom: 320px; }
-@media (min-width: 700px) {
+@media (min-width: 520px) {
     body.cg-clavier-cote.cg-clavier-ouvert .cadre.cg-focus-cadre { right: var(--cg-cote); padding-bottom: 60px; }
     body.cg-clavier-cote.cg-clavier-ouvert button.cg-focus-quitter { right: calc(var(--cg-cote) + 10px); }
 }
