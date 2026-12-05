@@ -529,40 +529,77 @@ document.addEventListener('click', function (e) {
        ---------------------------------------------------------------------- */
     function sansBandeau() { return document.body && document.body.classList.contains('sans-bandeau'); }
 
-    var VOITURE = '<svg viewBox="0 0 230 66" aria-hidden="true">' +
-        '<defs><linearGradient id="dmc-inox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.45" stop-color="#bcc4cc"/><stop offset="1" stop-color="#7b8590"/></linearGradient>' +
-        '<linearGradient id="dmc-vitre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4552"/><stop offset="1" stop-color="#0f1216"/></linearGradient></defs>' +
-        '<ellipse cx="116" cy="63" rx="108" ry="3" fill="#000" opacity="0.55"/>' +
-        '<path d="M6,30 L44,27 L90,11 L124,11 L156,29 L214,37 Q222,38 222,44 L220,52 L8,52 L4,40 Z" fill="url(#dmc-inox)" stroke="#5c646e" stroke-width="0.8"/>' +
-        '<path d="M4,44 L221,44 L220,52 L8,52 Z" fill="#23262b"/>' +
-        '<path d="M50,27 L88,14 L93,18 L56,30 Z" fill="#1b1e22"/>' +
-        '<path d="M58,26 L64,29 M65,23.6 L71,26.6 M72,21.2 L78,24.2 M79,18.8 L85,21.8" stroke="#9aa3ad" stroke-width="1.1"/>' +
-        '<path d="M95,15 L122,15 L146,29 L88,29 Z" fill="url(#dmc-vitre)"/>' +
-        '<path d="M90,11 L124,11" stroke="#fff" stroke-width="1" opacity="0.7"/>' +
-        '<path d="M88,29 L90,44 M152,30 L153,44 M60,36 L212,40" stroke="#8a929c" stroke-width="0.8" fill="none"/>' +
-        '<rect x="4" y="31" width="6" height="7" fill="#e01e1e"/><rect x="214" y="38.5" width="7" height="3" fill="#fff6c0"/>' +
-        '<circle cx="52" cy="52" r="15" fill="#0d0e10"/><circle cx="180" cy="52" r="15" fill="#0d0e10"/>' +
-        '<g class="roue"><circle cx="52" cy="52" r="12" fill="#1a1b1e"/><circle cx="52" cy="52" r="6.5" fill="#8c949e"/><path d="M52,45.5 L52,58.5 M45.5,52 L58.5,52" stroke="#3a3f46" stroke-width="1.6"/></g>' +
-        '<g class="roue"><circle cx="180" cy="52" r="12" fill="#1a1b1e"/><circle cx="180" cy="52" r="6.5" fill="#8c949e"/><path d="M180,45.5 L180,58.5 M173.5,52 L186.5,52" stroke="#3a3f46" stroke-width="1.6"/></g></svg>';
+    /* La voiture (vue de profil, l'avant à droite) : coupé en inox brossé, portes papillon, persiennes sur la lunette,
+       bas de caisse noir, roues à enjoliveurs à turbine, aérations et câbles de la machine à l'arrière.
+       Repères utilisés par le code : 230 × 66, roues en x = 52 et 180, sol en y = 64. */
+    var VOITURE = '<svg viewBox="0 0 230 66" aria-hidden="true"><defs>' +
+        '<linearGradient id="dmc-inox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e8ed"/><stop offset="0.2" stop-color="#fbfcfd"/><stop offset="0.48" stop-color="#bcc4cc"/><stop offset="0.74" stop-color="#8b949e"/><stop offset="1" stop-color="#666f79"/></linearGradient>' +
+        '<linearGradient id="dmc-vitre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5d7184"/><stop offset="0.45" stop-color="#1c2631"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>' +
+        '<radialGradient id="dmc-jante" cx="40%" cy="35%"><stop offset="0" stop-color="#f2f4f6"/><stop offset="0.6" stop-color="#a3abb4"/><stop offset="1" stop-color="#5d656e"/></radialGradient>' +
+        '<clipPath id="dmc-caisse"><path d="M4,46 L4,34 Q4,31 8,30 L46,27 L60,22 L92,11 L126,11 L158,28 L212,35 Q224,37 225,42 L224,49 Q223,52 219,52 L196,52 A16,16 0 0 0 164,52 L68,52 A16,16 0 0 0 36,52 L10,52 Q4,52 4,46 Z"/></clipPath></defs>' +
+        '<ellipse cx="114" cy="63.5" rx="112" ry="2.6" fill="#000" opacity="0.6"/>' +
+        '<path d="M4,46 L4,34 Q4,31 8,30 L46,27 L60,22 L92,11 L126,11 L158,28 L212,35 Q224,37 225,42 L224,49 Q223,52 219,52 L196,52 A16,16 0 0 0 164,52 L68,52 A16,16 0 0 0 36,52 L10,52 Q4,52 4,46 Z" fill="url(#dmc-inox)" stroke="#4e565f" stroke-width="0.8"/>' +
+        '<g clip-path="url(#dmc-caisse)">' +
+            // brossage de l'inox
+            [17, 20, 23, 31, 34, 38, 41].map(function (y) { return '<path d="M0,' + y + ' H230" stroke="#fff" stroke-width="0.35" opacity="0.35"/>'; }).join('') +
+            '<rect x="0" y="44.5" width="230" height="9" fill="#1d2024"/>' +
+            '<path d="M0,44.5 H230" stroke="#4a5058" stroke-width="0.6"/>' +
+        '</g>' +
+        // ligne de caisse, persiennes, vitre, portes papillon
+        '<path d="M8,35.5 L222,40.5" stroke="#7e8790" stroke-width="0.8"/><path d="M8,34.6 L222,39.6" stroke="#fff" stroke-width="0.5" opacity="0.5"/>' +
+        '<path d="M60,23 L92,12 L97,15 L66,26.5 Z" fill="#15181b"/>' +
+        [0, 1, 2, 3, 4, 5].map(function (i) { var x = 65 + i * 5, y = 24.6 - i * 1.75; return '<path d="M' + x + ',' + y + ' l3.8,2.4" stroke="#8d96a0" stroke-width="0.9"/>'; }).join('') +
+        '<path d="M96,14.5 L124,14.5 L150,28 L84,28 Z" fill="url(#dmc-vitre)"/>' +
+        '<path d="M108,14.5 L116,14.5 L104,28 L96,28 Z" fill="#fff" opacity="0.12"/>' +
+        '<path d="M92,11 L126,11" stroke="#fff" stroke-width="1.1" opacity="0.8"/>' +
+        '<path d="M84,28.5 L86,44.5 M151,29 L152.5,44.5" stroke="#5f6770" stroke-width="0.8" fill="none"/>' +
+        '<rect x="96" y="31.5" width="7" height="1.6" rx="0.8" fill="#2b2f34"/>' +
+        '<path d="M146,25.5 L155,23.8 L156.5,28 L148,28.6 Z" fill="#202326"/>' +
+        // capot : ligne de coffre et rainure
+        '<path d="M160,29.5 L211,36" stroke="#fff" stroke-width="0.5" opacity="0.6"/>' +
+        // feux : arrière (rouge, avec grille), clignotant, phare
+        '<rect x="3.5" y="30.5" width="4" height="10" rx="1" fill="#c8141b"/>' +
+        '<path d="M3.5,33 H7.5 M3.5,35.5 H7.5 M3.5,38 H7.5" stroke="#3a0a0c" stroke-width="0.7"/>' +
+        '<rect x="214" y="40.5" width="5" height="2" fill="#ff9d1c"/>' +
+        '<rect x="220.5" y="38" width="4.2" height="2.6" rx="0.6" fill="#fff8d0"/>' +
+        // la machine : aérations sur le capot arrière et câble le long du bas de caisse
+        '<rect x="12" y="25.5" width="18" height="3.4" rx="1.5" fill="#3a3f45"/><circle cx="16" cy="27.2" r="1.1" fill="#111"/><circle cx="21" cy="27.2" r="1.1" fill="#111"/><circle cx="26" cy="27.2" r="1.1" fill="#111"/>' +
+        '<path d="M12,48 Q24,46 34,47.5" stroke="#6a727b" stroke-width="2" fill="none"/><path d="M70,47.6 H160" stroke="#6a727b" stroke-width="1.6"/>' +
+        '<path d="M70,47 H160" stroke="#c9d0d6" stroke-width="0.5" opacity="0.7"/>' +
+        // roues
+        [52, 180].map(function (x) {
+            return '<circle cx="' + x + '" cy="52" r="15.5" fill="#0b0c0e"/>' +
+                '<circle cx="' + x + '" cy="52" r="12.5" fill="#141517" stroke="#2c2f33" stroke-width="1.2"/>' +
+                '<g class="roue"><circle cx="' + x + '" cy="52" r="7.6" fill="url(#dmc-jante)"/>' +
+                [0, 60, 120, 180, 240, 300].map(function (a) { return '<path d="M' + x + ',52 L' + (x + 6.8 * Math.cos(a * Math.PI / 180)).toFixed(2) + ',' + (52 + 6.8 * Math.sin(a * Math.PI / 180)).toFixed(2) + '" stroke="#4a525b" stroke-width="1.3"/>'; }).join('') +
+                '<circle cx="' + x + '" cy="52" r="2" fill="#2b3036"/></g>';
+        }).join('') +
+        '</svg>';
 
     // le boîtier du convecteur : vitre, trois tubes en Y et cœur (les câbles vers les classes sont dans .branches)
-    var CONVECTEUR = '<svg viewBox="0 0 148 162" aria-hidden="true">' +
+    // proportions du vrai : boîtier plus haut que large, fenêtre arrondie, trois tubes à électrodes en Y
+    var CONVECTEUR = '<svg viewBox="0 0 148 200" aria-hidden="true">' +
         '<defs><radialGradient id="cv-coeur"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb320" stop-opacity="0"/></radialGradient>' +
         '<radialGradient id="cv-vitre" cx="50%" cy="55%"><stop offset="0" stop-color="#1f2a35"/><stop offset="1" stop-color="#06080b"/></radialGradient>' +
         '<linearGradient id="cv-acier" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3bac2"/><stop offset="0.5" stop-color="#7a828b"/><stop offset="1" stop-color="#565d65"/></linearGradient>' +
+        '<linearGradient id="cv-cuivre" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a4a1c"/><stop offset="0.5" stop-color="#e0a15a"/><stop offset="1" stop-color="#7a4a1c"/></linearGradient>' +
         '<filter id="cv-lueur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="f"/><feMerge><feMergeNode in="f"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
-        '<clipPath id="cv-fenetre"><rect x="16" y="30" width="116" height="116" rx="4"/></clipPath></defs>' +
-        '<rect x="1" y="1" width="146" height="160" rx="8" fill="url(#cv-acier)" stroke="#23272c" stroke-width="2.5"/>' +
+        '<clipPath id="cv-fenetre"><rect x="16" y="32" width="116" height="156" rx="12"/></clipPath></defs>' +
+        '<rect x="1" y="1" width="146" height="198" rx="8" fill="url(#cv-acier)" stroke="#23272c" stroke-width="2.5"/>' +
         '<circle cx="10" cy="10" r="4" fill="#d6dbe0" stroke="#4a5058"/><circle cx="138" cy="10" r="4" fill="#d6dbe0" stroke="#4a5058"/>' +
-        '<circle cx="10" cy="152" r="4" fill="#d6dbe0" stroke="#4a5058"/><circle cx="138" cy="152" r="4" fill="#d6dbe0" stroke="#4a5058"/>' +
-        '<rect x="16" y="30" width="116" height="116" rx="4" fill="url(#cv-vitre)" stroke="#1b1e22" stroke-width="3"/>' +
+        '<circle cx="10" cy="190" r="4" fill="#d6dbe0" stroke="#4a5058"/><circle cx="138" cy="190" r="4" fill="#d6dbe0" stroke="#4a5058"/>' +
+        '<rect x="16" y="32" width="116" height="156" rx="12" fill="url(#cv-vitre)" stroke="#1b1e22" stroke-width="3"/>' +
         '<g clip-path="url(#cv-fenetre)">' +
-        ['M-6,28 L74,88', 'M154,28 L74,88', 'M74,150 L74,88'].map(function (d, i) {
-            return '<path d="' + d + '" stroke="#ffe9a0" stroke-width="9" stroke-linecap="round" opacity="0.25"/>' +
-                '<path class="flux vite b' + (i + 1) + '" d="' + d + '" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 9" filter="url(#cv-lueur)"/>';
+        '<text x="74" y="44" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-size="5" letter-spacing="0.3" fill="#d8261c">DISCONNECT CAPACITOR DRIVE</text>' +
+        '<text x="74" y="50.5" text-anchor="middle" font-family="Arial Narrow, Arial, sans-serif" font-weight="700" font-size="5" letter-spacing="0.3" fill="#d8261c">BEFORE OPENING</text>' +
+        [['M38,64 L74,122', 38, 64], ['M110,64 L74,122', 110, 64], ['M74,174 L74,122', 74, 174]].map(function (t, i) {
+            return '<path d="' + t[0] + '" stroke="#ffe9a0" stroke-width="9" stroke-linecap="round" opacity="0.25"/>' +
+                '<path class="flux vite b' + (i + 1) + '" d="' + t[0] + '" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 9" filter="url(#cv-lueur)"/>' +
+                '<circle cx="' + t[1] + '" cy="' + t[2] + '" r="6.5" fill="url(#cv-cuivre)" stroke="#3a2410" stroke-width="1"/>' +
+                '<circle cx="' + t[1] + '" cy="' + t[2] + '" r="2.4" fill="#2a1a0c"/>';
         }).join('') +
-        '<circle class="coeur" cx="74" cy="88" r="24" fill="url(#cv-coeur)"/>' +
-        '<path d="M16,30 L84,30 L16,88 Z" fill="rgba(255,255,255,.07)"/></g>' +
+        '<circle class="coeur" cx="74" cy="122" r="24" fill="url(#cv-coeur)"/>' +
+        '<path d="M16,32 L84,32 L16,110 Z" fill="rgba(255,255,255,.07)"/></g>' +
         '<g transform="rotate(-1.5 74 16)"><rect x="22" y="7" width="104" height="17" rx="1.5" fill="#17191c"/>' +
         '<rect x="22" y="7" width="104" height="6" rx="1.5" fill="#fff" opacity="0.08"/>' +
         '<text x="74" y="19.6" text-anchor="middle" font-family="Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="1.6" fill="#f2f2f2" stroke="#000" stroke-width="0.3">CONVECTEUR</text></g></svg>';
@@ -629,7 +666,7 @@ document.addEventListener('click', function (e) {
         conv.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
         if (!convecteurVisible()) { conv.svg.innerHTML = ''; return; }
         var b = conv.boite.getBoundingClientRect(), s = b.width / 148;
-        var cx = b.left - g.left + 74 * s, cy = b.top - g.top + 88 * s;
+        var cx = b.left - g.left + 74 * s, cy = b.top - g.top + 122 * s;
         var r1 = conv.c.seconde.getBoundingClientRect(), r2 = conv.c.premiere.getBoundingClientRect(), r3 = conv.c.tst2s.getBoundingClientRect();
         // chaque câble part du milieu de sa tuile (caché dessous) et rejoint le cœur
         var bouts = [
@@ -698,8 +735,21 @@ document.addEventListener('click', function (e) {
         dmc.canvas.style.width = W + 'px'; dmc.canvas.style.height = H + 'px';
         dmc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         dmc.voiture.style.top = (R.y - 44.6) + 'px';
-        dmc.debut = R.gauche + Math.min(260, (R.droite - R.gauche) * 0.22) + 36;
-        dmc.fin = R.droite;
+        var c = accueil() && cartesAccueil(), L = R.droite - R.gauche;
+        dmc.xv = R.gauche + Math.min(260, L * 0.22);
+        dmc.fin = R.gauche + L * 0.6;
+        if (convecteurVisible()) c = conv.c;   // accueil large : les tuiles au bout des branches
+        if (c && c.seconde) {
+            // la voiture disparaît au milieu, au-dessus de l'étiquette « Secondes » (Dymo sur la tuile, sinon la carte)
+            var et = c.seconde.querySelector('.dymo') || c.seconde, rs = et.getBoundingClientRect();
+            if (c.premiere && et !== c.seconde) { var rt = c.seconde.getBoundingClientRect(); rs = { left: rs.left, right: rs.right, rightTuile: rt.right }; }
+            dmc.xv = (rs.left + rs.right) / 2 + scrollX - 80;
+            // le feu s'arrête vers le premier tiers de Première (côte à côte) ; tuiles en colonne : un peu plus loin
+            var rp = c.premiere && c.premiere.getBoundingClientRect();
+            dmc.fin = rp && rp.left > (rs.rightTuile || rs.right) ? rp.left + rp.width / 3 + scrollX : R.gauche + L * 0.85;
+        }
+        dmc.debut = dmc.xv + 36;
+        dmc.fin = Math.max(dmc.fin, dmc.debut + 120);
     }
 
     // après coup (ou en arrivant sur une page) : les deux lignes de braises et les classes qui rougeoient
@@ -742,7 +792,7 @@ document.addEventListener('click', function (e) {
         if (!convecteurVisible()) liste.push(c.tst2s);
         return liste.filter(Boolean).map(function (el) {
             var r = el.getBoundingClientRect();
-            return { el: el, x: (r.left + r.right) / 2 + scrollX };
+            return { el: el, x: r.left + 40 + scrollX };       // le feu atteint la tuile
         });
     }
 
@@ -814,9 +864,9 @@ document.addEventListener('click', function (e) {
         dimensionnerScene();
         cancelAnimationFrame(d.anim);
         var R = d.R, ctx = d.ctx;
-        var DEPART = 200, ARRIVEE = 2500, X0 = R.gauche - 220, XV = d.debut - 36;
+        var DEPART = 200, ARRIVEE = 2500, X0 = R.gauche - 220, XV = d.xv;
         var vitesse = (XV - X0) * 1.9 / (ARRIVEE - DEPART);                    // px/ms au moment de la disparition
-        var FEU = ARRIVEE + 50, COURSE = Math.max(900, Math.min(2600, (d.fin - d.debut) / vitesse)), PLEIN = COURSE + 1600, EXTINCTION = 1400;
+        var FEU = ARRIVEE + 50, COURSE = Math.max(900, Math.min(2600, (d.fin - d.debut) / vitesse)), PLEIN = COURSE + 900, EXTINCTION = 1100;
         var cartes = cartesFeu(), etats = cartes.map(function () { return 0; }), convDeclenche = false;
         var eclair = null, coup = false, blanc = document.createElement('div');
         blanc.className = 'flash-88';
@@ -878,7 +928,7 @@ document.addEventListener('click', function (e) {
                 var intensite = t < FEU + PLEIN ? 1 : Math.max(0, 1 - (t - FEU - PLEIN) / EXTINCTION);
                 d.traces.forEach(function (tr) { brulerRoute(d, tr, lim, f < 1, intensite, now); });
                 cartes.forEach(function (c, k) {
-                    var voulu = lim >= Math.max(d.debut, c.x - 110) ? (intensite > 0.35 ? 2 : 1) : 0;
+                    var voulu = lim >= Math.max(d.debut, c.x) ? (intensite > 0.35 ? 2 : 1) : 0;
                     if (voulu !== etats[k]) {
                         etats[k] = voulu;
                         c.el.classList.toggle('feu-vif', voulu === 2);
