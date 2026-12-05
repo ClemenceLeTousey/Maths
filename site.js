@@ -1431,7 +1431,7 @@ document.addEventListener('click', function (e) {
      la bulle 💬 et le clavier maths deviennent deux petits ronds dans les coins du bas.
    Indépendant des modes Matrix / BTTF / Noël (il peut se cumuler avec eux).
    Activation : ajouter ?accessibilite à l'adresse d'une page (retenu sur cet appareil) ; ?accessibilite=0 pour l'enlever,
-   ou « Quitter le mode accessibilité » en bas du menu. */
+   ou « Revenir à la vue classique » en bas du menu. */
 (function () {
     var CLE = 'site-maths-accessibilite', racine = document.documentElement, actif = false;
     try {
@@ -1440,14 +1440,14 @@ document.addEventListener('click', function (e) {
         actif = !!localStorage.getItem(CLE);
     } catch (e) {}
     if (!actif) {
-        // mode normal : bouton « Accessibilité » dans la barre (à côté de « Sombre »), qui active le mode
+        // mode normal : bouton « ⊞ Vue épurée » (nom affiché, choisi le 05/12/2026 : neutre, ne désigne pas l'élève) dans la barre (à côté de « Sombre »), qui active le mode
         document.addEventListener('DOMContentLoaded', function () {
             var menu = document.querySelector('.navbar .nav-links');
             if (!menu) return;
             var li = document.createElement('li'), b = document.createElement('button');
             b.type = 'button'; b.className = 'theme-toggle bouton-accessibilite';
-            b.textContent = '👁 Accessibilité';
-            b.title = 'Mode accessibilité : page épurée, pratique quand on zoome beaucoup';
+            b.textContent = '⊞ Vue épurée';
+            b.title = 'Vue épurée : moins de choses à l\'écran, pratique quand on zoome beaucoup';
             b.onclick = function () { try { localStorage.setItem(CLE, '1'); } catch (e) {} location.reload(); };
             li.appendChild(b); menu.appendChild(li);
         });
@@ -1616,7 +1616,7 @@ document.addEventListener('click', function (e) {
                 d.type = 'button'; d.onclick = function () { ouvrir(false); deco.click(); };
                 ajouts.push(d);
             }
-            var quitter = el('button', 'menu-bouton discret', 'Quitter le mode accessibilité');
+            var quitter = el('button', 'menu-bouton discret', 'Revenir à la vue classique');
             quitter.type = 'button';
             quitter.onclick = function () { try { localStorage.setItem(CLE, ''); } catch (e) {} location.reload(); };
             ajouts.push(quitter);
