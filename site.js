@@ -613,8 +613,10 @@ document.addEventListener('click', function (e) {
     function bttfComplet() {
         try {
             var q = location.search.match(/[?&]bttf=([01])/);
-            if (q) localStorage.setItem('site-maths-bttf-complet', q[1] === '1' ? '1' : '');
-            return !!(localStorage.getItem('site-maths-bttf-complet') || sessionStorage.getItem('interactif-prof'));
+            if (q) localStorage.setItem('site-maths-bttf-complet', q[1]);
+            var v = localStorage.getItem('site-maths-bttf-complet');
+            if (v === '0') return false;          // ?bttf=0 : voir le site comme les élèves, même connectée
+            return v === '1' || !!sessionStorage.getItem('interactif-prof');
         } catch (e) { return false; }
     }
     function installerConvecteurSeul() {
