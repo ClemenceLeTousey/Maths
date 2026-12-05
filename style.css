@@ -1382,6 +1382,28 @@ header p + .flammes { margin: -16px 0 -4px; }
     }
 }
 
+/* Mode BTTF des élèves (05/12/2026) : rien qu'un convecteur qui clignote au-dessus des classes de l'accueil */
+.convecteur-seul {
+    width: 96px;
+    margin: 8px auto 28px;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+}
+.convecteur-seul svg { display: block; width: 100%; height: auto; }
+.convecteur-seul .coeur { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+    .convecteur-seul .flux { animation: flux-vite 0.4s linear infinite, clignote-flux 1.6s steps(1) infinite; }
+    .convecteur-seul .coeur { animation: coeur 0.8s ease-in-out infinite, clignote-flux 1.6s steps(1) infinite; }
+}
+@keyframes clignote-flux {
+    0%, 100% { opacity: 1; }
+    12% { opacity: 0.15; }
+    18% { opacity: 1; }
+    24% { opacity: 0.25; }
+    30%, 70% { opacity: 1; }
+    76% { opacity: 0.1; }
+    82% { opacity: 1; }
+}
+
 @keyframes flux { to { stroke-dashoffset: -20; } }
 @keyframes flux-vite { to { stroke-dashoffset: -16; } }
 @keyframes coeur {

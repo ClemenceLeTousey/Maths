@@ -594,6 +594,8 @@
                 donnees = d; err.textContent = '';
                 chargerPasses();
                 try { sessionStorage.setItem('interactif-prof', mdp); } catch (e) {}
+                // ce navigateur est celui de la professeure : le mode BTTF complet (en travaux) y est actif
+                try { localStorage.setItem('site-maths-bttf-complet', '1'); } catch (e) {}
                 form.hidden = true; document.getElementById('vue').hidden = false;
                 if (!document.getElementById('panneau-plan').hidden) PlanTravail.demarrer();
                 if (!document.getElementById('panneau-notifs').hidden) NotifProf.demarrer();

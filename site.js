@@ -349,7 +349,9 @@ document.addEventListener('click', function (e) {
     function futur() {
         var racine = document.documentElement;
         if (racine.classList.toggle('futur')) {
-            racine.classList.toggle('futur-accueil', accueil());
+            racine.classList.toggle('futur-accueil', accueil() && bttfComplet());
+            // élèves (05/12/2026) : seulement un convecteur qui clignote ; la version complète, en travaux, reste à la prof
+            if (!bttfComplet()) { installerConvecteurSeul(); return; }
             // pages sans bandeau : convecteur sur l'accueil, puis la voiture (pas de titre ni de time circuits)
             if (sansBandeau()) { installerConvecteur(); delorean(); return; }
             if (!calme) {
@@ -361,7 +363,8 @@ document.addEventListener('click', function (e) {
             eteindreFlammes();
             arreterDelorean();
             retirerConvecteur();
-            racine.classList.remove('futur-accueil', 'futur-intro');
+            retirerConvecteurSeul();
+            racine.classList.remove('futur-accueil', 'futur-intro', 'futur-simple');
             document.querySelectorAll('.circuits, .effet-futur').forEach(function (e) { e.remove(); });
         }
     }
@@ -604,6 +607,31 @@ document.addEventListener('click', function (e) {
         '<rect x="22" y="7" width="104" height="6" rx="1.5" fill="#fff" opacity="0.08"/>' +
         '<text x="74" y="19.6" text-anchor="middle" font-family="Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="1.6" fill="#f2f2f2" stroke="#000" stroke-width="0.3">CONVECTEUR</text></g></svg>';
 
+    /* Mode BTTF des élèves (05/12/2026) : rien qu'un convecteur temporel qui clignote, au-dessus des classes de l'accueil
+       (ailleurs, seul le rond du logo pulse). La version complète (voiture, foudre, feu, tuiles), en travaux,
+       n'est jouée que dans le navigateur de la professeure : connexion à l'espace prof (ou ?bttf=1 / ?bttf=0). */
+    function bttfComplet() {
+        try {
+            var q = location.search.match(/[?&]bttf=([01])/);
+            if (q) localStorage.setItem('site-maths-bttf-complet', q[1] === '1' ? '1' : '');
+            return !!(localStorage.getItem('site-maths-bttf-complet') || sessionStorage.getItem('interactif-prof'));
+        } catch (e) { return false; }
+    }
+    function installerConvecteurSeul() {
+        document.documentElement.classList.add('futur-simple');
+        if (!accueil() || document.querySelector('.convecteur-seul')) return;
+        var g = document.querySelector('.grid-classes');
+        if (!g) return;
+        var b = document.createElement('div');
+        b.className = 'convecteur-seul';
+        b.setAttribute('aria-hidden', 'true');
+        b.innerHTML = CONVECTEUR;
+        g.parentNode.insertBefore(b, g);
+    }
+    function retirerConvecteurSeul() {
+        document.querySelectorAll('.convecteur-seul').forEach(function (e) { e.remove(); });
+    }
+
     var conv = null;      // { grille, boite, svg, obs }
 
     function cartesAccueil() {
@@ -752,14 +780,13 @@ document.addEventListener('click', function (e) {
         dmc.fin = Math.max(dmc.fin, dmc.debut + 120);
     }
 
-    // après coup (ou en arrivant sur une page) : les deux lignes de braises et les classes qui rougeoient
+    // après coup (ou en arrivant sur une page) : les classes qui rougeoient (les traits de braises se sont effacés)
     function etatFinal() {
         var d = preparerScene();
         cancelAnimationFrame(d.anim); d.anim = null;
         d.voiture.style.opacity = 0;
         d.vitesse.textContent = '88';
         d.ctx.clearRect(0, 0, d.W, d.H);
-        if (accueil()) [d.R.y - 1, d.R.y - 9].forEach(function (y, i) { braisesRoute(d, y, i ? 2 : 3, d.fin); });
         var liste = cartesFeu().map(function (c) { return c.el; });
         if (convecteurVisible()) liste.push(conv.c.tst2s);
         liste.forEach(function (el) { el.classList.remove('feu-vif'); el.classList.add('feu-braise'); });
@@ -773,14 +800,15 @@ document.addEventListener('click', function (e) {
         if (!dmc.anim) etatFinal();
     }
 
-    function braisesRoute(d, y, ep, lim) {
-        if (lim <= d.debut) return;
+    function braisesRoute(d, y, ep, lim, alpha) {
+        if (lim <= d.debut || alpha === 0) return;
         var ctx = d.ctx, g = ctx.createLinearGradient(d.debut, 0, d.fin, 0);
         g.addColorStop(0, 'rgba(160, 20, 0, 0)'); g.addColorStop(0.12, '#c41a00'); g.addColorStop(0.6, '#ff6a00'); g.addColorStop(1, '#ffe066');
         ctx.globalCompositeOperation = 'source-over';
         ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 8; ctx.fillStyle = g;
+        ctx.globalAlpha = alpha == null ? 1 : alpha;
         ctx.fillRect(d.debut, y - 1, lim - d.debut, ep);
-        ctx.shadowBlur = 0;
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
 
     // les classes que le feu allume en passant (sur l'accueil large, TST2S s'allume ensuite par le convecteur)
@@ -797,9 +825,9 @@ document.addEventListener('click', function (e) {
     }
 
     // le moteur des traînées de feu du titre (bruler), le long de la route
-    function brulerRoute(d, tr, lim, enCourse, intensite, now) {
+    function brulerRoute(d, tr, lim, enCourse, intensite, now, fondu) {
         var ctx = d.ctx, e = tr.ech, larg = lim - d.debut, sp = sprites();
-        braisesRoute(d, tr.base, e > 1 ? 3 : 2, lim);
+        braisesRoute(d, tr.base, e > 1 ? 3 : 2, lim, fondu);
         var n = Math.round(larg / 22 * intensite * e);
         for (var i = 0; i < n && tr.parts.length < 900; i++) {
             var px = d.debut + Math.random() * larg, vif = (0.4 + 0.6 * (px - d.debut) / (d.fin - d.debut)) * (0.45 + 0.55 * intensite);
@@ -868,7 +896,7 @@ document.addEventListener('click', function (e) {
         var vitesse = (XV - X0) * 1.9 / (ARRIVEE - DEPART);                    // px/ms au moment de la disparition
         var FEU = ARRIVEE + 50, COURSE = Math.max(900, Math.min(2600, (d.fin - d.debut) / vitesse)), PLEIN = COURSE + 900, EXTINCTION = 1100;
         var cartes = cartesFeu(), etats = cartes.map(function () { return 0; }), convDeclenche = false;
-        var eclair = null, coup = false, blanc = document.createElement('div');
+        var FONDU = 1200, tFondu = 0, eclair = null, coup = false, blanc = document.createElement('div');
         blanc.className = 'flash-88';
         document.body.appendChild(blanc);
         d.traces = [{ base: R.y - 1, ech: 1.25, parts: [] }, { base: R.y - 9, ech: 0.9, parts: [] }];
@@ -926,7 +954,8 @@ document.addEventListener('click', function (e) {
             if (t > FEU) {
                 var f = Math.min(1, (t - FEU) / COURSE), lim = d.debut + (d.fin - d.debut) * f;
                 var intensite = t < FEU + PLEIN ? 1 : Math.max(0, 1 - (t - FEU - PLEIN) / EXTINCTION);
-                d.traces.forEach(function (tr) { brulerRoute(d, tr, lim, f < 1, intensite, now); });
+                var fondu = tFondu ? Math.max(0, 1 - (t - tFondu) / FONDU) : 1;
+                d.traces.forEach(function (tr) { brulerRoute(d, tr, lim, f < 1, intensite, now, fondu); });
                 cartes.forEach(function (c, k) {
                     var voulu = lim >= Math.max(d.debut, c.x) ? (intensite > 0.35 ? 2 : 1) : 0;
                     if (voulu !== etats[k]) {
@@ -948,7 +977,10 @@ document.addEventListener('click', function (e) {
                 }
             }
 
-            var fini = t > FEU + PLEIN + EXTINCTION && !d.gerbe.length && d.traces.every(function (tr) { return !tr.parts.length; });
+            // les flammes éteintes, les deux traits de braises s'effacent à leur tour
+            var eteint = t > FEU + PLEIN + EXTINCTION && !d.gerbe.length && d.traces.every(function (tr) { return !tr.parts.length; });
+            if (eteint && !tFondu) tFondu = t;
+            var fini = tFondu && t - tFondu >= FONDU;
             if (fini) { blanc.remove(); d.anim = null; etatFinal(); return; }
             d.anim = requestAnimationFrame(image);
         }
@@ -1614,7 +1646,8 @@ document.addEventListener('click', function (e) {
         document.documentElement.classList.add(memorise);          // tout de suite, sans animation
         if (memorise === 'matrix') document.addEventListener('DOMContentLoaded', demarrerPluie);
         // BTTF déjà actif : directement l'état final (braises et trois menus), sans time circuits
-        if (memorise === 'futur') {
+        if (memorise === 'futur' && !bttfComplet()) document.addEventListener('DOMContentLoaded', installerConvecteurSeul);
+        else if (memorise === 'futur') {
             document.documentElement.classList.toggle('futur-accueil', accueil());
             document.addEventListener('DOMContentLoaded', function () {
                 // sans bandeau : directement l'état final (convecteur, braises, classes qui rougeoient) ; le compteur rejoue
