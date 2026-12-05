@@ -350,6 +350,8 @@ document.addEventListener('click', function (e) {
         var racine = document.documentElement;
         if (racine.classList.toggle('futur')) {
             racine.classList.toggle('futur-accueil', accueil());
+            // pages sans bandeau : convecteur sur l'accueil, puis la voiture (pas de titre ni de time circuits)
+            if (sansBandeau()) { installerConvecteur(); delorean(); return; }
             if (!calme) {
                 if (accueil()) { racine.classList.add('futur-intro'); afficherCircuits(); }
                 demarrer88();
@@ -357,6 +359,8 @@ document.addEventListener('click', function (e) {
         } else {
             clearInterval(horloge);
             eteindreFlammes();
+            arreterDelorean();
+            retirerConvecteur();
             racine.classList.remove('futur-accueil', 'futur-intro');
             document.querySelectorAll('.circuits, .effet-futur').forEach(function (e) { e.remove(); });
         }
@@ -514,6 +518,374 @@ document.addEventListener('click', function (e) {
     window.addEventListener('resize', function () {
         foyers.forEach(function (f) { dimensionner(f); if (!animFlammes) braises(f, f.w); });
     });
+
+    /* ----------------------------------------------------------------------
+       Pages sans bandeau (accueil, pages de classe, espace prof) — 05/12/2026.
+       Accueil, écran large : un convecteur temporel au centre, une classe au bout de chaque branche du Y.
+       Au clic sur le mode : la voiture roule (sur le haut des tuiles de l'accueil, sous la barre ailleurs),
+       tremble puis clignote en approchant de 88 mph, la foudre tombe du ciel et elle disparaît ;
+       les traces de feu s'allument là où elle aurait continué de rouler et allument les classes au passage
+       (Seconde, Première, puis TST2S par le convecteur). Une seule fois : un clic sur le compteur rejoue.
+       ---------------------------------------------------------------------- */
+    function sansBandeau() { return document.body && document.body.classList.contains('sans-bandeau'); }
+
+    var VOITURE = '<svg viewBox="0 0 230 66" aria-hidden="true">' +
+        '<defs><linearGradient id="dmc-inox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f8"/><stop offset="0.45" stop-color="#bcc4cc"/><stop offset="1" stop-color="#7b8590"/></linearGradient>' +
+        '<linearGradient id="dmc-vitre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a4552"/><stop offset="1" stop-color="#0f1216"/></linearGradient></defs>' +
+        '<ellipse cx="116" cy="63" rx="108" ry="3" fill="#000" opacity="0.55"/>' +
+        '<path d="M6,30 L44,27 L90,11 L124,11 L156,29 L214,37 Q222,38 222,44 L220,52 L8,52 L4,40 Z" fill="url(#dmc-inox)" stroke="#5c646e" stroke-width="0.8"/>' +
+        '<path d="M4,44 L221,44 L220,52 L8,52 Z" fill="#23262b"/>' +
+        '<path d="M50,27 L88,14 L93,18 L56,30 Z" fill="#1b1e22"/>' +
+        '<path d="M58,26 L64,29 M65,23.6 L71,26.6 M72,21.2 L78,24.2 M79,18.8 L85,21.8" stroke="#9aa3ad" stroke-width="1.1"/>' +
+        '<path d="M95,15 L122,15 L146,29 L88,29 Z" fill="url(#dmc-vitre)"/>' +
+        '<path d="M90,11 L124,11" stroke="#fff" stroke-width="1" opacity="0.7"/>' +
+        '<path d="M88,29 L90,44 M152,30 L153,44 M60,36 L212,40" stroke="#8a929c" stroke-width="0.8" fill="none"/>' +
+        '<rect x="4" y="31" width="6" height="7" fill="#e01e1e"/><rect x="214" y="38.5" width="7" height="3" fill="#fff6c0"/>' +
+        '<circle cx="52" cy="52" r="15" fill="#0d0e10"/><circle cx="180" cy="52" r="15" fill="#0d0e10"/>' +
+        '<g class="roue"><circle cx="52" cy="52" r="12" fill="#1a1b1e"/><circle cx="52" cy="52" r="6.5" fill="#8c949e"/><path d="M52,45.5 L52,58.5 M45.5,52 L58.5,52" stroke="#3a3f46" stroke-width="1.6"/></g>' +
+        '<g class="roue"><circle cx="180" cy="52" r="12" fill="#1a1b1e"/><circle cx="180" cy="52" r="6.5" fill="#8c949e"/><path d="M180,45.5 L180,58.5 M173.5,52 L186.5,52" stroke="#3a3f46" stroke-width="1.6"/></g></svg>';
+
+    // le boîtier du convecteur : vitre, trois tubes en Y et cœur (les câbles vers les classes sont dans .branches)
+    var CONVECTEUR = '<svg viewBox="0 0 148 162" aria-hidden="true">' +
+        '<defs><radialGradient id="cv-coeur"><stop offset="0" stop-color="#fff"/><stop offset="0.35" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb320" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="cv-vitre" cx="50%" cy="55%"><stop offset="0" stop-color="#1f2a35"/><stop offset="1" stop-color="#06080b"/></radialGradient>' +
+        '<linearGradient id="cv-acier" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3bac2"/><stop offset="0.5" stop-color="#7a828b"/><stop offset="1" stop-color="#565d65"/></linearGradient>' +
+        '<filter id="cv-lueur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" result="f"/><feMerge><feMergeNode in="f"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+        '<clipPath id="cv-fenetre"><rect x="16" y="30" width="116" height="116" rx="4"/></clipPath></defs>' +
+        '<rect x="1" y="1" width="146" height="160" rx="8" fill="url(#cv-acier)" stroke="#23272c" stroke-width="2.5"/>' +
+        '<circle cx="10" cy="10" r="4" fill="#d6dbe0" stroke="#4a5058"/><circle cx="138" cy="10" r="4" fill="#d6dbe0" stroke="#4a5058"/>' +
+        '<circle cx="10" cy="152" r="4" fill="#d6dbe0" stroke="#4a5058"/><circle cx="138" cy="152" r="4" fill="#d6dbe0" stroke="#4a5058"/>' +
+        '<rect x="16" y="30" width="116" height="116" rx="4" fill="url(#cv-vitre)" stroke="#1b1e22" stroke-width="3"/>' +
+        '<g clip-path="url(#cv-fenetre)">' +
+        ['M-6,28 L74,88', 'M154,28 L74,88', 'M74,150 L74,88'].map(function (d, i) {
+            return '<path d="' + d + '" stroke="#ffe9a0" stroke-width="9" stroke-linecap="round" opacity="0.25"/>' +
+                '<path class="flux vite b' + (i + 1) + '" d="' + d + '" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="7 9" filter="url(#cv-lueur)"/>';
+        }).join('') +
+        '<circle class="coeur" cx="74" cy="88" r="24" fill="url(#cv-coeur)"/>' +
+        '<path d="M16,30 L84,30 L16,88 Z" fill="rgba(255,255,255,.07)"/></g>' +
+        '<rect x="28" y="8" width="92" height="15" rx="1.5" fill="#d9dde1" stroke="#3a3f45"/>' +
+        '<text x="74" y="19" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="700" font-size="7.6" letter-spacing="0.6" fill="#1b1e22">CONVECTEUR</text></svg>';
+
+    var conv = null;      // { grille, boite, svg, obs }
+
+    function cartesAccueil() {
+        var g = document.querySelector('.grid-classes');
+        if (!g) return null;
+        return { grille: g, seconde: g.querySelector('.classe-seconde'), premiere: g.querySelector('.classe-premiere'), tst2s: g.querySelector('.classe-tst2s') };
+    }
+
+    function installerConvecteur() {
+        if (conv || !accueil() || !sansBandeau()) return;
+        var c = cartesAccueil();
+        if (!c || !c.seconde || !c.premiere || !c.tst2s) return;
+        var boite = document.createElement('div');
+        boite.className = 'convecteur';
+        boite.innerHTML = CONVECTEUR;
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'branches');
+        svg.setAttribute('aria-hidden', 'true');
+        c.grille.appendChild(boite);
+        c.grille.insertBefore(svg, c.grille.firstChild);
+        conv = { grille: c.grille, boite: boite, svg: svg, c: c };
+        var obs = window.ResizeObserver ? new ResizeObserver(function () { tracerBranches(); redessinerScene(); }) : null;
+        if (obs) { obs.observe(c.grille); [c.seconde, c.premiere, c.tst2s].forEach(function (e) { obs.observe(e); }); }
+        conv.obs = obs;
+        window.addEventListener('resize', tracerBranches);
+        tracerBranches();
+    }
+
+    function convecteurVisible() { return conv && conv.boite.offsetParent !== null && conv.boite.offsetWidth > 0; }
+
+    // les trois câbles, du coin intérieur de chaque tuile jusqu'au cœur du convecteur
+    function tracerBranches() {
+        if (!conv) return;
+        var g = conv.grille.getBoundingClientRect(), W = conv.grille.offsetWidth, H = conv.grille.offsetHeight;
+        conv.svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        if (!convecteurVisible()) { conv.svg.innerHTML = ''; return; }
+        var b = conv.boite.getBoundingClientRect(), s = b.width / 148;
+        var cx = b.left - g.left + 74 * s, cy = b.top - g.top + 88 * s;
+        var r1 = conv.c.seconde.getBoundingClientRect(), r2 = conv.c.premiere.getBoundingClientRect(), r3 = conv.c.tst2s.getBoundingClientRect();
+        var bouts = [
+            [r1.right - g.left - 40, r1.bottom - g.top - 30, 'var(--c-seconde)', 'b1'],
+            [r2.left - g.left + 40, r2.bottom - g.top - 30, 'var(--c-premiere)', 'b2'],
+            [cx, r3.top - g.top + 30, 'var(--c-tst2s)', 'b3']
+        ];
+        conv.svg.innerHTML = bouts.map(function (p) {
+            var d = 'M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' L' + cx.toFixed(1) + ',' + cy.toFixed(1);
+            return '<path d="' + d + '" stroke="#16191c" stroke-width="20" stroke-linecap="round"/>' +
+                '<path d="' + d + '" stroke="#3b4148" stroke-width="14" stroke-dasharray="3 4"/>' +
+                '<path d="' + d + '" stroke="' + p[2] + '" stroke-width="5" opacity="0.45"/>' +
+                '<path class="flux ' + p[3] + '" d="' + d + '" stroke="#fff6d8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 15" style="filter: drop-shadow(0 0 3px #fff3b0)"/>';
+        }).join('');
+    }
+
+    function retirerConvecteur() {
+        if (!conv) return;
+        if (conv.obs) conv.obs.disconnect();
+        window.removeEventListener('resize', tracerBranches);
+        conv.boite.remove(); conv.svg.remove();
+        conv = null;
+    }
+
+    /* La route : le haut des tuiles sur l'accueil, le haut du contenu ailleurs */
+    var dmc = null;       // { scene, canvas, ctx, voiture, compteur, anim, ... }
+
+    function route() {
+        var g = accueil() && document.querySelector('.grid-classes');
+        if (g) { var r = g.getBoundingClientRect(); return { y: r.top + scrollY, gauche: r.left + scrollX, droite: r.right + scrollX }; }
+        // ailleurs : juste sous la barre ; le feu s'y éteint complètement, pour ne pas rester sur le texte
+        var nav = document.querySelector('.navbar'), m = document.querySelector('main') || document.body, rm = m.getBoundingClientRect();
+        return { y: (nav ? nav.getBoundingClientRect().bottom + scrollY : 0) + 52, gauche: rm.left + scrollX, droite: rm.right + scrollX };
+    }
+
+    function preparerScene() {
+        if (dmc) return dmc;
+        var scene = document.createElement('div');
+        scene.className = 'delorean-scene';
+        scene.setAttribute('aria-hidden', 'true');
+        scene.innerHTML = '<canvas></canvas><div class="delorean">' + VOITURE + '</div>';
+        document.body.appendChild(scene);
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'compteur-88';
+        b.title = 'Rejouer le départ à 88 mph';
+        b.setAttribute('aria-label', 'Rejouer le départ à 88 mph');
+        b.innerHTML = '<span>88</span><small>MPH</small>';
+        b.addEventListener('click', function () { delorean(); });
+        var g = accueil() && document.querySelector('.grid-classes');
+        (g || document.body).appendChild(b);
+        dmc = { scene: scene, canvas: scene.querySelector('canvas'), voiture: scene.querySelector('.delorean'), compteur: b,
+                vitesse: b.querySelector('span'), traces: [], gerbe: [] };
+        dmc.ctx = dmc.canvas.getContext('2d');
+        dimensionnerScene();
+        window.addEventListener('resize', redessinerScene);
+        return dmc;
+    }
+
+    function dimensionnerScene() {
+        var R = route(), dpr = window.devicePixelRatio || 1, W = document.documentElement.clientWidth, H = Math.ceil(R.y + 30);
+        dmc.R = R; dmc.W = W; dmc.H = H;
+        dmc.scene.style.height = H + 'px';
+        dmc.canvas.width = W * dpr; dmc.canvas.height = H * dpr;
+        dmc.canvas.style.width = W + 'px'; dmc.canvas.style.height = H + 'px';
+        dmc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        dmc.voiture.style.top = (R.y - 44.6) + 'px';
+        dmc.debut = R.gauche + Math.min(260, (R.droite - R.gauche) * 0.22) + 36;
+        dmc.fin = R.droite;
+    }
+
+    // après coup (ou en arrivant sur une page) : les deux lignes de braises et les classes qui rougeoient
+    function etatFinal() {
+        var d = preparerScene();
+        cancelAnimationFrame(d.anim); d.anim = null;
+        d.voiture.style.opacity = 0;
+        d.vitesse.textContent = '88';
+        d.ctx.clearRect(0, 0, d.W, d.H);
+        if (accueil()) [d.R.y - 1, d.R.y - 9].forEach(function (y, i) { braisesRoute(d, y, i ? 2 : 3, d.fin); });
+        var liste = cartesFeu().map(function (c) { return c.el; });
+        if (convecteurVisible()) liste.push(conv.c.tst2s);
+        liste.forEach(function (el) { el.classList.remove('feu-vif'); el.classList.add('feu-braise'); });
+    }
+    // les polices et les images arrivées, la route peut avoir bougé
+    window.addEventListener('load', function () { redessinerScene(); tracerBranches(); });
+
+    function redessinerScene() {
+        if (!dmc) return;
+        dimensionnerScene();
+        if (!dmc.anim) etatFinal();
+    }
+
+    function braisesRoute(d, y, ep, lim) {
+        if (lim <= d.debut) return;
+        var ctx = d.ctx, g = ctx.createLinearGradient(d.debut, 0, d.fin, 0);
+        g.addColorStop(0, 'rgba(160, 20, 0, 0)'); g.addColorStop(0.12, '#c41a00'); g.addColorStop(0.6, '#ff6a00'); g.addColorStop(1, '#ffe066');
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 8; ctx.fillStyle = g;
+        ctx.fillRect(d.debut, y - 1, lim - d.debut, ep);
+        ctx.shadowBlur = 0;
+    }
+
+    // les classes que le feu allume en passant (sur l'accueil large, TST2S s'allume ensuite par le convecteur)
+    function cartesFeu() {
+        var c = accueil() && cartesAccueil();
+        if (!c) return [];
+        var liste = [c.seconde, c.premiere];
+        if (!convecteurVisible()) liste.push(c.tst2s);
+        return liste.filter(Boolean).map(function (el) {
+            var r = el.getBoundingClientRect();
+            return { el: el, x: (r.left + r.right) / 2 + scrollX };
+        });
+    }
+
+    // le moteur des traînées de feu du titre (bruler), le long de la route
+    function brulerRoute(d, tr, lim, enCourse, intensite, now) {
+        var ctx = d.ctx, e = tr.ech, larg = lim - d.debut, sp = sprites();
+        braisesRoute(d, tr.base, e > 1 ? 3 : 2, lim);
+        var n = Math.round(larg / 22 * intensite * e);
+        for (var i = 0; i < n && tr.parts.length < 900; i++) {
+            var px = d.debut + Math.random() * larg, vif = (0.4 + 0.6 * (px - d.debut) / (d.fin - d.debut)) * (0.45 + 0.55 * intensite);
+            if (enCourse && lim - px < 60) vif *= 1.5;
+            tr.parts.push({ x: px, y: tr.base + Math.random() * 2, vx: -0.2 - Math.random() * 0.7, vy: -(0.6 + Math.random() * 1.1) * e * vif * 1.5,
+                v: 1, d: 0.025 + Math.random() * 0.035, r: (2.5 + Math.random() * 3.5) * e * vif * 1.5, ph: Math.random() * 6.3 });
+        }
+        if (intensite > 0.2 && Math.random() < 0.45 * intensite) {
+            tr.parts.push({ x: d.debut + Math.random() * larg, y: tr.base - 2, vx: -0.5 - Math.random(), vy: -(1.5 + Math.random() * 1.5) * e * 1.4,
+                v: 1, d: 0.02 + Math.random() * 0.02, r: 0, etincelle: true });
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        tr.parts = tr.parts.filter(function (p) {
+            p.v -= p.d;
+            if (p.v <= 0) return false;
+            if (p.etincelle) {
+                p.x += p.vx; p.y += p.vy; p.vy += 0.04;
+                ctx.fillStyle = 'rgba(255, 220, 120, ' + p.v + ')'; ctx.fillRect(p.x, p.y, 1.6, 1.6);
+                return p.y < d.H;
+            }
+            p.x += p.vx + Math.sin(now * 0.012 + p.ph) * 0.45 * e;
+            p.y += p.vy; p.vy *= 0.975;
+            var r = p.r * (0.45 + 0.75 * p.v);
+            ctx.globalAlpha = Math.min(1, 1.3 * p.v);
+            ctx.drawImage(sp[Math.min(23, Math.floor(p.v * 24))], p.x - r, p.y - r * 1.7, 2 * r, 3 * r);
+            return true;
+        });
+        ctx.globalAlpha = 1;
+        if (enCourse) ctx.drawImage(sp[23], lim - 12 * e, tr.base - 12 * e, 24 * e, 24 * e);
+    }
+
+    // la foudre : un tracé brisé qui tombe du haut de la page, avec des ramifications
+    function traceEclair(x1, y1, x2, y2, ecart, prof, out) {
+        if (prof === 0) { out.push([x2, y2]); return; }
+        var mx = (x1 + x2) / 2 + (Math.random() - 0.5) * ecart, my = (y1 + y2) / 2 + (Math.random() - 0.5) * ecart * 0.25;
+        traceEclair(x1, y1, mx, my, ecart / 2, prof - 1, out); traceEclair(mx, my, x2, y2, ecart / 2, prof - 1, out);
+    }
+    function nouvelEclair(cx, cy) {
+        var haut = [cx - 60 + Math.random() * 120, -10], tronc = [haut];
+        traceEclair(haut[0], haut[1], cx, cy - 8, Math.min(150, cy * 0.8), 7, tronc);
+        var branches = [];
+        for (var b = 0; b < 4; b++) {
+            var o = tronc[12 + Math.floor(Math.random() * (tronc.length - 50))], br = [o];
+            var dir = Math.random() < 0.5 ? -1 : 1, lg = 40 + Math.random() * 90;
+            traceEclair(o[0], o[1], o[0] + dir * lg, o[1] + lg * (0.6 + Math.random() * 0.6), 50, 5, br);
+            branches.push(br);
+        }
+        return { tronc: tronc, branches: branches };
+    }
+    function trait(ctx, pts, large, a) {
+        ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(110, 170, 255, ' + 0.55 * a + ')'; ctx.lineWidth = large * 4; ctx.shadowColor = '#6fb6ff'; ctx.shadowBlur = 28; ctx.stroke();
+        ctx.strokeStyle = 'rgba(200, 230, 255, ' + 0.9 * a + ')'; ctx.lineWidth = large * 1.8; ctx.shadowBlur = 10; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, ' + a + ')'; ctx.lineWidth = large * 0.8; ctx.shadowBlur = 0; ctx.stroke();
+    }
+
+    function delorean() {
+        var d = preparerScene();
+        if (calme) { etatFinal(); return; }
+        dimensionnerScene();
+        cancelAnimationFrame(d.anim);
+        var R = d.R, ctx = d.ctx;
+        var DEPART = 200, ARRIVEE = 2500, X0 = R.gauche - 220, XV = d.debut - 36;
+        var vitesse = (XV - X0) * 1.9 / (ARRIVEE - DEPART);                    // px/ms au moment de la disparition
+        var FEU = ARRIVEE + 50, COURSE = Math.max(900, Math.min(2600, (d.fin - d.debut) / vitesse)), PLEIN = COURSE + 1600, EXTINCTION = 1400;
+        var cartes = cartesFeu(), etats = cartes.map(function () { return 0; }), convDeclenche = false;
+        var eclair = null, coup = false, blanc = document.createElement('div');
+        blanc.className = 'flash-88';
+        document.body.appendChild(blanc);
+        d.traces = [{ base: R.y - 1, ech: 1.25, parts: [] }, { base: R.y - 9, ech: 0.9, parts: [] }];
+        d.gerbe = [];
+        cartes.forEach(function (c) { c.el.classList.remove('feu-vif', 'feu-braise'); });
+        if (conv) conv.c.tst2s.classList.remove('feu-vif', 'feu-braise');
+        d.voiture.style.opacity = 1;
+        var t0 = performance.now();
+
+        function image(now) {
+            var t = now - t0;
+            ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, d.W, d.H);
+
+            // 1. la voiture accélère, tremble, clignote
+            var q = Math.max(0, Math.min(1, (t - DEPART) / (ARRIVEE - DEPART)));
+            var xv = X0 + (XV - X0) * Math.pow(q, 1.9), visible = t < ARRIVEE;
+            var force = visible ? Math.max(0, (q - 0.55) / 0.45) : 0;
+            var clignote = force > 0.7 && Math.random() < 0.35 * force;
+            d.voiture.style.transform = 'translate(' + (xv + (Math.random() - 0.5) * 3 * force) + 'px, ' + ((Math.random() - 0.5) * 3.5 * force) + 'px) rotate(' + ((Math.random() - 0.5) * 1.6 * force) + 'deg)';
+            d.voiture.style.opacity = !visible ? 0 : clignote ? 0.35 : 1;
+            d.voiture.style.filter = clignote ? 'brightness(1.9) drop-shadow(0 0 8px #bfe0ff)' : '';
+            var mph = Math.min(88, Math.round(88 * Math.pow(q, 0.75)));
+            d.vitesse.textContent = (mph < 10 ? '0' : '') + mph;
+
+            // 2. la foudre tombe du ciel sur la voiture, qui disparaît
+            var cx = XV + 80, cy = R.y - 22, b = t - ARRIVEE;
+            if (b >= -30 && b < 340) {
+                if (!eclair) eclair = nouvelEclair(cx, cy);
+                var a = Math.max(0, 1 - Math.max(0, b - 60) / 280);
+                if (Math.random() < 0.18) a *= 0.4;
+                ctx.globalCompositeOperation = 'lighter';
+                eclair.branches.forEach(function (br) { trait(ctx, br, 1.1, a * 0.8); });
+                trait(ctx, eclair.tronc, 2.6, a);
+                var gl = ctx.createRadialGradient(cx, cy, 0, cx, cy, 70);
+                gl.addColorStop(0, 'rgba(255, 255, 255, ' + 0.9 * a + ')'); gl.addColorStop(1, 'rgba(120, 180, 255, 0)');
+                ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy, 70, 0, 7); ctx.fill();
+                blanc.style.opacity = (0.42 * a).toFixed(3);
+            } else blanc.style.opacity = 0;
+            if (b >= 0 && !coup) {
+                coup = true;
+                for (var n = 0; n < 60; n++) {
+                    var an = Math.random() * Math.PI * 2, v = 1.5 + Math.random() * 5;
+                    d.gerbe.push({ x: cx, y: cy, vx: Math.cos(an) * v * 1.4, vy: Math.sin(an) * v - 2, v: 1, d: 0.015 + Math.random() * 0.025 });
+                }
+            }
+            ctx.globalCompositeOperation = 'lighter';
+            d.gerbe = d.gerbe.filter(function (p) {
+                p.v -= p.d; if (p.v <= 0) return false;
+                p.x += p.vx; p.y += p.vy; p.vy += 0.12;
+                ctx.fillStyle = 'rgba(200, 230, 255, ' + p.v + ')'; ctx.fillRect(p.x, p.y, 2, 2);
+                return true;
+            });
+
+            // 3. le feu part de là où elle a disparu et continue sa route, à sa vitesse
+            if (t > FEU) {
+                var f = Math.min(1, (t - FEU) / COURSE), lim = d.debut + (d.fin - d.debut) * f;
+                var intensite = t < FEU + PLEIN ? 1 : Math.max(0, 1 - (t - FEU - PLEIN) / EXTINCTION);
+                d.traces.forEach(function (tr) { brulerRoute(d, tr, lim, f < 1, intensite, now); });
+                cartes.forEach(function (c, k) {
+                    var voulu = lim >= Math.max(d.debut, c.x - 110) ? (intensite > 0.35 ? 2 : 1) : 0;
+                    if (voulu !== etats[k]) {
+                        etats[k] = voulu;
+                        c.el.classList.toggle('feu-vif', voulu === 2);
+                        c.el.classList.toggle('feu-braise', voulu === 1);
+                    }
+                });
+                // le feu a tout parcouru : le convecteur s'emballe et allume TST2S au bout de sa branche
+                if (f >= 1 && !convDeclenche && convecteurVisible()) {
+                    convDeclenche = true;
+                    conv.grille.classList.add('convecteur-emballe');
+                    setTimeout(function () { if (conv) conv.c.tst2s.classList.add('feu-vif'); }, 700);
+                    setTimeout(function () {
+                        if (!conv) return;
+                        conv.grille.classList.remove('convecteur-emballe');
+                        conv.c.tst2s.classList.remove('feu-vif'); conv.c.tst2s.classList.add('feu-braise');
+                    }, 700 + Math.max(1200, FEU + PLEIN + EXTINCTION - t - 700));
+                }
+            }
+
+            var fini = t > FEU + PLEIN + EXTINCTION && !d.gerbe.length && d.traces.every(function (tr) { return !tr.parts.length; });
+            if (fini) { blanc.remove(); d.anim = null; etatFinal(); return; }
+            d.anim = requestAnimationFrame(image);
+        }
+        d.anim = requestAnimationFrame(image);
+    }
+
+    function arreterDelorean() {
+        if (!dmc) return;
+        cancelAnimationFrame(dmc.anim);
+        window.removeEventListener('resize', redessinerScene);
+        dmc.scene.remove(); dmc.compteur.remove();
+        dmc = null;
+        document.querySelectorAll('.flash-88').forEach(function (e) { e.remove(); });
+        document.querySelectorAll('.feu-vif, .feu-braise').forEach(function (e) { e.classList.remove('feu-vif', 'feu-braise'); });
+        document.querySelectorAll('.convecteur-emballe').forEach(function (e) { e.classList.remove('convecteur-emballe'); });
+    }
 
     // « Last time departed » = la dernière connexion aux Automatismes sur cet appareil (enregistrée par moteur.js)
     // « Last time departed » : le premier départ de Marty, au parking du Twin Pines Mall
@@ -1165,7 +1537,11 @@ document.addEventListener('click', function (e) {
         // BTTF déjà actif : directement l'état final (braises et trois menus), sans time circuits
         if (memorise === 'futur') {
             document.documentElement.classList.toggle('futur-accueil', accueil());
-            document.addEventListener('DOMContentLoaded', function () { allumerFlammes(false); });
+            document.addEventListener('DOMContentLoaded', function () {
+                // sans bandeau : directement l'état final (convecteur, braises, classes qui rougeoient) ; le compteur rejoue
+                if (sansBandeau()) { installerConvecteur(); etatFinal(); }
+                else allumerFlammes(false);
+            });
         }
         if (memorise === 'halloween') document.addEventListener('DOMContentLoaded', demarrerNuit);
         if (memorise === 'noel') document.addEventListener('DOMContentLoaded', demarrerHiver);

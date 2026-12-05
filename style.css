@@ -1179,6 +1179,179 @@ header p + .flammes { margin: -16px 0 -4px; }
     100% { opacity: 0; }
 }
 
+/* --- Pages sans bandeau en mode BTTF (05/12/2026) : la voiture, la foudre, le feu (site.js, delorean) --- */
+.delorean-scene {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 40;
+}
+
+.delorean-scene canvas { position: absolute; left: 0; top: 0; }
+
+.delorean {
+    position: absolute;
+    left: 0;
+    width: 160px;
+    height: 46px;
+    opacity: 0;
+    will-change: transform;
+}
+
+.delorean svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.delorean .roue, .convecteur .coeur { transform-box: fill-box; transform-origin: center; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .delorean .roue { animation: roue 0.3s linear infinite; }
+}
+
+@keyframes roue { to { transform: rotate(360deg); } }
+
+.flash-88 {
+    position: fixed;
+    inset: 0;
+    background: #eaf4ff;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3000;
+}
+
+/* le compteur reste affiché : un clic rejoue le départ */
+.compteur-88 {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 60;
+    padding: 6px 12px;
+    background: #050505;
+    border: 2px solid #3d434c;
+    border-radius: 4px;
+    font-family: "DSEG14", var(--f-mono);
+    font-size: 1.5rem;
+    color: #ff4433;
+    text-shadow: 0 0 8px #ff4433;
+    cursor: pointer;
+}
+
+.compteur-88 small { font-size: 0.7rem; margin-left: 0.4em; }
+.compteur-88:hover { border-color: #ff4433; box-shadow: 0 0 14px rgba(255, 68, 51, 0.5); }
+.compteur-88:focus-visible { outline: 3px solid #ffb320; outline-offset: 2px; }
+
+/* les classes allumées par le feu, puis qui rougeoient */
+:root.futur .class-card { transition: filter 0.4s ease; }
+:root.futur .class-card.feu-vif { filter: drop-shadow(0 -8px 18px #ff6a00) drop-shadow(0 -2px 3px #ffe066); }
+:root.futur .class-card.feu-braise { filter: drop-shadow(0 -4px 10px rgba(255, 106, 0, 0.55)); }
+
+/* Accueil, écran large : un convecteur temporel au centre, une classe au bout de chaque branche du Y */
+.convecteur, .branches { display: none; }
+
+/* de la place au-dessus des tuiles pour la route de la voiture (sous la barre) */
+:root.futur-accueil .grid-classes { margin-top: 44px; }
+
+@media (min-width: 900px) {
+    :root.futur-accueil .grid-classes {
+        position: relative;
+        grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
+        grid-template-areas: "s m p" ". c ." "t t t";
+        column-gap: 48px;
+        row-gap: 0;
+    }
+
+    :root.futur-accueil .grid-classes > .class-column { grid-area: s; }
+    :root.futur-accueil .grid-classes > .classe-premiere { grid-area: p; }
+    :root.futur-accueil .grid-classes > .classe-tst2s { grid-area: t; justify-self: center; width: min(100%, 560px); }
+
+    :root.futur-accueil .grid-classes > .class-column,
+    :root.futur-accueil .grid-classes > .class-card { position: relative; z-index: 1; }
+
+    :root.futur-accueil .convecteur {
+        display: block;
+        grid-area: c;
+        position: relative;
+        z-index: 1;
+        width: 160px;
+        margin: 36px auto;
+        filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
+    }
+
+    :root.futur-accueil .convecteur svg { display: block; width: 100%; height: auto; }
+
+    :root.futur-accueil .branches {
+        display: block;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+        fill: none;
+    }
+
+    :root.futur-accueil .grid-classes > .compteur-88 {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        grid-area: m;
+        align-self: start;
+        justify-self: center;
+        margin-top: 70px;
+    }
+
+    /* les tuiles : boîtiers en acier vissés, écran sombre, plaque gravée au nom de la classe */
+    :root.futur-accueil .grid-classes .class-card {
+        border: 12px solid transparent;
+        border-radius: 8px;
+        background:
+            radial-gradient(circle at 6px 6px, #e6eaee 0 2px, #5a6168 3px, transparent 4px) border-box,
+            radial-gradient(circle at calc(100% - 6px) 6px, #e6eaee 0 2px, #5a6168 3px, transparent 4px) border-box,
+            radial-gradient(circle at 6px calc(100% - 6px), #e6eaee 0 2px, #5a6168 3px, transparent 4px) border-box,
+            radial-gradient(circle at calc(100% - 6px) calc(100% - 6px), #e6eaee 0 2px, #5a6168 3px, transparent 4px) border-box,
+            linear-gradient(180deg, #15181c, #101215) padding-box,
+            linear-gradient(160deg, #a3aab2 0%, #727a83 45%, #5b626a 100%) border-box;
+        box-shadow: 0 0 0 2px #23272c, 0 -5px 0 0 var(--c), 0 -4px 18px color-mix(in srgb, var(--c) 40%, transparent), 0 10px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    :root.futur-accueil .grid-classes .class-title {
+        width: fit-content;
+        margin: 0 auto 16px;
+        padding: 3px 14px;
+        background: linear-gradient(180deg, #d9dde1, #9aa1a9);
+        border: 1px solid #3a3f45;
+        border-radius: 2px;
+        color: #1b1e22;
+        text-transform: uppercase;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+    }
+
+    :root.futur-accueil .grid-classes .class-title small { color: #2a2e33; text-transform: none; }
+
+    /* le flux court des classes vers le cœur ; il s'emballe au survol d'une classe et quand le feu arrive */
+    @media (prefers-reduced-motion: no-preference) {
+        :root.futur-accueil .flux { animation: flux 0.7s linear infinite; }
+        :root.futur-accueil .flux.vite { animation: flux-vite 0.4s linear infinite; }
+        :root.futur-accueil .convecteur .coeur { animation: coeur 1s ease-in-out infinite; }
+        :root.futur-accueil .grid-classes:has(.class-column:hover) .b1,
+        :root.futur-accueil .grid-classes:has(.classe-premiere:hover) .b2,
+        :root.futur-accueil .grid-classes:has(.classe-tst2s:hover) .b3,
+        :root.futur-accueil .convecteur-emballe .flux { animation-duration: 0.15s; }
+        :root.futur-accueil .grid-classes:has(.class-card:hover) .coeur,
+        :root.futur-accueil .convecteur-emballe .coeur { animation-duration: 0.3s; }
+    }
+}
+
+@keyframes flux { to { stroke-dashoffset: -20; } }
+@keyframes flux-vite { to { stroke-dashoffset: -16; } }
+@keyframes coeur {
+    0%, 100% { opacity: 0.6; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
 /* --------------------------------------------------------------------------
    Mode Halloween : nuit violette et pleine lune, titres façon livre de contes,
    toiles d'araignée sur les cartes ; chauves-souris, fantômes et araignée dessinés par site.js
@@ -1352,7 +1525,8 @@ header p + .flammes { margin: -16px 0 -4px; }
 .effet-nuee.boom .eclair { animation: eclair 0.7s ease-out; }
 
 @media print {
-    .circuits, .effet-futur, .flammes, .araignee, .effet-nuee, .effet-halloween { display: none !important; }
+    .circuits, .effet-futur, .flammes, .araignee, .effet-nuee, .effet-halloween,
+    .delorean-scene, .compteur-88, .flash-88, .convecteur, .branches { display: none !important; }
 }
 
 /* --------------------------------------------------------------------------
