@@ -99,9 +99,10 @@
   .t.s3 { background: var(--e3); border-color: var(--e3-bord); }
   .t.s4 { background: var(--e4); border-color: var(--e4-bord); }
   .t.wrong { animation: shake .35s; border-color: var(--ko); }
-  .t.show { border: 2px solid var(--accent); animation: blink .9s infinite; }
+  .t.show { border: 3px solid var(--accent); outline: 3px solid var(--accent); outline-offset: 3px; background: #cfe0ff; animation: blink .8s infinite; }
   @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-  @keyframes blink { 50% { box-shadow: 0 0 0 5px var(--accent-doux); background: var(--accent-doux); } }
+  @keyframes blink { 0%, 100% { background: #cfe0ff; outline-color: var(--accent); } 50% { background: var(--panel); outline-color: transparent; } }
+  /* Mouvement réduit : pas d’animation, mais la bonne réponse reste bien repérable (fond bleu + double cadre) */
   @media (prefers-reduced-motion: reduce) { .t, .t.wrong, .t.show { animation: none; transition: none; } }
   .empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 50px 10px; }
   .end { grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 10px; padding: 16px 20px; }
@@ -288,7 +289,7 @@ $("#board").addEventListener("click",e=>{
   const h=$("#hint");h.innerHTML="";
   if(mode==="pin"){h.textContent="Non : celle-ci, c’est « "+other.d+" »."}
   else{const s=document.createElement("span");tex(other.f,s);h.append("Non : cette description va avec ",s)}
-  if(tries>=3){document.querySelector(`.t[data-id="${x.id}"]`).classList.add("show");h.append(" — La bonne réponse clignote.")}
+  if(tries>=3){const r=document.querySelector(`.t[data-id="${x.id}"]`);r.classList.add("show");r.scrollIntoView({block:"nearest"});h.append(" — La bonne réponse clignote (encadrée en bleu).")}
  }
 });
 function finish(){
