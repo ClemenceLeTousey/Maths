@@ -1960,13 +1960,15 @@
            saisie, vérification, clavier et enregistrement fonctionnent comme d'habitude. */
         function pleinEcran() {
             var etapes = [], k = -1, actuel = null, ecranTotal = false;
-            var barre = el('div', 'cg-focus-barre'); barre.hidden = true;
-            var bQuitter = el('button', 'cg-focus-quitter', '✕ Quitter le plein écran'); bQuitter.type = 'button';
+            // pas de bandeau : un petit ✕ dans le coin (pas de touche Échap sur tablette) et deux flèches sous la question
+            var bQuitter = el('button', 'cg-focus-quitter', '✕'); bQuitter.type = 'button';
+            bQuitter.title = 'Quitter le plein écran'; bQuitter.setAttribute('aria-label', bQuitter.title); bQuitter.hidden = true;
+            document.body.appendChild(bQuitter);
+            var barre = el('div', 'cg-focus-nav-q');
+            var bPrec = el('button', 'cg-focus-fleche', '←'); bPrec.type = 'button';
             var info = el('span', 'cg-focus-info');
-            var bPrec = el('button', 'cg-focus-nav'); bPrec.type = 'button';
-            var bSuiv = el('button', 'cg-focus-nav suivant'); bSuiv.type = 'button';
-            barre.appendChild(bQuitter); barre.appendChild(info); barre.appendChild(bPrec); barre.appendChild(bSuiv);
-            document.body.appendChild(barre);
+            var bSuiv = el('button', 'cg-focus-fleche suivant', '→'); bSuiv.type = 'button';
+            barre.appendChild(bPrec); barre.appendChild(info); barre.appendChild(bSuiv);
 
             parties.forEach(function (p) {
                 Array.prototype.filter.call(p.el.querySelectorAll('.cadre.exo'), function (c) {
@@ -2016,7 +2018,8 @@
                 b.hidden = j < 0;
                 if (j < 0) return;
                 var autre = etapes[j].cadre !== actuel.cadre;
-                b.textContent = sens < 0 ? '← ' + (autre ? 'Exercice précédent' : 'Question précédente') : (autre ? 'Exercice suivant' : 'Question suivante') + ' →';
+                b.title = sens < 0 ? (autre ? 'Exercice précédent' : 'Question précédente') : (autre ? 'Exercice suivant' : 'Question suivante');
+                b.setAttribute('aria-label', b.title);
                 b.onclick = function () { montrer(j); };
             }
             function montrer(n) {
@@ -2027,11 +2030,11 @@
                 k = n; actuel = e;
                 e.cadre.classList.add('cg-focus-cadre');
                 if (e.li) { e.cadre.classList.add('cg-focus-avec-q'); e.li.classList.add('cg-focus-q'); }
-                info.textContent = e.li ? 'Question ' + e.i + ' / ' + e.n : '';
+                info.textContent = e.li ? e.i + ' / ' + e.n : '';
                 libelle(bPrec, voisin(-1), -1); libelle(bSuiv, voisin(1), 1);
-                barre.hidden = false;
+                e.cadre.appendChild(barre);
+                bQuitter.hidden = false;
                 document.body.classList.add('cg-focus');
-                document.body.style.setProperty('--cg-focus-haut', barre.offsetHeight + 'px');
                 e.cadre.scrollTop = 0;
             }
             function entrer(n) {
@@ -2047,7 +2050,8 @@
                 e.cadre.classList.remove('cg-focus-cadre', 'cg-focus-avec-q');
                 if (e.li) e.li.classList.remove('cg-focus-q');
                 actuel = null; k = -1;
-                barre.hidden = true;
+                if (barre.parentNode) barre.parentNode.removeChild(barre);
+                bQuitter.hidden = true;
                 document.body.classList.remove('cg-focus');
                 if (ecranTotal && (document.fullscreenElement || document.webkitFullscreenElement)) {
                     var s = document.exitFullscreen || document.webkitExitFullscreen;
