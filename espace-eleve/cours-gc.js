@@ -1365,6 +1365,7 @@
                 det.appendChild(lab);
                 det.appendChild(contenu);
                 cadre.appendChild(det);
+                cadre._cgContenu = contenu;     // pour la coche « version complétée par-dessus » (surexposition)
                 if (opts.feuille && cadre.classList.contains('exo') && !contenu.classList.contains('cg-scan')) coches(cadre, contenu);
                 if ((lireLocal(cle + ':seul') || {})[idCadre]) appliquerSeul(true);
                 if (brut) { lab.hidden = true; installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1), appliquerSeul); }
@@ -1392,7 +1393,7 @@
             });
             // post-it 📝 de chaque cadre : commentaire libre de l'élève (etat.n, enregistré avec l'avancement)
             Array.prototype.filter.call(sec.querySelectorAll('.cadre'), function (c) { return !c.parentNode.closest('.cadre'); })
-                .forEach(function (cadre, k) { postIt(cadre, 'p' + p.num + '-n' + (k + 1)); });
+                .forEach(function (cadre, k) { postIt(cadre, 'p' + p.num + '-n' + (k + 1)); surexposition(cadre); });
         });
 
         /* Feuilles, mode « À compléter en ligne » (et plein écran) : coche ✓ à gauche de chaque question
@@ -1435,6 +1436,59 @@
             if (!titre) return;
             var srcs = Array.prototype.filter.call(contenu.childNodes, function (n) { return !(n.classList && n.classList.contains('cadre-titre')); });
             installer(titre, cadre.querySelector(':scope > details.cg-corrige'), srcs, 'de l\'exercice');
+        }
+
+        /* Coche ✓ à gauche du 📝 : la version complétée (copie du cadre, réponses en vert) se pose PAR-DESSUS
+           le cadre, au même endroit ; le cadre à compléter est seulement rendu invisible (il garde sa place et
+           ce que l'élève a écrit). Plein écran d'une feuille : seule la question affichée est montrée. */
+        function surexposition(cadre) {
+            var contenu = cadre._cgContenu;
+            if (!contenu) return;
+            var sur = el('div', 'cg-sur complet cg-corrige-contenu' + (contenu.classList.contains('cg-scan') ? ' cg-scan' : ''));
+            sur.hidden = true;
+            Array.prototype.forEach.call(contenu.childNodes, function (n) {
+                if (!(n.classList && n.classList.contains('cadre-titre'))) sur.appendChild(n.cloneNode(true));
+            });
+            var libelle = opts.feuille ? 'le corrigé' : 'la version complétée';
+            var b = el('button', 'cg-q-coche cg-sur-coche'); b.type = 'button';
+            b.innerHTML = '<span aria-hidden="true">✓</span>';
+            function maj() {
+                var on = !sur.hidden;
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                b.title = (on ? 'Masquer ' : 'Afficher ') + libelle + ' par-dessus';
+                b.setAttribute('aria-label', b.title);
+            }
+            function placer() {
+                // seule la question du plein écran (feuilles)
+                var lis = cadre.querySelectorAll(':scope > ol > li'), copies = sur.querySelectorAll(':scope > ol > li');
+                Array.prototype.forEach.call(copies, function (li, i) { if (lis[i]) li.value = lis[i].value; li.classList.toggle('cg-focus-q', !!(lis[i] && lis[i].classList.contains('cg-focus-q'))); });
+                cadre.style.minHeight = '';
+                if (sur.hidden) return;
+                var cs = getComputedStyle(cadre), haut = parseFloat(cs.paddingTop) || 0;
+                [cadre.querySelector(':scope > .cadre-titre'), cadre.querySelector(':scope > .cg-postit:not([hidden])')].forEach(function (x) {
+                    if (x) haut = Math.max(haut, x.offsetTop + x.offsetHeight);
+                });
+                sur.style.top = haut + 'px';
+                sur.style.left = cs.paddingLeft; sur.style.right = cs.paddingRight;
+                // version complétée plus haute que le cadre : le cadre s'allonge (sauf plein écran, qui défile)
+                if (!cadre.classList.contains('cg-focus-cadre')) {
+                    var besoin = haut + sur.offsetHeight + (parseFloat(cs.paddingBottom) || 0);
+                    if (besoin > cadre.offsetHeight) cadre.style.minHeight = besoin + 'px';
+                }
+            }
+            b.onclick = function () {
+                sur.hidden = !sur.hidden;
+                cadre.classList.toggle('cg-sur-on', !sur.hidden);
+                maj(); placer();
+            };
+            cadre.classList.add('cg-avec-sur');
+            var postit = cadre.querySelector(':scope > .cg-postit-bouton');
+            cadre.insertBefore(b, postit ? postit.nextSibling : cadre.firstChild);
+            cadre.appendChild(sur);
+            cadre._cgSur = { placer: placer };
+            window.addEventListener('resize', function () { if (!sur.hidden) placer(); });
+            if (window.ResizeObserver) new ResizeObserver(function () { if (!sur.hidden) placer(); }).observe(sur);
+            maj();
         }
 
         function postIt(cadre, id) {
@@ -1984,7 +2038,7 @@
             aEnvoyer = false;
             Interactif.rpc('enregistrer', {
                 p_jeton: se.jeton, p_exercice: 'cours:' + opts.id, p_score: etat.score || 0, p_total: etat.total || 0,
-                p_details: { v: etat.v, s: etat.s, n: etat.n, t: etat.t }, p_duree: 0
+                p_details: { v: etat.v, s: etat.s, n: etat.n, h: etat.h, t: etat.t }, p_duree: 0
             }).then(function () { majEtatEnvoi('✓ Avancement enregistré en ligne.'); },
                 function () { aEnvoyer = true; majEtatEnvoi('Avancement gardé sur cet appareil.'); });
         }
@@ -2080,6 +2134,7 @@
                 info.textContent = e.li || !opts.feuille ? e.i + ' / ' + e.n : '';
                 libelle(bPrec, voisin(-1), -1); libelle(bSuiv, voisin(1), 1);
                 e.cadre.appendChild(barre);
+                if (e.cadre._cgSur) e.cadre._cgSur.placer();
                 bQuitter.hidden = false;
                 document.body.classList.add('cg-focus');
                 e.cadre.scrollTop = 0;
@@ -2100,6 +2155,7 @@
                 if (barre.parentNode) barre.parentNode.removeChild(barre);
                 bQuitter.hidden = true;
                 document.body.classList.remove('cg-focus');
+                if (e.cadre._cgSur) e.cadre._cgSur.placer();
                 if (ecranTotal && (document.fullscreenElement || document.webkitFullscreenElement)) {
                     var s = document.exitFullscreen || document.webkitExitFullscreen;
                     try { var pr = s.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (x) {}
@@ -2121,6 +2177,214 @@
         racine.addEventListener('focusin', function (e) { var t = e.target.closest('[data-id]'); if (t) dernierTrou = t; });
         racine.addEventListener('pointerdown', function (e) { var t = e.target.closest('[data-id]'); if (t) dernierTrou = t; });
         navigationFlottante();
+        surligneur();
+
+        /* 7. Surligneur (mode accessibilité de site.js seulement) : rond en bas à droite, au-dessus du clavier,
+           qui ouvre une palette jaune / vert / rose + gomme. Couleur choisie : chaque texte sélectionné dans un
+           cadre (souris, ou Maj + flèches) est surligné ; gomme : sélectionner efface, cliquer sur un surlignage l'enlève.
+           Une formule KaTeX se surligne en entier. Pas dans les champs ni dans les corrigés dépliés.
+           Enregistré avec l'avancement : etat.h[p<partie>-n<rang>] = [[début, fin, couleur], …], positions comptées
+           dans le texte du cadre (une formule = 1 caractère). */
+        function surligneur() {
+            if (!document.documentElement.classList.contains('accessibilite')) return;
+            etat.h = etat.h || {};
+            var COULEURS = { j: { nom: 'jaune', hex: '#ffd43b' }, v: { nom: 'vert', hex: '#69db7c' }, r: { nom: 'rose', hex: '#f783ac' } };
+            var EXCLUS = 'button, input, textarea, select, svg, canvas, .cg-trou, .cg-corrige, .cg-postit, .cg-retour, .placer, .colorier, .katex-mathml, .cg-indic, .cg-affichage, .cg-std-main';
+            var cadres = [];   // { el, id }
+            parties.forEach(function (p) {
+                Array.prototype.filter.call(p.el.querySelectorAll('.cadre'), function (c) { return !c.parentNode.closest('.cadre') && !c.closest('.cg-corrige') && !c.classList.contains('cg-standard'); })
+                    .forEach(function (c, k) { cadres.push({ el: c, id: 'p' + p.num + '-n' + (k + 1) }); });
+            });
+            if (!cadres.length) return;
+
+            // morceaux de texte du cadre, dans l'ordre : nœuds texte et formules KaTeX (atomiques)
+            function unites(cadre) {
+                var l = [], pos = 0;
+                (function parcourir(n) {
+                    for (var c = n.firstChild; c; c = c.nextSibling) {
+                        if (c.nodeType === 3) { l.push({ n: c, a: pos, b: pos + c.data.length }); pos += c.data.length; }
+                        else if (c.nodeType === 1) {
+                            if (c.matches(EXCLUS)) continue;
+                            if (c.classList.contains('katex')) { l.push({ n: c, a: pos, b: pos + 1, k: true }); pos += 1; continue; }
+                            parcourir(c);
+                        }
+                    }
+                })(cadre);
+                return l;
+            }
+            function effacerMarques(cadre) {
+                cadre.querySelectorAll('mark.cg-surl').forEach(function (m) {
+                    var par = m.parentNode;
+                    while (m.firstChild) par.insertBefore(m.firstChild, m);
+                    par.removeChild(m); par.normalize();
+                });
+                cadre.querySelectorAll('.katex.cg-surl').forEach(function (k) { k.classList.remove('cg-surl', 'cg-surl-j', 'cg-surl-v', 'cg-surl-r'); delete k.dataset.surl; });
+            }
+            function dessiner(c) {
+                effacerMarques(c.el);
+                var zones = etat.h[c.id] || [];
+                if (!zones.length) return;
+                unites(c.el).forEach(function (u) {
+                    var segs = [];
+                    zones.forEach(function (z, i) {
+                        var s = Math.max(z[0], u.a), e = Math.min(z[1], u.b);
+                        if (s < e) segs.push({ s: s - u.a, e: e - u.a, c: z[2], i: i });
+                    });
+                    if (!segs.length) return;
+                    if (u.k) { var z0 = segs[0]; u.n.classList.add('cg-surl', 'cg-surl-' + z0.c); u.n.dataset.surl = z0.i; return; }
+                    segs.sort(function (x, y) { return y.s - x.s; }).forEach(function (sg) {
+                        var t = u.n;
+                        if (!/\S/.test(t.data.slice(sg.s, sg.e))) return;    // espaces seuls entre deux blocs : rien
+                        if (sg.e < t.data.length) t.splitText(sg.e);
+                        var milieu = sg.s > 0 ? t.splitText(sg.s) : t;
+                        var m = el('mark', 'cg-surl cg-surl-' + sg.c); m.dataset.surl = sg.i;
+                        milieu.parentNode.insertBefore(m, milieu); m.appendChild(milieu);
+                    });
+                });
+            }
+            // zones [s, e[ retirées de la liste (gomme, ou avant de poser une autre couleur)
+            function retirer(zones, s, e) {
+                var res = [];
+                zones.forEach(function (z) {
+                    if (z[1] <= s || z[0] >= e) { res.push(z); return; }
+                    if (z[0] < s) res.push([z[0], s, z[2]]);
+                    if (z[1] > e) res.push([e, z[1], z[2]]);
+                });
+                return res;
+            }
+            function fusionner(zones) {
+                zones.sort(function (x, y) { return x[0] - y[0]; });
+                var res = [];
+                zones.forEach(function (z) {
+                    var d = res[res.length - 1];
+                    if (d && d[2] === z[2] && z[0] <= d[1]) d[1] = Math.max(d[1], z[1]); else res.push(z.slice());
+                });
+                return res;
+            }
+            function enregistrer(c, zones) {
+                if (zones.length) etat.h[c.id] = zones; else delete etat.h[c.id];
+                dessiner(c); enregistrerEtat(true);
+            }
+            // sélection -> [début, fin[ dans le texte du cadre
+            function bornes(c, r) {
+                var s = null, e = null;
+                unites(c.el).forEach(function (u) {
+                    var a, b;
+                    if (u.k) { if (!r.intersectsNode(u.n)) return; a = u.a; b = u.b; }
+                    else {
+                        var lg = u.n.data.length;
+                        var da = u.n === r.startContainer ? r.startOffset : (r.comparePoint(u.n, 0) === 0 ? 0 : -1);
+                        if (da < 0) return;
+                        if (u.n !== r.endContainer && r.comparePoint(u.n, 0) === 1) return;
+                        var db = u.n === r.endContainer ? r.endOffset : lg;
+                        if (da >= db) return;
+                        a = u.a + da; b = u.a + db;
+                    }
+                    if (s === null || a < s) s = a;
+                    if (e === null || b > e) e = b;
+                });
+                return s === null ? null : [s, e];
+            }
+
+            cadres.forEach(dessiner);
+
+            // ---- palette ----
+            function icone(coul) {
+                return '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+                    '<rect x="1.5" y="18.6" width="11" height="3.6" rx="1.2" fill="' + coul + '" opacity=".75"/>' +
+                    '<g transform="rotate(45 13 11)" stroke="#2b2b2b" stroke-width="1.2" stroke-linejoin="round">' +
+                    '<rect x="10" y="0.5" width="6" height="10.5" rx="1.3" fill="' + coul + '"/>' +
+                    '<path d="M9.6 11h6.8l-.9 2.6h-5z" fill="#2b2b2b"/>' +
+                    '<path d="M10.8 13.6h4.4l-1.3 4.6h-1.8z" fill="' + coul + '"/></g></svg>';
+            }
+            var GOMME = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+                '<path d="M3 21h18" stroke="#868e96" stroke-width="1.6" stroke-linecap="round"/>' +
+                '<g transform="rotate(-40 12 12)" stroke="#2b2b2b" stroke-width="1.2" stroke-linejoin="round">' +
+                '<rect x="3.5" y="8" width="17" height="8" rx="1.6" fill="#fff"/><path d="M11 8h8a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-8z" fill="#74c0fc"/></g></svg>';
+
+            var outil = null;   // 'j' | 'v' | 'r' | 'gomme' | null
+            var rond = el('button', 'cg-surl-rond'); rond.type = 'button';
+            rond.setAttribute('aria-expanded', 'false');
+            var palette = el('div', 'cg-surl-palette'); palette.hidden = true;
+            palette.setAttribute('role', 'group'); palette.setAttribute('aria-label', 'Surligneur');
+            var boutons = {};
+            Object.keys(COULEURS).concat('gomme').forEach(function (k) {
+                var b = el('button', 'cg-surl-outil'); b.type = 'button';
+                b.innerHTML = k === 'gomme' ? GOMME : icone(COULEURS[k].hex);
+                b.title = k === 'gomme' ? 'Gomme : sélectionne ou clique sur un surlignage pour l\'effacer' : 'Surligneur ' + COULEURS[k].nom;
+                b.setAttribute('aria-label', b.title);
+                b.onclick = function () { choisir(outil === k ? null : k); };
+                boutons[k] = b; palette.appendChild(b);
+            });
+            document.body.appendChild(palette); document.body.appendChild(rond);
+            function majRond() {
+                var ouvert = !palette.hidden;
+                rond.innerHTML = outil === 'gomme' ? GOMME : icone(COULEURS[outil] ? COULEURS[outil].hex : COULEURS.j.hex);
+                rond.classList.toggle('actif', !!outil);
+                rond.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+                rond.title = ouvert ? 'Ranger le surligneur' : 'Surligneur';
+                rond.setAttribute('aria-label', rond.title);
+            }
+            function choisir(k) {
+                outil = k;
+                Object.keys(boutons).forEach(function (x) { boutons[x].setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
+                document.body.classList.toggle('cg-surl-mode', !!k);
+                document.body.classList.toggle('cg-surl-gomme', k === 'gomme');
+                ['j', 'v', 'r'].forEach(function (x) { document.body.classList.toggle('cg-surl-mode-' + x, k === x); });
+                majRond();
+            }
+            rond.onclick = function () {
+                palette.hidden = !palette.hidden;
+                if (palette.hidden) choisir(null);
+                else if (!outil) choisir('j');
+                majRond();
+            };
+            document.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Escape' && outil && !palette.hidden) { palette.hidden = true; choisir(null); rond.focus(); }
+            });
+            choisir(null);
+
+            // ---- surligner / gommer à la fin d'une sélection ----
+            function appliquer() {
+                if (!outil) return;
+                var sel = window.getSelection();
+                if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+                // toutes les bornes d'abord : redessiner un cadre modifie les nœuds de la sélection
+                var r = sel.getRangeAt(0), aFaire = [];
+                cadres.forEach(function (c) {
+                    if (!c.el.offsetParent || !r.intersectsNode(c.el)) return;
+                    var bn = bornes(c, r);
+                    if (bn) aFaire.push({ c: c, bn: bn });
+                });
+                if (!aFaire.length) return;
+                sel.removeAllRanges();
+                aFaire.forEach(function (x) {
+                    var zones = retirer(etat.h[x.c.id] || [], x.bn[0], x.bn[1]);
+                    if (outil !== 'gomme') zones = fusionner(zones.concat([[x.bn[0], x.bn[1], outil]]));
+                    enregistrer(x.c, zones);
+                });
+            }
+            function horsTexte(t) { return t.closest && t.closest('input, textarea, select, button, .cg-trou, .cg-surl-palette, .cg-surl-rond, .cg-pave'); }
+            document.addEventListener('mouseup', function (ev) { if (outil && !horsTexte(ev.target)) setTimeout(appliquer, 0); });
+            document.addEventListener('touchend', function (ev) { if (outil && !horsTexte(ev.target)) setTimeout(appliquer, 350); });
+            document.addEventListener('keyup', function (ev) { if (outil && ev.shiftKey === false && /^(Shift|Arrow)/.test(ev.key) && !horsTexte(ev.target)) appliquer(); });
+            // gomme : un clic sur un surlignage l'enlève entièrement
+            document.addEventListener('click', function (ev) {
+                if (outil !== 'gomme') return;
+                var m = ev.target.closest && ev.target.closest('.cg-surl');
+                if (!m) return;
+                var sel = window.getSelection();
+                if (sel && !sel.isCollapsed) return;
+                var c = cadres.filter(function (x) { return x.el.contains(m); })[0];
+                if (!c) return;
+                var i = Number(m.dataset.surl), zones = (etat.h[c.id] || []).slice();
+                if (!(i >= 0 && i < zones.length)) return;
+                zones.splice(i, 1);
+                ev.preventDefault();
+                enregistrer(c, zones);
+            });
+        }
+
         retours(opts, function () {
             var p = parties.filter(function (x) { return !x.el.hidden; })[0] || parties[0];
             var c = { partie: p ? p.num : null, court: p ? p.court : '', cadres: [] };
@@ -2156,7 +2420,7 @@
             Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
                 var r = (l || []).filter(function (x) { return x.exercice === 'cours:' + opts.id; })[0];
                 if (r && r.details && (r.details.t || 0) > (etat.t || 0)) {
-                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.n = r.details.n || etat.n; etat.t = r.details.t;
+                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.n = r.details.n || etat.n; etat.h = r.details.h || etat.h; etat.t = r.details.t;
                     ecrireLocal(cle, etat);
                     location.reload();
                 }

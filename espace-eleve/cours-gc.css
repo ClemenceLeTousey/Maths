@@ -594,3 +594,37 @@ body.cg-clavier-ouvert .cadre.cg-focus-cadre { padding-bottom: 320px; }
 .cg-q-corrige-titre { margin: 0 0 2px; font-size: 0.8em; font-weight: 700; color: var(--cg-vert); text-transform: uppercase; letter-spacing: 0.04em; }
 .cg-q-corrige .cg-corrige-contenu { padding: 0; }
 @media print { button.cg-q-coche, .cg-q-corrige { display: none !important; } }
+
+/* surligneur (mode accessibilité) : rond au-dessus du clavier, palette à sa gauche */
+button.cg-surl-rond { position: fixed; right: 8px; bottom: 60px; z-index: 60; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.18); }
+button.cg-surl-rond.actif { border: 3px solid var(--c-seconde, #2979cc); }
+button.cg-surl-rond:focus-visible, button.cg-surl-outil:focus-visible { outline: 3px solid var(--c-seconde, #2979cc); outline-offset: 2px; }
+.cg-surl-palette { position: fixed; right: 60px; bottom: 56px; z-index: 60; display: flex; gap: 6px; padding: 5px 8px; border-radius: 999px;
+    background: var(--surface); border: 1.5px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.cg-surl-palette[hidden] { display: none; }
+button.cg-surl-outil { width: 42px; height: 42px; padding: 0; border-radius: 50%; border: 2px solid transparent; background: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; }
+button.cg-surl-outil:hover { background: var(--bg); }
+button.cg-surl-outil[aria-pressed="true"] { border-color: var(--text); background: var(--bg); }
+mark.cg-surl, .katex.cg-surl { color: #111; border-radius: 3px; padding: 0.05em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.katex.cg-surl .katex-html { color: #111; }
+.cg-surl-j { background: rgba(255, 212, 59, .75); }
+.cg-surl-v { background: rgba(105, 219, 124, .7); }
+.cg-surl-r { background: rgba(247, 131, 172, .7); }
+body.cg-surl-mode .cadre { cursor: text; }
+body.cg-surl-gomme .cg-surl { cursor: pointer; outline: 2px dashed #e03131; }
+
+/* coche ✓ à gauche du 📝 : version complétée par-dessus le cadre (cours-gc.js, surexposition) */
+.cadre.cg-avec-sur { position: relative; }
+.interactif button.cg-sur-coche { float: right; width: 38px; height: 38px; margin: -6px 8px 4px 0; border-color: var(--cg-vert); font-size: 1.4rem; position: relative; z-index: 2; }
+.cadre.cg-sur-on > :not(.cg-sur):not(.cg-sur-coche):not(.cg-postit-bouton):not(.cg-postit):not(.cadre-titre):not(.cg-focus-nav-q) { visibility: hidden; }
+.cadre > .cg-sur { position: absolute; z-index: 1; margin: 0; padding: 0; }
+.cadre > .cg-sur[hidden] { display: none; }
+.cadre > .cg-sur > :first-child { margin-top: 0; }
+.cadre.cg-sur-on > .cg-postit-bouton, .cadre.cg-sur-on > .cg-postit, .cadre.cg-sur-on > .cg-focus-nav-q { position: relative; z-index: 2; }
+.cadre.cg-focus-avec-q > .cg-sur > ol > li:not(.cg-focus-q) { display: none; }
+.cadre.cg-seul-complet { min-height: 0 !important; }
+.cadre.cg-seul-complet > .cg-sur, .cadre.cg-seul-complet > .cg-sur-coche { display: none !important; }
+@media print { .interactif button.cg-sur-coche, .cadre > .cg-sur { display: none !important; } .cadre.cg-sur-on > * { visibility: visible !important; } }
+.cadre.cg-focus-cadre > .cg-sur-coche { margin-right: 44px; }
