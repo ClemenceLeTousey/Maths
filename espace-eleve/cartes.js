@@ -14,6 +14,8 @@
      analogie : (facultatif) encadré « Pour comprendre », sous « Pour retenir »
      icone    : (facultatif) emoji devant « Pour comprendre » (☕ par défaut)
      formule  : (facultatif) formule affichée en grand en haut du dos (cartes « Formules »)
+     cours    : (facultatif) renvois au cours, ex. ['s4-def3', 's4-ex9:1'] : boutons « Voir dans le cours »
+                au dos, qui ouvrent l'extrait en fenêtre (extraits dans cours-extraits.js)
    Maths entre $…$ (KaTeX), gras entre **…**.
    Plus tard : cartes ajoutées depuis l'espace professeure (table Supabase), fusionnées via CARTES.ajouter(liste). */
 window.CARTES = (function () {
@@ -254,7 +256,7 @@ window.CARTES = (function () {
         /* ---------- Évolutions (Séquence 4 - Information chiffrée) ----------
            Notations du cours : v_1 initiale, v_2 finale, CM en sans-serif, taux t ; CM = 1 ± t/100 et t = (CM − 1) × 100. */
         {
-            id: 'evol-proportion-ou-evolution', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-proportion-ou-evolution', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-ex7'],
             titre: 'Proportion ou évolution ?',
             exemples: ['« ${40\\,\\%}$ des élèves de la classe sont externes. »', '« Le prix du ticket de bus a augmenté de ${3\\,\\%}$. »', 'Ce pourcentage décrit-il une proportion ou une évolution ?'],
             verso: [
@@ -265,7 +267,7 @@ window.CARTES = (function () {
             memo: 'Mots qui annoncent une évolution : augmente, baisse, hausse, diminue, remise, soldes, « passe de … à … ».'
         },
         {
-            id: 'evol-variation-absolue', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-variation-absolue', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-def3', 's4-prop3', 's4-ex6'],
             titre: 'Calculer une variation absolue',
             exemples: ['Le prix d\'un smartphone passe de ${560}$ € à ${590}$ €. Calculer la variation absolue.', 'La population d\'une ville passe de ${25\\,000}$ à ${23\\,500}$ habitants. De combien a-t-elle varié ?'],
             verso: [
@@ -278,7 +280,7 @@ window.CARTES = (function () {
             memo: 'Toujours **finale − initiale**, dans cet ordre, et on garde l\'unité.'
         },
         {
-            id: 'evol-taux', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-taux', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-def3', 's4-ex6'],
             titre: 'Calculer une variation relative (un taux d\'évolution)',
             exemples: ['Calculer le taux d\'évolution du prix du smartphone, passé de ${560}$ € à ${590}$ €.', 'Calculer la variation relative de la population.', 'Quel est le pourcentage d\'évolution ?'],
             verso: [
@@ -294,7 +296,7 @@ window.CARTES = (function () {
             analogie: 'Un jean passe de ${50}$ € à ${60}$ €, une voiture de ${15\\,000}$ € à ${15\\,010}$ € : même variation **absolue** (${+10}$ €), mais ${+20\\,\\%}$ pour le jean et à peine ${+0{,}07\\,\\%}$ pour la voiture. La variation **relative** dit si le changement est gros ou petit **par rapport au départ**.'
         },
         {
-            id: 'evol-cm', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-cm', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-def4', 's4-prop4', 's4-ex8'],
             titre: 'Déterminer le coefficient multiplicateur associé à une évolution',
             exemples: ['Quel est le coefficient multiplicateur associé à une hausse de ${12\\,\\%}$ ?', 'Par quel nombre multiplie-t-on un prix qui baisse de ${30\\,\\%}$ ?'],
             verso: [
@@ -307,7 +309,7 @@ window.CARTES = (function () {
             memo: 'Hausse : on garde ${100\\,\\%}$ et on ajoute ${t\\,\\%}$. Baisse : il reste ${100\\,\\%-t\\,\\%}$. Attention : ${-30\\,\\%}$ donne ${0{,}7}$, pas ${0{,}3}$ !'
         },
         {
-            id: 'evol-interpreter-cm', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-interpreter-cm', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-prop4', 's4-ex8'],
             titre: 'Interpréter un coefficient multiplicateur',
             exemples: ['Un prix est multiplié par ${0{,}85}$. Quelle est l\'évolution en pourcentage ?', 'Multiplier par ${1{,}4}$ : est-ce une hausse ou une baisse ? De combien ?'],
             verso: [
@@ -320,7 +322,7 @@ window.CARTES = (function () {
             memo: 'On compare ${\\textsf{CM}}$ à ${1}$, pas à ${0}$ : ${0{,}85}$ est positif, mais c\'est une baisse !'
         },
         {
-            id: 'evol-valeur-finale', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-valeur-finale', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-methode-3q', 's4-ex9:1'],
             titre: 'Appliquer une évolution (calculer la valeur finale)',
             exemples: ['Un article coûte ${400}$ €. Son prix baisse de ${6\\,\\%}$. Quel est le nouveau prix ?', 'Un loyer de ${600}$ € augmente de ${2\\,\\%}$. Calculer le nouveau loyer.'],
             verso: [
@@ -332,7 +334,7 @@ window.CARTES = (function () {
             memo: 'Un seul calcul ! Pas besoin de calculer la remise puis de la soustraire.'
         },
         {
-            id: 'evol-valeur-initiale', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-valeur-initiale', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-methode-3q', 's4-ex9:3'],
             titre: 'Retrouver la valeur initiale (avant l\'évolution)',
             exemples: ['Après une hausse de ${8\\,\\%}$, un livre coûte ${54}$ €. Quel était son prix avant la hausse ?', 'Soldé à ${-30\\,\\%}$, un manteau coûte ${84}$ €. Quel était son prix avant les soldes ?'],
             verso: [
@@ -346,7 +348,7 @@ window.CARTES = (function () {
             memo: 'On ne fait **pas** ${54\\times0{,}92}$ : les ${8\\,\\%}$ portaient sur l\'ancien prix, pas sur ${54}$ €.'
         },
         {
-            id: 'evol-successives', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-successives', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-prop5', 's4-ex10'],
             titre: 'Calculer l\'évolution globale (évolutions successives)',
             exemples: ['Un prix augmente de ${20\\,\\%}$ puis baisse de ${10\\,\\%}$. Quelle est l\'évolution globale ?', 'Une action baisse de ${5\\,\\%}$ trois jours de suite. Quel est le taux d\'évolution global ?'],
             verso: [
@@ -362,7 +364,7 @@ window.CARTES = (function () {
             analogie: 'Une veste à ${100}$ € est soldée à ${-20\\,\\%}$, puis ${-10\\,\\%}$ en caisse : ${100\\times0{,}8=80}$ €, puis ${80\\times0{,}9=72}$ €. On paie ${28\\,\\%}$ de moins, pas ${30\\,\\%}$ : les ${10\\,\\%}$ portent sur ${80}$ €, pas sur ${100}$ €.'
         },
         {
-            id: 'evol-reciproque', niveau: 'seconde', theme: 'Évolutions',
+            id: 'evol-reciproque', niveau: 'seconde', theme: 'Évolutions', cours: ['s4-def5', 's4-prop6', 's4-ex11'],
             titre: 'Calculer le taux réciproque (revenir à la valeur initiale)',
             exemples: ['Un prix a augmenté de ${25\\,\\%}$. Quelle baisse le ramènerait à sa valeur initiale ?', 'Quel est le taux d\'évolution réciproque d\'une baisse de ${20\\,\\%}$ ?'],
             verso: [
@@ -380,61 +382,61 @@ window.CARTES = (function () {
 
         /* ---------- Formules · Évolutions (EF 6) : recto = la formule demandée, verso = formule + à quoi elle sert ---------- */
         {
-            id: 'formule-variation-absolue', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-variation-absolue', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-def3', 's4-ex6'],
             titre: 'Variation absolue entre ${v_1}$ et ${v_2}$',
             formule: '${v_2-v_1}$',
             verso: ['**De combien** la quantité a changé : finale − initiale.', 'Même unité que la quantité (€, habitants…). Positive : hausse ; négative : baisse.']
         },
         {
-            id: 'formule-taux', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-taux', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-def3', 's4-ex6'],
             titre: 'Taux d\'évolution entre ${v_1}$ et ${v_2}$',
             formule: '${t=\\dfrac{v_2-v_1}{v_1}}$',
             verso: ['Pour mesurer l\'évolution **par rapport au départ** : on divise toujours par la valeur **initiale** ${v_1}$. On écrit ensuite le résultat en pourcentage (ex. : ${0{,}2=20\\,\\%}$).', 'Positif : hausse ; négatif : baisse. On l\'appelle aussi variation relative.']
         },
         {
-            id: 'formule-cm-hausse', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-cm-hausse', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop4', 's4-ex8'],
             titre: 'Coefficient multiplicateur d\'une hausse de ${t\\,\\%}$',
             formule: '${\\textsf{CM}=1+\\dfrac{t}{100}}$',
             verso: ['Pour transformer une hausse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${+12\\,\\%}$ donne ${\\textsf{CM}=1{,}12}$.']
         },
         {
-            id: 'formule-cm-baisse', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-cm-baisse', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop4', 's4-ex8'],
             titre: 'Coefficient multiplicateur d\'une baisse de ${t\\,\\%}$',
             formule: '${\\textsf{CM}=1-\\dfrac{t}{100}}$',
             verso: ['Pour transformer une baisse en pourcentage en un nombre par lequel **multiplier**.', 'Ex. : ${-30\\,\\%}$ donne ${\\textsf{CM}=0{,}7}$ (et pas ${0{,}3}$).']
         },
         {
-            id: 'formule-cm-valeurs', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-cm-valeurs', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-def4', 's4-ex9:2'],
             titre: 'Coefficient multiplicateur entre ${v_1}$ et ${v_2}$',
             formule: '${\\textsf{CM}=\\dfrac{v_2}{v_1}}$',
             verso: ['Quand on connaît les deux valeurs : par combien a-t-on **multiplié** ${v_1}$ pour obtenir ${v_2}$ ?', '${\\textsf{CM}>1}$ : hausse ; ${\\textsf{CM}<1}$ : baisse.']
         },
         {
-            id: 'formule-taux-depuis-cm', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-taux-depuis-cm', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop4', 's4-ex9:2'],
             titre: 'Taux d\'évolution à partir du coefficient multiplicateur',
             formule: '${t=(\\textsf{CM}-1)\\times100}$',
             verso: ['Pour retrouver le pourcentage d\'évolution quand on connaît ${\\textsf{CM}}$.', 'Ex. : ${\\textsf{CM}=0{,}85}$ donne ${t=-15}$ : baisse de ${15\\,\\%}$.']
         },
         {
-            id: 'formule-valeur-finale', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-valeur-finale', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-methode-3q', 's4-ex9:1'],
             titre: 'Valeur finale ${v_2}$',
             formule: '${v_2=v_1\\times\\textsf{CM}}$',
             verso: ['Pour appliquer une évolution : on part de ${v_1}$ et on **multiplie** par le coefficient multiplicateur.']
         },
         {
-            id: 'formule-valeur-initiale', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-valeur-initiale', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-methode-3q', 's4-ex9:3'],
             titre: 'Valeur initiale ${v_1}$',
             formule: '${v_1=\\dfrac{v_2}{\\textsf{CM}}}$',
             verso: ['Pour retrouver la valeur **avant** l\'évolution : on **divise** la valeur finale par le coefficient multiplicateur.']
         },
         {
-            id: 'formule-successives', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-successives', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop5', 's4-ex10'],
             titre: 'Coefficient multiplicateur global (deux évolutions successives)',
             formule: '${\\textsf{CM}_g=\\textsf{CM}_1\\times\\textsf{CM}_2}$',
             verso: ['Pour enchaîner deux évolutions : on **multiplie** les coefficients multiplicateurs.', 'Les taux ne s\'additionnent pas.']
         },
         {
-            id: 'formule-reciproque', niveau: 'seconde', theme: 'Formules · Évolutions',
+            id: 'formule-reciproque', niveau: 'seconde', theme: 'Formules · Évolutions', cours: ['s4-prop6', 's4-ex11'],
             titre: 'Coefficient multiplicateur réciproque',
             formule: '${\\textsf{CM}_{\\text{rec}}=\\dfrac{1}{\\textsf{CM}}}$',
             verso: ['Pour trouver l\'évolution qui **ramène** à la valeur initiale (qui annule la première).', 'Ex. : une hausse de ${25\\,\\%}$ est annulée par une baisse de ${20\\,\\%}$.']
@@ -749,23 +751,33 @@ window.CARTES = (function () {
     /* ---------- Menu des cartes et paquet en cours ---------- */
     var zone, cartesNiveau = [], filtre = 'tout', vue = 'menu', paquet = [], pos = 0, retournee = false;
     var COULEURS = ['#2f6fdf', '#1f8f55', '#8e2bb0', '#e8740c', '#c4202b', '#0b7285'];
+    // chapitre : { titre, themes } quand on vient du bouton « Cartes mémoire » d'une interro : seules ces cartes sont proposées
+    var chapitre = null;
 
     function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
-    function themes() { var t = []; cartesNiveau.forEach(function (c) { if (t.indexOf(c.theme) < 0) t.push(c.theme); }); return t; }
-    function couleur(theme) { return COULEURS[Math.max(0, themes().indexOf(theme)) % COULEURS.length]; }
+    function base() { return chapitre ? cartesNiveau.filter(function (c) { return chapitre.themes.indexOf(c.theme) >= 0; }) : cartesNiveau; }
+    function themesDe(l) { var t = []; l.forEach(function (c) { if (t.indexOf(c.theme) < 0) t.push(c.theme); }); return t; }
+    function themes() { return themesDe(base()); }
+    function couleur(theme) { return COULEURS[Math.max(0, themesDe(cartesNiveau).indexOf(theme)) % COULEURS.length]; }   // même couleur avec ou sans chapitre
     function choisies() {
-        return cartesNiveau.filter(function (c) {
+        return base().filter(function (c) {
             return filtre === 'tout' || (filtre === 'revoir' ? etat[c.id] !== 'sait' && ouverte(c) : c.theme === filtre);
         });
     }
     function menu() { vue = 'menu'; dessiner(); var n = zone.querySelector('.carte-porte'); if (n) n.focus(); }
     function ouvrir(liste, i) { paquet = liste; pos = i; retournee = false; vue = 'cartes'; dessiner(); var n = zone.querySelector('.carte'); if (n) n.focus(); }
     function reviser() { ouvrir(melanger(choisies().filter(ouverte)), 0); }
-    function disponibles() { return cartesNiveau.filter(ouverte); }
+    function disponibles() { return base().filter(ouverte); }
 
     function entete() {
         var tete = el('div', 'cartes-tete', zone);
-        texte(el('h2', '', tete), 'Cartes mémoire · Consignes');
+        texte(el('h2', '', tete), chapitre ? 'Cartes mémoire · ' + chapitre.titre : 'Cartes mémoire · Consignes');
+        if (chapitre) {
+            var bandeau = el('p', 'cartes-chapitre', tete);
+            el('span', '', bandeau).textContent = 'Seulement les cartes du chapitre. ';
+            var tout = el('button', 'lien', bandeau); tout.type = 'button'; tout.textContent = 'Voir toutes les cartes';
+            tout.onclick = function () { chapitre = null; filtre = 'tout'; menu(); };
+        }
         var dispo = disponibles();
         var sues = dispo.filter(function (c) { return etat[c.id] === 'sait'; }).length;
         var prog = el('div', 'cartes-progres', zone);
@@ -786,7 +798,7 @@ window.CARTES = (function () {
         var filtres = el('div', 'cartes-filtres', zone);
         filtres.setAttribute('role', 'group'); filtres.setAttribute('aria-label', 'Choisir les cartes');
         var nbRevoir = disponibles().filter(function (c) { return etat[c.id] !== 'sait'; }).length;
-        [['tout', 'Toutes (' + cartesNiveau.length + ')']].concat(themes().map(function (t) { return [t, t]; }), [['revoir', 'Pas encore sues (' + nbRevoir + ')']]).forEach(function (f) {
+        [['tout', 'Toutes (' + base().length + ')']].concat(themes().map(function (t) { return [t, t]; }), [['revoir', 'Pas encore sues (' + nbRevoir + ')']]).forEach(function (f) {
             var b = el('button', 'cartes-filtre', filtres);
             b.type = 'button'; b.textContent = f[1];
             b.setAttribute('aria-pressed', filtre === f[0] ? 'true' : 'false');
@@ -873,10 +885,21 @@ window.CARTES = (function () {
         });
         if (c.memo) { var mm = el('div', 'carte-memo', verso); el('strong', '', mm).textContent = 'Pour retenir · '; texte(mm, c.memo); }
         if (c.analogie) { var an = el('div', 'carte-analogie', verso); el('strong', '', an).textContent = (c.icone || '☕') + ' Pour comprendre · '; texte(an, c.analogie); }
+        var refs = window.COURS_EXTRAITS ? (c.cours || []).filter(COURS_EXTRAITS.existe) : [];
+        if (refs.length) {   // « Voir dans le cours » : l'extrait du cours s'ouvre en fenêtre, la carte ne se retourne pas
+            var vc = el('div', 'carte-cours', verso);
+            el('span', 'carte-cours-titre', vc).textContent = '📖 Voir dans le cours :';
+            refs.forEach(function (r) {
+                var b = el('button', 'carte-cours-bouton', vc); b.type = 'button';
+                b.textContent = COURS_EXTRAITS.libelle(r);
+                if (!retournee) b.tabIndex = -1;   // face cachée : pas de focus clavier
+                b.onclick = function () { COURS_EXTRAITS.ouvrir(r); };
+            });
+        }
 
         function retourner() { retournee = !retournee; dessiner(); var n = zone.querySelector('.carte'); if (n) n.focus(); }
-        carte.onclick = function (e) { if (!e.target.closest('a')) retourner(); };
-        carte.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); retourner(); } };
+        carte.onclick = function (e) { if (!e.target.closest('a, button')) retourner(); };
+        carte.onkeydown = function (e) { if (e.target !== carte) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); retourner(); } };
 
         var act = el('div', 'cartes-actions', zone);
         if (pos > 0) {
@@ -922,13 +945,22 @@ window.CARTES = (function () {
             toutOuvert = RELECTURE.indexOf(String(code).toUpperCase()) >= 0;
             var niv = window.Interactif && Interactif.niveauClasse ? Interactif.niveauClasse(s.classe) : '';
             cartesNiveau = CARTES.filter(function (c) { return !niv || !c.niveau || c.niveau === niv; });
-            filtre = 'tout';
+            filtre = 'tout'; chapitre = null;
             menu();
         },
-        // ouvre le menu des cartes filtré sur un thème (bouton « Cartes mémoire » de l'onglet Réviser)
+        // ouvre le menu des cartes filtré sur un thème
         filtrer: function (theme) {
             if (!zone || !cartesNiveau.length) return;
+            chapitre = null;
             filtre = cartesNiveau.some(function (c) { return c.theme === theme; }) ? theme : 'tout';
+            menu();
+        },
+        // bouton « Cartes mémoire » d'une interro (onglet Réviser) : seulement les cartes des thèmes du chapitre
+        chapitre: function (titre, liste) {
+            if (!zone || !cartesNiveau.length) return;
+            var t = (liste || []).filter(function (x) { return cartesNiveau.some(function (c) { return c.theme === x; }); });
+            chapitre = t.length ? { titre: titre || t[0], themes: t } : null;
+            filtre = 'tout';
             menu();
         }
     };

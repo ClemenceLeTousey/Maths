@@ -15,7 +15,8 @@
     <script src="config.js"></script>
     <script src="moteur.js?v=20261205pe"></script>
     <script src="soutien.js"></script>
-    <script src="cartes.js?v=20261203"></script>
+    <script src="cours-extraits.js?v=20261205"></script>
+    <script src="cartes.js?v=20261205"></script>
     <script src="logique.js?v=20261129e"></script>
     <script src="cours-gc.js?v=20261205y"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
@@ -209,6 +210,39 @@
         .cartes-statut { margin-left: auto; }
         .cartes-vide { max-width: 640px; padding: 20px; border: 1px dashed var(--line); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .cartes-vide p { flex-basis: 100%; margin: 0 0 6px; font-weight: 600; }
+        .cartes-chapitre { margin: 0 0 8px; color: var(--muted); }
+        /* « Voir dans le cours » au dos d'une carte + fenêtre de l'extrait (cours-extraits.js) */
+        .carte-cours { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
+        .carte-cours-titre { font-weight: 600; margin-right: 4px; }
+        .interactif button.carte-cours-bouton { background: var(--surface); color: var(--c-seconde); border: 1px solid var(--c-seconde); border-radius: 999px; padding: 4px 12px; font-size: 0.9rem; }
+        .interactif button.carte-cours-bouton:hover { background: var(--bleu-doux); }
+        .extrait-dialog { --cadre: var(--c-seconde); border: 0; border-radius: 14px; padding: 0; width: min(720px, 94vw); max-height: 88vh; color: var(--text); background: var(--surface); box-shadow: 0 14px 44px rgba(0, 0, 0, .3); }
+        .extrait-dialog::backdrop { background: rgba(20, 33, 61, .5); }
+        .extrait-dialog[data-type="Définition"] { --cadre: #2b8a3e; }
+        .extrait-dialog[data-type="Propriété"] { --cadre: #c4202b; }
+        .extrait-dialog[data-type="Méthode"] { --cadre: #8e2bb0; }
+        .extrait-dialog[data-type="Exemple"] { --cadre: #6b7280; }
+        .extrait-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 18px 10px; border-left: 6px solid var(--cadre); border-bottom: 1px solid var(--line); }
+        .extrait-tete h2 { margin: 0; font-size: 1.2rem; color: var(--cadre); }
+        .extrait-source { margin: 0 0 2px; font-size: 0.85rem; color: var(--muted); }
+        .extrait-corps { padding: 14px 20px 18px 22px; border-left: 6px solid var(--cadre); line-height: 1.6; overflow: auto; max-height: calc(88vh - 80px); box-sizing: border-box; }
+        .extrait-corps p { margin: 0 0 10px; }
+        .extrait-corps ol, .extrait-corps ul { margin: 0 0 10px; padding-left: 1.4em; }
+        .extrait-corps li { margin: 0 0 10px; }
+        .extrait-corps .katex { white-space: nowrap; }
+        .extrait-corps .rep { color: #2b8a3e; }
+        .extrait-corps li.extrait-vise { background: var(--bleu-doux); outline: 2px solid var(--attention); border-radius: 6px; padding: 4px 8px; }
+        .extrait-encadre { display: inline-block; padding: 6px 12px; border: 1.5px solid var(--text); border-radius: 4px; }
+        .extrait-corps .extrait-encadre.centre, .extrait-corps .extrait-schema { display: block; width: fit-content; margin: 8px auto 12px; }
+        .extrait-schema { font-size: 1.2rem; }
+        .extrait-deux { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+        .extrait-deux .extrait-encadre { flex: 1 1 220px; text-align: center; margin: 0; }
+        .extrait-attention { padding: 8px 12px; border-left: 4px solid var(--attention); background: var(--bleu-doux); border-radius: 6px; }
+        .extrait-defile { overflow-x: auto; }
+        .extrait-table { border-collapse: collapse; margin: 4px 0 10px; }
+        .extrait-table td, .extrait-table th { border: 1px solid var(--line); padding: 5px 10px; text-align: left; }
+        .extrait-table.centre td, .extrait-table.centre th { text-align: center; }
+        .extrait-table th { background: var(--bleu-doux); font-weight: 600; }
         @media (prefers-reduced-motion: reduce) { .carte-interieur { transition: none; } }
         @media (max-width: 520px) { .carte-face { padding: 16px; min-height: 220px; } .carte-titre { font-size: 1.3rem; } }
         /* onglet Logique (logique.js) : mondes, niveaux, questions */
@@ -302,7 +336,7 @@
                 <h2>👉 Préparer l'interrogation 6</h2>
                 <a class="bouton" href="../entrainement-seconde/evolutions.html">Exercices d'entraînement</a>
                 <a class="bouton" href="https://nuage02.apps.education.fr/index.php/s/K2sT8SFK589xmik" target="_blank" rel="noopener">Un résumé du cours : les formules à savoir</a>
-                <button type="button" class="bouton" id="cartes-interro" data-theme="Formules · Évolutions" hidden>Cartes mémoire</button>
+                <button type="button" class="bouton" id="cartes-interro" data-titre="Interrogation 6 · Évolutions" data-themes="Formules · Évolutions|Évolutions" hidden>Cartes mémoire</button>
             </div>
             <p class="aide">Évolutions</p>
         </section>
@@ -1429,7 +1463,7 @@
             maj(); setTimeout(maj, 300);
         })();
         document.getElementById('cartes-interro').onclick = function () {   // Réviser → onglet Cartes filtré sur le thème de l'interro
-            if (window.CARTES && CARTES.filtrer) CARTES.filtrer(this.dataset.theme);
+            if (window.CARTES && CARTES.chapitre) CARTES.chapitre(this.dataset.titre, this.dataset.themes.split('|'));   // seulement les cartes du chapitre
             ouvrirOnglet('cartes');
         };
 
