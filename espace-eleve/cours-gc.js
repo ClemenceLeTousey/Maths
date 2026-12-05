@@ -2334,51 +2334,54 @@
                 '<g transform="rotate(-40 12 12)" stroke="#2b2b2b" stroke-width="1.2" stroke-linejoin="round">' +
                 '<rect x="3.5" y="8" width="17" height="8" rx="1.6" fill="#fff"/><path d="M11 8h8a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5h-8z" fill="#74c0fc"/></g></svg>';
 
-            var outil = null;   // 'j' | 'v' | 'r' | 'gomme' | null
+            /* Rond : clic = surligneur actif pour UNE sélection (il s'éteint ensuite) ; appui long = il reste actif ;
+               clic quand il est actif = on l'éteint. Palette verticale au-dessus du rond : ronds de couleur + gomme. */
+            var outil = 'j', actif = false, maintenu = false;
             var rond = el('button', 'cg-surl-rond'); rond.type = 'button';
-            rond.setAttribute('aria-expanded', 'false');
             var palette = el('div', 'cg-surl-palette'); palette.hidden = true;
-            palette.setAttribute('role', 'group'); palette.setAttribute('aria-label', 'Surligneur');
+            palette.setAttribute('role', 'group'); palette.setAttribute('aria-label', 'Couleur du surligneur');
             var boutons = {};
+            function appuiLong(b, court, long) {
+                var minu = null, fait = false;
+                b.addEventListener('pointerdown', function () { fait = false; clearTimeout(minu); minu = setTimeout(function () { fait = true; long(); }, 500); });
+                ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { b.addEventListener(t, function () { clearTimeout(minu); }); });
+                b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+                b.addEventListener('click', function () { if (fait) { fait = false; return; } court(); });
+            }
             Object.keys(COULEURS).concat('gomme').forEach(function (k) {
-                var b = el('button', 'cg-surl-outil'); b.type = 'button';
-                b.innerHTML = k === 'gomme' ? GOMME : icone(COULEURS[k].hex);
+                var b = el('button', 'cg-surl-outil' + (k === 'gomme' ? ' gomme' : '')); b.type = 'button';
+                if (k === 'gomme') b.innerHTML = GOMME; else b.style.setProperty('--surl', COULEURS[k].hex);
                 b.title = k === 'gomme' ? 'Gomme : sélectionne ou clique sur un surlignage pour l\'effacer' : 'Surligneur ' + COULEURS[k].nom;
                 b.setAttribute('aria-label', b.title);
-                b.onclick = function () { choisir(outil === k ? null : k); };
+                appuiLong(b, function () { choisir(k, maintenu); }, function () { choisir(k, true); });
                 boutons[k] = b; palette.appendChild(b);
             });
             document.body.appendChild(palette); document.body.appendChild(rond);
-            function majRond() {
-                var ouvert = !palette.hidden;
-                rond.innerHTML = outil === 'gomme' ? GOMME : icone(COULEURS[outil] ? COULEURS[outil].hex : COULEURS.j.hex);
-                rond.classList.toggle('actif', !!outil);
-                rond.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
-                rond.title = ouvert ? 'Ranger le surligneur' : 'Surligneur';
+            function choisir(k, garder) {
+                if (k) outil = k;
+                actif = !!k; maintenu = actif && !!garder;
+                palette.hidden = !actif;
+                Object.keys(boutons).forEach(function (x) { boutons[x].setAttribute('aria-pressed', x === outil ? 'true' : 'false'); });
+                document.body.classList.toggle('cg-surl-mode', actif);
+                document.body.classList.toggle('cg-surl-gomme', actif && outil === 'gomme');
+                rond.innerHTML = outil === 'gomme' ? GOMME : icone(COULEURS[outil].hex);
+                rond.classList.toggle('actif', actif);
+                rond.classList.toggle('maintenu', maintenu);
+                rond.setAttribute('aria-pressed', actif ? 'true' : 'false');
+                rond.title = actif ? 'Éteindre le surligneur' + (maintenu ? ' (reste actif)' : ' (une seule fois)')
+                    : 'Surligneur : clic = une fois, appui long = reste actif';
                 rond.setAttribute('aria-label', rond.title);
             }
-            function choisir(k) {
-                outil = k;
-                Object.keys(boutons).forEach(function (x) { boutons[x].setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
-                document.body.classList.toggle('cg-surl-mode', !!k);
-                document.body.classList.toggle('cg-surl-gomme', k === 'gomme');
-                ['j', 'v', 'r'].forEach(function (x) { document.body.classList.toggle('cg-surl-mode-' + x, k === x); });
-                majRond();
-            }
-            rond.onclick = function () {
-                palette.hidden = !palette.hidden;
-                if (palette.hidden) choisir(null);
-                else if (!outil) choisir('j');
-                majRond();
-            };
+            appuiLong(rond, function () { if (actif) choisir(null); else choisir(outil, false); }, function () { choisir(outil, true); });
             document.addEventListener('keydown', function (ev) {
-                if (ev.key === 'Escape' && outil && !palette.hidden) { palette.hidden = true; choisir(null); rond.focus(); }
+                if (ev.key === 'Escape' && actif) { choisir(null); rond.focus(); }
             });
+            function apresUsage() { if (actif && !maintenu) choisir(null); }
             choisir(null);
 
             // ---- surligner / gommer à la fin d'une sélection ----
             function appliquer() {
-                if (!outil) return;
+                if (!actif) return;
                 var sel = window.getSelection();
                 if (!sel || sel.isCollapsed || !sel.rangeCount) return;
                 // toutes les bornes d'abord : redessiner un cadre modifie les nœuds de la sélection
@@ -2395,14 +2398,15 @@
                     if (outil !== 'gomme') zones = fusionner(zones.concat([[x.bn[0], x.bn[1], outil]]));
                     enregistrer(x.c, zones);
                 });
+                apresUsage();
             }
             function horsTexte(t) { return t.closest && t.closest('input, textarea, select, button, .cg-trou, .cg-surl-palette, .cg-surl-rond, .cg-pave'); }
-            document.addEventListener('mouseup', function (ev) { if (outil && !horsTexte(ev.target)) setTimeout(appliquer, 0); });
-            document.addEventListener('touchend', function (ev) { if (outil && !horsTexte(ev.target)) setTimeout(appliquer, 350); });
-            document.addEventListener('keyup', function (ev) { if (outil && ev.shiftKey === false && /^(Shift|Arrow)/.test(ev.key) && !horsTexte(ev.target)) appliquer(); });
+            document.addEventListener('mouseup', function (ev) { if (actif && !horsTexte(ev.target)) setTimeout(appliquer, 0); });
+            document.addEventListener('touchend', function (ev) { if (actif && !horsTexte(ev.target)) setTimeout(appliquer, 350); });
+            document.addEventListener('keyup', function (ev) { if (actif && ev.shiftKey === false && /^(Shift|Arrow)/.test(ev.key) && !horsTexte(ev.target)) appliquer(); });
             // gomme : un clic sur un surlignage l'enlève entièrement
             document.addEventListener('click', function (ev) {
-                if (outil !== 'gomme') return;
+                if (!actif || outil !== 'gomme') return;
                 var m = ev.target.closest && ev.target.closest('.cg-surl');
                 if (!m) return;
                 var sel = window.getSelection();
@@ -2414,6 +2418,7 @@
                 zones.splice(i, 1);
                 ev.preventDefault();
                 enregistrer(c, zones);
+                apresUsage();
             });
         }
 
