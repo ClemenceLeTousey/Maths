@@ -11,98 +11,128 @@
   (https://www.geoguessr.com/fr/vgp/3007?gamemode=pin). Formules reprises des cours « Version complétée ».
   Rien n'est enregistré sur le serveur (record par thème dans le navigateur seulement).
 -->
-<title>Atlas des formules</title>
+<title>L'atlas des formules</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-/* VOICE: jeu de classe, net et encourageant, lisible par des élèves malvoyants.
-   IDEA: une carte muette de géographie, mais les « pays » sont des formules.
-   PICTURE: le plateau de tuiles-formules posé sur une mer bleu encre, colorées une fois trouvées.
-   COLOUR and TYPE: mer bleu encre, tuiles blanches, accent jaune balise ; Atkinson Hyperlegible.
-   LAYOUT: titre + réglages, bandeau de question collant, plateau en grille, bilan en fin de partie. */
-:root{color-scheme:light dark;
---sea:light-dark(#1d3f73,#0d1f3d);--sea2:light-dark(#24508f,#14294d);
---tile:light-dark(#ffffff,#1c2638);--ink:light-dark(#10213d,#eef3fb);--mut:light-dark(#4b5b75,#a9b6cc);
---bg:light-dark(#eef2f8,#0a1426);--acc:#ffc83d;
---ok1:#2e9d5b;--ok2:#e3b419;--ok3:#e47b25;--bad:#d43a2f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-.top{padding:22px max(4vw,16px) 14px;max-width:1240px;margin:auto}
-.retour{display:inline-block;margin:0 0 12px;padding:8px 14px;border:2px solid var(--sea2);border-radius:10px;color:var(--ink);text-decoration:none}
-.retour:hover,.retour:focus-visible{border-color:var(--acc)}
-.pour{font-weight:700;color:var(--ink)!important;font-size:19px}
-.chap{margin:0 0 12px}.chap summary{cursor:pointer;color:var(--mut);min-height:32px}.chap p{margin:4px 0 0}.chap a{color:inherit}
-.top p{margin:0 0 14px;color:var(--mut);max-width:68ch}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.lab{font-weight:700;margin-inline-end:4px}
-button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px}
-button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.chip{border:2px solid var(--sea2);background:transparent;color:var(--ink);padding:6px 14px}
-.chip[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
-.go{background:var(--acc);color:#10213d;border:0;padding:8px 22px;font-weight:700}
-.sea{background:var(--sea);min-height:60vh}
-.bar{position:sticky;top:0;z-index:5;background:var(--sea2);color:#fff;box-shadow:0 3px 10px #0004}
-.barin{max-width:1240px;margin:auto;padding:12px max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center}
-#q{font-size:clamp(20px,3vw,27px);font-weight:700;line-height:1.25}
-#q .katex{font-size:1.15em}
-#hint{grid-column:1/-1;min-height:1.5em;font-size:16px;color:#ffe9a8}
-.stats{display:flex;gap:16px;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:16px}
-.stats b{font-size:20px}
-.board{max-width:1240px;margin:auto;padding:18px max(4vw,16px) 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.board.txt{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
-.t{position:relative;background:var(--tile);color:var(--ink);border:3px solid transparent;border-radius:14px;padding:16px 10px;min-height:92px;
-display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:0 4px 0 #0003;transition:transform .12s}
-.t:hover:not([disabled]){transform:translateY(-2px);border-color:var(--acc)}
-.t .katex{font-size:1.15em;white-space:nowrap}
-.t.w{grid-column:span 2}.t{overflow-x:auto}
-.t[disabled]{cursor:default;color:#fff;box-shadow:none}
-.t.s1{background:var(--ok1)}.t.s2{background:var(--ok2);color:#10213d}.t.s3{background:var(--ok3)}.t.s4{background:var(--bad)}
-.t.wrong{animation:shake .35s;border-color:var(--bad)}
-.t.show{border-color:var(--acc);animation:blink .8s infinite}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-@keyframes blink{50%{box-shadow:0 0 0 6px var(--acc)}}
-@media(prefers-reduced-motion:reduce){.t,.t.wrong,.t.show{animation:none;transition:none}}
-.empty{grid-column:1/-1;color:#dce6f7;text-align:center;padding:60px 10px;font-size:19px}
-.end{grid-column:1/-1;background:var(--tile);color:var(--ink);border-radius:16px;padding:24px clamp(16px,3vw,32px)}
-.end h2{margin:0 0 4px;font-size:32px;line-height:1.1}
-.big{font-size:clamp(44px,8vw,72px);font-weight:700;line-height:1;color:var(--ok1)}
-.miss{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}
-.miss li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-top:1px solid #8884;padding-top:8px}
-.miss .katex{white-space:nowrap}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mut);margin-top:10px}
-.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-inline-end:5px}
-@media(max-width:600px){.barin{grid-template-columns:1fr}.stats{gap:12px}.board{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.t .katex{font-size:1.05em}}
+  /* Même charte que les autres pages d'entraînement (evolutions.html, proportions.html) */
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e4e2dc;
+    --accent: #2f6fdf; --accent-doux: #edf3ff;
+    --ok: #2b8a3e; --ok-fond: #ebfbee; --ko: #c92a2a; --ko-fond: #fff5f5; --warn: #b35c00; --warn-fond: #fff4e6;
+    --jaune: #a07800; --jaune-fond: #fff9db;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+         font-weight: 400; font-size: 19px; line-height: 1.5; overflow-x: clip; }
+  @media (max-width: 600px) { body { font-size: 17px; } }
+  header, main, footer { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 20px; }
+  .lien-retour { display: inline-block; margin: 0 0 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px;
+                 background: var(--panel); color: var(--accent); font-weight: 600; text-decoration: none; }
+  .lien-retour:hover, .lien-retour:focus-visible { background: var(--accent-doux); }
+  h1 { font-size: 30px; font-weight: 500; margin: 0 0 2px; }
+  .sous-titre { color: var(--muted); margin: 0 0 6px; }
+  .intro { color: var(--muted); font-size: 0.92em; margin: 6px 0 12px; }
+
+  details.rappel { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+                   border-radius: 8px; padding: 8px 16px; margin: 8px 0 14px; font-size: 0.92em; }
+  details.rappel summary { cursor: pointer; color: var(--accent); font-weight: 500; list-style: none;
+                           display: flex; align-items: center; gap: 10px; user-select: none; }
+  details.rappel summary::-webkit-details-marker { display: none; }
+  details.rappel summary::before { content: "+"; flex: none; width: 26px; height: 26px; border-radius: 50%;
+                           background: var(--accent); color: #fff; font-size: 20px; line-height: 25px; text-align: center; font-weight: 600; }
+  details.rappel[open] summary::before { content: "\2212"; }
+  details.rappel summary::after { content: "Afficher"; margin-left: auto; font-size: 0.8em; font-weight: 400;
+                           color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+  details.rappel[open] summary::after { content: "Masquer"; }
+  details.rappel p { margin: 8px 0 2px; }
+  details.rappel a { color: var(--accent); }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  .lab { color: var(--muted); font-size: 0.9em; margin-right: 4px; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .chip { font-size: 0.95em; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+          padding: 6px 14px; border-radius: 999px; min-height: 40px; }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .go { font-size: 0.95em; font-weight: 600; background: var(--panel); color: var(--accent); border: 1px solid var(--accent);
+        padding: 6px 16px; border-radius: 10px; min-height: 40px; }
+  .go:hover { background: var(--accent-doux); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8em; color: var(--muted); margin: 8px 0 0; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 2px solid; }
+
+  .bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); margin-top: 12px; }
+  .barin { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 18px; align-items: center; }
+  #q { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px;
+       padding: 8px 14px; font-size: 1.1em; font-weight: 600; line-height: 1.3; }
+  #q .katex { font-size: 1.1em; }
+  #hint { grid-column: 1 / -1; min-height: 1.5em; font-size: 0.9em; color: var(--warn); }
+  .stats { display: flex; gap: 16px; white-space: nowrap; font-size: 0.85em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .stats b { font-size: 1.25em; font-weight: 600; color: var(--ink); }
+
+  main { padding-bottom: 50px; }
+  .board { padding: 16px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .board.txt { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .t { position: relative; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+       padding: 14px 10px; min-height: 84px; display: flex; align-items: center; justify-content: center; text-align: center;
+       font-size: 0.95em; transition: border-color .12s, transform .12s; overflow-x: auto; }
+  .t.w { grid-column: span 2; }
+  .t:hover:not([disabled]) { border-color: var(--accent); background: var(--accent-doux); }
+  .t .katex { font-size: 1.12em; white-space: nowrap; }
+  .t[disabled] { cursor: default; border-width: 2px; }
+  .t.s1 { background: var(--ok-fond); border-color: var(--ok); }
+  .t.s2 { background: var(--jaune-fond); border-color: var(--jaune); }
+  .t.s3 { background: var(--warn-fond); border-color: var(--warn); }
+  .t.s4 { background: var(--ko-fond); border-color: var(--ko); }
+  .t.wrong { animation: shake .35s; border-color: var(--ko); }
+  .t.show { border: 2px solid var(--accent); animation: blink .9s infinite; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  @keyframes blink { 50% { box-shadow: 0 0 0 5px var(--accent-doux); background: var(--accent-doux); } }
+  @media (prefers-reduced-motion: reduce) { .t, .t.wrong, .t.show { animation: none; transition: none; } }
+  .empty { grid-column: 1 / -1; color: var(--muted); text-align: center; padding: 50px 10px; }
+  .end { grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ok); border-radius: 10px; padding: 16px 20px; }
+  .end h2 { margin: 0 0 4px; font-size: 24px; font-weight: 500; }
+  .big { font-size: 44px; font-weight: 600; line-height: 1.1; color: var(--ok); }
+  .miss { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+  .miss li { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 16px; align-items: center; border-top: 1px solid var(--line); padding-top: 8px; }
+  .miss .katex { white-space: nowrap; }
+  footer { color: var(--muted); font-size: 0.8em; padding-bottom: 30px; }
+  @media (max-width: 600px) { .barin { grid-template-columns: 1fr; } .stats { gap: 12px; }
+    .board { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; } .t .katex { font-size: 1em; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <a class="retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
-  <h1>Atlas des formules</h1>
-  <p id="pour" class="pour" hidden></p>
-  <details class="chap"><summary>D’où vient ce jeu ?</summary><p>Inspiré de Seterra, le jeu pour apprendre la géographie en cliquant sur les pays d’une carte : <a href="https://www.geoguessr.com/fr/vgp/3007?gamemode=pin" target="_blank" rel="noopener">www.geoguessr.com/fr/vgp/3007</a>. Ici, à la place des pays, ce sont les formules du cours.</p></details>
-  <p>Une description s’affiche : clique sur la formule qui lui correspond. Trois essais par formule, puis la bonne réponse clignote.</p>
+<header>
+  <a class="lien-retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
+  <h1>L'atlas des formules</h1>
+  <p class="sous-titre" id="pour" hidden></p>
+  <p class="intro">Une description s’affiche : clique sur la formule qui lui correspond. Trois essais par formule, puis la bonne réponse clignote.</p>
+  <details class="rappel"><summary>D’où vient ce jeu ?</summary><p>Inspiré de Seterra, le jeu pour apprendre la géographie en cliquant sur les pays d’une carte : <a href="https://www.geoguessr.com/fr/vgp/3007?gamemode=pin" target="_blank" rel="noopener">www.geoguessr.com/fr/vgp/3007</a>. Ici, à la place des pays, ce sont les formules du cours.</p></details>
   <div class="row" id="themes" role="group" aria-label="Thèmes"><span class="lab">Thème</span></div>
-  <div class="row" style="margin-top:8px" role="group" aria-label="Mode">
+  <div class="row" role="group" aria-label="Mode">
     <span class="lab">Mode</span>
     <button class="chip" data-mode="pin" aria-pressed="true">Trouver la formule</button>
     <button class="chip" data-mode="inv" aria-pressed="false">Trouver la description</button>
     <button class="go" id="start">Nouvelle partie</button>
   </div>
-  <div class="legend"><span><i style="background:var(--ok1)"></i>du premier coup</span><span><i style="background:var(--ok2)"></i>2e essai</span><span><i style="background:var(--ok3)"></i>3e essai</span><span><i style="background:var(--bad)"></i>ratée</span></div>
+  <div class="legend"><span><i style="background:var(--ok-fond);border-color:var(--ok)"></i>du premier coup</span><span><i style="background:var(--jaune-fond);border-color:var(--jaune)"></i>2e essai</span><span><i style="background:var(--warn-fond);border-color:var(--warn)"></i>3e essai</span><span><i style="background:var(--ko-fond);border-color:var(--ko)"></i>ratée</span></div>
 </header>
-<main class="sea">
-  <div class="bar" aria-live="polite">
-    <div class="barin">
-      <div id="q">Choisis un thème puis lance une partie.</div>
-      <div class="stats"><span><b id="prog">0/0</b> trouvées</span><span><b id="sc">–</b> score</span><span><b id="tm">0:00</b></span></div>
-      <div id="hint"></div>
-    </div>
+<div class="bar" aria-live="polite">
+  <div class="barin">
+    <div id="q">Choisis un thème puis lance une partie.</div>
+    <div class="stats"><span><b id="prog">0/0</b> trouvées</span><span><b id="sc">–</b> score</span><span><b id="tm">0:00</b></span></div>
+    <div id="hint"></div>
   </div>
+</div>
+<main>
   <div class="board" id="board"><div class="empty">Le plateau apparaîtra ici.</div></div>
 </main>
+<footer>Lycée Lebrun 2026-27 · Clémence Le Tousey · CC BY-NC-SA 4.0</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 {
