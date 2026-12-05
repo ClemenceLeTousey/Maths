@@ -944,6 +944,10 @@
         bouton.setAttribute('aria-expanded', 'false');
         var pave = el('div', 'cg-pave'); pave.hidden = true;
         pave.setAttribute('role', 'group'); pave.setAttribute('aria-label', 'Clavier maths');
+        var croix = el('button', 'cg-pave-croix', '✕'); croix.type = 'button';   // croix de fermeture façon fenêtre du Mac
+        croix.title = 'Fermer le clavier'; croix.setAttribute('aria-label', 'Fermer le clavier');
+        croix.onclick = function () { appuyer({ a: 'fermer' }); };
+        pave.appendChild(croix);
         var tete = el('div', 'cg-pave-onglets'); pave.appendChild(tete);
         var MODE_CLE = 'cours-gc:clavier-mode', mode = 'cote';
         try { mode = localStorage.getItem(MODE_CLE) || 'cote'; } catch (e) {}
@@ -1527,7 +1531,8 @@
             zone.setAttribute('aria-label', 'Mon commentaire sur ce cadre');
             var barre = el('div', 'cg-postit-barre');
             var etatN = el('span', 'cg-postit-etat');
-            var bFermer = el('button', 'cg-postit-fermer', 'Fermer'); bFermer.type = 'button';
+            var bFermer = el('button', 'cg-postit-fermer', '✕'); bFermer.type = 'button';
+            bFermer.setAttribute('aria-label', 'Fermer le commentaire'); bFermer.title = 'Fermer';
             barre.appendChild(etatN); barre.appendChild(bFermer);
             note.appendChild(zone); note.appendChild(barre);
             function ajuster() { zone.style.height = 'auto'; zone.style.height = (zone.scrollHeight + 2) + 'px'; }
@@ -1539,7 +1544,7 @@
             zone.addEventListener('input', function () {
                 var v = zone.value;
                 if (v.trim()) etat.n[id] = v; else delete etat.n[id];
-                etatN.textContent = 'Enregistré'; ajuster(); majBouton(); enregistrerEtat(false);
+                etatN.textContent = '✓ Enregistré'; ajuster(); majBouton(); enregistrerEtat(false);
             });
             zone.addEventListener('blur', function () { enregistrerEtat(true); if (!zone.value.trim()) fermerNote(); });
             zone.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); bFermer.onclick(); } });

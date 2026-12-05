@@ -399,6 +399,13 @@ pre.code-py { font-size: 0.75em; background: var(--surface); border: 1.5px solid
 .cg-chiffres { flex: 1 1 100%; }
 .cg-chiffres .cg-grille { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }   /* en bas : chiffres en ligne */
 .cg-pave .cg-chiffres button { min-height: 46px; font-size: 1.3rem; }
+/* croix de fermeture en haut à gauche du clavier (rond rouge façon fenêtre du Mac) */
+.cg-pave { --cg-croix: 22px; }
+.cg-pave button.cg-pave-croix { position: absolute; top: 8px; left: 8px; z-index: 1; width: var(--cg-croix); height: var(--cg-croix); min-height: 0; padding: 0;
+    border-radius: 50%; border: 1px solid #e0443e; background: #ff5f57; color: #7a0c06; font-size: 13px; font-weight: 700; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; }
+.cg-pave button.cg-pave-croix:hover, .cg-pave button.cg-pave-croix:focus-visible { background: #ff3b30; color: #fff; }
+body:not(.cg-clavier-cote) .cg-pave { padding-left: calc(12px + var(--cg-croix) + 8px); }
 .cg-pave button.cg-pave-mode { min-height: 40px; font-size: 0.95rem; padding: 0 14px; border-radius: 999px; margin-left: auto; }
 
 /* mode « colonne à droite » : sur toute la hauteur, le cours se resserre à gauche */
@@ -407,6 +414,7 @@ pre.code-py { font-size: 0.75em; background: var(--surface); border: 1.5px solid
     body.cg-clavier-cote .cg-pave { top: 0; left: auto; width: var(--cg-cote); box-sizing: border-box; display: flex; flex-direction: column; gap: 10px;
         border-top: none; border-left: 2px solid var(--line); box-shadow: -6px 0 18px rgba(0,0,0,.14); overflow-y: auto;
         padding: calc(12px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) 10px; }
+    body.cg-clavier-cote .cg-pave { padding-top: calc(12px + var(--cg-croix) + 6px + env(safe-area-inset-top)); padding-left: 10px; }
     body.cg-clavier-cote.cg-clavier-ouvert { padding-bottom: 0; padding-right: var(--cg-cote); }
     body.cg-clavier-cote .cg-pave-onglets, body.cg-clavier-cote .cg-touches, body.cg-clavier-cote .cg-actions { max-width: none; margin: 0; }
     body.cg-clavier-cote .cg-pave-onglets { flex-direction: column; }
@@ -520,8 +528,11 @@ button.cg-postit-bouton.rempli::after { content: ""; position: absolute; top: -2
     font: inherit; color: inherit; line-height: 1.4; outline: none; }
 .cg-postit textarea::placeholder { color: #8a7a3a; }
 .cg-postit-barre { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 0.85em; }
-.cg-postit-etat { color: #8a7a3a; }
-button.cg-postit-fermer { font: inherit; padding: 2px 10px; border-radius: 999px; border: 1px solid #c9a800; background: transparent; color: #6b5500; cursor: pointer; }
+.cg-postit-etat { color: #1e7b34; font-weight: 600; }
+button.cg-postit-fermer { font: inherit; font-size: 1.15em; line-height: 1; width: 1.9em; height: 1.9em; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 50%; border: 0; background: transparent; color: #6b5500; cursor: pointer; }
+button.cg-postit-fermer:hover { background: rgba(0,0,0,.08); }
+button.cg-postit-fermer:focus-visible { outline: 3px solid #e0b800; outline-offset: 1px; }
 @media print { button.cg-postit-bouton { display: none !important; } .cg-postit { box-shadow: none; } }
 
 /* calculs en ligne : coupure seulement après = ≈ < … (voir souder() dans cours-gc.js) ; .insec = calcul + unité inséparables */
