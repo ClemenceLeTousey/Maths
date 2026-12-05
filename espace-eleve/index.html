@@ -8,12 +8,12 @@
     <link rel="manifest" href="../manifest.json">
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="interactif.css?v=20261203">
+    <link rel="stylesheet" href="interactif.css?v=20261205pe">
     <link rel="stylesheet" href="cours-gc.css?v=20261205y">
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261201b"></script>
+    <script src="moteur.js?v=20261205pe"></script>
     <script src="soutien.js"></script>
     <script src="cartes.js?v=20261203"></script>
     <script src="logique.js?v=20261129e"></script>
@@ -1029,13 +1029,13 @@
             return bloc;
         }
 
-        // Compteur d'étoiles des automatismes (niveaux bleu = 2 ★, rouge = 3 ★), en haut de l'espace élève dès l'arrivée.
+        // Compteur d'étoiles des automatismes (niveaux bleu = 2 ★, rouge = 3 ★), dans l'onglet « Étoiles ».
         // Les étoiles voyagent dans le détail des notes publiées (detail.etoiles) : aucune table en plus.
         function compteurEtoiles(liste) {
             var avec = liste.filter(function (n) { return n.detail && typeof n.detail.etoiles === 'number'; });
-            // mode accessibilité (site.js) : les étoiles ont leur propre onglet « ★ » au lieu du bandeau en haut
-            var onglet = document.getElementById('onglet-etoiles'), accessible = document.documentElement.classList.contains('accessibilite');
-            onglet.hidden = !(accessible && avec.length);
+            // les étoiles ont leur propre onglet « Étoiles » (mode classique et mode accessibilité, depuis le 05/12/2026)
+            var onglet = document.getElementById('onglet-etoiles');
+            onglet.hidden = !avec.length;
             if (!avec.length) return;
             var total = avec.reduce(function (s, n) { return s + n.detail.etoiles; }, 0);
             var bloc = el('details', 'mes-etoiles'); bloc.id = 'mes-etoiles';
@@ -1050,9 +1050,7 @@
             });
             bloc.appendChild(ul);
             bloc.appendChild(el('p', 'aide', 'Une question bleue réussie rapporte 2 étoiles, une rouge 3 étoiles.'));
-            if (accessible) { bloc.open = true; document.getElementById('panneau-etoiles').appendChild(bloc); return; }
-            var contenu = document.getElementById('contenu');
-            contenu.insertBefore(bloc, contenu.firstChild);
+            bloc.open = true; document.getElementById('panneau-etoiles').appendChild(bloc);
         }
 
         // Moyennes du trimestre (export Pronote publié depuis Suivi Eval, évaluation « Trimestre n ») : en haut de l'onglet Évaluations.

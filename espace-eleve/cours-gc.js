@@ -907,6 +907,8 @@
        Touche { t, c } : t inséré, curseur placé à c caractères du début (cases à remplir) ; une sélection
        est mise dans la première case (sélectionner 3, puis fraction -> (3)/()). */
     var CHIFFRES = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', ',', { t: '-', l: '−' }];
+    // clavier en bas (une seule rangée) : chiffres dans l'ordre croissant, pas en pavé de calculatrice
+    var CHIFFRES_LIGNE = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', ',', { t: '-', l: '−' }];
     var FRAC = { t: '()/()', c: 1, tex: '\\dfrac{\\square}{\\square}', titre: 'Fraction', large: true };
     var RAC = { t: '√()', c: 2, tex: '\\sqrt{\\square}', titre: 'Racine carrée' };
     var CARRE = { t: '²', tex: '\\square^2', titre: 'Au carré' };
@@ -1008,7 +1010,7 @@
             var utiles = cible ? touchesUtiles(cible) : UTILES.nombre, chiffres = CHIFFRES;
             if (compact()) {   // plus de bandeau d'actions : « case suivante » et « effacer » rejoignent les touches
                 utiles = utiles.concat([{ a: 'case', l: '⇥', titre: 'Case suivante (fraction, racine…)' }]);
-                chiffres = chiffres.concat([{ a: 'efface', l: '⌫', titre: 'Effacer' }]);
+                chiffres = CHIFFRES_LIGNE.concat([{ a: 'efface', l: '⌫', titre: 'Effacer' }]);
             }
             [{ l: 'Pour cette case', c: 'cg-utiles', liste: utiles },
              { l: 'Chiffres', c: 'cg-chiffres', liste: chiffres }].forEach(function (g) {

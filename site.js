@@ -1426,7 +1426,7 @@ document.addEventListener('click', function (e) {
 /* Mode « accessibilité » (pensé pour une élève qui zoome la page à 200 %) : on libère un maximum d'écran.
    - la barre de navigation (Accueil, Espace élève, Calendrier, Espace professeure, Sombre, cloche…) devient
      un menu déroulant, ouvert par un rond « ≡ » placé juste à côté de « Année 2026-2027 - Lycée Lebrun » ;
-   - plus de grand en-tête (titre + sous-titre) ni de ligne « Connecté(e) : … » (« Se déconnecter » passe dans le menu) ;
+   - plus de grand en-tête (titre + sous-titre) ; le compte (connexion / déconnexion) est dans le rond 👤 en haut à droite (moteur.js) ;
    - ronds flottants des cours / feuilles (cours-gc.js) : 📄 Feuilles et 🧑‍🎓 Espace élève passent dans le menu,
      la bulle 💬 et le clavier maths deviennent deux petits ronds dans les coins du bas.
    Indépendant des modes Matrix / BTTF / Noël (il peut se cumuler avec eux).

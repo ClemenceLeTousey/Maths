@@ -157,9 +157,75 @@
     function par(n) { return n < 0 ? '(' + n + ')' : String(n); }
 
     /* ---------- Bandeau de connexion ---------- */
+    /* Menu « compte » : rond à icône personnage en haut à droite de la barre (mode classique et accessibilité).
+       Il affiche le compte connecté, « Se déconnecter » ou « Se connecter » (qui mène au formulaire du bandeau).
+       Il remplace la ligne « Connecté(e) : … » ; sans barre de navigation, la ligne reste comme avant. */
+    var compteNav = null;
+    function menuCompte(cible, auChangement) {
+        var nav = document.querySelector('.navbar');
+        if (!nav) return false;
+        if (!compteNav) {
+            var css = document.createElement('style');
+            css.textContent =
+                '.navbar.avec-compte > .nav-links { margin-left: auto; }' +
+                '.compte-nav { position: relative; flex: none; order: 10; display: flex; align-items: center; }' +
+                ':root.accessibilite .compte-nav { margin-left: auto; }' +
+                '.compte-nav > button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0;' +
+                ' border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }' +
+                '.compte-nav > button:hover, .compte-nav > button:focus-visible, .compte-nav > button[aria-expanded="true"] { color: var(--text); border-color: var(--text); outline: none; }' +
+                '.compte-nav > button svg { width: 22px; height: 22px; }' +
+                '.compte-nav > button .point { position: absolute; right: 1px; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: #2b8a3e; border: 2px solid var(--surface); }' +
+                '.compte-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1100; min-width: 230px; max-width: calc(100vw - 24px);' +
+                ' background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 6px 0; }' +
+                '.compte-menu p { margin: 0; padding: 8px 16px; font-size: 0.85rem; color: var(--muted); }' +
+                '.compte-menu p strong { display: block; color: var(--text); font-family: var(--f-mono); font-size: 1.05rem; }' +
+                '.compte-menu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.95rem; padding: 10px 16px;' +
+                ' background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: var(--text); cursor: pointer; }' +
+                '.compte-menu button:hover, .compte-menu button:focus-visible { background: var(--bg); outline: none; }' +
+                'form.connexion.arrivee { outline: 3px solid var(--c-seconde); outline-offset: 3px; }';
+            document.head.appendChild(css);
+            var boite = el('div', 'compte-nav'), bt = el('button'), menu = el('div', 'compte-menu');
+            bt.type = 'button'; bt.setAttribute('aria-haspopup', 'true'); bt.setAttribute('aria-expanded', 'false');
+            menu.hidden = true;
+            boite.appendChild(bt); boite.appendChild(menu);
+            nav.appendChild(boite); nav.classList.add('avec-compte');
+            var ouvrir = function (oui) { menu.hidden = !oui; bt.setAttribute('aria-expanded', oui ? 'true' : 'false'); };
+            bt.onclick = function (e) { e.stopPropagation(); ouvrir(menu.hidden); if (!menu.hidden) { var b = menu.querySelector('button'); if (b) b.focus(); } };
+            menu.addEventListener('click', function (e) { e.stopPropagation(); });
+            document.addEventListener('click', function () { if (!menu.hidden) ouvrir(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { ouvrir(false); bt.focus(); } });
+            compteNav = { bt: bt, menu: menu, ouvrir: ouvrir };
+        }
+        var s = session(), c = compteNav;
+        c.ouvrir(false);
+        c.bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg>' + (s ? '<span class="point" aria-hidden="true"></span>' : '');
+        c.bt.title = s ? 'Compte : ' + s.code : 'Compte : non connecté(e)';
+        c.bt.setAttribute('aria-label', c.bt.title);
+        c.menu.innerHTML = '';
+        var info = el('p', null, s ? 'Connecté(e) :' : 'Pas connecté(e)');
+        if (s) info.appendChild(el('strong', null, s.code));
+        c.menu.appendChild(info);
+        var action = el('button', null, s ? 'Se déconnecter' : 'Se connecter');
+        action.type = 'button';
+        action.onclick = function () {
+            c.ouvrir(false);
+            if (session()) { deconnecter(); bandeau(cible, auChangement); if (auChangement) auChangement(null); c.bt.focus(); return; }
+            var f = cible.querySelector('form.connexion');   // saut direct au formulaire, cadre d'arrivée, curseur dans « Identifiant »
+            if (!f) return;
+            f.scrollIntoView({ block: 'center' });
+            f.classList.add('arrivee'); setTimeout(function () { f.classList.remove('arrivee'); }, 2500);
+            if (f.code) f.code.focus({ preventScroll: true });
+        };
+        c.menu.appendChild(action);
+        return true;
+    }
+
     function bandeau(cible, auChangement) {
         cible.innerHTML = '';
         var s = session();
+        var avecMenu = menuCompte(cible, auChangement);
+        if (s && avecMenu) return;
         if (s) {
             var p = el('p', 'connecte');
             p.appendChild(document.createTextNode('Connecté(e) : '));
@@ -884,6 +950,226 @@
             }
         }
         lancer();
+        if (def.pleinEcran !== false) pleinEcran(zone, !!def.chrono);
+    }
+
+    /* ---------- Plein écran (comme les feuilles en ligne, cours-gc.js) ----------
+       Rond ⛶ dans le bandeau du site : vrai plein écran du navigateur, UNE question à la fois
+       (avec le titre de la série de couleur), flèches ← / → dessous, petit ✕ dans le coin (ou Échap).
+       Les vrais éléments sont gardés (classes CSS) : saisie, clavier, validation et enregistrement inchangés.
+       Sur la dernière question d'une série : « Valider mes réponses », score, suites (bleue / rouge, bilan). */
+    /* Outils communs aux deux pleins écrans (séries et évaluations) : rond ⛶ du bandeau, vrai plein écran du navigateur */
+    function rondPleinEcran(titre, auClic) {
+        function poser() {
+            var logo = document.querySelector('.navbar .logo');
+            if (!logo || logo.querySelector('.int-plein-rond')) return;
+            var b = el('button', 'int-plein-rond'); b.type = 'button';
+            /* 4 coins « plein écran » + loupe au centre (même icône que les feuilles en ligne) */
+            b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/>' +
+                '<circle cx="11" cy="11" r="3.3"/><path d="M13.4 13.4L16.2 16.2"/></svg>';
+            b.title = titre; b.setAttribute('aria-label', titre);
+            b.onclick = auClic;
+            logo.appendChild(b);
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser); else poser();
+    }
+    function ecranEntier() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+    function demanderEcranEntier() {   // true si on l'a demandé (à refermer en sortant)
+        var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+        if (!f || ecranEntier()) return false;
+        try { var pr = f.call(d); if (pr && pr.catch) pr.catch(function () {}); return true; } catch (x) { return false; }
+    }
+    function quitterEcranEntier() {
+        if (!ecranEntier()) return;
+        var s = document.exitFullscreen || document.webkitExitFullscreen;
+        try { var pr = s.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (x) {}
+    }
+    function boutonQuitter() {
+        var b = el('button', 'int-focus-quitter', '✕'); b.type = 'button';
+        b.title = 'Quitter le plein écran'; b.setAttribute('aria-label', b.title); b.hidden = true;
+        document.body.appendChild(b);
+        return b;
+    }
+    function navFleches() {
+        var barre = el('div', 'int-focus-nav');
+        var prec = el('button', 'int-focus-fleche', '←'); prec.type = 'button';
+        var info = el('span', 'int-focus-info');
+        var suiv = el('button', 'int-focus-fleche suivant', '→'); suiv.type = 'button';
+        barre.appendChild(prec); barre.appendChild(info); barre.appendChild(suiv);
+        return { barre: barre, prec: prec, info: info, suiv: suiv };
+    }
+    function surSortie(ecranTotal, quitter) {   // sortie par Échap / geste du navigateur
+        ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (ev) {
+            document.addEventListener(ev, function () { if (!ecranEntier() && ecranTotal()) quitter(); });
+        });
+        document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !ev.defaultPrevented) quitter(); });
+    }
+
+    // chrono (bilans, évaluation chronométrée) : déjà une question à la fois et pas de retour en arrière,
+    // donc tout le déroulé (accueil, minuteur, question, Valider / Je passe, puis correction) en plein écran, sans flèches.
+    function pleinEcran(zone, chrono) {
+        var actuel = null, olActuel = null, rangActuel = 0, ecranTotal = false;
+        var bQuitter = boutonQuitter(), nav = navFleches();
+        var barre = nav.barre, bPrec = nav.prec, info = nav.info, bSuiv = nav.suiv;
+        rondPleinEcran(chrono ? 'Plein écran' : 'Plein écran : une question à la fois', function () {
+            if (chrono) { ecranTotal = demanderEcranEntier(); actuel = zone; zone.classList.add('int-focus-zone', 'int-focus-tout');
+                          bQuitter.hidden = false; document.body.classList.add('int-focus'); return; }
+            var li = depart(); if (li) entrer(li);
+        });
+
+        function questions() {
+            return Array.prototype.filter.call(zone.querySelectorAll('li.q'), function (li) { return !li.closest('[hidden]'); });
+        }
+        function bloc(li) { return li.closest('section.palier') || li.parentNode; }
+        function niveau(li) { var m = /\bp(\d)\b/.exec(bloc(li).className); return m ? m[1] : ''; }
+        // question de départ : celle où se trouve le curseur, sinon celle au milieu de l'écran
+        function depart() {
+            var qs = questions(), a = document.activeElement && document.activeElement.closest && document.activeElement.closest('li.q');
+            if (a && qs.indexOf(a) >= 0) return a;
+            var mil = window.innerHeight / 2, mieux = Infinity, choix = qs[0];
+            qs.forEach(function (li) {
+                var r = li.getBoundingClientRect(); if (!r.height) return;
+                var d = r.top <= mil && r.bottom >= mil ? 0 : Math.min(Math.abs(r.top - mil), Math.abs(r.bottom - mil));
+                if (d < mieux) { mieux = d; choix = li; }
+            });
+            return choix;
+        }
+        function fleche(b, li, sens) {
+            b.style.visibility = li ? '' : 'hidden';
+            if (!li) return;
+            var autre = bloc(li) !== bloc(actuel);
+            b.title = sens < 0 ? (autre ? 'Série précédente' : 'Question précédente') : (autre ? 'Série suivante' : 'Question suivante');
+            b.setAttribute('aria-label', b.title);
+            b.onclick = function () { montrer(li); };
+        }
+        function nettoyer() {
+            zone.querySelectorAll('.int-focus-bloc').forEach(function (x) { x.classList.remove('int-focus-bloc'); });
+            zone.querySelectorAll('.int-focus-q').forEach(function (x) { x.classList.remove('int-focus-q'); });
+            zone.classList.remove('int-focus-dernier');
+        }
+        function montrer(li) {
+            if (!li) return;
+            nettoyer();
+            var qs = questions(), j = qs.indexOf(li), b = bloc(li);
+            var duBloc = qs.filter(function (x) { return bloc(x) === b; }), r = duBloc.indexOf(li);
+            actuel = li; olActuel = li.parentNode; rangActuel = Array.prototype.indexOf.call(olActuel.children, li);
+            zone.classList.add('int-focus-zone');
+            b.classList.add('int-focus-bloc');
+            li.classList.add('int-focus-q');
+            if (r === duBloc.length - 1) zone.classList.add('int-focus-dernier');
+            info.textContent = (r + 1) + ' / ' + duBloc.length;
+            barre.setAttribute('data-n', niveau(li));
+            fleche(bPrec, qs[j - 1], -1); fleche(bSuiv, qs[j + 1], 1);
+            if (barre.parentNode !== zone || zone.lastChild !== barre) zone.appendChild(barre);
+            bQuitter.hidden = false;
+            document.body.classList.add('int-focus');
+            zone.scrollTop = 0;
+            var c = li.querySelector('input:not([disabled]), .q-option:not([disabled])');
+            if (c && !TACTILE) try { c.focus({ preventScroll: true }); } catch (x) {}   // pas sur tablette : le clavier de l'écran surgirait
+        }
+        function entrer(li) { ecranTotal = demanderEcranEntier(); montrer(li); }
+        function quitter() {
+            if (!actuel) return;
+            var li = actuel;
+            nettoyer();
+            zone.classList.remove('int-focus-zone', 'int-focus-tout');
+            actuel = null;
+            if (barre.parentNode) barre.parentNode.removeChild(barre);
+            bQuitter.hidden = true;
+            document.body.classList.remove('int-focus');
+            if (ecranTotal) quitterEcranEntier();
+            ecranTotal = false;
+            if (li !== zone && zone.contains(li)) li.scrollIntoView({ block: 'center' });
+        }
+        bQuitter.onclick = quitter;
+        surSortie(function () { return ecranTotal; }, quitter);
+        if (chrono) return;
+
+        // « Valider mes réponses » avec une question sans réponse : on y retourne (son message orange est caché sinon)
+        zone.addEventListener('click', function (ev) {
+            if (!actuel || !ev.target.closest('button.valider-palier')) return;
+            var b = bloc(actuel);
+            setTimeout(function () {
+                var manque = b.querySelector('li.q .q-retour.attention');
+                if (manque && actuel) montrer(manque.closest('li.q'));
+            }, 0);
+        });
+
+        // la page change pendant le plein écran : question refaite (remplacée sur place), série suivante ouverte, nouvelle série
+        new MutationObserver(function (muts) {
+            if (!actuel) return;
+            var nouveau = null;
+            muts.forEach(function (m) {
+                Array.prototype.forEach.call(m.addedNodes, function (n) {
+                    if (n.nodeType === 1 && n.matches('section.palier')) nouveau = n;
+                });
+            });
+            if (nouveau) { var p = nouveau.querySelector('li.q'); if (p) { montrer(p); return; } }
+            if (zone.contains(actuel)) return;
+            var rempl = zone.contains(olActuel) && olActuel.children[rangActuel];
+            if (rempl && rempl.matches('li.q')) montrer(rempl);
+            else { var qs = questions(); if (qs.length) montrer(qs[0]); else quitter(); }
+        }).observe(zone, { childList: true, subtree: true });
+    }
+
+    /* Plein écran « une carte à la fois » pour les pages faites à la main (évaluations en ligne…) :
+       opts.etapes() -> éléments à montrer un par un (dans l'ordre), opts.info(el) -> texte sous la carte (« Q3 ★ · 3 / 21 »),
+       opts.couleur(el) -> 1, 2 ou 3 (couleur des flèches). La carte affichée passe en position fixe, plein écran. */
+    function pleinEcranCartes(opts) {
+        var actuel = null, ecranTotal = false;
+        var bQuitter = boutonQuitter(), nav = navFleches();
+        function etapes() { return opts.etapes().filter(function (x) { return x && !x.hidden && !x.closest('[hidden]'); }); }
+        function depart() {
+            var es = etapes(), a = document.activeElement;
+            for (var j = 0; j < es.length; j++) if (a && es[j].contains(a)) return es[j];
+            var mil = window.innerHeight / 2, mieux = Infinity, choix = es[0];
+            es.forEach(function (e) {
+                var r = e.getBoundingClientRect(); if (!r.height) return;
+                var d = r.top <= mil && r.bottom >= mil ? 0 : Math.min(Math.abs(r.top - mil), Math.abs(r.bottom - mil));
+                if (d < mieux) { mieux = d; choix = e; }
+            });
+            return choix;
+        }
+        function fleche(b, e, sens) {
+            b.style.visibility = e ? '' : 'hidden';
+            if (!e) return;
+            b.title = sens < 0 ? 'Précédent' : 'Suivant'; b.setAttribute('aria-label', b.title);
+            b.onclick = function () { montrer(e); };
+        }
+        function montrer(e) {
+            if (!e) return;
+            if (actuel) actuel.classList.remove('int-focus-etape');
+            var es = etapes(), j = es.indexOf(e);
+            actuel = e;
+            e.classList.add('int-focus-etape');
+            nav.info.textContent = opts.info ? opts.info(e, j, es.length) : (j + 1) + ' / ' + es.length;
+            nav.barre.setAttribute('data-n', opts.couleur ? opts.couleur(e) || '' : '');
+            fleche(nav.prec, es[j - 1], -1); fleche(nav.suiv, es[j + 1], 1);
+            e.appendChild(nav.barre);
+            bQuitter.hidden = false;
+            document.body.classList.add('int-focus');
+            e.scrollTop = 0;
+        }
+        function quitter() {
+            if (!actuel) return;
+            var e = actuel;
+            e.classList.remove('int-focus-etape');
+            actuel = null;
+            if (nav.barre.parentNode) nav.barre.parentNode.removeChild(nav.barre);
+            bQuitter.hidden = true;
+            document.body.classList.remove('int-focus');
+            if (ecranTotal) quitterEcranEntier();
+            ecranTotal = false;
+            e.scrollIntoView({ block: 'center' });
+        }
+        bQuitter.onclick = quitter;
+        surSortie(function () { return ecranTotal; }, quitter);
+        rondPleinEcran(opts.titre || 'Plein écran : une question à la fois', function () {
+            var e = depart(); if (!e) return;
+            ecranTotal = demanderEcranEntier(); montrer(e);
+        });
+        return { montrer: montrer, quitter: quitter, actif: function () { return actuel; } };
     }
 
     /* ---------- Mode Retour vers le futur (3e rond du logo) ----------
@@ -1237,6 +1523,6 @@
     window.Interactif = {
         scriptFige: scriptFige,
         rpc: rpc, session: session, connecter: connecter, deconnecter: deconnecter,
-        bandeau: bandeau, exercice: exercice, alea: alea, poly: poly, par: par, maths: maths, mixte: mixte, niveauClasse: niveauClasse, visible: visible, publie: publie, ouvertureSerie: ouvertureSerie, classeSession: classeSession, codeAccesTP: codeAccesTP, tpFerme: tpFerme, tpNoteFigee: tpNoteFigee, noteTP: noteTP, accesTemporaire: accesTemporaire, ouvrirTemporaire: ouvrirTemporaire, minuteurAcces: minuteurAcces, couleurs: couleurs, bilanCouleurs: bilanCouleurs, pastilles: pastilles
+        bandeau: bandeau, exercice: exercice, pleinEcranCartes: pleinEcranCartes, alea: alea, poly: poly, par: par, maths: maths, mixte: mixte, niveauClasse: niveauClasse, visible: visible, publie: publie, ouvertureSerie: ouvertureSerie, classeSession: classeSession, codeAccesTP: codeAccesTP, tpFerme: tpFerme, tpNoteFigee: tpNoteFigee, noteTP: noteTP, accesTemporaire: accesTemporaire, ouvrirTemporaire: ouvrirTemporaire, minuteurAcces: minuteurAcces, couleurs: couleurs, bilanCouleurs: bilanCouleurs, pastilles: pastilles
     };
 })();

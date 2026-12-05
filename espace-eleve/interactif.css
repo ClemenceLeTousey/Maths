@@ -27,6 +27,7 @@
 
 /* Bandeau de connexion */
 #bandeau { margin-bottom: 20px; }
+#bandeau:empty { display: none; }   /* connecté(e) : le compte est dans le menu en haut à droite */
 .connecte { margin: 0; color: var(--muted); }
 .connecte strong { color: var(--text); font-family: var(--f-mono); }
 form.connexion {
@@ -355,3 +356,45 @@ body.fenetre-ouverte { overflow: hidden; }
     .q-pave { max-width: none; }
 }
 @media print { .q-clavier, .q-pave { display: none !important; } }
+
+/* Plein écran des séries (moteur.js, pleinEcran) : une question à la fois, comme les feuilles en ligne */
+.int-plein-rond { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line, #ccd);
+    background: var(--surface, #fff); color: var(--text, #222); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    display: inline-flex; align-items: center; justify-content: center; }
+.int-plein-rond svg { display: block; }
+.int-plein-rond:hover, .int-plein-rond:focus-visible { border-color: var(--text, #222); outline: none; }
+body.int-focus { overflow: hidden; }
+body.int-focus .navbar { display: none !important; }
+button.int-focus-quitter { position: fixed; top: 10px; right: 10px; z-index: 58; width: 36px; height: 36px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line, #ccd); background: var(--surface, #fff); color: var(--muted, #667); font: 600 1rem/1 system-ui, sans-serif;
+    cursor: pointer; opacity: .55; }
+button.int-focus-quitter:hover, button.int-focus-quitter:focus-visible { opacity: 1; color: var(--text, #222); outline: none; }
+button.int-focus-quitter[hidden] { display: none; }
+#exercice.int-focus-zone { position: fixed; z-index: 55; inset: 0; margin: 0; overflow: auto; font-size: 1.15em;
+    padding: 28px max(24px, calc((100% - 860px) / 2)) 60px; background: var(--bg, #fff); }
+/* rien d'autre que la série en cours… */
+#exercice.int-focus-zone:not(.int-focus-dernier):not(.int-focus-tout) > :not(.int-focus-bloc):not(.int-focus-nav),
+#exercice.int-focus-zone.int-focus-dernier > :not(.int-focus-bloc):not(.int-focus-nav):not(.palier-acces):not(.bilan) { display: none !important; }
+/* …et dans la série, la question affichée ; validation, score et suites seulement sur la dernière */
+.int-focus-zone .int-focus-bloc li.q:not(.int-focus-q) { display: none; }
+.int-focus-zone .int-focus-bloc > .palier-consigne,
+.int-focus-zone:not(.int-focus-dernier) .int-focus-bloc > :not(.palier-titre):not(ol) { display: none !important; }
+.int-focus-zone .palier-acces { margin: 20px 0 0; }
+.int-focus-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 28px 0 0; --c: var(--c-seconde); }
+.int-focus-nav[data-n="1"] { --c: var(--ok); }
+.int-focus-nav[data-n="2"] { --c: #1c7ed6; }
+.int-focus-nav[data-n="3"] { --c: var(--ko); }
+.interactif .int-focus-nav button.int-focus-fleche { width: 46px; height: 46px; min-width: 0; padding: 0; border-radius: 50%; font: 700 1.3rem/1 system-ui, sans-serif;
+    cursor: pointer; border: 2px solid var(--c); background: var(--surface, #fff); color: var(--c); }
+.interactif .int-focus-nav button.int-focus-fleche.suivant { background: var(--c); color: #fff; }
+.int-focus-info { color: var(--muted, #667); font-size: 0.9em; min-width: 3em; text-align: center; }
+/* pages faites à la main (évaluations en ligne : Interactif.pleinEcranCartes) : la carte affichée couvre l'écran */
+.int-focus-etape { position: fixed !important; z-index: 55; inset: 0; margin: 0 !important; overflow: auto; font-size: 1.15em;
+    border-radius: 0 !important; padding: 28px max(24px, calc((100% - 860px) / 2)) 60px !important; background: var(--bg, #fff) !important; }
+body.int-focus .ev-barre, body.int-focus button.cg-retour-bouton, body.int-focus .cg-nav-flottante { display: none !important; }
+body.cg-clavier-ouvert .int-focus-etape, body.cg-clavier-ouvert #exercice.int-focus-zone { padding-bottom: 320px !important; }
+@media (min-width: 520px) {
+    body.cg-clavier-cote.cg-clavier-ouvert .int-focus-etape { right: var(--cg-cote); padding-bottom: 60px !important; }
+    body.cg-clavier-cote.cg-clavier-ouvert.int-focus button.int-focus-quitter { right: calc(var(--cg-cote) + 10px); }
+}
+@media print { .int-plein-rond, button.int-focus-quitter { display: none !important; } }
