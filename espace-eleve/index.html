@@ -16,7 +16,7 @@
     <script src="moteur.js?v=20261205pe"></script>
     <script src="soutien.js"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
-    <script src="cartes.js?v=20261205b"></script>
+    <script src="cartes.js?v=20261205d"></script>
     <script src="logique.js?v=20261129e"></script>
     <script src="cours-gc.js?v=20261205y"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
@@ -211,6 +211,7 @@
         .cartes-vide { max-width: 640px; padding: 20px; border: 1px dashed var(--line); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
         .cartes-vide p { flex-basis: 100%; margin: 0 0 6px; font-weight: 600; }
         .cartes-chapitre { margin: 0 0 8px; color: var(--muted); }
+        .cartes-retour { margin: 0 0 10px; }
         /* « Voir dans le cours » au dos d'une carte + fenêtre de l'extrait (cours-extraits.js) */
         .carte-cours { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); }
         .carte-cours-titre { font-weight: 600; margin-right: 4px; }
@@ -341,11 +342,24 @@
         <div class="panneau" role="tabpanel" id="panneau-reviser" aria-labelledby="onglet-reviser" hidden>
         <section class="soutien">
             <div class="preparer-titre">
+                <h2>👉 Préparer le devoir surveillé 3</h2>
+                <a class="bouton" href="https://nuage02.apps.education.fr/index.php/s/8r42Zz2Pscgw3P8" target="_blank" rel="noopener">Le contrat : un devoir pour t'entraîner (corrigé par le QR code)</a>
+                <a class="bouton" href="https://nuage02.apps.education.fr/index.php/s/wRJXo82TProCzPC" target="_blank" rel="noopener">Un résumé du cours : les notions du devoir</a>
+                <a class="bouton" href="../entrainement-seconde/carte-mentale-ds3.html#equations">Carte mentale : équations et inéquations</a>
+                <a class="bouton" href="../entrainement-seconde/carte-mentale-ds3.html#information">Carte mentale : information chiffrée</a>
+                <a class="bouton" href="../entrainement-seconde/carte-mentale-ds3.html#ensembles">Carte mentale : ensembles de nombres</a>
+                <a class="bouton" href="../entrainement-seconde/carte-mentale-ds3.html#python">Carte mentale : Python</a>
+                <button type="button" class="bouton cartes-chapitre-bouton" data-titre="Devoir surveillé 3" data-themes="Équations et inéquations|Proportions|Formules · Évolutions|Ensembles de nombres|Python · boucle for" hidden>Cartes mémoire</button>
+            </div>
+            <p class="aide">Équations et inéquations, information chiffrée, ensembles de nombres et intervalles, Python (boucle for)</p>
+        </section>
+        <section class="soutien">
+            <div class="preparer-titre">
                 <h2>👉 Préparer l'interrogation 6</h2>
                 <a class="bouton" href="../entrainement-seconde/evolutions.html">Exercices d'entraînement</a>
                 <a class="bouton" href="https://nuage02.apps.education.fr/index.php/s/K2sT8SFK589xmik" target="_blank" rel="noopener">Un résumé du cours : les formules à savoir</a>
                 <a class="bouton" href="../entrainement-seconde/carte-mentale-evolutions.html">Carte mentale interactive</a>
-                <button type="button" class="bouton" id="cartes-interro" data-titre="Interrogation 6 · Évolutions" data-themes="Formules · Évolutions|Évolutions" hidden>Cartes mémoire</button>
+                <button type="button" class="bouton cartes-chapitre-bouton" id="cartes-interro" data-titre="Interrogation 6 · Évolutions" data-themes="Formules · Évolutions|Évolutions" hidden>Cartes mémoire</button>
             </div>
             <p class="aide">Évolutions</p>
         </section>
@@ -1331,7 +1345,7 @@
             document.querySelectorAll('.panneau [data-niveau]').forEach(function (e) { e.hidden = !!niv && !pourNiveau(e); });
             if (!window.CARTES || !CARTES.visible(s)) document.getElementById('onglet-cartes').hidden = true;
             if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : comptes de LOGIQUE.comptes seulement (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
-            document.getElementById('cartes-interro').hidden = document.getElementById('onglet-cartes').hidden;   // bouton « Cartes mémoire » de Réviser : seulement si l'onglet Cartes est visible
+            document.querySelectorAll('.cartes-chapitre-bouton').forEach(function (b) { b.hidden = document.getElementById('onglet-cartes').hidden; });   // boutons « Cartes mémoire » de Réviser : seulement si l'onglet Cartes est visible
             if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
             if (!window.EXOS_GC || !EXOS_GC.visible(s)) document.getElementById('onglet-exercices').hidden = true;   // corrigés d'exercices GC (exercices-gc.js), mêmes comptes
             // évaluation d'automatismes en ligne (seconde/serie11-evaluation.html) : Sahëll et professeure ; groupe ouvert pour qu'on voie le lien
@@ -1471,10 +1485,12 @@
             if (window.MutationObserver && contenu) new MutationObserver(function () { setTimeout(maj, 50); }).observe(contenu, { attributes: true, attributeFilter: ['hidden'] });
             maj(); setTimeout(maj, 300);
         })();
-        document.getElementById('cartes-interro').onclick = function () {   // Réviser → onglet Cartes filtré sur le thème de l'interro
-            if (window.CARTES && CARTES.chapitre) CARTES.chapitre(this.dataset.titre, this.dataset.themes.split('|'));   // seulement les cartes du chapitre
-            ouvrirOnglet('cartes');
-        };
+        document.querySelectorAll('.cartes-chapitre-bouton').forEach(function (b) {   // Réviser → onglet Cartes filtré sur les thèmes du devoir (data-themes)
+            b.onclick = function () {
+                if (window.CARTES && CARTES.chapitre) CARTES.chapitre(this.dataset.titre, this.dataset.themes.split('|'), function () { ouvrirOnglet('reviser', true); });   // seulement les cartes du chapitre
+                ouvrirOnglet('cartes');
+            };
+        });
 
         Interactif.bandeau(document.getElementById('bandeau'), charger);
         charger(Interactif.session());

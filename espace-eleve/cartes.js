@@ -448,6 +448,157 @@ window.CARTES = (function () {
             titre: 'Coefficient multiplicateur réciproque',
             formule: '${\\textsf{CM}_{\\text{rec}}=\\dfrac{1}{\\textsf{CM}}}$',
             verso: ['Pour trouver l\'évolution qui **ramène** à la valeur initiale (qui annule la première).', 'Ex. : une hausse de ${25\\,\\%}$ est annulée par une baisse de ${20\\,\\%}$.']
+        },
+
+        /* ---------- Équations et inéquations : cartes ajoutées pour le DS 3 (Séquence 3, objectifs 7, 9, 10) ---------- */
+        {
+            id: 'eq-pas-de-solution', niveau: 'seconde', theme: 'Équations et inéquations',
+            titre: 'Résoudre une équation… et les $x$ disparaissent',
+            exemples: ['Résoudre l\'équation ${(2x+1)^2=(2x+3)(2x-1)}$. Que peut-on conclure ?', 'Résoudre l\'équation ${2x+3=2x+5}$.'],
+            verso: [
+                'On développe et on regroupe comme d\'habitude. Si les $x$ s\'en vont des deux membres, il reste une égalité **sans** $x$ :',
+                '• elle est **fausse** (${1=-3}$, ${3=5}$) : aucun nombre ne convient, l\'équation n\'a **pas de solution** : ${S=\\varnothing}$ ;',
+                '• elle est **toujours vraie** (${0=0}$) : **tout réel** est solution.',
+                'Ex. : ${4x^2+4x+1=4x^2+4x-3 \\iff 1=-3}$ : impossible, ${S=\\varnothing}$.'
+            ],
+            memo: 'Si les ${x^2}$ s\'en vont mais pas les $x$, on finit comme une équation du premier degré.'
+        },
+        {
+            id: 'mettre-en-equation', niveau: 'seconde', theme: 'Équations et inéquations',
+            titre: 'Mettre un problème en équation (ou en inéquation)',
+            exemples: ['À partir de combien de séances la formule B est-elle strictement plus avantageuse ? Justifier à l\'aide d\'une inéquation.', 'Écrire une équation traduisant cette phrase.'],
+            verso: [
+                '• **Choisir l\'inconnue** : « soit $n$ le nombre de séances ».',
+                '• **Traduire** l\'énoncé : formule A ${8n}$, formule B ${32+5n}$ ; B strictement plus avantageuse : ${32+5n<8n}$.',
+                '• **Résoudre** : ${32<3n \\iff n>\\dfrac{32}{3}\\approx10{,}67}$.',
+                '• **Conclure** par une phrase : $n$ est un entier, donc **à partir de ${11}$ séances**.',
+                'Traduire une phrase : le premier mot (le nom noyau) est le calcul fait **en dernier**. « Le **double** de la somme de $x$ et de ${3}$ » : ${2(x+3)}$.'
+            ],
+            memo: '« Strictement plus avantageuse » : inégalité stricte $<$. Une inconnue entière se conclut avec le premier entier qui convient.'
+        },
+
+        /* ---------- Ensembles de nombres (Séquence 5) ---------- */
+        {
+            id: 'ens-plus-petit', niveau: 'seconde', theme: 'Ensembles de nombres',
+            titre: 'Donner le plus petit ensemble auquel appartient un nombre',
+            exemples: ['Donner le plus petit ensemble de nombres auquel appartient ${-\\dfrac{20}{5}}$.', 'Placer ${\\dfrac{3}{8}}$, ${\\dfrac{5}{6}}$ et ${\\sqrt{5}}$ dans le plus petit ensemble qui les contient.'],
+            verso: [
+                'Les ensembles sont emboîtés : ${\\mathbb{N}\\subset\\mathbb{Z}\\subset\\mathbb{D}\\subset\\mathbb{Q}\\subset\\mathbb{R}}$. On cherche le **premier** qui contient le nombre.',
+                '**On simplifie d\'abord** : ${-\\dfrac{20}{5}=-4}$, entier négatif : ${\\mathbb{Z}}$. ${\\sqrt{4}=2}$ : ${\\mathbb{N}}$.',
+                '• ${\\dfrac{3}{8}=0{,}375}$ : nombre fini de chiffres après la virgule : ${\\mathbb{D}}$ ;',
+                '• ${\\dfrac{5}{6}=0{,}8333\\ldots}$ : une fraction, mais pas décimal : ${\\mathbb{Q}}$ ;',
+                '• ${\\sqrt{5}}$, ${\\pi}$ : irrationnels : ${\\mathbb{R}}$.'
+            ],
+            memo: '$\\mathbb{N}$ naturels, $\\mathbb{Z}$ relatifs, $\\mathbb{D}$ décimaux, $\\mathbb{Q}$ quotients (fractions), $\\mathbb{R}$ réels.'
+        },
+        {
+            id: 'ens-appartient', niveau: 'seconde', theme: 'Ensembles de nombres',
+            titre: 'Compléter avec $\\in$ ou $\\notin$',
+            exemples: ['Compléter : ${-5\\ \\ldots\\ \\mathbb{N}}$ ; ${\\dfrac{1}{6}\\ \\ldots\\ \\mathbb{D}}$ ; ${\\sqrt{3}\\ \\ldots\\ \\mathbb{Q}}$.', 'Compléter le tableau avec $\\in$ ou $\\notin$.'],
+            verso: [
+                '$\\in$ se lit « appartient à », $\\notin$ « n\'appartient pas à ».',
+                'Un nombre qui appartient à un ensemble appartient aussi à **tous les ensembles plus grands** : ${-5\\notin\\mathbb{N}}$, mais ${-5\\in\\mathbb{Z}}$, ${\\mathbb{D}}$, ${\\mathbb{Q}}$ et ${\\mathbb{R}}$.',
+                '• ${\\dfrac{1}{6}=0{,}1666\\ldots}$ : ${\\dfrac{1}{6}\\notin\\mathbb{D}}$, mais ${\\dfrac{1}{6}\\in\\mathbb{Q}}$ ;',
+                '• ${\\sqrt{3}}$ est irrationnel : ${\\sqrt{3}\\notin\\mathbb{Q}}$, ${\\sqrt{3}\\in\\mathbb{R}}$.'
+            ],
+            memo: 'Je cherche le plus petit ensemble, puis je coche « $\\in$ » pour lui et tous ceux qui sont à sa droite dans ${\\mathbb{N}\\subset\\mathbb{Z}\\subset\\mathbb{D}\\subset\\mathbb{Q}\\subset\\mathbb{R}}$.'
+        },
+        {
+            id: 'ens-contre-exemple', niveau: 'seconde', theme: 'Ensembles de nombres',
+            titre: 'Donner un contre-exemple',
+            exemples: ['« Le produit de deux nombres irrationnels est toujours irrationnel. » Cette affirmation est fausse : donner un contre-exemple.', '« Le quotient de deux entiers non nuls est toujours décimal. » Montrer que c\'est faux.'],
+            verso: [
+                'Une affirmation « **toujours** vraie » est fausse dès qu\'**un seul** exemple ne marche pas : c\'est un **contre-exemple**.',
+                'On donne des nombres précis, et on montre que le résultat ne vérifie pas l\'affirmation.',
+                '• ${\\sqrt{2}}$ est irrationnel, mais ${\\sqrt{2}\\times\\sqrt{2}=2}$ est un entier.',
+                '• ${1}$ et ${3}$ sont des entiers non nuls, mais ${\\dfrac{1}{3}=0{,}333\\ldots}$ n\'est pas décimal.'
+            ],
+            memo: 'Un exemple qui marche ne prouve rien ; un seul exemple qui ne marche pas suffit à prouver que c\'est faux.'
+        },
+        {
+            id: 'int-ecrire', niveau: 'seconde', theme: 'Ensembles de nombres',
+            titre: 'Écrire une inégalité sous forme d\'intervalle',
+            exemples: ['Compléter : ${1\\leqslant x<5}$, donc ${x\\in\\ \\ldots}$', 'Donner l\'ensemble des solutions de l\'inéquation sous la forme d\'un intervalle.'],
+            verso: [
+                '• ${1\\leqslant x<5}$ : ${x\\in[1~;~5[}$ ;',
+                '• ${x>2}$ : ${x\\in\\,]2~;~+\\infty[}$ ;',
+                '• ${x\\leqslant3}$ : ${x\\in\\,]{-\\infty}~;~3]}$.',
+                'Crochet tourné **vers** l\'intervalle : la borne est **comprise** ($\\leqslant$, $\\geqslant$). Tourné vers l\'extérieur : la borne est **exclue** ($<$, $>$).'
+            ],
+            memo: 'Du côté de ${+\\infty}$ ou ${-\\infty}$, le crochet est **toujours ouvert** : on n\'écrit jamais ${[3~;~+\\infty]}$.',
+            icone: '📎',
+            analogie: 'Le crochet est comme une agrafe : s\'il « attrape » la borne (tourné vers l\'intervalle), elle est dedans.'
+        },
+        {
+            id: 'int-representer', niveau: 'seconde', theme: 'Ensembles de nombres',
+            titre: 'Représenter un intervalle sur une droite graduée',
+            exemples: ['Représenter l\'intervalle ${[0~;~4[}$ sur la droite graduée.', 'Lire l\'intervalle représenté, puis l\'inégalité correspondante.'],
+            verso: [
+                'On **colorie** la partie de la droite entre les deux bornes, et on place un crochet à chaque borne, **tourné comme dans l\'écriture** de l\'intervalle.',
+                '${[0~;~4[}$ : crochet tourné vers l\'intérieur en ${0}$ (compris), vers l\'extérieur en ${4}$ (exclu) ; c\'est ${0\\leqslant x<4}$.',
+                'Pour ${]2~;~+\\infty[}$, on colorie à partir de ${2}$ jusqu\'au bout de la flèche.'
+            ],
+            memo: 'Même crochet sur la droite et dans l\'écriture de l\'intervalle.'
+        },
+        {
+            id: 'int-inter-union', niveau: 'seconde', theme: 'Ensembles de nombres',
+            titre: 'Déterminer ${I\\cap J}$ et ${I\\cup J}$',
+            exemples: ['On considère ${I=[-1~;~6]}$ et ${J=\\,]2~;~9[}$. Déterminer ${I\\cap J}$ et ${I\\cup J}$.'],
+            verso: [
+                'On représente $I$ et $J$ sur **la même droite**, avec **deux couleurs**.',
+                '• ${I\\cap J}$ (« inter ») : les nombres dans $I$ **et** dans $J$, là où il y a **les deux couleurs** : ${]2~;~6]}$ ;',
+                '• ${I\\cup J}$ (« union ») : les nombres dans $I$ **ou** dans $J$, là où il y a **au moins une couleur** : ${[-1~;~9[}$.',
+                'Pas de partie commune : ${I\\cap J=\\varnothing}$.'
+            ],
+            memo: 'Pour chaque borne de la réponse, je reprends le crochet de l\'intervalle d\'où elle vient.'
+        },
+
+        /* ---------- Python : la boucle for (TP 3) ---------- */
+        {
+            id: 'py-range', niveau: 'seconde', theme: 'Python · boucle for',
+            titre: 'Quelles valeurs prend la variable d\'une boucle for ?',
+            exemples: ['Quelles valeurs prend ${\\texttt{i}}$ dans ${\\texttt{for i in range(3, 7):}}$ ?', 'Combien de fois les lignes décalées sous ${\\texttt{for k in range(6):}}$ sont-elles exécutées ?'],
+            verso: [
+                '${\\texttt{range}}$ commence à la première valeur (${0}$ par défaut) et s\'arrête **juste avant** la valeur de fin.',
+                '• ${\\texttt{range(5)}}$ : ${0}$, ${1}$, ${2}$, ${3}$, ${4}$ : ${5}$ tours ;',
+                '• ${\\texttt{range(2, 6)}}$ : ${2}$, ${3}$, ${4}$, ${5}$ ;',
+                '• ${\\texttt{range(3, 7)}}$ : ${3}$, ${4}$, ${5}$, ${6}$.'
+            ],
+            memo: 'La valeur de fin n\'est **jamais** prise : ${\\texttt{range(1, 10)}}$ s\'arrête à ${9}$.'
+        },
+        {
+            id: 'py-decalage', niveau: 'seconde', theme: 'Python · boucle for',
+            titre: 'Combien de lignes ce script affiche-t-il ?',
+            exemples: ['${\\begin{array}{l}\\texttt{for k in range(3):}\\\\\\quad\\texttt{print("Salut")}\\\\\\texttt{print("Bravo")}\\end{array}}$'],
+            verso: [
+                'Seules les lignes **décalées** sous le ${\\texttt{for}}$ sont répétées, à chaque tour.',
+                'Une ligne qui n\'est plus décalée est exécutée **une seule fois**, **après** la boucle.',
+                'Ici : ${\\texttt{Salut}}$ ${3}$ fois, puis ${\\texttt{Bravo}}$ ${1}$ fois : ${4}$ lignes.'
+            ],
+            memo: 'Deux-points à la fin de la ligne ${\\texttt{for}}$, puis je regarde le décalage : décalé = répété.'
+        },
+        {
+            id: 'py-affectation', niveau: 'seconde', theme: 'Python · boucle for',
+            titre: 'Que vaut la variable après cette ligne ?',
+            exemples: ['Après les deux lignes ${\\texttt{a = 3}}$ puis ${\\texttt{a = a + 2}}$, que vaut ${\\texttt{a}}$ ?'],
+            verso: [
+                'On calcule **d\'abord à droite** du signe ${\\texttt{=}}$, avec l\'**ancienne** valeur : ${3+2=5}$.',
+                'Puis on **range** le résultat dans la variable de gauche : l\'ancienne valeur est **remplacée**. ${\\texttt{a}}$ vaut ${5}$.',
+                'Un **accumulateur** (comme ${\\texttt{somme}}$) s\'initialise **avant** la boucle, puis ${\\texttt{somme = somme + i}}$ dans la boucle.'
+            ],
+            memo: '${\\texttt{=}}$ donne une valeur à une variable ; ${\\texttt{==}}$ compare deux valeurs.'
+        },
+        {
+            id: 'py-suivi', niveau: 'seconde', theme: 'Python · boucle for',
+            titre: 'Qu\'affiche ce script ? (tableau de suivi)',
+            exemples: ['${\\begin{array}{l}\\texttt{s = 2}\\\\\\texttt{for i in range(3):}\\\\\\quad\\texttt{s = s * 3}\\\\\\texttt{print(s)}\\end{array}}$'],
+            verso: [
+                'On note la valeur des variables **à chaque tour** dans un tableau de suivi :',
+                '${\\begin{array}{|l|c|c|c|c|}\\hline & \\text{avant} & \\text{tour 1} & \\text{tour 2} & \\text{tour 3}\\\\\\hline \\texttt{i} & \\text{—} & 0 & 1 & 2\\\\\\hline \\texttt{s} & 2 & 6 & 18 & 54\\\\\\hline\\end{array}}$',
+                'Le ${\\texttt{print}}$ n\'est **pas décalé** : il est exécuté une fois, après la boucle. Le script affiche seulement ${54}$.',
+                'S\'il était décalé, il afficherait ${6}$, puis ${18}$, puis ${54}$.'
+            ],
+            memo: 'Avant de répondre, je regarde si le ${\\texttt{print}}$ est dans la boucle (décalé) ou après.'
         }
     ];
 
@@ -869,6 +1020,7 @@ window.CARTES = (function () {
     var COULEURS = ['#2f6fdf', '#1f8f55', '#8e2bb0', '#e8740c', '#c4202b', '#0b7285'];
     // chapitre : { titre, themes } quand on vient du bouton « Cartes mémoire » d'une interro : seules ces cartes sont proposées
     var chapitre = null;
+    var retourInterro = null;   // fonction « ← Retour à Réviser » quand on vient du bouton d'une interro
 
     function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
     function base() { return chapitre ? cartesNiveau.filter(function (c) { return chapitre.themes.indexOf(c.theme) >= 0; }) : cartesNiveau; }
@@ -887,6 +1039,10 @@ window.CARTES = (function () {
 
     function entete() {
         var tete = el('div', 'cartes-tete', zone);
+        if (retourInterro) {
+            var r = el('button', 'secondaire cartes-retour', tete); r.type = 'button'; r.textContent = '← Retour à Réviser';
+            r.onclick = retourInterro;
+        }
         texte(el('h2', '', tete), chapitre ? 'Cartes mémoire · ' + chapitre.titre : 'Cartes mémoire · Consignes');
         if (chapitre) {
             var bandeau = el('p', 'cartes-chapitre', tete);
@@ -1068,21 +1224,22 @@ window.CARTES = (function () {
             toutOuvert = RELECTURE.indexOf(String(code).toUpperCase()) >= 0;
             var niv = window.Interactif && Interactif.niveauClasse ? Interactif.niveauClasse(s.classe) : '';
             cartesNiveau = CARTES.filter(function (c) { return !niv || !c.niveau || c.niveau === niv; });
-            filtre = 'tout'; chapitre = null;
+            filtre = 'tout'; chapitre = null; retourInterro = null;
             menu();
         },
         // ouvre le menu des cartes filtré sur un thème
         filtrer: function (theme) {
             if (!zone || !cartesNiveau.length) return;
-            chapitre = null;
+            chapitre = null; retourInterro = null;
             filtre = cartesNiveau.some(function (c) { return c.theme === theme; }) ? theme : 'tout';
             menu();
         },
         // bouton « Cartes mémoire » d'une interro (onglet Réviser) : seulement les cartes des thèmes du chapitre
-        chapitre: function (titre, liste) {
+        chapitre: function (titre, liste, retour) {
             if (!zone || !cartesNiveau.length) return;
             var t = (liste || []).filter(function (x) { return cartesNiveau.some(function (c) { return c.theme === x; }); });
             chapitre = t.length ? { titre: titre || t[0], themes: t } : null;
+            retourInterro = typeof retour === 'function' ? function () { retourInterro = null; chapitre = null; filtre = 'tout'; menu(); retour(); } : null;
             filtre = 'tout';
             menu();
         }

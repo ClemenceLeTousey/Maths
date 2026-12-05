@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Devoir surveillé 3 : les cartes mentales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../barre.js"></script>
+<!--
+  Préparer le devoir surveillé 3 (Seconde) : une carte mentale interactive par thème du DS,
+  un onglet par thème (#equations, #information, #ensembles, #python), liés depuis l'onglet Réviser
+  de l'espace élève. Même moteur que carte-mentale-evolutions.html (Explorer, Réviser, Reconstruire) ;
+  contenu repris du cours (Séq. 3, 4, 5), de « L'essentiel » du TP 3 et du résumé « DS3 - Résumé du cours ».
+  Auto-évaluation gardée dans le navigateur, une clé par thème (carte-ds3-<thème>).
+-->
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e4e2dc;
+    --accent: #2f6fdf; --accent-doux: #edf3ff;
+    --ok: #2b8a3e; --ok-fond: #ebfbee; --ko: #c92a2a; --ko-fond: #fff5f5; --warn: #b35c00; --warn-fond: #fff4e6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+         font-weight: 400; font-size: 18px; line-height: 1.45; }
+  .katex { font-size: 1.08em; }
+  header, .barre, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 20px; }
+  .lien-retour { display: inline-block; margin: 0 0 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px;
+                 background: var(--panel); color: var(--accent); font-weight: 600; text-decoration: none; }
+  .lien-retour:hover, .lien-retour:focus-visible { background: var(--accent-doux); }
+  h1 { font-size: 30px; font-weight: 500; margin: 0 0 2px; }
+  .sous-titre { color: var(--muted); margin: 0 0 6px; }
+  .intro { color: var(--muted); font-size: 0.92em; margin: 6px 0 10px; max-width: 900px; }
+  .intro a { color: var(--accent); }
+
+  /* ---------- barre des modes ---------- */
+  .barre { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-top: 8px; padding-bottom: 8px;
+           border-bottom: 1px solid var(--line); }
+  .modes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .modes button, .outils button { font: inherit; font-size: 0.95em; border: 1px solid var(--line); background: var(--panel);
+           color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .outils { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 0.92em; }
+  .outils:empty { display: none; }
+  .outils button { font-size: 0.9em; padding: 4px 12px; }
+  .outils button:hover, .modes button:hover { border-color: var(--accent); }
+  .compteur { color: var(--muted); }
+  .compteur b { font-weight: 500; color: var(--ink); }
+
+  /* bac des cartes (mode Reconstruire) */
+  .bac { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-height: 40vh; overflow-y: auto; }
+  .bac:empty { display: none; }
+  .puce { border: 1px dashed #9aa4b2; background: var(--panel); border-radius: 8px; padding: 4px 10px; cursor: pointer;
+          font: inherit; color: var(--ink); }
+  .puce:hover { border-color: var(--accent); }
+  .puce.choisie { border: 2px solid var(--accent); background: var(--accent-doux); }
+  .puce.secoue { animation: secoue 0.35s; border-color: var(--ko); }
+  @keyframes secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .message { min-height: 1.4em; margin-top: 6px; font-size: 0.95em; }
+  .message.ok { color: var(--ok); } .message.ko { color: var(--ko); } .message.warn { color: var(--warn); }
+
+  /* ---------- carte ---------- */
+  main { padding-top: 18px; padding-bottom: 50px; }
+  .carte { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 250px minmax(0, 1fr);
+           grid-template-rows: auto auto; column-gap: 70px; row-gap: 34px; align-items: start; }
+  svg.liens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .centre { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: center; background: var(--panel);
+            border: 2px solid var(--ink); border-radius: 50% / 42%; padding: 26px 16px; position: relative; z-index: 1; }
+  .centre .titre { font-size: 28px; font-weight: 500; }
+  .centre .petit { color: var(--muted); font-size: 0.85em; }
+  .centre .fleche { margin: 8px 0 4px; font-size: 1.05em; }
+
+  .branche { position: relative; z-index: 1; }
+  .branche.g1 { grid-column: 1; grid-row: 1; } .branche.g2 { grid-column: 1; grid-row: 2; }
+  .branche.d1 { grid-column: 3; grid-row: 1; } .branche.d2 { grid-column: 3; grid-row: 2; }
+  .tete { display: inline-block; border: 2px solid var(--c); background: var(--cf); color: var(--c);
+          border-radius: 12px; padding: 6px 14px; font-size: 1.08em; font-weight: 500; }
+  .tete small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75em; }
+  button.tete { font: inherit; font-size: 1.08em; font-weight: 500; cursor: pointer; text-align: inherit; }
+  button.tete:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  button.tete:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .tete .chevron { display: inline-block; margin: 0 6px; transition: transform .15s; }
+  .branche.pliee .tete .chevron { transform: rotate(-90deg); }
+  .tete .resume { display: none; font-weight: 400; color: var(--c); font-size: 0.75em; }
+  .branche.pliee .tete .resume { display: block; }
+  .branche.pliee .noeuds { display: none; }
+  .gauche { text-align: right; }
+  .noeuds { list-style: none; margin: 8px 0 0; padding: 4px 0; }
+  .droite .noeuds { border-left: 2px solid var(--c); margin-left: 22px; padding-left: 0; }
+  .gauche .noeuds { border-right: 2px solid var(--c); margin-right: 22px; padding-right: 0; }
+  .noeuds > li { position: relative; margin: 10px 0; }
+  .droite .noeuds > li { padding-left: 20px; }
+  .gauche .noeuds > li { padding-right: 20px; }
+  .noeuds > li::before { content: ""; position: absolute; top: 1.15em; width: 16px; border-top: 2px solid var(--c); }
+  .droite .noeuds > li::before { left: 0; }
+  .gauche .noeuds > li::before { right: 0; }
+
+  .noeud { display: inline-block; text-align: left; background: var(--panel); border: 1px solid var(--line);
+           border-radius: 10px; padding: 6px 12px; max-width: 100%; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .noeud:hover { border-color: var(--c); }
+  .noeud:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .noeud .lab { color: var(--muted); font-size: 0.85em; display: block; }
+  .noeud .form { display: block; margin-top: 2px; min-height: 1.6em; overflow-x: auto; overflow-y: hidden; }
+  .noeud .detail { display: none; border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; font-size: 0.9em; }
+  .noeud.ouvert { border-color: var(--c); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .noeud.ouvert .detail { display: block; }
+  .noeud .detail .ex { color: var(--c); }
+  .noeud.piege { background: var(--warn-fond); border-color: #f3c58b; cursor: default; }
+  .noeud.piege .lab { color: var(--warn); }
+
+  /* mode Réviser */
+  .cache { display: inline-block; min-width: 150px; text-align: center; border: 1px dashed var(--c); color: var(--c);
+           border-radius: 8px; padding: 2px 10px; font-size: 0.9em; background: var(--cf); }
+  .auto { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .auto button { font: inherit; font-size: 0.82em; border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
+                 padding: 2px 10px; cursor: pointer; color: var(--ink); }
+  .auto button.su[aria-pressed="true"] { background: var(--ok-fond); border-color: var(--ok); color: var(--ok); }
+  .auto button.revoir[aria-pressed="true"] { background: var(--warn-fond); border-color: var(--warn); color: var(--warn); }
+  .noeud.a-revoir { border: 2px solid var(--warn); }
+  .noeud.su { border-color: var(--ok); }
+
+  /* mode Reconstruire */
+  .trou { display: inline-block; min-width: 150px; min-height: 1.7em; border: 2px dashed var(--c); border-radius: 8px;
+          background: var(--cf); }
+  .carte.attente .noeud.vide { box-shadow: 0 0 0 3px var(--accent-doux); }
+  .noeud.place { border-color: var(--ok); }
+
+  .bilan { border: 1px solid var(--ok); background: var(--ok-fond); border-radius: 8px; padding: 10px 14px; margin-top: 8px; }
+  .bilan ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+  /* onglets des thèmes */
+  .themes { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px; }
+  .themes a { border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none;
+              padding: 6px 14px; border-radius: 10px; font-weight: 500; }
+  .themes a:hover, .themes a:focus-visible { border-color: var(--accent); }
+  .themes a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  /* code Python : en ligne (baseline) ou en bloc */
+  code { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.88em; background: #f2f3ee;
+         border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; vertical-align: baseline; white-space: nowrap; }
+  pre { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.85em; background: #f2f3ee; color: var(--ink);
+        border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin: 4px 0 6px; white-space: pre; overflow-x: auto; text-align: left; }
+  .centre code { font-size: 0.8em; }
+  table.suivi { border-collapse: collapse; margin: 4px 0; font-size: 0.95em; }
+  table.suivi th, table.suivi td { border: 1px solid var(--line); padding: 2px 8px; text-align: center; font-weight: 400; }
+  .katex { white-space: nowrap; }
+
+  footer { padding-bottom: 30px; color: var(--muted); font-size: 0.8em; }
+
+  /* ---------- écrans étroits : la carte devient un arbre vertical ---------- */
+  @media (max-width: 980px) {
+    body { font-size: 17px; }
+    .carte { display: block; }
+    svg.liens { display: none; }
+    .centre { border-radius: 16px; margin: 0 auto 18px; max-width: 320px; padding: 14px; }
+    .branche { margin: 0 0 22px; border-left: 4px solid var(--c); padding-left: 10px; }
+    .gauche { text-align: left; }
+    .gauche .noeuds { border-right: none; margin-right: 0; border-left: 2px solid var(--c); margin-left: 22px; }
+    .gauche .noeuds > li { padding-right: 0; padding-left: 20px; }
+    .gauche .noeuds > li::before { right: auto; left: 0; }
+  }
+  @media print {
+    .barre { display: none; }
+    .branche.pliee .noeuds { display: block; }
+    .tete .chevron, .tete .resume { display: none !important; }
+    .noeud .detail { display: block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="lien-retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
+  <h1 id="titre">Devoir surveillé 3 : les cartes mentales</h1>
+  <p class="sous-titre" id="sous-titre">Seconde · Préparer le devoir surveillé n°3</p>
+  <nav class="themes" id="themes" aria-label="Thèmes du devoir"></nav>
+  <p class="intro">Une carte par thème du devoir : choisis le thème ci-dessus.
+  Clique sur le titre d'une branche pour la déplier ou la replier.
+  <i>Explorer</i> : clique sur une case pour voir un exemple.
+  <i>Réviser</i> : le contenu des cases est caché ; retrouve-le de tête, puis vérifie.
+  <i>Reconstruire</i> : replace chaque carte dans la bonne case (attention, il y a des cartes pièges).</p>
+</header>
+<div class="barre">
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" data-mode="explorer">Explorer</button>
+    <button type="button" data-mode="reviser">Réviser</button>
+    <button type="button" data-mode="reconstruire">Reconstruire</button>
+  </div>
+  <div class="outils" id="outils"></div>
+  <div class="bac" id="bac"></div>
+  <div class="message" id="message" aria-live="polite"></div>
+</div>
+<main>
+  <div class="carte" id="carte"></div>
+</main>
+<footer>Lycée Lebrun 2026-27 · Clémence Le Tousey · CC BY-NC-SA 4.0</footer>
+
+<script>
+(function () {
+'use strict';
+var T = String.raw;
+var MACROS = { '\\CM': '\\textsf{CM}', '\\N': '\\mathbb{N}', '\\Z': '\\mathbb{Z}', '\\D': '\\mathbb{D}', '\\Q': '\\mathbb{Q}', '\\R': '\\mathbb{R}' };
+function M(s) {
+  return String(s).replace(/\$([^$]+?)\$/g, function (t, x) {
+    return window.katex ? katex.renderToString(x, { throwOnError: false, macros: MACROS }) : x;
+  });
+}
+function h(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ================= Contenu : un thème par onglet (#equations, #information, #ensembles, #python) ================= */
+var THEMES = {
+equations: {
+  nom: 'Équations et inéquations', seq: 'Séquence 3',
+  centre: '<div class="titre">Équations</div><div class="fleche">' + T`$x=\,?$` + '</div><div class="petit">trouver toutes les solutions</div>',
+  branches: [
+  { id: 'eq', place: 'g1', cote: 'gauche', c: '#1c7ed6', cf: '#e7f5ff',
+    titre: 'Résoudre une équation', obj: 'Objectif 7',
+    noeuds: [
+    { id: 'r1', lab: 'Règle 1 : aux deux membres, on peut', f: 'ajouter ou soustraire un même nombre',
+      ex: T`$5x-8=12 \iff 5x=20$ : on a ajouté $8$ aux deux membres.` },
+    { id: 'r2', lab: 'Règle 2 : aux deux membres, on peut', f: 'multiplier ou diviser par un même nombre <i>non nul</i>',
+      ex: T`$5x=20 \iff x=\dfrac{20}{5}=4$, donc $S=\{4\}$.` },
+    { id: 'meth', lab: 'Méthode', f: 'développer, regrouper les $x$ dans un membre et les nombres dans l\'autre, puis diviser',
+      ex: T`<br>$\begin{aligned}&8(x-5)=-2x+4\\\iff\;&8x-40=-2x+4\\\iff\;&10x=44\\\iff\;&x=\dfrac{44}{10}=\dfrac{22}{5}\end{aligned}$` },
+    { id: 'faux', lab: 'Les $x$ s\'en vont et il reste une égalité fausse', f: T`pas de solution : $S=\varnothing$`,
+      ex: T`$2x+3=2x+5 \iff 3=5$ : impossible.` },
+    { id: 'vrai', lab: 'Les $x$ s\'en vont et il reste une égalité toujours vraie', f: 'tout réel est solution',
+      ex: T`$2(x+1)=2x+2 \iff 2=2$ : vrai pour tout nombre $x$.` },
+    { piege: T`Pour résoudre $-4x=12$, on divise par $-4$, le nombre qui multiplie $x$ : $x=-3$.` }
+    ] },
+  { id: 'dev', place: 'g2', cote: 'gauche', c: '#7048e8', cf: '#f3f0ff',
+    titre: 'Développer d\'abord', obj: 'Calcul littéral',
+    noeuds: [
+    { id: 'dist', lab: 'Distributivité', f: T`$k(a+b)=ka+kb$`, ex: T`$4(x-3)=4x-12$.` },
+    { id: 'moins', lab: 'Un signe moins devant une parenthèse', f: T`$-(a+b)=-a-b$`, ex: T`$8-(3x+2)=8-3x-2=6-3x$.` },
+    { id: 'ir1', lab: '1<sup>re</sup> identité remarquable', f: T`$(a+b)^2=a^2+2ab+b^2$`, ex: T`$(x+4)^2=x^2+8x+16$.` },
+    { id: 'ir2', lab: '2<sup>e</sup> identité remarquable', f: T`$(a-b)^2=a^2-2ab+b^2$`, ex: T`$(3x-2)^2=9x^2-12x+4$.` },
+    { id: 'ir3', lab: '3<sup>e</sup> identité remarquable', f: T`$(a+b)(a-b)=a^2-b^2$`, ex: T`$(x+5)(x-5)=x^2-25$.` },
+    { piege: T`$(x+4)^2\neq x^2+16$ : n'oublie pas le double produit $2ab$.` }
+    ] },
+  { id: 'ineq', place: 'd1', cote: 'droite', c: '#0c8599', cf: '#e6f6f8',
+    titre: 'Résoudre une inéquation', obj: 'Objectif 8',
+    noeuds: [
+    { id: 'r3', lab: 'Règle 3 : ajouter ou soustraire un même nombre', f: 'on <i>conserve</i> l\'ordre', ex: T`$x+3<5 \iff x<2$.` },
+    { id: 'r4', lab: 'Règle 4 : multiplier ou diviser par un nombre positif', f: 'on <i>conserve</i> l\'ordre', ex: T`$2x\geqslant8 \iff x\geqslant4$.` },
+    { id: 'r5', lab: 'Règle 5 : multiplier ou diviser par un nombre négatif', f: 'on <i>change</i> l\'ordre',
+      ex: T`$-2x\leqslant8 \iff x\geqslant\dfrac{8}{-2} \iff x\geqslant-4$.` },
+    { id: 'sol', lab: 'Les solutions s\'écrivent avec', f: 'un intervalle', ex: T`$x\geqslant-4$ : $S=[-4~;~+\infty[$.` },
+    { piege: T`On divise par un nombre négatif : $<$ devient $>$, et $\leqslant$ devient $\geqslant$.` }
+    ] },
+  { id: 'pb', place: 'd2', cote: 'droite', c: '#d9480f', cf: '#fff4e6',
+    titre: 'Mettre un problème en équation', obj: 'Objectifs 9 et 10',
+    noeuds: [
+    { id: 'inc', lab: '1. Choisir l\'inconnue', f: '« soit $x$ le nombre de… »', ex: 'Soit $n$ le nombre de séances dans l\'année.' },
+    { id: 'trad', lab: '2. Traduire l\'énoncé par', f: 'une équation ou une inéquation',
+      ex: T`A : $8$ € la séance ; B : $32$ € puis $5$ € la séance. B strictement moins chère : $32+5n<8n$.` },
+    { id: 'noyau', lab: '« le double de la somme de $x$ et de $3$ »', f: T`$2(x+3)$`,
+      ex: 'Le premier mot (le nom noyau, « double ») est le calcul fait en dernier.' },
+    { id: 'concl', lab: '4. Conclure quand l\'inconnue est un entier', f: T`$n>10{,}67$ : à partir de $11$`,
+      ex: T`$32<3n \iff n>\dfrac{32}{3}\approx10{,}67$ : à partir de $11$ séances.` },
+    { piege: 'On répond à la question par une phrase, avec l\'unité.' }
+    ] }
+  ],
+  leurres: [
+  { f: T`$(a+b)^2=a^2+b^2$`, msg: T`Piège : il manque le double produit $2ab$.` },
+  { f: T`$-(a+b)=-a+b$`, msg: 'Piège : le signe moins change le signe de <i>chaque</i> terme de la parenthèse.' },
+  { f: T`$2x+3$`, msg: 'Piège : ça, c\'est « la somme du double de $x$ et de $3$ ».' },
+  { f: T`$S=\{0\}$`, msg: T`Piège : une égalité fausse veut dire aucune solution, $S=\varnothing$.` },
+  { f: 'on change l\'ordre en ajoutant un nombre négatif', msg: 'Piège : ajouter ou soustraire ne change jamais l\'ordre.' }
+  ] },
+
+information: {
+  nom: 'Information chiffrée', seq: 'Séquence 4',
+  centre: '<div class="titre">Information chiffrée</div><div class="fleche">' + T`$\dfrac{\text{partie}}{\text{tout}}$ et $v_1\xrightarrow{\quad}v_2$` + '</div><div class="petit">proportions et évolutions</div>',
+  branches: [
+  { id: 'prop', place: 'g1', cote: 'gauche', c: '#1c7ed6', cf: '#e7f5ff',
+    titre: 'Proportions', obj: 'Partie 1',
+    noeuds: [
+    { id: 'p', lab: 'Proportion : la partie sur le tout', f: T`$p=\dfrac{n}{N}$`, ex: T`$12$ externes sur $30$ élèves : $p=\dfrac{12}{30}=0{,}4=40\,\%$.` },
+    { id: 'n', lab: 'On cherche la partie', f: T`$n=p\times N$`, ex: T`$40\,\%$ de $1\,500$ adhérents : $n=0{,}40\times1\,500=600$.` },
+    { id: 'N', lab: 'On cherche le tout', f: T`$N=\dfrac{n}{p}$`, ex: T`$90$ élèves, soit $15\,\%$ du lycée : $N=\dfrac{90}{0{,}15}=600$.` },
+    { id: 'pp', lab: 'Proportion de proportion', f: T`$p=p_1\times p_2$`,
+      ex: T`$40\,\%$ des adhérents ont moins de $25$ ans, et $55\,\%$ d'entre eux sont étudiants : $0{,}40\times0{,}55=0{,}22$, soit $22\,\%$ des adhérents.` },
+    { retenir: true, piege: T`$0\leqslant p\leqslant1$ : une proportion est entre $0\,\%$ et $100\,\%$.` }
+    ] },
+  { id: 'taux', place: 'g2', cote: 'gauche', c: '#7048e8', cf: '#f3f0ff',
+    titre: 'Variation absolue et taux', obj: 'Objectif 4',
+    noeuds: [
+    { id: 'va', lab: 'Variation absolue (avec une unité)', f: T`$v_2-v_1$`, ex: T`De $1\,500$ à $1\,620$ adhérents : $1\,620-1\,500=120$ adhérents.` },
+    { id: 'tx', lab: 'Taux d\'évolution (sans unité, souvent en %)', f: T`$t=\dfrac{v_2-v_1}{v_1}$`,
+      ex: T`$t=\dfrac{1\,620-1\,500}{1\,500}=\dfrac{120}{1\,500}=0{,}08$ : hausse de $8\,\%$.` },
+    { piege: T`On divise toujours par la valeur <i>initiale</i> $v_1$.` }
+    ] },
+  { id: 'cm', place: 'd1', cote: 'droite', c: '#0c8599', cf: '#e6f6f8',
+    titre: 'Coefficient multiplicateur', obj: 'Objectif 6',
+    noeuds: [
+    { id: 'cmh', lab: 'Augmenter de $t\\,\\%$, c\'est multiplier par', f: T`$\CM=1+\dfrac{t}{100}$`, ex: T`$+30\,\%$ : $\CM=1+\dfrac{30}{100}=1{,}3$.` },
+    { id: 'cmb', lab: 'Diminuer de $t\\,\\%$, c\'est multiplier par', f: T`$\CM=1-\dfrac{t}{100}$`, ex: T`$-15\,\%$ : $\CM=1-\dfrac{15}{100}=0{,}85$ (et non $0{,}15$ !).` },
+    { id: 'cmt', lab: 'Retrouver le taux à partir du $\\CM$', f: T`$t=(\CM-1)\times100$`, ex: T`$\CM=0{,}7$ : $t=(0{,}7-1)\times100=-30$, baisse de $30\,\%$.` },
+    { id: 'vf', lab: 'On cherche la valeur finale : on multiplie', f: T`$v_2=v_1\times\CM$`, ex: T`$400$ € qui baissent de $6\,\%$ : $v_2=400\times0{,}94=376$ €.` },
+    { id: 'vi', lab: 'On cherche la valeur initiale : on divise', f: T`$v_1=\dfrac{v_2}{\CM}$`, ex: T`Après une hausse de $8\,\%$, un livre coûte $54$ € : $v_1=\dfrac{54}{1{,}08}=50$ €.` }
+    ] },
+  { id: 'succ', place: 'd2', cote: 'droite', c: '#d9480f', cf: '#fff4e6',
+    titre: 'Évolutions successives et réciproque', obj: 'Objectifs 7 et 8',
+    noeuds: [
+    { id: 'cmg', lab: 'Évolutions successives : on multiplie les $\\CM$', f: T`$\CM_g=\CM_1\times\CM_2$`,
+      ex: T`$+30\,\%$ puis $-20\,\%$ : $\CM_g=1{,}3\times0{,}8=1{,}04$, hausse de $4\,\%$ (et non de $10\,\%$).` },
+    { id: 'cmr', lab: 'Évolution réciproque (pour revenir au départ)', f: T`$\CM_{\text{rec}}=\dfrac{1}{\CM}$`,
+      ex: T`Après $\times1{,}04$ : $\CM_{\text{rec}}=\dfrac{1}{1{,}04}\approx0{,}9615$, baisse d'environ $3{,}85\,\%$.` },
+    { piege: 'On n\'additionne <i>jamais</i> les taux, et le taux réciproque n\'est <i>pas</i> le même pourcentage changé de signe.' }
+    ] }
+  ],
+  leurres: [
+  { f: T`$p=\dfrac{N}{n}$`, msg: 'Piège : on divise la partie par le tout.' },
+  { f: T`$p=p_1+p_2$`, msg: 'Piège : une proportion de proportion se calcule par un <i>produit</i>.' },
+  { f: T`$t=\dfrac{v_2-v_1}{v_2}$`, msg: T`Piège : on divise par la valeur <i>initiale</i> $v_1$.` },
+  { f: T`$\CM=\dfrac{t}{100}$`, msg: T`Piège : on garde les $100\,\%$ de départ : $1+\dfrac{t}{100}$ ou $1-\dfrac{t}{100}$.` },
+  { f: T`$\CM_g=\CM_1+\CM_2$`, msg: 'Piège : les coefficients successifs se <i>multiplient</i>.' },
+  { f: T`$\CM_{\text{rec}}=-\CM$`, msg: T`Piège : $\CM\times\CM_{\text{rec}}=1$.` }
+  ] },
+
+ensembles: {
+  nom: 'Ensembles de nombres et intervalles', seq: 'Séquence 5',
+  centre: '<div class="titre">Ensembles de nombres</div><div class="fleche">' + T`$\N\subset\Z\subset\D\subset\Q\subset\R$` + '</div><div class="petit">et intervalles</div>',
+  branches: [
+  { id: 'ens', place: 'g1', cote: 'gauche', c: '#1c7ed6', cf: '#e7f5ff',
+    titre: 'Les ensembles', obj: 'Objectif 1',
+    noeuds: [
+    { id: 'N', lab: '$\\N$ : les entiers naturels', f: T`$0$ ; $1$ ; $2$ ; $3$ ; …`, ex: T`$\dfrac{10}{5}=2\in\N$, mais $-4\notin\N$.` },
+    { id: 'Z', lab: '$\\Z$ : les entiers relatifs', f: T`… ; $-2$ ; $-1$ ; $0$ ; $1$ ; $2$ ; …`, ex: T`$-4\in\Z$, mais $2{,}5\notin\Z$.` },
+    { id: 'D', lab: '$\\D$ : les décimaux', f: 'un nombre <i>fini</i> de chiffres après la virgule', ex: T`$\dfrac{3}{8}=0{,}375\in\D$.` },
+    { id: 'Q', lab: '$\\Q$ : les rationnels', f: T`les fractions $\dfrac{a}{b}$ ($a$, $b$ entiers, $b\neq0$)`, ex: T`$\dfrac{5}{6}=0{,}8333\ldots\in\Q$, mais il n'est pas décimal.` },
+    { id: 'R', lab: '$\\R$ : les réels', f: 'tous les nombres de la droite graduée', ex: T`$\sqrt{2}$ et $\pi$ sont réels, mais irrationnels.` },
+    { retenir: true, piege: T`Ils sont emboîtés : $\N\subset\Z\subset\D\subset\Q\subset\R$.` }
+    ] },
+  { id: 'rais', place: 'g2', cote: 'gauche', c: '#7048e8', cf: '#f3f0ff',
+    titre: 'Raisonner', obj: 'Objectifs 1 et 2',
+    noeuds: [
+    { id: 'ppe', lab: 'Le plus petit ensemble : d\'abord', f: 'on simplifie', ex: T`$-\dfrac{20}{5}=-4$ : $\Z$. $\;\sqrt{4}=2$ : $\N$.` },
+    { id: 'tiers', lab: 'Rationnel mais pas décimal', f: T`$\dfrac{1}{3}=0{,}333\ldots$`, ex: 'Une infinité de chiffres après la virgule : il n\'est pas décimal.' },
+    { id: 'irr', lab: 'Irrationnels (pas des fractions)', f: T`$\sqrt{2}$ ; $\pi$`, ex: T`$\sqrt{5}$ : plus petit ensemble $\R$.` },
+    { id: 'ce', lab: 'Montrer qu\'une affirmation « toujours vraie » est fausse', f: 'un contre-exemple',
+      ex: T`« Le produit de deux irrationnels est irrationnel » est faux : $\sqrt{2}\times\sqrt{2}=2$.` },
+    { piege: 'Un seul exemple qui ne marche pas suffit ; un exemple qui marche ne prouve rien.' }
+    ] },
+  { id: 'int', place: 'd1', cote: 'droite', c: '#0c8599', cf: '#e6f6f8',
+    titre: 'Intervalles', obj: 'Objectif 4',
+    noeuds: [
+    { id: 'ferme', lab: T`$a\leqslant x\leqslant b$`, f: T`$x\in[a~;~b]$`, ex: T`$2\leqslant x\leqslant6$ : $x\in[2~;~6]$.` },
+    { id: 'semi', lab: T`$a<x\leqslant b$`, f: T`$x\in\,]a~;~b]$`, ex: T`$-4<x\leqslant1$ : $x\in\,]{-4}~;~1]$, $-4$ est exclu et $1$ compris.` },
+    { id: 'sup', lab: T`$x\geqslant a$`, f: T`$x\in[a~;~+\infty[$`, ex: T`$x\geqslant3$ : $x\in[3~;~+\infty[$.` },
+    { id: 'inf', lab: T`$x<a$`, f: T`$x\in\,]{-\infty}~;~a[$`, ex: T`$x<-3$ : $x\in\,]{-\infty}~;~-3[$.` },
+    { piege: 'Crochet tourné vers l\'intervalle : la borne est comprise. Du côté de $+\\infty$ ou $-\\infty$, le crochet est toujours ouvert.' }
+    ] },
+  { id: 'iu', place: 'd2', cote: 'droite', c: '#d9480f', cf: '#fff4e6',
+    titre: 'Intersection et réunion', obj: 'Objectif 5',
+    noeuds: [
+    { id: 'cap', lab: '$I\\cap J$ (« inter ») : dans $I$ <i>et</i> dans $J$', f: 'là où il y a les deux couleurs',
+      ex: T`$[-3~;~5]\cap[-2~;~7[\;=[-2~;~5]$.` },
+    { id: 'cup', lab: '$I\\cup J$ (« union ») : dans $I$ <i>ou</i> dans $J$', f: 'là où il y a au moins une couleur',
+      ex: T`$[-3~;~5]\cup[-2~;~7[\;=[-3~;~7[$.` },
+    { id: 'vide', lab: 'Aucune partie commune', f: T`$I\cap J=\varnothing$`, ex: T`$[-4~;~-1[\,\cap\,[1~;~3]=\varnothing$.` },
+    { piege: 'On représente d\'abord les deux intervalles sur la même droite, avec deux couleurs.' }
+    ] }
+  ],
+  leurres: [
+  { f: T`$x\in[3~;~+\infty]$`, msg: T`Piège : du côté de $+\infty$, le crochet est toujours ouvert.` },
+  { f: T`$\N\subset\D\subset\Z$`, msg: T`Piège : l'ordre est $\N\subset\Z\subset\D\subset\Q\subset\R$.` },
+  { f: 'un exemple qui marche', msg: 'Piège : un exemple qui marche ne prouve pas que c\'est toujours vrai.' },
+  { f: T`$\dfrac{1}{3}\in\D$`, msg: T`Piège : $\dfrac{1}{3}=0{,}333\ldots$ n'est pas décimal.` }
+  ] },
+
+python: {
+  nom: 'Python : la boucle for', seq: 'TP 3',
+  centre: '<div class="titre">Python</div><div class="fleche"><code>for i in range(…):</code></div><div class="petit">la boucle bornée</div>',
+  branches: [
+  { id: 'rg', place: 'g1', cote: 'gauche', c: '#1c7ed6', cf: '#e7f5ff',
+    titre: 'Les valeurs de range', obj: 'TP 3',
+    noeuds: [
+    { id: 'r5', lab: 'Dans <code>for i in range(5):</code>, <code>i</code> prend', f: T`$0$, $1$, $2$, $3$, $4$`,
+      ex: '<code>range(5)</code> commence à $0$ et s\'arrête juste avant $5$ : $5$ tours.' },
+    { id: 'r26', lab: 'Dans <code>for i in range(2, 6):</code>, <code>i</code> prend', f: T`$2$, $3$, $4$, $5$`,
+      ex: 'On commence à $2$ et on s\'arrête juste avant $6$.' },
+    { id: 'r37', lab: 'Dans <code>for i in range(3, 7):</code>, <code>i</code> prend', f: T`$3$, $4$, $5$, $6$`,
+      ex: '$7$ est exclu : $4$ tours.' },
+    { piege: 'La valeur de fin n\'est jamais prise : <code>range(1, 10)</code> s\'arrête à $9$.' }
+    ] },
+  { id: 'dec', place: 'g2', cote: 'gauche', c: '#7048e8', cf: '#f3f0ff',
+    titre: 'Le décalage compte', obj: 'TP 3',
+    noeuds: [
+    { id: 'dp', lab: 'À la fin de la ligne <code>for</code>, on écrit', f: 'deux-points <code>:</code>', ex: '<code>for k in range(6):</code>' },
+    { id: 'rep', lab: 'Les lignes décalées sous le <code>for</code>', f: 'sont répétées à chaque tour',
+      ex: 'Avec <code>for k in range(6):</code>, elles sont exécutées $6$ fois.' },
+    { id: 'apres', lab: 'Une ligne qui n\'est plus décalée', f: 'est exécutée une seule fois, après la boucle',
+      ex: '<pre>for k in range(3):\n    print("Salut")\nprint("Bravo")</pre><code>Salut</code> $3$ fois, puis <code>Bravo</code> $1$ fois : $4$ lignes.' },
+    { piege: 'Un <code>print</code> décalé affiche à chaque tour ; non décalé, il affiche seulement la valeur finale.' }
+    ] },
+  { id: 'var', place: 'd1', cote: 'droite', c: '#0c8599', cf: '#e6f6f8',
+    titre: 'Les variables', obj: 'TP 1 et 3',
+    noeuds: [
+    { id: 'maj', lab: 'Après <code>a = 3</code> puis <code>a = a + 2</code>, <code>a</code> vaut', f: T`$5$`,
+      ex: 'On calcule d\'abord <code>a + 2</code> avec l\'ancienne valeur, puis on range le résultat dans <code>a</code> : l\'ancienne valeur est remplacée.' },
+    { id: 'acc', lab: 'Un accumulateur (comme <code>somme</code>)', f: 'est initialisé avant la boucle',
+      ex: '<pre>somme = 0\nfor i in range(1, 11):\n    somme = somme + i</pre>calcule $1+2+\\dots+10=55$.' },
+    { piege: '<code>=</code> donne une valeur à une variable ; <code>==</code> compare deux valeurs.' }
+    ] },
+  { id: 'suivi', place: 'd2', cote: 'droite', c: '#d9480f', cf: '#fff4e6',
+    titre: 'Le tableau de suivi', obj: 'TP 3',
+    noeuds: [
+    { id: 'ts', lab: 'Un tableau de suivi donne', f: 'la valeur des variables à chaque tour',
+      ex: '<table class="suivi"><tr><th></th><th>avant</th><th>tour 1</th><th>tour 2</th><th>tour 3</th></tr><tr><th><code>i</code></th><td>—</td><td>0</td><td>1</td><td>2</td></tr><tr><th><code>s</code></th><td>2</td><td>6</td><td>18</td><td>54</td></tr></table>' },
+    { id: 's54', lab: '<pre>s = 2\nfor i in range(3):\n    s = s * 3\nprint(s)</pre>Ce script affiche', f: T`$54$`,
+      ex: '<code>s</code> vaut $2$, puis $6$, $18$, $54$. Le <code>print</code> est après la boucle : un seul nombre est affiché.' },
+    { id: 'a80', lab: '<pre>a = 100\nfor i in range(3):\n    a = a - 20\n    print(a)</pre>Ce script affiche', f: T`$80$, puis $60$, puis $40$`,
+      ex: 'Le <code>print</code> est décalé : il affiche <code>a</code> à chaque tour.' }
+    ] }
+  ],
+  leurres: [
+  { f: T`$1$, $2$, $3$, $4$, $5$`, msg: 'Piège : <code>range(5)</code> commence à $0$ et s\'arrête juste avant $5$.' },
+  { f: T`$6$, puis $18$, puis $54$`, msg: 'Piège : un <code>print</code> non décalé n\'affiche que la valeur finale.' },
+  { f: T`$32$`, msg: 'Piège : <code>a + 2</code> est un calcul, pas des chiffres mis bout à bout.' },
+  { f: 'sont exécutées une seule fois', msg: 'Piège : ce sont les lignes <i>non décalées</i> qui ne sont exécutées qu\'une fois.' }
+  ] }
+};
+var ORDRE = ['equations', 'information', 'ensembles', 'python'];
+var THEME = (location.hash || '').replace('#', '');
+if (!THEMES[THEME]) THEME = 'equations';
+var TH = THEMES[THEME];
+var BRANCHES = TH.branches;
+var LEURRES = TH.leurres;
+
+var FORMULES = [];            // tous les nœuds à formule
+BRANCHES.forEach(function (b) { b.noeuds.forEach(function (n) { if (n.f) { n.b = b; FORMULES.push(n); } }); });
+
+/* ================= État ================= */
+var CLE = 'carte-ds3-' + THEME;
+document.getElementById('titre').textContent = TH.nom;
+document.getElementById('sous-titre').textContent = 'La carte mentale · Seconde · ' + TH.seq + ' · Préparer le devoir surveillé n°3';
+document.title = TH.nom + ' · carte mentale du DS 3';
+(function () {
+  var nav = document.getElementById('themes');
+  ORDRE.forEach(function (k) {
+    var a = h('a', null, THEMES[k].nom);
+    a.href = '#' + k;
+    if (k === THEME) a.setAttribute('aria-current', 'page');
+    nav.appendChild(a);
+  });
+})();
+window.addEventListener('hashchange', function () { location.reload(); });
+var etat = { mode: 'explorer', plies: {}, ouverts: {}, vus: {}, auto: {}, places: {}, choix: null, erreurs: 0, bac: [] };
+try { etat.auto = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat.auto = {}; }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat.auto)); } catch (e) {} }
+
+BRANCHES.forEach(function (b) { etat.plies[b.id] = true; });   // au départ : branches repliées, vue d'ensemble
+
+var carte = document.getElementById('carte');
+var outils = document.getElementById('outils');
+var bac = document.getElementById('bac');
+var message = document.getElementById('message');
+function dire(html, cls) { message.className = 'message' + (cls ? ' ' + cls : ''); message.innerHTML = M(html || ''); }
+
+/* ================= Rendu de la carte ================= */
+function rendreCarte() {
+  carte.innerHTML = '';
+  carte.classList.toggle('attente', etat.mode === 'reconstruire' && !!etat.choix);
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'liens');
+  svg.setAttribute('aria-hidden', 'true');
+  carte.appendChild(svg);
+
+  var centre = h('div', 'centre', M(TH.centre) + '<div class="petit">Devoir surveillé n°3</div>');
+  carte.appendChild(centre);
+
+  BRANCHES.forEach(function (b) {
+    var br = h('section', 'branche ' + b.place + ' ' + b.cote + (etat.plies[b.id] ? ' pliee' : ''));
+    br.style.setProperty('--c', b.c);
+    br.style.setProperty('--cf', b.cf);
+    br.dataset.id = b.id;
+    var tete = h('button', 'tete', '<span class="chevron" aria-hidden="true">▾</span>' + b.titre +
+      '<small>' + b.obj + '</small><span class="resume">' + resume(b) + '</span>');
+    tete.type = 'button';
+    tete.setAttribute('aria-expanded', !etat.plies[b.id]);
+    tete.onclick = function () {
+      etat.plies[b.id] = !etat.plies[b.id];
+      br.classList.toggle('pliee', etat.plies[b.id]);
+      tete.setAttribute('aria-expanded', !etat.plies[b.id]);
+      requestAnimationFrame(tracerLiens);
+    };
+    br.appendChild(tete);
+    var ul = h('ul', 'noeuds');
+    b.noeuds.forEach(function (n) { var li = h('li'); li.appendChild(rendreNoeud(n)); ul.appendChild(li); });
+    br.appendChild(ul);
+    carte.appendChild(br);
+  });
+  requestAnimationFrame(tracerLiens);
+}
+
+// ce qu'affiche une branche repliée, selon le mode
+function resume(b) {
+  var f = b.noeuds.filter(function (n) { return n.f; });
+  var nb = f.length + ' case' + (f.length > 1 ? 's' : '');
+  if (etat.mode === 'reviser') {
+    var su = f.filter(function (n) { return etat.auto[n.id] === 'su'; }).length;
+    return nb + ' · sues : ' + su + ' / ' + f.length;
+  }
+  if (etat.mode === 'reconstruire') {
+    var p = f.filter(function (n) { return etat.places[n.id]; }).length;
+    return 'placées : ' + p + ' / ' + f.length;
+  }
+  return nb + ' — clique pour déplier';
+}
+function majResumes() {
+  BRANCHES.forEach(function (b) {
+    var r = carte.querySelector('.branche[data-id="' + b.id + '"] .resume');
+    if (r) r.textContent = resume(b);
+  });
+}
+
+function rendreNoeud(n) {
+  if (n.piege) return h('div', 'noeud piege', '<span class="lab">' + (n.retenir ? 'À retenir' : '⚠ Attention') + '</span>' + M(n.piege));
+  var d = h('div', 'noeud');
+  d.tabIndex = 0;
+  d.setAttribute('role', 'button');
+  d.innerHTML = '<span class="lab">' + M(n.lab) + '</span>';
+  var form = h('span', 'form');
+  d.appendChild(form);
+  var detail = h('div', 'detail', '<span class="ex">Exemple.</span> ' + M(n.ex));
+
+  if (etat.mode === 'explorer') {
+    form.innerHTML = M(n.f);
+    if (etat.ouverts[n.id]) d.classList.add('ouvert');
+    d.appendChild(detail);
+    activer(d, function () { etat.ouverts[n.id] = !etat.ouverts[n.id]; d.classList.toggle('ouvert'); requestAnimationFrame(tracerLiens); });
+  }
+
+  else if (etat.mode === 'reviser') {
+    var a = etat.auto[n.id];
+    if (a === 'revoir') d.classList.add('a-revoir');
+    if (a === 'su') d.classList.add('su');
+    if (!etat.vus[n.id]) {
+      form.innerHTML = '<span class="cache">? Clique pour vérifier</span>';
+      d.setAttribute('aria-label', 'Réponse cachée : ' + n.lab.replace(/\$/g, '') + '. Cliquer pour la révéler.');
+      activer(d, function () { etat.vus[n.id] = true; d.replaceWith(rendreNoeud(n)); compter(); requestAnimationFrame(tracerLiens); });
+    } else {
+      form.innerHTML = M(n.f);
+      d.classList.add('ouvert');
+      d.style.cursor = 'default';
+      d.removeAttribute('role'); d.removeAttribute('tabindex');
+      d.appendChild(detail);
+      var auto = h('div', 'auto');
+      var bs = h('button', 'su', '✓ Je savais'); bs.type = 'button';
+      var br = h('button', 'revoir', '↻ À revoir'); br.type = 'button';
+      bs.setAttribute('aria-pressed', a === 'su'); br.setAttribute('aria-pressed', a === 'revoir');
+      bs.onclick = function () { etat.auto[n.id] = 'su'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); majResumes(); };
+      br.onclick = function () { etat.auto[n.id] = 'revoir'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); majResumes(); };
+      auto.appendChild(bs); auto.appendChild(br);
+      d.appendChild(auto);
+    }
+  }
+
+  else { // reconstruire
+    if (etat.places[n.id]) {
+      form.innerHTML = M(n.f);
+      d.classList.add('place');
+      d.style.cursor = 'default';
+      d.removeAttribute('role'); d.removeAttribute('tabindex');
+    } else {
+      form.innerHTML = '<span class="trou"></span>';
+      d.classList.add('vide');
+      d.setAttribute('aria-label', 'Case vide : ' + n.lab.replace(/\$/g, ''));
+      activer(d, function () { deposer(n, d); });
+    }
+  }
+  d.style.setProperty('--c', n.b.c);
+  d.style.setProperty('--cf', n.b.cf);
+  return d;
+}
+
+function activer(el, fn) {
+  el.addEventListener('click', fn);
+  el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+}
+
+/* ---------- liens courbes centre → branches ---------- */
+function tracerLiens() {
+  var svg = carte.querySelector('svg.liens');
+  var centre = carte.querySelector('.centre');
+  if (!svg || !centre || getComputedStyle(svg).display === 'none') return;
+  var r0 = carte.getBoundingClientRect(), rc = centre.getBoundingClientRect();
+  var s = '';
+  carte.querySelectorAll('.branche').forEach(function (br) {
+    var t = br.querySelector('.tete').getBoundingClientRect();
+    var gauche = br.classList.contains('gauche');
+    var x1 = (gauche ? rc.left + 8 : rc.right - 8) - r0.left, y1 = rc.top + rc.height / 2 - r0.top;
+    var x2 = (gauche ? t.right : t.left) - r0.left, y2 = t.top + t.height / 2 - r0.top;
+    var dx = (x2 - x1) * 0.55;
+    s += '<path d="M' + x1 + ' ' + y1 + ' C' + (x1 + dx) + ' ' + y1 + ' ' + (x2 - dx) + ' ' + y2 + ' ' + x2 + ' ' + y2 +
+         '" fill="none" stroke="' + getComputedStyle(br).getPropertyValue('--c') + '" stroke-width="4" stroke-linecap="round"/>';
+  });
+  svg.innerHTML = s;
+}
+window.addEventListener('resize', tracerLiens);
+if (window.ResizeObserver) new ResizeObserver(function () { tracerLiens(); }).observe(carte);
+
+/* ================= Barre d'outils selon le mode ================= */
+function rendreOutils() {
+  outils.innerHTML = ''; bac.innerHTML = ''; dire('');
+  bouton('Déplier les 4 branches', function () { etat.plies = {}; rendreCarte(); });
+  bouton('Replier les 4 branches', function () { BRANCHES.forEach(function (b) { etat.plies[b.id] = true; }); rendreCarte(); });
+  if (etat.mode === 'explorer') {
+    bouton('Afficher tous les exemples', function () { etat.plies = {}; FORMULES.forEach(function (n) { etat.ouverts[n.id] = true; }); rendreCarte(); });
+    bouton('Masquer les exemples', function () { etat.ouverts = {}; rendreCarte(); });
+  } else if (etat.mode === 'reviser') {
+    outils.appendChild(h('span', 'compteur', '')).id = 'compteur';
+    bouton('Tout recacher', function () { etat.vus = {}; rendreCarte(); compter(); });
+    bouton('Recacher seulement les « à revoir »', function () {
+      etat.vus = {};
+      FORMULES.forEach(function (n) { if (etat.auto[n.id] !== 'revoir') etat.vus[n.id] = true; });
+      rendreCarte(); compter();
+    });
+    bouton('Effacer mon auto-évaluation', function () { etat.auto = {}; sauver(); rendreCarte(); compter(); });
+    compter();
+  } else {
+    outils.appendChild(h('span', 'compteur', '')).id = 'compteur';
+    bouton('Nouvelle partie', function () { nouvellePartie(); rendreCarte(); });
+    rendreBac();
+    compter();
+  }
+}
+function bouton(txt, fn) { var b = h('button', null, txt); b.type = 'button'; b.onclick = fn; outils.appendChild(b); }
+
+function compter() {
+  var c = document.getElementById('compteur');
+  if (!c) return;
+  if (etat.mode === 'reviser') {
+    var vus = FORMULES.filter(function (n) { return etat.vus[n.id]; }).length;
+    var su = FORMULES.filter(function (n) { return etat.auto[n.id] === 'su'; }).length;
+    var rv = FORMULES.filter(function (n) { return etat.auto[n.id] === 'revoir'; }).length;
+    c.innerHTML = 'Révélées : <b>' + vus + ' / ' + FORMULES.length + '</b> · sues : <b>' + su + '</b> · à revoir : <b>' + rv + '</b>';
+  } else {
+    var p = Object.keys(etat.places).length;
+    c.innerHTML = 'Placées : <b>' + p + ' / ' + FORMULES.length + '</b> · erreurs : <b>' + etat.erreurs + '</b>';
+  }
+}
+
+/* ================= Mode Reconstruire ================= */
+function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+function nouvellePartie() {
+  etat.places = {}; etat.choix = null; etat.erreurs = 0;
+  var leurres = melanger(LEURRES.slice()).slice(0, 3);
+  etat.bac = melanger(FORMULES.map(function (n) { return { f: n.f, id: n.id }; })
+    .concat(leurres.map(function (l) { return { f: l.f, msg: l.msg }; })));
+  rendreBac(); compter();
+  dire('Choisis une carte, puis clique sur la case où elle va.');
+}
+function rendreBac() {
+  bac.innerHTML = '';
+  etat.bac.forEach(function (c, k) {
+    var b = h('button', 'puce' + (etat.choix === k ? ' choisie' : ''), M(c.f));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', etat.choix === k);
+    b.onclick = function () {
+      etat.choix = etat.choix === k ? null : k;
+      rendreBac();
+      carte.classList.toggle('attente', etat.choix !== null);
+      var toutPlie = BRANCHES.every(function (b) { return etat.plies[b.id]; });
+      dire(etat.choix === null ? '' : 'Clique maintenant sur la case où va cette carte' +
+        (toutPlie ? ' (déplie d\'abord la branche qui convient).' : '.'));
+    };
+    bac.appendChild(b);
+  });
+}
+function deposer(n, el) {
+  if (etat.choix === null) { dire('Choisis d\'abord une carte dans le bac.', 'warn'); return; }
+  var c = etat.bac[etat.choix];
+  var puce = bac.children[etat.choix];
+  if (c.id === n.id || (c.f === n.f)) {
+    etat.places[n.id] = true;
+    etat.bac.splice(etat.choix, 1);
+    etat.choix = null;
+    el.replaceWith(rendreNoeud(n));
+    carte.classList.remove('attente');
+    rendreBac(); compter(); majResumes();
+    dire('Bien placé !', 'ok');
+    if (Object.keys(etat.places).length === FORMULES.length) fin();
+    requestAnimationFrame(tracerLiens);
+  } else {
+    etat.erreurs++;
+    compter();
+    if (puce) { puce.classList.remove('secoue'); void puce.offsetWidth; puce.classList.add('secoue'); }
+    dire(c.msg ? c.msg + ' Cette carte ne va nulle part.' : 'Pas dans cette case : relis bien l\'intitulé de la case.', 'ko');
+  }
+}
+function fin() {
+  var restes = etat.bac.filter(function (c) { return c.msg; });
+  var html = '<div class="bilan">Carte reconstruite avec ' + etat.erreurs + ' erreur' + (etat.erreurs > 1 ? 's' : '') + '. ' +
+    (etat.erreurs === 0 ? 'Parfait !' : 'Recommence une partie pour viser zéro erreur.') +
+    (restes.length ? '<br>Les cartes restantes étaient des pièges :<ul>' + restes.map(function (c) { return '<li>' + M(c.f) + ' — ' + M(c.msg) + '</li>'; }).join('') + '</ul>' : '') +
+    '</div>';
+  bac.innerHTML = '';
+  etat.bac = [];
+  message.className = 'message';
+  message.innerHTML = html;
+}
+
+/* ================= Changement de mode ================= */
+var boutonsMode = document.querySelectorAll('.modes button');
+function changerMode(m) {
+  etat.mode = m;
+  boutonsMode.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === m); });
+  if (m === 'reviser') etat.vus = {};
+  if (m === 'reconstruire') nouvellePartie();
+  rendreOutils();
+  rendreCarte();
+  if (m === 'reconstruire') dire('Choisis une carte, puis clique sur la case où elle va.');
+}
+boutonsMode.forEach(function (b) { b.onclick = function () { changerMode(b.dataset.mode); }; });
+
+function lancer() { changerMode('explorer'); }
+if (window.katex) lancer();
+else window.addEventListener('load', lancer);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(tracerLiens);
+})();
+</script>
+</body>
+</html>
