@@ -80,6 +80,14 @@
   .tete { display: inline-block; border: 2px solid var(--c); background: var(--cf); color: var(--c);
           border-radius: 12px; padding: 6px 14px; font-size: 1.08em; font-weight: 500; }
   .tete small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75em; }
+  button.tete { font: inherit; font-size: 1.08em; font-weight: 500; cursor: pointer; text-align: inherit; }
+  button.tete:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  button.tete:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .tete .chevron { display: inline-block; margin: 0 6px; transition: transform .15s; }
+  .branche.pliee .tete .chevron { transform: rotate(-90deg); }
+  .tete .resume { display: none; font-weight: 400; color: var(--c); font-size: 0.75em; }
+  .branche.pliee .tete .resume { display: block; }
+  .branche.pliee .noeuds { display: none; }
   .gauche { text-align: right; }
   .noeuds { list-style: none; margin: 8px 0 0; padding: 4px 0; }
   .droite .noeuds { border-left: 2px solid var(--c); margin-left: 22px; padding-left: 0; }
@@ -140,6 +148,8 @@
   }
   @media print {
     .barre { display: none; }
+    .branche.pliee .noeuds { display: block; }
+    .tete .chevron, .tete .resume { display: none !important; }
     .noeud .detail { display: block; }
   }
 </style>
@@ -149,6 +159,7 @@
   <h1>Évolutions : la carte mentale</h1>
   <p class="sous-titre">Seconde · Séquence 4 · Préparer l'interrogation n°6</p>
   <p class="intro">Toutes les formules de l'interrogation sur une seule carte, une branche par objectif.
+  Clique sur le titre d'une branche pour la déplier ou la replier.
   <i>Explorer</i> : clique sur une formule pour voir un exemple du cours.
   <i>Réviser</i> : les formules sont cachées ; retrouve-les de tête, puis vérifie.
   <i>Reconstruire</i> : replace chaque formule dans la bonne case (attention, il y a des cartes pièges).
@@ -251,9 +262,11 @@ BRANCHES.forEach(function (b) { b.noeuds.forEach(function (n) { if (n.f) { n.b =
 
 /* ================= État ================= */
 var CLE = 'carte-evolutions-revision';
-var etat = { mode: 'explorer', ouverts: {}, vus: {}, auto: {}, places: {}, choix: null, erreurs: 0, bac: [] };
+var etat = { mode: 'explorer', plies: {}, ouverts: {}, vus: {}, auto: {}, places: {}, choix: null, erreurs: 0, bac: [] };
 try { etat.auto = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat.auto = {}; }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat.auto)); } catch (e) {} }
+
+BRANCHES.forEach(function (b) { etat.plies[b.id] = true; });   // au départ : branches repliées, vue d'ensemble
 
 var carte = document.getElementById('carte');
 var outils = document.getElementById('outils');
@@ -276,17 +289,48 @@ function rendreCarte() {
   carte.appendChild(centre);
 
   BRANCHES.forEach(function (b) {
-    var br = h('section', 'branche ' + b.place + ' ' + b.cote);
+    var br = h('section', 'branche ' + b.place + ' ' + b.cote + (etat.plies[b.id] ? ' pliee' : ''));
     br.style.setProperty('--c', b.c);
     br.style.setProperty('--cf', b.cf);
     br.dataset.id = b.id;
-    br.appendChild(h('div', 'tete', b.titre + '<small>' + b.obj + '</small>'));
+    var tete = h('button', 'tete', '<span class="chevron" aria-hidden="true">▾</span>' + b.titre +
+      '<small>' + b.obj + '</small><span class="resume">' + resume(b) + '</span>');
+    tete.type = 'button';
+    tete.setAttribute('aria-expanded', !etat.plies[b.id]);
+    tete.onclick = function () {
+      etat.plies[b.id] = !etat.plies[b.id];
+      br.classList.toggle('pliee', etat.plies[b.id]);
+      tete.setAttribute('aria-expanded', !etat.plies[b.id]);
+      requestAnimationFrame(tracerLiens);
+    };
+    br.appendChild(tete);
     var ul = h('ul', 'noeuds');
     b.noeuds.forEach(function (n) { var li = h('li'); li.appendChild(rendreNoeud(n)); ul.appendChild(li); });
     br.appendChild(ul);
     carte.appendChild(br);
   });
   requestAnimationFrame(tracerLiens);
+}
+
+// ce qu'affiche une branche repliée, selon le mode
+function resume(b) {
+  var f = b.noeuds.filter(function (n) { return n.f; });
+  var nb = f.length + ' formule' + (f.length > 1 ? 's' : '');
+  if (etat.mode === 'reviser') {
+    var su = f.filter(function (n) { return etat.auto[n.id] === 'su'; }).length;
+    return nb + ' · sues : ' + su + ' / ' + f.length;
+  }
+  if (etat.mode === 'reconstruire') {
+    var p = f.filter(function (n) { return etat.places[n.id]; }).length;
+    return 'placées : ' + p + ' / ' + f.length;
+  }
+  return nb + ' — clique pour déplier';
+}
+function majResumes() {
+  BRANCHES.forEach(function (b) {
+    var r = carte.querySelector('.branche[data-id="' + b.id + '"] .resume');
+    if (r) r.textContent = resume(b);
+  });
 }
 
 function rendreNoeud(n) {
@@ -324,8 +368,8 @@ function rendreNoeud(n) {
       var bs = h('button', 'su', '✓ Je la savais'); bs.type = 'button';
       var br = h('button', 'revoir', '↻ À revoir'); br.type = 'button';
       bs.setAttribute('aria-pressed', a === 'su'); br.setAttribute('aria-pressed', a === 'revoir');
-      bs.onclick = function () { etat.auto[n.id] = 'su'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); };
-      br.onclick = function () { etat.auto[n.id] = 'revoir'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); };
+      bs.onclick = function () { etat.auto[n.id] = 'su'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); majResumes(); };
+      br.onclick = function () { etat.auto[n.id] = 'revoir'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); majResumes(); };
       auto.appendChild(bs); auto.appendChild(br);
       d.appendChild(auto);
     }
@@ -378,9 +422,11 @@ if (window.ResizeObserver) new ResizeObserver(function () { tracerLiens(); }).ob
 /* ================= Barre d'outils selon le mode ================= */
 function rendreOutils() {
   outils.innerHTML = ''; bac.innerHTML = ''; dire('');
+  bouton('Déplier les 4 branches', function () { etat.plies = {}; rendreCarte(); });
+  bouton('Replier les 4 branches', function () { BRANCHES.forEach(function (b) { etat.plies[b.id] = true; }); rendreCarte(); });
   if (etat.mode === 'explorer') {
-    bouton('Tout déplier', function () { FORMULES.forEach(function (n) { etat.ouverts[n.id] = true; }); rendreCarte(); });
-    bouton('Tout replier', function () { etat.ouverts = {}; rendreCarte(); });
+    bouton('Afficher tous les exemples', function () { etat.plies = {}; FORMULES.forEach(function (n) { etat.ouverts[n.id] = true; }); rendreCarte(); });
+    bouton('Masquer les exemples', function () { etat.ouverts = {}; rendreCarte(); });
   } else if (etat.mode === 'reviser') {
     outils.appendChild(h('span', 'compteur', '')).id = 'compteur';
     bouton('Tout recacher', function () { etat.vus = {}; rendreCarte(); compter(); });
@@ -434,7 +480,9 @@ function rendreBac() {
       etat.choix = etat.choix === k ? null : k;
       rendreBac();
       carte.classList.toggle('attente', etat.choix !== null);
-      dire(etat.choix === null ? '' : 'Clique maintenant sur la case où va cette formule.');
+      var toutPlie = BRANCHES.every(function (b) { return etat.plies[b.id]; });
+      dire(etat.choix === null ? '' : 'Clique maintenant sur la case où va cette formule' +
+        (toutPlie ? ' (déplie d\'abord la branche qui convient).' : '.'));
     };
     bac.appendChild(b);
   });
@@ -449,7 +497,7 @@ function deposer(n, el) {
     etat.choix = null;
     el.replaceWith(rendreNoeud(n));
     carte.classList.remove('attente');
-    rendreBac(); compter();
+    rendreBac(); compter(); majResumes();
     dire('Bien placé !', 'ok');
     if (Object.keys(etat.places).length === FORMULES.length) fin();
     requestAnimationFrame(tracerLiens);
