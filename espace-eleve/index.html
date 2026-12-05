@@ -8,12 +8,12 @@
     <link rel="manifest" href="../manifest.json">
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="interactif.css?v=20261205pe">
+    <link rel="stylesheet" href="interactif.css?v=20261205j4">
     <link rel="stylesheet" href="cours-gc.css?v=20261205y">
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261205pe"></script>
+    <script src="moteur.js?v=20261205j4"></script>
     <script src="soutien.js"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261205e"></script>
@@ -21,7 +21,7 @@
     <script src="cours-gc.js?v=20261205y"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
     <script src="sondage.js?v=20261118d"></script>
-    <script src="strikes.js?v=20261122b"></script>
+    <script src="strikes.js?v=20261205"></script>
     <style>
         .soutien { margin-top: 4px; }
         table.res tr.entetes th { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
@@ -769,6 +769,7 @@
 
         function afficher(resultats) {
             derniersResultats = resultats;
+            peindreEtoiles();   // étoiles du J4 facultatif (meilleur score)
             var parExercice = {};
             (resultats || []).forEach(function (r) { (parExercice[r.exercice] = parExercice[r.exercice] || []).push(r); });
             var s = Interactif.session(), niv = s && Interactif.niveauClasse(s.classe);
@@ -1082,14 +1083,34 @@
         }
 
         // Compteur d'étoiles des automatismes (niveaux bleu = 2 ★, rouge = 3 ★), dans l'onglet « Étoiles ».
-        // Les étoiles voyagent dans le détail des notes publiées (detail.etoiles) : aucune table en plus.
+        // Les étoiles des interros voyagent dans le détail des notes publiées (detail.etoiles) : aucune table en plus.
+        // J4 facultatif (fiche du catalogue avec etoiles: { n: 5, seuil: 8 }) : n étoiles si le MEILLEUR score
+        // enregistré atteint le seuil, une seule fois par série (calculé ici depuis mes_resultats).
+        var etoilesNotes = [];
         function compteurEtoiles(liste) {
-            var avec = liste.filter(function (n) { return n.detail && typeof n.detail.etoiles === 'number'; });
+            etoilesNotes = liste.filter(function (n) { return n.detail && typeof n.detail.etoiles === 'number'; });
+            peindreEtoiles();
+        }
+        function etoilesJ4() {
+            var res = derniersResultats || [];
+            return (window.INTERACTIF_CATALOGUE || []).filter(function (ex) { return ex.etoiles; }).map(function (ex) {
+                var meilleur = res.filter(function (r) { return r.exercice === ex.id; })
+                    .reduce(function (m, r) { return Math.max(m, Number(r.score) || 0); }, -1);
+                if (meilleur < ex.etoiles.seuil) return null;
+                var num = (/Série (\d+)/.exec(ex.groupe || '') || [])[1];
+                return { nom: (num ? 'Série ' + num + ' · ' : '') + 'J4 facultatif (meilleur score : ' + meilleur + ' / 10)', n: ex.etoiles.n };
+            }).filter(Boolean);
+        }
+        function peindreEtoiles() {
+            var ancien = document.getElementById('mes-etoiles'); if (ancien) ancien.remove();
+            var lignes = (etoilesNotes || []).map(function (n) {
+                return { nom: n.evaluation, n: n.detail.etoiles, det: n.detail.etoilesDet };
+            }).concat(etoilesJ4());
             // les étoiles ont leur propre onglet « Étoiles » (mode classique et mode accessibilité, depuis le 05/12/2026)
             var onglet = document.getElementById('onglet-etoiles');
-            onglet.hidden = !avec.length;
-            if (!avec.length) return;
-            var total = avec.reduce(function (s, n) { return s + n.detail.etoiles; }, 0);
+            onglet.hidden = !lignes.length;
+            if (!lignes.length) return;
+            var total = lignes.reduce(function (s, l) { return s + l.n; }, 0);
             var bloc = el('details', 'mes-etoiles'); bloc.id = 'mes-etoiles';
             var sum = el('summary');
             sum.appendChild(el('span', 'etoile-icone', '★'));
@@ -1097,11 +1118,11 @@
             sum.appendChild(el('strong', null, String(total)));
             bloc.appendChild(sum);
             var ul = el('ul');
-            avec.forEach(function (n) {
-                ul.appendChild(el('li', null, n.evaluation + ' : ' + n.detail.etoiles + ' ★' + (n.detail.etoilesDet ? ' (' + n.detail.etoilesDet + ')' : '')));
+            lignes.forEach(function (l) {
+                ul.appendChild(el('li', null, l.nom + ' : ' + l.n + ' ★' + (l.det ? ' (' + l.det + ')' : '')));
             });
             bloc.appendChild(ul);
-            bloc.appendChild(el('p', 'aide', 'Une question bleue réussie rapporte 2 étoiles, une rouge 3 étoiles.'));
+            bloc.appendChild(el('p', 'aide', 'Une question bleue réussie rapporte 2 étoiles, une rouge 3 étoiles. Le J4 facultatif rapporte 5 étoiles dès 8/10 (ton meilleur score compte).'));
             bloc.open = true; document.getElementById('panneau-etoiles').appendChild(bloc);
         }
 
@@ -1171,6 +1192,7 @@
             document.getElementById('appreciations-vide').hidden = false;
             document.querySelectorAll('.aide-notes').forEach(function (x) { x.hidden = true; });
             compterGroupes();
+            etoilesNotes = [];
             if (!s) return;
             Interactif.rpc('mes_notes', { p_jeton: s.jeton }).then(function (liste) {
                 // explications affichées seulement quand l'élève a au moins une note publiée

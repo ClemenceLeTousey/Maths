@@ -182,7 +182,10 @@
                 '.compte-menu button { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.95rem; padding: 10px 16px;' +
                 ' background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: var(--text); cursor: pointer; }' +
                 '.compte-menu button:hover, .compte-menu button:focus-visible { background: var(--bg); outline: none; }' +
-                'form.connexion.arrivee { outline: 3px solid var(--c-seconde); outline-offset: 3px; }';
+                'form.connexion.arrivee { outline: 3px solid var(--c-seconde); outline-offset: 3px; }' +
+                /* barre trop longue pour une ligne : titre + compte en haut, tous les liens sur la 2e ligne (jamais le rond seul en dessous) */
+                ':root:not(.accessibilite) .navbar.deux-lignes > .compte-nav { order: 1; margin-left: auto; }' +
+                ':root:not(.accessibilite) .navbar.deux-lignes > .nav-links { order: 2; flex-basis: 100%; margin-left: -10px; }';
             document.head.appendChild(css);
             var boite = el('div', 'compte-nav'), bt = el('button'), menu = el('div', 'compte-menu');
             bt.type = 'button'; bt.setAttribute('aria-haspopup', 'true'); bt.setAttribute('aria-expanded', 'false');
@@ -195,6 +198,20 @@
             document.addEventListener('click', function () { if (!menu.hidden) ouvrir(false); });
             document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { ouvrir(false); bt.focus(); } });
             compteNav = { bt: bt, menu: menu, ouvrir: ouvrir };
+            // deux lignes seulement si tout ne tient pas sur une : on remet la barre sur une ligne, on mesure, on décide
+            var liens = nav.querySelector('.nav-links'), logo = nav.querySelector('.logo');
+            var ajuster = function () {
+                if (!liens || !logo) return;
+                nav.classList.remove('deux-lignes');
+                var haut = logo.offsetTop, h = logo.offsetHeight;
+                var deborde = Math.abs(boite.offsetTop - haut) > h / 2 || Math.abs(liens.offsetTop - haut) > h / 2 || liens.offsetHeight > h * 1.5;
+                if (deborde) nav.classList.add('deux-lignes');
+            };
+            ajuster();
+            window.addEventListener('resize', ajuster);
+            window.addEventListener('load', ajuster);
+            if (window.ResizeObserver && liens) new ResizeObserver(ajuster).observe(liens);   // boutons ajoutés plus tard (cloche, Vue épurée…)
+            if (window.MutationObserver) new MutationObserver(ajuster).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         }
         var s = session(), c = compteNav;
         c.ouvrir(false);
@@ -840,6 +857,7 @@
                la réponse saisie est prise si elle est lisible, sinon la question compte faux. À la fin, toutes les
                questions sont corrigées d'un coup et le résultat est enregistré (une ligne par bilan). */
             function chrono() {
+                if (def.chronoTotal) return chronoGlobal();
                 var lis = [], reponses = [], k = -1, fin = 0, minuteur = null;
                 for (var i = 0; i < def.nb; i++) {
                     var li = question(def.generer(i), i);
@@ -932,12 +950,158 @@
                 }
             }
 
+            /* J4 facultatif (def.chronoTotal = secondes pour TOUT le bilan, 720 = 12 min) : une question à la fois,
+               « Valider » / « Je passe » mènent à la suivante pas encore validée ; après la dernière, on reprend
+               à la première question passée (dans l'ordre). Le bandeau des numéros mène à la question de son choix
+               tant qu'il reste du temps. « Terminer » ou 0:00 : les réponses saisies sont relevées et corrigées d'un coup,
+               le résultat n'est enregistré qu'à ce moment (bilan complet). Les champs restent modifiables jusque-là.
+               def.antiTriche : mode surveillé (anti-triche.js) — sortie de la page = bilan bloqué, code de la professeure. */
+            function chronoGlobal() {
+                var lis = [], faites = [], k = -1, fin = 0, minuteur = null, total = def.chronoTotal, fini = false;
+                var fiche = (window.INTERACTIF_CATALOGUE || []).filter(function (ex) { return ex.id === def.id; })[0] || {};
+                var etoiles = fiche.etoiles;
+                for (var i = 0; i < def.nb; i++) {
+                    var li = question(def.generer(i), i);
+                    li.hidden = true; li.entree = function () { valider(); };
+                    lis.push(li); liste.appendChild(li);
+                }
+                liste.remove();
+
+                var deroule = el('div', 'chrono-deroule');
+                var barre = el('div', 'chrono-barre');
+                var pos = el('span', 'chrono-pos'), reste = el('span', 'chrono-reste');
+                var jauge = el('div', 'chrono-jauge'), remplie = el('div');
+                jauge.appendChild(remplie);
+                barre.appendChild(pos); barre.appendChild(reste); barre.appendChild(jauge);
+                var nav = el('nav', 'chrono-nav'); nav.setAttribute('aria-label', 'Aller à la question');
+                var nums = lis.map(function (li, j) {
+                    var b = el('button', 'chrono-num', String(j + 1)); b.type = 'button';
+                    b.onclick = function () { if (!fini) montrer(j); };
+                    nav.appendChild(b); return b;
+                });
+                barre.appendChild(nav);
+                var actions = el('div', 'chrono-actions');
+                var bValider = el('button', null, 'Valider →'); bValider.type = 'button';
+                var bPasser = el('button', 'secondaire', 'Je passe'); bPasser.type = 'button';
+                var bFin = el('button', 'secondaire', 'Terminer'); bFin.type = 'button';
+                var msg = el('p', 'chrono-msg');
+                actions.appendChild(bValider); actions.appendChild(bPasser); actions.appendChild(bFin); actions.appendChild(msg);
+                bValider.onclick = valider;
+                bPasser.onclick = function () { aller(prochaine(k)); };
+                bFin.onclick = function () {
+                    var r = faites.filter(function (f) { return !f; }).length;
+                    if (r && !confirmer('Il reste ' + r + ' question' + (r > 1 ? 's' : '') + ' sans réponse validée. Terminer quand même ?')) return;
+                    finir();
+                };
+                deroule.appendChild(barre); deroule.appendChild(liste); deroule.appendChild(actions);
+                zone.insertBefore(deroule, bilan);
+
+                function duree(t) { return Math.floor(t / 60) + ' min' + (t % 60 ? ' ' + String(t % 60).padStart(2, '0') : ''); }
+                var intro = '<h3>⏱ ' + def.nb + ' questions en ' + duree(total) + '</h3><ul>' +
+                    '<li>Les questions arrivent une par une. « Valider » (ou Entrée) garde ta réponse et passe à la suivante ; « Je passe » la laisse pour plus tard.</li>' +
+                    '<li>Après la dernière question, tu reviens aux questions passées, dans l\'ordre. Les numéros en haut mènent aussi à la question de ton choix, tant qu\'il reste du temps : tu peux encore changer une réponse.</li>' +
+                    '<li>Clique sur « Terminer » quand tu as fini. À 0:00, tes réponses sont relevées telles qu\'elles sont. La correction s\'affiche à la fin.</li>' +
+                    (def.antiTriche ? '<li>Mode surveillé : le bilan s\'affiche en plein écran. Si tu quittes la page (autre onglet, autre application, sortie du plein écran, rechargement…), <b>le bilan se bloque</b> : seule ta professeure pourra le débloquer.</li>' : '') +
+                    (etoiles ? '<li>⭐ <b>' + etoiles.seuil + ' / ' + def.nb + ' ou plus : ' + etoiles.n + ' étoiles.</b> Tu peux le refaire autant de fois que tu veux, avec d\'autres nombres : c\'est ton meilleur score qui compte.</li>' : '') +
+                    '</ul><p>Prépare un brouillon !</p>';
+
+                var garde = null;
+                if (def.antiTriche && window.AntiTriche) garde = AntiTriche.proteger({
+                    id: def.id, carte: zone, formulaire: deroule, actif: true, nom: 'bilan', intro: intro,
+                    surCommencer: demarrer,
+                    surSortie: function () { fini = true; clearInterval(minuteur); lancer(); }   // essai abandonné, non enregistré
+                });
+                if (!garde || !garde.actif) {
+                    deroule.hidden = true;
+                    var accueil = el('div', 'chrono-accueil'); accueil.innerHTML = intro;
+                    var go = el('button', 'chrono-go', 'Commencer ⏱'); go.type = 'button';
+                    go.onclick = function () { accueil.remove(); deroule.hidden = false; demarrer(); };
+                    accueil.appendChild(go);
+                    zone.insertBefore(accueil, deroule);
+                }
+                function confirmer(m) { return garde && garde.actif ? garde.confirmer(m) : confirm(m); }
+
+                function demarrer() {
+                    debut = Date.now(); fin = debut + total * 1000;
+                    minuteur = setInterval(tic, 250); tic();
+                    montrer(0);
+                }
+                function tic() {
+                    if (fini) return;
+                    var ms = Math.max(0, fin - Date.now()), t = Math.ceil(ms / 1000);
+                    reste.textContent = '⏱ ' + Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0');
+                    remplie.style.width = (100 * ms / (total * 1000)) + '%';
+                    barre.classList.toggle('urgent', t <= 60);
+                    if (ms <= 0) finir();
+                }
+                function peindreNav() {
+                    nums.forEach(function (b, j) {
+                        b.className = 'chrono-num' + (faites[j] ? ' fait' : '') + (j === k ? ' actuelle' : '');
+                        b.setAttribute('aria-label', 'Question ' + (j + 1) + (faites[j] ? ', réponse validée' : ', sans réponse validée'));
+                        if (j === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+                    });
+                }
+                function montrer(j) {
+                    if (k >= 0) lis[k].hidden = true;
+                    k = j; msg.textContent = '';
+                    bValider.hidden = bPasser.hidden = false;
+                    lis[j].hidden = false;
+                    pos.textContent = 'Question ' + (j + 1) + ' / ' + def.nb;
+                    peindreNav();
+                    var c = lis[j].querySelector('input:not([disabled]), .q-option:not([disabled])');
+                    if (c) try { c.focus({ preventScroll: true }); } catch (x) {}
+                    barre.scrollIntoView({ block: 'nearest' });
+                }
+                // suivante pas encore validée après j ; sinon on repart du début (première question passée)
+                function prochaine(j) {
+                    for (var a = 1; a <= def.nb; a++) { var n = (j + a) % def.nb; if (!faites[n]) return n; }
+                    return -1;
+                }
+                function aller(n) {
+                    if (n < 0) return toutFait();
+                    if (n === k) { msg.textContent = 'C\'est la dernière question sans réponse : réponds, ou clique sur « Terminer ».'; return; }
+                    montrer(n);
+                }
+                function valider() {
+                    if (fini || k < 0) return;
+                    if (!lis[k].controler()) { msg.textContent = 'Réponds (ou corrige ta saisie), ou clique sur « Je passe ».'; return; }
+                    faites[k] = true;
+                    aller(prochaine(k));
+                }
+                function toutFait() {
+                    if (k >= 0) lis[k].hidden = true;
+                    k = -1; peindreNav();
+                    pos.textContent = 'Toutes les réponses sont validées';
+                    bValider.hidden = bPasser.hidden = true;
+                    msg.textContent = 'Tu peux revoir une question en cliquant sur son numéro, ou cliquer sur « Terminer ».';
+                    bFin.focus();
+                }
+                function finir() {
+                    if (fini) return;
+                    fini = true; clearInterval(minuteur);
+                    if (garde && garde.actif) garde.terminer();
+                    deroule.remove();
+                    zone.insertBefore(liste, bilan.nextSibling);   // la correction sous le score
+                    lis.forEach(function (li) {
+                        li.hidden = false;
+                        var res = li.controler();
+                        if (!res) { res = { ok: false, r: '(sans réponse)' }; li.vide = true; }
+                        li.appliquer(res);
+                        if (li.vide) li.querySelector('.q-retour').textContent = '✗ Pas de réponse. Correction :';
+                    });
+                }
+            }
+
             // score = meilleur essai de chaque couleur (mode par niveau) ; rappelé après chaque reprise
             function terminer(score) {
                 var premiere = !bilan.hasChildNodes();
                 bilan.innerHTML = '';
                 bilan.appendChild(el('p', 'bilan-score', (def.parNiveau ? 'Score (meilleur essai de chaque série) : ' : 'Score : ') + score + ' / ' + def.nb));
                 if (conv) conv.terminer(score);
+                var fe = def.chronoTotal && ((window.INTERACTIF_CATALOGUE || []).filter(function (ex) { return ex.id === def.id; })[0] || {}).etoiles;
+                if (fe) bilan.appendChild(el('p', 'bilan-etoiles', score >= fe.seuil
+                    ? '⭐ ' + score + ' / ' + def.nb + ' : tu gagnes ' + fe.n + ' étoiles (une seule fois par série, c\'est ton meilleur score qui compte).'
+                    : 'Encore ' + (fe.seuil - score) + ' point' + (fe.seuil - score > 1 ? 's' : '') + ' pour les ' + fe.n + ' étoiles (' + fe.seuil + ' / ' + def.nb + '). Tu peux recommencer autant de fois que tu veux.'));
                 var etat = el('p', 'bilan-etat');
                 bilan.appendChild(etat);
                 enregistre = true;
@@ -950,7 +1114,7 @@
             }
         }
         lancer();
-        if (def.pleinEcran !== false) pleinEcran(zone, !!def.chrono);
+        if (def.pleinEcran !== false && !def.antiTriche) pleinEcran(zone, !!def.chrono);
     }
 
     /* ---------- Plein écran (comme les feuilles en ligne, cours-gc.js) ----------

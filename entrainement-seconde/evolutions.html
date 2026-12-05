@@ -39,6 +39,9 @@
   .katex { font-size: 1.05em; }
   header, main, nav.onglets { max-width: 900px; margin: 0 auto; padding: 0 16px; }
   header { padding-top: 20px; }
+  .lien-retour { display: inline-block; margin: 0 0 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px;
+                 background: var(--panel); color: var(--accent); font-weight: 600; text-decoration: none; }
+  .lien-retour:hover, .lien-retour:focus-visible { background: var(--accent-doux); }
   h1 { font-size: 30px; font-weight: 500; margin: 0 0 2px; }
   .sous-titre { color: var(--muted); margin: 0 0 6px; }
   .intro { color: var(--muted); font-size: 0.92em; margin: 6px 0 14px; }
@@ -196,11 +199,12 @@
 </head>
 <body>
 <header>
+  <a class="lien-retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
   <h1>Évolutions</h1>
   <p class="sous-titre">Seconde · Séquence 4 · Préparer l'interrogation n°6</p>
   <p class="intro">Un onglet par objectif de l'interrogation : un rappel du cours, des questions de cours, les exemples du cours pas à pas, puis des exercices guidés.
   À la fin de chaque exercice, ta rédaction complète est prête à être recopiée dans ton cahier.
-  Quand tu te sens prêt, fais l'interro blanche (dernier onglet) : elle est notée sur 10, comme la vraie, et change à chaque nouveau sujet.</p>
+  Quand tu te sens à l'aise, fais l'interro blanche (dernier onglet) : elle est notée sur 10, comme la vraie, et change à chaque nouveau sujet.</p>
 </header>
 <nav class="onglets" id="onglets" role="tablist"></nav>
 <main id="app"></main>
@@ -1198,7 +1202,7 @@ function construireInterro(section) {
       score.innerHTML = '<span class="note">' + frT(total) + ' / 10</span><span class="avance">' + faites + ' question' + (faites > 1 ? 's' : '') + ' sur ' + nbEtapes + '</span>';
       score.appendChild(bN);
       if (faites < nbEtapes) return;
-      var msg = total >= 9 ? 'Excellent : tu es prêt pour l\'interrogation !' : total >= 7 ? 'C\'est bien ! Revois les objectifs ci-dessous où tu as perdu des points.'
+      var msg = total >= 9 ? 'Excellent : tu as tout ce qu\'il faut pour l\'interrogation !' : total >= 7 ? 'C\'est bien ! Revois les objectifs ci-dessous où tu as perdu des points.'
               : total >= 5 ? 'C\'est en bonne voie. Retravaille les onglets indiqués, puis refais un nouveau sujet.' : 'Reprends les onglets indiqués (rappel, questions de cours, exercices guidés), puis refais un nouveau sujet.';
       var html = '<h4>Note : ' + frT(total) + ' / 10</h4><p style="margin:0 0 4px">' + msg + '</p><ul>';
       OBJECTIFS.forEach(function (o) {

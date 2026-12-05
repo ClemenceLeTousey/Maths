@@ -200,7 +200,7 @@ a { color: inherit; }
 
 .nav-links a {
     display: block;
-    padding: 14px 14px;
+    padding: 14px 10px;
     color: var(--muted);
     font-size: 0.9rem;
     font-weight: 500;
@@ -273,6 +273,52 @@ a { color: inherit; }
     color: var(--text);
     border-color: var(--orange);
     outline: none;
+}
+
+/* Bouton Sombre / Clair : icône seule, comme la cloche et le cadenas (05/12/2026, pour que la barre tienne sur une ligne) */
+.theme-toggle.theme-icone {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 10px 10px;
+    border: 0;
+    border-radius: 0;
+}
+
+.theme-icone svg {
+    width: 20px;
+    height: 20px;
+}
+
+.theme-icone .theme-mot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.theme-toggle.theme-icone:hover,
+.theme-toggle.theme-icone:focus-visible {
+    color: var(--text);
+}
+
+/* Vue épurée : dans le menu déroulant, l'icône est suivie du mot */
+:root.accessibilite .nav-links .theme-toggle.theme-icone {
+    width: 100%;
+    margin: 0;
+    padding: 12px 18px;
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+:root.accessibilite .theme-icone .theme-mot {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
 }
 
 /* Ouverture au survol (souris) et au toucher / clavier (focus) */

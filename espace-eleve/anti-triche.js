@@ -10,6 +10,8 @@
    - Le nombre de sorties est enregistré avec le quiz (champ « s » des détails) et affiché dans Suivi TP.
    - Pas de contrôle dans la vue professeure ni en mode professeure (le TP passe actif: false).
    Limite : rien n'empêche un autre appareil (téléphone) ; le blocage est gardé sur l'appareil.
+   Aussi pour le J4 facultatif des automatismes (moteur.js, def.antiTriche) avec les options :
+   nom ('bilan'), intro (HTML du panneau de départ), surCommencer(), surSortie() ; g.actif dit si la garde agit.
    ========================================================================== */
 (function () {
     'use strict';
@@ -56,7 +58,8 @@
         // comptes JIMMY et COLYBES : pas de quiz surveillé (ni plein écran ni blocage)
         try { var ses = window.Interactif && Interactif.session(); if (ses && ['JIMMY', 'COLYBES'].indexOf(String(ses.code || '').toUpperCase()) >= 0) return g; } catch (x) {}
 
-        var id = o.id, fq = o.formulaire, carte = o.carte;
+        var id = o.id, fq = o.formulaire, carte = o.carte, nom = o.nom || 'quiz';
+        g.actif = true;
         var etat = lire(id);
         if (etat.etat === 'fini') etat = {};   // quiz remis à zéro depuis : on recommence
         // page rechargée ou rouverte pendant le quiz : c'est une sortie
@@ -65,7 +68,7 @@
         var actif = false, dialogue = false, caches = [];
         var panneau = el('div', 'at-panneau');
         fq.parentNode.insertBefore(panneau, fq);
-        var bQuit = el('button', 'secondaire at-quitter', 'Quitter le quiz'); bQuit.type = 'button';
+        var bQuit = el('button', 'secondaire at-quitter', 'Quitter le ' + nom); bQuit.type = 'button';
         fq.appendChild(bQuit);
 
         function isoler() {
@@ -102,6 +105,7 @@
             etat.etat = 'bloque'; etat.sorties = (etat.sorties || 0) + 1; ecrire(id, etat);
             sortirPleinEcran(); liberer();
             montrer();
+            if (o.surSortie) o.surSortie();
         }
         function commencer() {
             etat.etat = 'en-cours'; etat.pleinEcran = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
@@ -110,6 +114,7 @@
             actif = true; ecouter(true);
             montrer();
             carte.scrollIntoView({ block: 'start' });
+            if (o.surCommencer) o.surCommencer();
         }
         function montrer() {
             var bloque = etat.etat === 'bloque', enCours = etat.etat === 'en-cours' && actif;
@@ -117,7 +122,7 @@
             panneau.hidden = enCours;
             panneau.className = 'at-panneau' + (bloque ? ' bloque' : '');
             if (bloque) {
-                panneau.innerHTML = '<h3>🔒 Quiz bloqué</h3><p>Tu as quitté la page du quiz' +
+                panneau.innerHTML = '<h3>🔒 ' + (nom === 'quiz' ? 'Quiz' : 'Bilan') + ' bloqué</h3><p>Tu as quitté la page du ' + nom +
                     (etat.sorties > 1 ? ' (' + etat.sorties + ' sorties)' : '') +
                     '. Appelle ta professeure : elle seule peut le débloquer.</p>' +
                     '<form><label>Code de la professeure <input type="password" autocomplete="off" spellcheck="false" autocapitalize="off"></label>' +
@@ -131,17 +136,18 @@
                     });
                 };
             } else {
-                panneau.innerHTML = '<h3>🛡️ Quiz en mode surveillé</h3><ul>' +
+                panneau.innerHTML = o.intro ? o.intro + (etat.sorties ? '<p class="aide">Sorties déjà enregistrées : ' + etat.sorties + '.</p>' : '') :
+                    '<h3>🛡️ Quiz en mode surveillé</h3><ul>' +
                     '<li>Le quiz s’affiche en plein écran, sans le reste du TP.</li>' +
                     '<li>Si tu quittes la page (autre onglet, autre application, sortie du plein écran, rechargement…), <b>le quiz se bloque</b> : seule ta professeure pourra le débloquer.</li>' +
                     '<li>Pour arrêter avant la fin, utilise le bouton « Quitter le quiz ».</li></ul>' +
                     (etat.sorties ? '<p class="aide">Sorties déjà enregistrées : ' + etat.sorties + '.</p>' : '');
-                var b = el('button', null, (etat.sorties ? 'Reprendre' : 'Commencer') + ' le quiz'); b.type = 'button';
+                var b = el('button', o.intro ? 'chrono-go' : null, o.intro ? 'Commencer ⏱' : (etat.sorties ? 'Reprendre' : 'Commencer') + ' le quiz'); b.type = 'button';
                 b.onclick = commencer; panneau.appendChild(b);
             }
         }
         bQuit.onclick = function () {
-            if (g.confirmer('Quitter le quiz ?\n\nIl sera bloqué : seule ta professeure pourra le débloquer.')) sortie();
+            if (g.confirmer('Quitter le ' + nom + ' ?\n\nIl sera bloqué : seule ta professeure pourra le débloquer.')) sortie();
         };
         g.confirmer = function (m) { dialogue = true; try { return confirm(m); } finally { setTimeout(function () { dialogue = false; }, 400); } };
         g.terminer = function () {   // réponses validées

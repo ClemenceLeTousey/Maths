@@ -5,9 +5,9 @@
        · compteurs de la classe, « Colle faite » à 3 strikes.
    - Espace élève, onglet Automatismes : Strikes.eleve(session) → compteur.
    Règles dans STRIKES_CONFIG (config.js). Base : maj-strikes.sql.
-   Seule la série VERTE est obligatoire : un strike = un jour de la série (J1, J2, J3,
-   et J4 s'il existe) dont la série verte n'est pas validée avant la date limite.
-   Le bleu, le rouge et le bilan facultatif ne comptent pas.
+   Seule la série VERTE est obligatoire : un strike = un jour de la série (J1, J2, J3)
+   dont la série verte n'est pas validée avant la date limite.
+   Le bleu, le rouge, le J4 et le bilan facultatif ne comptent pas (J4 retiré le 05/12/2026).
    ========================================================================== */
 var Strikes = (function () {
     var $ = function (id) { return document.getElementById(id); };
@@ -53,8 +53,9 @@ var Strikes = (function () {
             var m = /^Série (\d+) · semaine du/.exec(ex.groupe || '');
             if (!m || ex.tp || (niv && ex.niveau !== niv) || !ouverte(ex, classe)) return;
             var nom = 'Série ' + m[1], s = parNom[nom];
-            if (!s) s = parNom[nom] = { nom: nom, num: +m[1], jours: [], limite: limiteDe(ex.groupe) };
             var j = /-j(\d+)$/.exec(ex.id);
+            if (j && +j[1] >= 4) return;                                   // J4 : facultatif, pas de strike
+            if (!s) s = parNom[nom] = { nom: nom, num: +m[1], jours: [], limite: limiteDe(ex.groupe) };
             s.jours.push({ id: ex.id, nom: j ? 'J' + j[1] : 'Série' });   // 1TC : un seul exercice par série
         });
         return Object.keys(parNom).map(function (k) { return parNom[k]; })

@@ -182,8 +182,9 @@ window.CARTES = (function () {
             titre: 'Calculer une proportion',
             exemples: ['Dans une classe de ${30}$ élèves, ${12}$ sont externes. Quelle est la proportion d\'externes ?', 'Quel pourcentage des élèves de la classe sont externes ?'],
             verso: [
-                'On repère la **population** (le tout, effectif $N$) et la **sous-population** (la partie, effectif $n$), puis :',
-                '${p=\\dfrac{n}{N}=\\dfrac{\\text{partie}}{\\text{tout}}}$',
+                '**On repère** :',
+                '${\\begin{array}{|l|l|l|}\\hline \\text{Partie (sous-population)} & \\text{les externes} & n=12\\\\\\hline \\text{Tout (population)} & \\text{les élèves de la classe} & N=30\\\\\\hline \\text{Proportion} & \\text{?} & p=\\;?\\\\\\hline\\end{array}}$',
+                '**Formule** : on connaît la **partie** $n$ et le **tout** $N$, on cherche la **proportion** : ${p=\\dfrac{n}{N}=\\dfrac{\\text{partie}}{\\text{tout}}}$.',
                 'Exemple : ${p=\\dfrac{12}{30}=0{,}4=40\\,\\%}$ : ${40\\,\\%}$ des élèves sont externes.'
             ],
             memo: 'Toujours ${0\\leqslant p\\leqslant 1}$ : une partie est plus petite que le tout. Si je trouve plus de ${100\\,\\%}$, j\'ai inversé partie et tout !'
@@ -206,10 +207,11 @@ window.CARTES = (function () {
             titre: 'Calculer une partie (prendre un pourcentage d\'une quantité)',
             exemples: ['Un lycée compte ${1\\,200}$ élèves dont ${35\\,\\%}$ sont demi-pensionnaires. Combien y a-t-il de demi-pensionnaires ?', 'Calculer ${15\\,\\%}$ de ${80}$ €.'],
             verso: [
-                'On connaît le **tout** $N$ et la **proportion** $p$ ; on cherche la **partie** : on **multiplie**.',
-                '${n=p\\times N}$',
+                '**On repère** :',
+                '${\\begin{array}{|l|l|l|}\\hline \\text{Partie (sous-population)} & \\text{les demi-pensionnaires} & n=\\;?\\\\\\hline \\text{Tout (population)} & \\text{les élèves du lycée} & N=1\\,200\\\\\\hline \\text{Proportion} & 35\\,\\% & p=0{,}35\\\\\\hline\\end{array}}$',
+                '**Formule** : on connaît le **tout** $N$ et la **proportion** $p$, on cherche la **partie** : on **multiplie**, ${n=p\\times N}$.',
                 '@figure',
-                '• ${n=0{,}35\\times1\\,200=420}$ demi-pensionnaires.',
+                '• ${n=0{,}35\\times1\\,200=420}$ : il y a ${420}$ demi-pensionnaires.',
                 '• ${15\\,\\%}$ de ${80}$ € : ${0{,}15\\times80=12}$ €.'
             ],
             figure: 'triangleProportion',
@@ -220,11 +222,14 @@ window.CARTES = (function () {
             titre: 'Retrouver le tout connaissant une partie',
             exemples: ['Une remise de ${30\\,\\%}$ fait économiser ${36}$ €. Quel était le prix de la veste ?', '${42}$ élèves, soit ${12\\,\\%}$ des élèves du lycée, font du théâtre. Combien le lycée compte-t-il d\'élèves ?'],
             verso: [
-                'On connaît la **partie** $n$ et la **proportion** $p$ ; on cherche le **tout** : on **divise**.',
-                '${N=\\dfrac{n}{p}}$',
+                '**On repère** (la veste) :',
+                '${\\begin{array}{|l|l|l|}\\hline \\text{Partie (sous-population)} & \\text{l\'économie} & n=36\\text{ €}\\\\\\hline \\text{Tout (population)} & \\text{le prix de la veste} & N=\\;?\\\\\\hline \\text{Proportion} & 30\\,\\% & p=0{,}30\\\\\\hline\\end{array}}$',
+                '**Formule** : on connaît la **partie** $n$ et la **proportion** $p$, on cherche le **tout** : on **divise**, ${N=\\dfrac{n}{p}}$.',
                 '@figure',
-                '• ${N=\\dfrac{36}{0{,}30}=120}$ €.',
-                '• ${N=\\dfrac{42}{0{,}12}=350}$ élèves.'
+                '• ${N=\\dfrac{36}{0{,}30}=120}$ : la veste coûtait ${120}$ €.',
+                '**On repère** (le théâtre) :',
+                '${\\begin{array}{|l|l|l|}\\hline \\text{Partie (sous-population)} & \\text{les élèves qui font du théâtre} & n=42\\\\\\hline \\text{Tout (population)} & \\text{les élèves du lycée} & N=\\;?\\\\\\hline \\text{Proportion} & 12\\,\\% & p=0{,}12\\\\\\hline\\end{array}}$',
+                '• ${N=\\dfrac{42}{0{,}12}=350}$ : le lycée compte ${350}$ élèves.'
             ],
             figure: 'triangleProportion',
             memo: 'Je vérifie : la partie doit être plus petite que le tout, ${36<120}$ ✓ ; et ${0{,}30\\times120=36}$ ✓.'
@@ -234,10 +239,13 @@ window.CARTES = (function () {
             titre: 'Calculer une proportion de proportion (pourcentage de pourcentage)',
             exemples: ['Dans une entreprise, ${52\\,\\%}$ des salariés sont des femmes et ${25\\,\\%}$ d\'entre elles sont cadres. Quelle est la proportion de femmes cadres parmi les salariés ?'],
             verso: [
-                'Une sous-population $C$ d\'une sous-population $B$ d\'une population $A$ : on **multiplie** les proportions.',
-                '${p=p_1\\times p_2}$',
+                '**On repère** :',
+                '${\\begin{array}{|l|l|l|}\\hline \\text{Tout (population)} & \\text{les salariés} & \\\\\\hline \\text{Partie (sous-population)} & \\text{les femmes} & p_1=0{,}52\\\\\\hline \\text{Partie de la partie} & \\text{les femmes cadres} & p_2=0{,}25\\\\\\hline \\text{Proportion cherchée} & \\text{parmi les salariés} & p=\\;?\\\\\\hline\\end{array}}$',
+                '@figure',
+                '**Formule** : une sous-population d\'une sous-population : on **multiplie** les proportions, ${p=p_1\\times p_2}$.',
                 '${p=0{,}52\\times0{,}25=0{,}13}$ : ${13\\,\\%}$ des salariés sont des femmes cadres.'
             ],
+            figure: 'propDeProp',
             memo: '« ${25\\,\\%}$ **d\'entre elles** » : ce pourcentage porte sur les femmes, pas sur tous les salariés. On multiplie, on n\'additionne pas.',
             icone: '💡',
             analogie: '${60\\,\\%}$ des élèves font du sport et ${40\\,\\%}$ des sportifs sont des garçons. Sur ${1\\,000}$ élèves : ${600}$ sportifs, puis ${0{,}40\\times600=240}$ garçons sportifs, soit ${0{,}60\\times0{,}40=0{,}24=24\\,\\%}$ du lycée.'
@@ -866,6 +874,19 @@ window.CARTES = (function () {
         s += evFleche('M348 50 H450') + evTexte(400, 36, '× ' + cmS('2'), 18, X, true);
         s += evFleche('M100 74 Q300 175 495 76', Y) + evTexte(300, 152, '× ' + cmS('g') + ' = ' + cmS('1') + ' × ' + cmS('2'), 18, Y, true);
         return svg(165, 'Schéma : v 1 multipliée par CM 1 donne v 2, puis v 2 multipliée par CM 2 donne v 3. Directement, v 1 multipliée par le coefficient global CM g donne v 3, avec CM g égal à CM 1 fois CM 2.', s);
+    };
+    // Proportion de proportion (schéma du cours, Séq. 4) : population → sous-population → partie de la partie
+    FIGURES.propDeProp = function () {
+        function boite(cx, l1, l2) {
+            return '<rect x="' + (cx - 70) + '" y="22" width="140" height="56" rx="10" style="fill:var(--surface);stroke:' + X + '" stroke-width="2.5"/>' +
+                evTexte(cx, l2 ? 46 : 56, l1, 17) + (l2 ? evTexte(cx, 68, l2, 17) : '');
+        }
+        var s = evDefs();
+        s += boite(90, 'salariés') + boite(300, 'femmes') + boite(510, 'femmes', 'cadres');
+        s += evFleche('M162 50 H226') + evTexte(195, 16, '× 0,52', 17, X, true);
+        s += evFleche('M372 50 H436') + evTexte(405, 16, '× 0,25', 17, X, true);
+        s += evFleche('M90 80 Q300 175 505 82', Y) + evTexte(300, 150, '× 0,52 × 0,25 = × 0,13', 18, Y, true);
+        return svg(165, 'Schéma : les salariés, multipliés par 0,52, donnent les femmes ; les femmes, multipliées par 0,25, donnent les femmes cadres. Directement, les salariés multipliés par 0,13 donnent les femmes cadres.', s);
     };
     FIGURES.evolReciproque = function () {
         var s = evDefs();
