@@ -61,7 +61,9 @@ var TrocEtoiles = (function () {
             '.troc ul { margin: 6px 0 0; padding-left: 18px; }' +
             '.troc .troc-err { color: var(--ko, #c92a2a); font-weight: 600; }' +
             '.troc-table td { vertical-align: middle; }' +
-            '.troc-table tr.attente td { background: rgba(255, 200, 0, 0.12); }';
+            '.troc-table tr.attente td { background: rgba(255, 200, 0, 0.12); }' +
+            '.troc-table tr.troc-grille > td { background: var(--surface); padding: 8px 12px; }' +
+            '.troc-g table { margin: 6px 0; } .troc-g td, .troc-g th { text-align: left; }';
         document.head.appendChild(st);
     }
 
@@ -189,18 +191,41 @@ var TrocEtoiles = (function () {
         var attente = echanges.filter(function (x) { return x.statut === 'demande'; });
         var traites = echanges.filter(function (x) { return x.statut === 'valide' || x.statut === 'refuse'; });
         var ligne = function (x, boutons) {
+            var note = '—';
+            if (x.genre !== 'strikes' && x.note != null) {
+                var sur = Number(x.sur), avant = Number(x.note), apres = Math.min(sur, avant + Number(x.points));
+                note = fmt(avant) + ' / ' + fmt(sur) + ' → <b>' + fmt(apres) + ' / ' + fmt(sur) + '</b>' + (avant + Number(x.points) > sur ? ' <span class="n-tent">(plafonnée)</span>' : '') +
+                    ' <button type="button" class="lien" data-grille="' + x.id + '" aria-expanded="false">grille</button>';
+            } else if (x.genre !== 'strikes') note = '<span class="n-tent">note retirée</span>';
             return '<tr' + (x.statut === 'demande' ? ' class="attente"' : '') + '><td>' + dateCourte(x.demande_le) + '</td><td>' + esc(x.classe) + '</td><td>' + nomDe(x.code) +
-                '</td><td>' + x.etoiles + ' ★</td><td>' + libelle(x) + '</td><td>' +
+                '</td><td>' + x.etoiles + ' ★</td><td>' + libelle(x) + '</td><td>' + note + '</td><td>' +
                 (boutons ? '<button type="button" data-ok="' + x.id + '">Valider</button> <button type="button" class="lien" data-non="' + x.id + '">refuser</button>'
                          : STATUTS[x.statut] + (x.traite_le ? ' <span class="n-tent">le ' + dateCourte(x.traite_le) + '</span>' : '')) + '</td></tr>';
         };
-        var tete = '<div class="tableau-defile"><table class="res troc-table"><tr><th>Demande</th><th>Classe</th><th>Élève</th><th>Étoiles</th><th>Échange</th><th></th></tr>';
+        var tete = '<div class="tableau-defile"><table class="res troc-table"><tr><th>Demande</th><th>Classe</th><th>Élève</th><th>Étoiles</th><th>Échange</th><th>Note (avec le bonus)</th><th></th></tr>';
         var h = '<h3>En attente (' + attente.length + ')</h3>';
         h += attente.length ? tete + attente.map(function (x) { return ligne(x, true); }).join('') + '</table></div>' : '<p class="aide">Aucune demande en attente.</p>';
         h += '<h3>Déjà traitées</h3>';
         h += traites.length ? tete + traites.map(function (x) { return ligne(x, false); }).join('') + '</table></div>' : '<p class="aide">Rien pour l\'instant.</p>';
         if (!Object.keys(n).length) h += '<p class="aide">Pour voir les noms, chargez les fichiers comptes-*.csv dans l\'onglet Comptes.</p>';
         zone.innerHTML = h;
+        // grille de l'évaluation, chargée à la demande sous la ligne
+        Array.prototype.forEach.call(zone.querySelectorAll('[data-grille]'), function (b) {
+            b.onclick = function () {
+                var tr = b.closest('tr'), suiv = tr.nextElementSibling;
+                if (suiv && suiv.classList.contains('troc-grille')) { suiv.remove(); b.setAttribute('aria-expanded', 'false'); b.textContent = 'grille'; return; }
+                var x = echanges.filter(function (e) { return e.id === +b.dataset.grille; })[0];
+                var ligneG = document.createElement('tr'); ligneG.className = 'troc-grille';
+                var td = document.createElement('td'); td.colSpan = tr.children.length; td.innerHTML = '<p class="aide">Chargement de la grille…</p>';
+                ligneG.appendChild(td); tr.parentNode.insertBefore(ligneG, tr.nextSibling);
+                b.setAttribute('aria-expanded', 'true'); b.textContent = 'masquer la grille';
+                Interactif.rpc('prof_note_eleve', { p_mdp: mdpProf(), p_code: x.code, p_evaluation: x.evaluation }).then(function (n) {
+                    td.innerHTML = n ? grilleHTML(n, x) : '<p class="aide">Note introuvable (retirée ?).</p>';
+                }, function (e) {
+                    td.innerHTML = '<p class="aide">Grille indisponible (' + esc(e.message) + ')' + (/prof_note_eleve/.test(e.message) ? ' : relancer maj-troc-etoiles.sql dans Supabase.' : '.') + '</p>';
+                });
+            };
+        });
         Array.prototype.forEach.call(zone.querySelectorAll('[data-ok], [data-non]'), function (b) {
             b.onclick = function () {
                 var id = +(b.dataset.ok || b.dataset.non), ok = !!b.dataset.ok, x = echanges.filter(function (e) { return e.id === id; })[0];
@@ -216,6 +241,28 @@ var TrocEtoiles = (function () {
                 }, function (e) { etat('Erreur : ' + e.message); });
             };
         });
+    }
+    // grille publiée (detail des notes) : exercices, questions, points, retraits, objectifs
+    function grilleHTML(n, x) {
+        var d = n.detail || {}, h = '<div class="troc-g"><p><b>' + esc(n.evaluation) + '</b> : ' + fmt(Number(n.total)) + ' / ' + fmt(Number(n.sur)) +
+            (d.sujet ? ' · sujet ' + esc(d.sujet) : '') + (d.noteSur ? ' · copie notée sur ' + fmt(d.noteSur) : '') +
+            ' · bonus demandé ' + pts(Number(x.points)) + '</p>';
+        if (d.ex && d.ex.length) {
+            h += '<table class="res"><tr><th>Question</th><th>Points</th><th>Barème</th></tr>';
+            d.ex.forEach(function (e) {
+                h += '<tr><th colspan="3" style="text-align:left">' + (e.n === 'bonus' ? 'Bonus' : 'Exercice ' + esc(e.n)) + (e.comp ? ' · ' + esc(e.comp) : '') + '</th></tr>';
+                (e.qs || []).forEach(function (q) {
+                    var v = q.abs ? 'absent(e)' : q.v == null ? '—' : fmt(q.v) + (q.nf ? ' (non fait)' : '');
+                    h += '<tr><td>' + esc(q.l) + (q.lu ? '<br><span class="n-tent">Réponse : ' + esc(q.lu) + '</span>' : '') +
+                        (q.typeErr ? '<br><span class="n-tent">Erreur : ' + esc(q.typeErr) + '</span>' : '') + '</td><td>' + v + '</td><td>' + (q.max != null ? fmt(q.max) : '') + '</td></tr>';
+                });
+            });
+            (d.retraits || []).forEach(function (r) { h += '<tr><td>Retrait · ' + esc(r.l) + '</td><td>−' + fmt(r.v) + '</td><td></td></tr>'; });
+            h += '</table>';
+        } else h += '<p class="aide">Pas de détail par question pour cette évaluation.</p>';
+        if (d.objs && d.objs.length) h += '<ul>' + d.objs.map(function (o) { return '<li>' + esc(o.c) + ' · ' + esc(o.t) + ' : <b>' + esc(o.niv) + '</b></li>'; }).join('') + '</ul>';
+        if (typeof d.etoiles === 'number') h += '<p>Étoiles gagnées sur cette évaluation : ' + d.etoiles + ' ★</p>';
+        return h + '</div>';
     }
     function charger() {
         var mdp = mdpProf();
