@@ -33,6 +33,8 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .top{padding:22px max(4vw,16px) 14px;max-width:1240px;margin:auto}
 .retour{display:inline-block;margin:0 0 12px;padding:8px 14px;border:2px solid var(--sea2);border-radius:10px;color:var(--ink);text-decoration:none}
 .retour:hover,.retour:focus-visible{border-color:var(--acc)}
+.pour{font-weight:700;color:var(--ink)!important;font-size:19px}
+.chap{margin:0 0 12px}.chap summary{cursor:pointer;color:var(--mut);min-height:32px}.chap p{margin:4px 0 0}.chap a{color:inherit}
 .top p{margin:0 0 14px;color:var(--mut);max-width:68ch}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .lab{font-weight:700;margin-inline-end:4px}
@@ -79,6 +81,8 @@ display:flex;align-items:center;justify-content:center;text-align:center;box-sha
 <header class="top">
   <a class="retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
   <h1>Atlas des formules</h1>
+  <p id="pour" class="pour" hidden></p>
+  <details class="chap"><summary>D’où vient ce jeu ?</summary><p>Inspiré de Seterra, le jeu pour apprendre la géographie en cliquant sur les pays d’une carte : <a href="https://www.geoguessr.com/fr/vgp/3007?gamemode=pin" target="_blank" rel="noopener">www.geoguessr.com/fr/vgp/3007</a>. Ici, à la place des pays, ce sont les formules du cours.</p></details>
   <p>Une description s’affiche : clique sur la formule qui lui correspond. Trois essais par formule, puis la bonne réponse clignote.</p>
   <div class="row" id="themes" role="group" aria-label="Thèmes"><span class="lab">Thème</span></div>
   <div class="row" style="margin-top:8px" role="group" aria-label="Mode">
@@ -136,17 +140,21 @@ const DATA=[
  ["Première identité remarquable",R`(a+b)^2=a^2+2ab+b^2`],
  ["Deuxième identité remarquable",R`(a-b)^2=a^2-2ab+b^2`],
  ["Troisième identité remarquable",R`(a-b)(a+b)=a^2-b^2`],
+]],
+["Séq. 3 · Équations et inéquations",[
  ["Ajouter un même nombre aux deux membres d’une égalité",R`x=y\iff x+k=y+k`],
  ["Multiplier les deux membres d’une égalité par un réel k non nul",R`x=y\iff x\times k=y\times k`],
  ["Ajouter un même nombre aux deux membres d’une inégalité",R`x<y\iff x+k<y+k`],
  ["Multiplier les deux membres d’une inégalité par k > 0",R`x<y\iff x\times k<y\times k`],
  ["Multiplier les deux membres d’une inégalité par k < 0",R`x<y\iff x\times k>y\times k`]]],
-["Séq. 4 · Information chiffrée",[
+["Séq. 4 · Proportions",[
  ["Proportion d’une sous-population",R`p=\dfrac{n}{N}`],
  ["Effectif de la sous-population (la partie)",R`n=p\times N`],
  ["Effectif de la population (le tout)",R`N=\dfrac{n}{p}`],
  ["Proportion de proportion",R`p=p_1\times p_2`],
  ["Prendre t % d’une quantité",R`\times\dfrac{t}{100}`],
+]],
+["Séq. 4 · Évolutions",[
  ["Taux d’évolution de v₁ à v₂",R`t=\dfrac{v_2-v_1}{v_1}`],
  ["Coefficient multiplicateur de v₁ à v₂",R`\text{CM}=\dfrac{v_2}{v_1}`],
  ["Coefficient multiplicateur à partir du taux",R`\text{CM}=1+t`],
@@ -192,13 +200,18 @@ const DATA=[
  ["La droite passe par ce point (ordonnée à l’origine)",R`(0\,;\,p)`],
  ["Valeur où s’annule une fonction affine",R`x=-\dfrac{p}{m}`]]]
 ];
-const ALL="Tout mélangé (Séq. 1 à 8)";
+const slug=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const PARAMS=new URLSearchParams(location.search);
+const WANT=(PARAMS.get("seq")||"").split(",").map(x=>x.trim()).filter(Boolean);
+if(WANT.length){const keep=DATA.filter(d=>WANT.some(w=>slug(d[0]).startsWith("seq-"+w)));if(keep.length)DATA.splice(0,DATA.length,...keep)}
+if(PARAMS.get("pour")){const e=document.getElementById("pour");e.textContent=PARAMS.get("pour");e.hidden=false}
+const ALL=DATA.length>1?"Tout mélangé":null;
 const $=s=>document.querySelector(s);
 const tex=(s,el,d)=>{try{katex.render(s,el,{throwOnError:false,displayMode:false})}catch(e){el.textContent=s}};
 let theme=DATA[0][0],mode="pin",deck=[],cur=0,tries=0,res=[],t0=0,timer=null,firstOk=0;
 
 const th=$("#themes");
-th.insertAdjacentHTML("beforeend",[...DATA.map(d=>d[0]),ALL].map(n=>`<button class="chip" aria-pressed="${n===theme}">${n}</button>`).join(""));
+th.insertAdjacentHTML("beforeend",[...DATA.map(d=>d[0]),ALL].filter(Boolean).map(n=>`<button class="chip" aria-pressed="${n===theme}">${n}</button>`).join(""));
 th.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;theme=b.textContent;
  th.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));start()});
 document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode;
