@@ -8,14 +8,14 @@
     <link rel="manifest" href="../../manifest.json">
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../../style.css">
-    <link rel="stylesheet" href="../interactif.css?v=20261203">
+    <link rel="stylesheet" href="../interactif.css?v=20261205pe">
     <link rel="stylesheet" href="../cours-gc.css?v=20261205y">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
     <script src="../../site.js"></script>
     <script src="../config.js"></script>
     <script src="../expr.js?v=20261026"></script>
-    <script src="../moteur.js?v=20261201b"></script>
+    <script src="../moteur.js?v=20261205pe"></script>
     <script src="../cours-gc.js?v=20261205y"></script>
     <style>
         /* Évaluation Série 11 en ligne : QCM à cocher, brouillon dépliable, validation unique à la fin */
@@ -82,6 +82,14 @@
         .ev-resultat { border: 3px solid var(--ok); border-radius: 14px; padding: 0.6em 1em; margin: 1em 0; }
         .ev-resultat .ev-note { font-size: 1.5em; font-weight: 700; color: var(--ok); }
         .ev-etat { font-size: 0.8em; color: var(--muted); }
+        .interactif .ev-rappel { font: inherit; font-weight: 700; color: var(--n, var(--c-seconde)); background: none; border: none; padding: 0; margin: 0;
+            min-height: 0; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; display: inline; }
+        .interactif .ev-rappel::after { content: " ↗"; font-size: 0.8em; text-decoration: none; display: inline-block; }
+        .interactif .ev-rappel:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 2px; }
+        .ev-fenetre { max-width: min(36em, 92vw); border: 3px solid var(--n1); border-radius: 14px; padding: 0.8em 1.1em; background: var(--surface); color: var(--text); font-size: 1.1em; }
+        .ev-fenetre::backdrop { background: rgba(0, 0, 0, 0.45); }
+        .ev-fenetre h3 { margin: 0 0 0.4em; color: var(--n1); }
+        .ev-fenetre .ev-fermer { font: inherit; font-weight: 700; padding: 0.35em 1em; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
     </style>
 </head>
 <body class="cours-page">
@@ -116,9 +124,11 @@
            (clé « serie11-eval:CODE ») ; à la validation, résultat dans la table resultats (exercice seconde/serie11-evaluation).
            Liens : onglet Évaluations de l'espace élève, comptes COMPTES_EVAL de index.html. */
         var ID = 'seconde/serie11-evaluation';
-        // { id, n (numéro), niv, theme, texte, options, bonne (indice), large (options longues), expl }
+        // { id, n (numéro), niv, theme, texte, options, bonne (indice), large (options longues), expl,
+        //   contexte (énoncé commun réutilisé ailleurs), rappel (id de la question dont « la question N » ouvre le contexte en fenêtre) }
         var Q = [
             { id: '1', n: 1, niv: 1, theme: 'A30 · Probabilités',
+              contexte: 'Une urne contient $4$ boules rouges, $6$ boules vertes et $10$ boules bleues, indiscernables au toucher. On tire une boule au hasard.',
               texte: 'Une urne contient $4$ boules rouges, $6$ boules vertes et $10$ boules bleues, indiscernables au toucher. On tire une boule au hasard. La probabilité de tirer une boule rouge est :',
               options: ['$4$', '$\\dfrac{1}{4}$', '$\\dfrac{1}{5}$', '$\\dfrac{4}{5}$'], bonne: 2,
               expl: '$20$ boules en tout, dont $4$ rouges : $P=\\dfrac{4}{20}=\\dfrac{1}{5}$.' },
@@ -155,10 +165,10 @@
               options: ['$x=3$ ou $x=-8$', '$x=-3$ ou $x=8$', '$x=3$ ou $x=8$', '$x=-3$ ou $x=-8$'], bonne: 1, large: true,
               expl: 'Un produit est nul si l\'un de ses facteurs est nul : $x+3=0$ ou $x-8=0$, donc $x=-3$ ou $x=8$.' },
 
-            { id: '1b', n: 1, niv: 2, texte: 'Avec l\'urne de la question 1, la probabilité de ne pas tirer une boule bleue est :',
+            { id: '1b', n: 1, niv: 2, rappel: '1', texte: 'Avec l\'urne de la question 1, la probabilité de ne pas tirer une boule bleue est :',
               options: ['$\\dfrac{1}{2}$', '$\\dfrac{3}{10}$', '$\\dfrac{1}{5}$', '$\\dfrac{1}{10}$'], bonne: 0,
               expl: '$10$ boules bleues sur $20$ : $1-\\dfrac{10}{20}=\\dfrac{1}{2}$.' },
-            { id: '1r', n: 1, niv: 3, texte: 'Avec l\'urne de la question 1, combien de boules rouges faut-il ajouter pour que la probabilité de tirer une rouge soit $\\dfrac{1}{2}$ ?',
+            { id: '1r', n: 1, niv: 3, rappel: '1', texte: 'Avec l\'urne de la question 1, combien de boules rouges faut-il ajouter pour que la probabilité de tirer une rouge soit $\\dfrac{1}{2}$ ?',
               options: ['$6$', '$8$', '$12$', '$16$'], bonne: 2,
               expl: 'Il y a $16$ boules qui ne sont pas rouges : il faut $16$ rouges, donc en ajouter $12$.<br>$\\dfrac{16}{32}=\\dfrac{1}{2}$.' },
             { id: '2b', n: 2, niv: 2, texte: 'La moyenne de la série $14\\ ;\\ 9\\ ;\\ 12\\ ;\\ 16\\ ;\\ 11\\ ;\\ 10$ est :',
@@ -250,6 +260,7 @@
             if (q.theme) tete.appendChild(el('span', 'ev-theme', q.theme));
             c.appendChild(tete);
             var enonce = el('div', 'ev-enonce'); enonce.innerHTML = M(q.texte); c.appendChild(enonce);
+            if (q.rappel) lienRappel(enonce, q.rappel);
             var groupe = el('div', 'ev-options' + (q.large ? ' large' : ''));
             groupe.setAttribute('role', 'radiogroup');
             groupe.setAttribute('aria-label', 'Réponses de la question ' + q.n + ' ' + ETOILES[q.niv]);
@@ -273,6 +284,34 @@
             c.appendChild(brouillon(q));
             cartes[q.id] = { el: c, boutons: boutons, corr: corr };
             return c;
+        }
+
+        /* ---------- « la question N » dans un énoncé : lien qui ouvre l'énoncé de cette question en fenêtre ---------- */
+        var fenetre = null;
+        function ouvrirRappel(id) {
+            var src = Q.filter(function (x) { return x.id === id; })[0];
+            if (!fenetre) {
+                fenetre = el('dialog', 'ev-fenetre');
+                fenetre.setAttribute('aria-labelledby', 'ev-fenetre-titre');
+                fenetre.addEventListener('click', function (e) { if (e.target === fenetre) fenetre.close(); });   // clic hors de la boîte
+                // Échap ferme seulement la fenêtre (sans quitter le plein écran de moteur.js)
+                fenetre.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); fenetre.close(); } });
+                document.body.appendChild(fenetre);
+            }
+            fenetre.innerHTML = '';
+            var t = el('h3', null, 'Énoncé de la question ' + src.n); t.id = 'ev-fenetre-titre';
+            var p = el('p'); p.innerHTML = M(src.contexte || src.texte);
+            var f = el('button', 'ev-fermer', 'Fermer'); f.type = 'button'; f.onclick = function () { fenetre.close(); };
+            fenetre.appendChild(t); fenetre.appendChild(p); fenetre.appendChild(f);
+            fenetre.showModal(); f.focus();
+        }
+        function lienRappel(enonce, id) {
+            var n = Q.filter(function (x) { return x.id === id; })[0].n;
+            enonce.innerHTML = enonce.innerHTML.replace('question ' + n, '<button type="button" class="ev-rappel">question ' + n + '</button>');
+            var b = enonce.querySelector('.ev-rappel');
+            b.title = 'Voir l\'énoncé de la question ' + n;
+            b.setAttribute('aria-haspopup', 'dialog');
+            b.onclick = function () { ouvrirRappel(id); };
         }
 
         /* ---------- Brouillon dépliable : saisie maths (fractions, puissances…) et écriture à la main ---------- */
@@ -333,9 +372,17 @@
         });
 
         /* ---------- Validation ---------- */
+        var fin = el('div', 'ev-fin'); racine.appendChild(fin);   // dernière étape du plein écran : validation + résultat
         var zoneVal = el('section', 'ev-valider'); zoneVal.id = 'valider';
-        racine.appendChild(zoneVal);
-        var resultatBas = el('div'); racine.appendChild(resultatBas);
+        fin.appendChild(zoneVal);
+        var resultatBas = el('div'); fin.appendChild(resultatBas);
+
+        /* Plein écran (rond ⛶ du bandeau, moteur.js) : une question à la fois, dans l'ordre de la page, puis la validation */
+        var pleinEcran = Interactif.pleinEcranCartes({
+            etapes: function () { return Array.prototype.slice.call(racine.querySelectorAll('.ev-carte')).concat([fin]); },
+            info: function (e, j, n) { return e === fin ? 'Validation' : (j + 1) + ' / ' + (n - 1); },
+            couleur: function (e) { var m = /\bn(\d)\b/.exec(e.className); return m ? m[1] : ''; }
+        });
 
         var barre = el('div', 'ev-barre');
         var barreTxt = el('span'); barre.appendChild(barreTxt);
@@ -382,7 +429,12 @@
                 var oui = el('button', null, 'Oui, je valide'); oui.type = 'button';
                 var non = el('button', 'ev-retour', 'Non, je reviens à mes réponses'); non.type = 'button';
                 oui.onclick = valider;
-                non.onclick = function () { conf.hidden = true; if (manquent.length) document.getElementById('q' + manquent[0].id).scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+                non.onclick = function () {
+                    conf.hidden = true;
+                    if (!manquent.length) return;
+                    var c = document.getElementById('q' + manquent[0].id);
+                    if (pleinEcran.actif()) pleinEcran.montrer(c); else c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                };
                 conf.appendChild(oui); conf.appendChild(document.createTextNode(' ')); conf.appendChild(non);
                 conf.hidden = false; oui.focus();
             };
