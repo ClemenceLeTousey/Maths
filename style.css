@@ -1255,10 +1255,12 @@ header p + .flammes { margin: -16px 0 -4px; }
 @media (min-width: 900px) {
     :root.futur-accueil .grid-classes {
         position: relative;
-        grid-template-columns: minmax(0, 1fr) 170px minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr);
         grid-template-areas: "s m p" ". c ." "t t t" "d d d";
-        column-gap: 48px;
+        column-gap: 40px;
         row-gap: 0;
+        /* la route de la voiture reste en haut de la grille ; le convecteur et ses tuiles descendent bien en dessous */
+        padding-top: 90px;
     }
 
     /* trois tuiles réduites au bout des branches ; le menu de la classe se déploie en dessous du Y */
@@ -1271,14 +1273,32 @@ header p + .flammes { margin: -16px 0 -4px; }
     :root.futur-accueil .grid-classes > .class-column.deployee { justify-self: center; width: min(100%, 760px); }
 
     :root.futur-accueil .grid-classes > .tuile-classe {
-        display: flex; align-items: center; justify-content: center; gap: 8px;
-        width: 250px; padding: 18px 12px; cursor: pointer; font: inherit; color: #fff;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        padding: 5px 9px; border-width: 8px !important; cursor: pointer; font: inherit; color: #fff;
         position: relative; z-index: 1;
     }
     :root.futur-accueil .grid-classes > .tuile-seconde { grid-area: s; justify-self: end; align-self: end; }
     :root.futur-accueil .grid-classes > .tuile-premiere { grid-area: p; justify-self: start; align-self: end; }
     :root.futur-accueil .grid-classes > .tuile-tst2s { grid-area: t; justify-self: center; }
     :root.futur-accueil .grid-classes > .tuile-classe .class-title { margin: 0; font-size: 1.1rem; }
+    /* étiquette Dymo à l'ancienne : ruban plastique teinté, lettres blanches en relief */
+    :root.futur-accueil .dymo {
+        display: inline-block; white-space: nowrap;
+        padding: 4px 12px 5px;
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 40%, rgba(0, 0, 0, 0.28)),
+            color-mix(in srgb, var(--c) 50%, #0b0b0b);
+        border-radius: 2px;
+        box-shadow: 0 2px 3px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        color: #f6f6f6;
+        font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+        font-stretch: condensed; font-weight: 700; font-size: 0.88rem; letter-spacing: 0.2em;
+        text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6), 0 -1px 0 rgba(255, 255, 255, 0.22);
+        transform: rotate(-1.2deg);
+    }
+    :root.futur-accueil .tuile-premiere .dymo { transform: rotate(0.9deg); }
+    :root.futur-accueil .tuile-tst2s .dymo { transform: rotate(-0.6deg); }
+    :root.futur-accueil .dymo span { display: inline-block; transform: translateY(var(--dy, 0)); }
     :root.futur-accueil .tuile-fleche { color: var(--c); font-size: 1.1rem; transition: transform 0.2s; }
     :root.futur-accueil .tuile-classe[aria-expanded="true"] .tuile-fleche { transform: rotate(180deg); }
     :root.futur-accueil .tuile-classe[aria-expanded="true"] { outline: 3px solid var(--c); outline-offset: 3px; }
@@ -1289,8 +1309,8 @@ header p + .flammes { margin: -16px 0 -4px; }
         grid-area: c;
         position: relative;
         z-index: 1;
-        width: 160px;
-        margin: 36px auto;
+        width: 84px;
+        margin: 16px auto;
         filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.6));
     }
 
@@ -1315,7 +1335,8 @@ header p + .flammes { margin: -16px 0 -4px; }
         grid-area: m;
         align-self: start;
         justify-self: center;
-        margin-top: 70px;
+        align-self: center;
+        margin-top: 0;
     }
 
     /* les tuiles : boîtiers en acier vissés, écran sombre, plaque gravée au nom de la classe */

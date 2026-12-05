@@ -563,8 +563,9 @@ document.addEventListener('click', function (e) {
         }).join('') +
         '<circle class="coeur" cx="74" cy="88" r="24" fill="url(#cv-coeur)"/>' +
         '<path d="M16,30 L84,30 L16,88 Z" fill="rgba(255,255,255,.07)"/></g>' +
-        '<rect x="28" y="8" width="92" height="15" rx="1.5" fill="#d9dde1" stroke="#3a3f45"/>' +
-        '<text x="74" y="19" text-anchor="middle" font-family="Orbitron, sans-serif" font-weight="700" font-size="7.6" letter-spacing="0.6" fill="#1b1e22">CONVECTEUR</text></svg>';
+        '<g transform="rotate(-1.5 74 16)"><rect x="22" y="7" width="104" height="17" rx="1.5" fill="#17191c"/>' +
+        '<rect x="22" y="7" width="104" height="6" rx="1.5" fill="#fff" opacity="0.08"/>' +
+        '<text x="74" y="19.6" text-anchor="middle" font-family="Arial Narrow, Helvetica Neue, Arial, sans-serif" font-weight="700" font-size="9" letter-spacing="1.6" fill="#f2f2f2" stroke="#000" stroke-width="0.3">CONVECTEUR</text></g></svg>';
 
     var conv = null;      // { grille, boite, svg, obs }
 
@@ -595,7 +596,12 @@ document.addEventListener('click', function (e) {
             b.className = 'class-card tuile-classe tuile-' + t[0];
             b.style.setProperty('--c', 'var(--c-' + t[0] + ')');
             b.setAttribute('aria-expanded', 'false');
-            b.innerHTML = '<span class="class-title"><span class="badge">' + t[1] + '</span> ' + t[2] + '</span><span class="tuile-fleche" aria-hidden="true">▾</span>';
+            // étiquette Dymo : chaque lettre embossée un peu de travers, comme à la pince
+            var dymo = t[2].toUpperCase().split('').map(function (l, i) {
+                return '<span style="--dy:' + [0, -0.6, 0.5, -0.3, 0.7, -0.5, 0.2, -0.7, 0.4][i % 9] + 'px">' + l + '</span>';
+            }).join('');
+            b.setAttribute('aria-label', t[2]);
+            b.innerHTML = '<span class="dymo" aria-hidden="true">' + dymo + '</span><span class="tuile-fleche" aria-hidden="true">▾</span>';
             b.addEventListener('click', function () {
                 var ouvrir = !menus[t[0]].classList.contains('deployee');
                 Object.keys(menus).forEach(function (k) {
