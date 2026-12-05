@@ -104,6 +104,38 @@ window.CARTES = (function () {
             memo: 'Nombre négatif ⟹ je retourne le signe d\'inégalité. Comme un reflet dans l\'eau : le plus grand a le reflet le plus profond.'
         },
 
+        /* ---------- Équations et inéquations : cartes ajoutées pour le DS 3 (Séquence 3, objectifs 7, 9, 10) ---------- */
+        {
+            id: 'eq-pas-de-solution', niveau: 'seconde', theme: 'Équations et inéquations',
+            titre: 'Résoudre une équation… et les $x$ disparaissent',
+            exemples: ['Résoudre l\'équation ${(2x+1)^2=(2x+3)(2x-1).}$ Que peut-on conclure ?', 'Résoudre l\'équation ${2x+3=2x+5.}$'],
+            verso: [
+                'On développe et on regroupe comme d\'habitude. Si les $x$ s\'en vont des deux membres, il reste une égalité **sans** $x$.',
+                '**Équation 1** : ${(2x+1)^2=(2x+3)(2x-1)}$',
+                '• Membre de gauche (identité remarquable) : ${(2x+1)^2=4x^2+4x+1}$.',
+                '• Membre de droite (double distributivité) : ${(2x+3)(2x-1)=4x^2-2x+6x-3=4x^2+4x-3}$.',
+                '• L\'équation devient ${4x^2+4x+1=4x^2+4x-3}$. On soustrait ${4x^2+4x}$ aux deux membres : ${1=-3}$.',
+                '• ${1=-3}$ est **fausse**, quelle que soit la valeur de $x$ : l\'équation n\'a **pas de solution**, ${S=\\varnothing}$.',
+                '**Équation 2** : ${2x+3=2x+5}$',
+                '• On soustrait ${2x}$ aux deux membres : ${3=5}$, ce qui est **faux** : ${S=\\varnothing}$.',
+                'Si l\'égalité qui reste est **toujours vraie** (par exemple ${0=0}$), **tout réel** est solution.'
+            ],
+            memo: 'Si les ${x^2}$ s\'en vont mais pas les $x$, on finit comme une équation du premier degré.'
+        },
+        {
+            id: 'mettre-en-equation', niveau: 'seconde', theme: 'Équations et inéquations',
+            titre: 'Mettre un problème en équation (ou en inéquation)',
+            exemples: ['À partir de combien de séances la formule B est-elle strictement plus avantageuse ? Justifier à l\'aide d\'une inéquation.', 'Écrire une équation traduisant cette phrase.'],
+            verso: [
+                '• **Choisir l\'inconnue** : « soit $n$ le nombre de séances ».',
+                '• **Traduire** l\'énoncé : formule A ${8n}$, formule B ${32+5n}$ ; B strictement plus avantageuse : ${32+5n<8n}$.',
+                '• **Résoudre** : ${32<3n \\iff n>\\dfrac{32}{3}\\approx10{,}67}$.',
+                '• **Conclure** par une phrase : $n$ est un entier, donc **à partir de ${11}$ séances**.',
+                'Traduire une phrase : le premier mot (le nom noyau) est le calcul fait **en dernier**. « Le **double** de la somme de $x$ et de ${3}$ » : ${2(x+3)}$.'
+            ],
+            memo: '« Strictement plus avantageuse » : inégalité stricte $<$. Une inconnue entière se conclut avec le premier entier qui convient.'
+        },
+
         /* ---------- Fonctions (Séquence 6) ---------- */
         {
             id: 'calculer-image', niveau: 'seconde', theme: 'Fonctions',
@@ -459,38 +491,6 @@ window.CARTES = (function () {
             verso: ['Pour trouver l\'évolution qui **ramène** à la valeur initiale (qui annule la première).', 'Ex. : une hausse de ${25\\,\\%}$ est annulée par une baisse de ${20\\,\\%}$.']
         },
 
-        /* ---------- Équations et inéquations : cartes ajoutées pour le DS 3 (Séquence 3, objectifs 7, 9, 10) ---------- */
-        {
-            id: 'eq-pas-de-solution', niveau: 'seconde', theme: 'Équations et inéquations',
-            titre: 'Résoudre une équation… et les $x$ disparaissent',
-            exemples: ['Résoudre l\'équation ${(2x+1)^2=(2x+3)(2x-1).}$ Que peut-on conclure ?', 'Résoudre l\'équation ${2x+3=2x+5.}$'],
-            verso: [
-                'On développe et on regroupe comme d\'habitude. Si les $x$ s\'en vont des deux membres, il reste une égalité **sans** $x$.',
-                '**Équation 1** : ${(2x+1)^2=(2x+3)(2x-1)}$',
-                '• Membre de gauche (identité remarquable) : ${(2x+1)^2=4x^2+4x+1}$.',
-                '• Membre de droite (double distributivité) : ${(2x+3)(2x-1)=4x^2-2x+6x-3=4x^2+4x-3}$.',
-                '• L\'équation devient ${4x^2+4x+1=4x^2+4x-3}$. On soustrait ${4x^2+4x}$ aux deux membres : ${1=-3}$.',
-                '• ${1=-3}$ est **fausse**, quelle que soit la valeur de $x$ : l\'équation n\'a **pas de solution**, ${S=\\varnothing}$.',
-                '**Équation 2** : ${2x+3=2x+5}$',
-                '• On soustrait ${2x}$ aux deux membres : ${3=5}$, ce qui est **faux** : ${S=\\varnothing}$.',
-                'Si l\'égalité qui reste est **toujours vraie** (par exemple ${0=0}$), **tout réel** est solution.'
-            ],
-            memo: 'Si les ${x^2}$ s\'en vont mais pas les $x$, on finit comme une équation du premier degré.'
-        },
-        {
-            id: 'mettre-en-equation', niveau: 'seconde', theme: 'Équations et inéquations',
-            titre: 'Mettre un problème en équation (ou en inéquation)',
-            exemples: ['À partir de combien de séances la formule B est-elle strictement plus avantageuse ? Justifier à l\'aide d\'une inéquation.', 'Écrire une équation traduisant cette phrase.'],
-            verso: [
-                '• **Choisir l\'inconnue** : « soit $n$ le nombre de séances ».',
-                '• **Traduire** l\'énoncé : formule A ${8n}$, formule B ${32+5n}$ ; B strictement plus avantageuse : ${32+5n<8n}$.',
-                '• **Résoudre** : ${32<3n \\iff n>\\dfrac{32}{3}\\approx10{,}67}$.',
-                '• **Conclure** par une phrase : $n$ est un entier, donc **à partir de ${11}$ séances**.',
-                'Traduire une phrase : le premier mot (le nom noyau) est le calcul fait **en dernier**. « Le **double** de la somme de $x$ et de ${3}$ » : ${2(x+3)}$.'
-            ],
-            memo: '« Strictement plus avantageuse » : inégalité stricte $<$. Une inconnue entière se conclut avec le premier entier qui convient.'
-        },
-
         /* ---------- Ensembles de nombres (Séquence 5) ---------- */
         {
             id: 'ens-plus-petit', niveau: 'seconde', theme: 'Ensembles de nombres',
@@ -618,7 +618,7 @@ window.CARTES = (function () {
 
     /* ---------- Thèmes ouverts aux élèves : les autres cartes sont grisées « À venir »
        (pas encore relues). La professeure (RELECTURE) peut toutes les ouvrir. ---------- */
-    var THEMES_OUVERTS = ['Formules · Évolutions', 'Évolutions'];
+    var THEMES_OUVERTS = ['Formules · Évolutions', 'Évolutions', 'Équations et inéquations', 'Proportions', 'Ensembles de nombres', 'Python · boucle for'];
     var RELECTURE = ['PROF-2NDE'];
     var toutOuvert = false;
     function aVenir(c) { return THEMES_OUVERTS.indexOf(c.theme) < 0; }
