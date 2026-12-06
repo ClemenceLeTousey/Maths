@@ -614,6 +614,10 @@ document.addEventListener('click', function (e) {
             if (q) localStorage.setItem('site-maths-bttf-complet', q[1]);
             var v = localStorage.getItem('site-maths-bttf-complet');
             if (v === '0') return false;
+            // élève connecté(e) (ELEVE-2NDE compris) : toujours « en travaux », même dans le navigateur de la professeure (06/12/2026)
+            var s = null;
+            try { s = JSON.parse(localStorage.getItem('interactif-session')); } catch (e) {}
+            if (s && s.code && !q) return false;
             return v === '1' || !!sessionStorage.getItem('interactif-prof');
         } catch (e) { return false; }
     }
