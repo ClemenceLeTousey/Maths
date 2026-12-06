@@ -174,6 +174,7 @@
                 ' border-radius: 10px; border: 0; background: none; color: var(--muted); cursor: pointer; }' +   /* au trait comme les autres icônes de la barre (06/12/2026) */
                 '.compte-nav > button:hover, .compte-nav > button:focus-visible, .compte-nav > button[aria-expanded="true"] { color: var(--text); background: rgba(102,112,138,.13); outline: none; }' +
                 '.compte-nav > button svg { width: 20px; height: 20px; overflow: visible; }' +
+                ':root:not(.accessibilite) .navbar.avec-compte:not(.deux-lignes) > .compte-nav { margin-left: -16px; }' +   /* même écart que entre les autres icônes */
                 '.compte-nav .bonnet { display: none; }' +
                 '.avec-noel .compte-nav .bonnet { display: inline; }' +   /* bonnet de Noël pendant la période du mode Noël */
                 '.compte-nav > button .point { position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: #2b8a3e; border: 2px solid var(--surface); }' +
