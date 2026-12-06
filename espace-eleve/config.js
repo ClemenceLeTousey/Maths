@@ -77,11 +77,10 @@ window.OUVERTURE_SERIES = {
 /* Strikes (strikes.js, onglet « Strikes » de l'espace prof) : série pas faite en entier à la date limite.
    niveaux : élèves qui voient leur compteur ; comptes : comptes de test qui le voient en plus (et seuls cochés d'avance
    dans les classes hors « niveaux ») ; limite : jour et heure de la semaine de la série ; seuil : strikes avant la colle.
-   ESSAI (22/11) : niveaux vide = seul PROF-TST2S voit le compteur. Après l'essai, ouvrir à toutes les classes :
-   niveaux: ['seconde', 'premiere', 'terminale'] */
+   Ouvert à toutes les classes le 06/12/2026 (essai PROF-TST2S du 22/11 terminé). */
 window.STRIKES_CONFIG = {
-    niveaux: [],
-    comptes: ['PROF-TST2S'],
+    niveaux: ['seconde', 'premiere', 'terminale'],
+    comptes: [],
     limite: { jour: 'vendredi', heure: '23:59' },
     seuil: 3
 };
