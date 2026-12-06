@@ -431,6 +431,25 @@ pre.code-py { font-size: 0.75em; background: var(--surface); border: 1.5px solid
 }
 @media (max-width: 519px) { .cg-pave button.cg-pave-mode { display: none; } }
 .cg-pave[hidden] { display: none !important; }
+/* loupes − / + du clavier : vue épurée seulement (cours-gc.js, zoomClavier) */
+.cg-pave-zoom { display: none; }
+:root.accessibilite .cg-pave-zoom { display: inline-flex; flex: none; gap: 6px; }
+:root.accessibilite .cg-pave button.cg-pave-loupe { min-height: 0; width: 40px; height: 40px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+:root.accessibilite .cg-pave button.cg-pave-loupe svg { display: block; }
+:root.accessibilite .cg-pave button.cg-pave-loupe:disabled { opacity: .35; cursor: default; }
+:root.accessibilite .cg-pave { zoom: var(--cg-pave-zoom, 1); }
+:root.accessibilite body.cg-clavier-ouvert { padding-bottom: calc(300px * var(--cg-pave-zoom, 1)); }
+:root.accessibilite body.cg-clavier-compact.cg-clavier-ouvert { padding-bottom: calc(160px * var(--cg-pave-zoom, 1)); }
+@media (min-width: 520px) {
+    /* colonne : largeur visible --cg-pave-larg (px écran) ; le pavé zoomé reçoit cette largeur divisée par son zoom,
+       les cadres plein écran (dans <main>, zoomé par les loupes de la page) leur marge divisée par le zoom de la page */
+    :root.accessibilite body.cg-clavier-cote { --cg-cote: var(--cg-pave-larg, clamp(210px, 18vw, 300px)); }
+    :root.accessibilite body.cg-clavier-cote.cg-clavier-ouvert { padding-bottom: 0; }
+    :root.accessibilite body.cg-clavier-cote .cg-pave { width: calc(var(--cg-cote) / var(--cg-pave-zoom, 1)); }
+    :root.accessibilite body.cg-clavier-cote .cg-pave .cg-pave-zoom { order: -1; }
+    :root.accessibilite body.cg-clavier-cote.cg-clavier-ouvert .cadre.cg-focus-cadre { right: calc(var(--cg-cote) / var(--zoom-epure, 1)); }
+    :root.accessibilite body.cg-clavier-cote.cg-clavier-ouvert .int-focus-etape { right: calc(var(--cg-cote) / var(--zoom-epure, 1)); }
+}
 /* clavier en bas compact (écran étroit, fort zoom, ou « Clavier en bas ») : pas de bandeau d'actions,
    croix dans la ligne d'onglets, une seule ligne par groupe de touches (touches rétrécies pour tenir) */
 body.cg-clavier-compact .cg-pave { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }

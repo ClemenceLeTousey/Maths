@@ -988,6 +988,38 @@
         };
         majMode();
         tete.appendChild(bMode);
+        /* loupes − / + du clavier (vue épurée seulement, 06/12/2026), indépendantes de celles de la page (site.js) :
+           CSS zoom sur le pavé ; en colonne, largeur visible = colonne × zoom, au plus 45 % de l'écran
+           (--cg-pave-larg, posée ici en px écran, que le CSS redivise par le zoom pour la largeur du pavé) */
+        var ZOOM_CLE = 'cours-gc:clavier-zoom', ZOOMS = [1, 1.25, 1.5, 1.75, 2], iZoom = 0;
+        try { iZoom = Math.max(0, ZOOMS.indexOf(+localStorage.getItem(ZOOM_CLE))); } catch (e) {}
+        var zGroupe = el('span', 'cg-pave-zoom'), zMoins, zPlus;
+        [-1, 1].forEach(function (s) {
+            var b = el('button', 'cg-pave-loupe'); b.type = 'button';
+            b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L20.5 20.5"/><path d="M7.5 10.5h6' + (s > 0 ? 'M10.5 7.5v6' : '') + '"/></svg>';
+            b.onclick = function () { var a = ancre(); zoomClavier(iZoom + s); retablir(a); setTimeout(visible, 50); };
+            zGroupe.appendChild(b);
+            if (s < 0) zMoins = b; else zPlus = b;
+        });
+        function largeurColonne() {
+            var z = document.documentElement.classList.contains('accessibilite') ? ZOOMS[iZoom] : 1;
+            var cote = Math.min(300, Math.max(210, innerWidth * 0.18));
+            document.body.style.setProperty('--cg-pave-larg', Math.round(Math.min(cote * z, Math.max(cote, innerWidth * 0.45))) + 'px');
+        }
+        function zoomClavier(i) {
+            iZoom = Math.max(0, Math.min(ZOOMS.length - 1, i));
+            var z = ZOOMS[iZoom], pc = Math.round(z * 100) + ' %';
+            document.body.style.setProperty('--cg-pave-zoom', z);
+            try { localStorage.setItem(ZOOM_CLE, z === 1 ? '' : String(z)); } catch (e) {}
+            zMoins.disabled = iZoom === 0; zPlus.disabled = iZoom === ZOOMS.length - 1;
+            zMoins.title = 'Clavier plus petit (' + pc + ')'; zPlus.title = 'Clavier plus grand (' + pc + ')';
+            zMoins.setAttribute('aria-label', zMoins.title); zPlus.setAttribute('aria-label', zPlus.title);
+            largeurColonne();
+        }
+        zoomClavier(iZoom);
+        addEventListener('resize', largeurColonne);
+        tete.appendChild(zGroupe);
         [{ a: 'gauche', l: '◀', titre: 'Curseur à gauche' }, { a: 'droite', l: '▶', titre: 'Curseur à droite' },
          { a: 'case', l: '⇥ Case suivante', titre: 'Aller à la case vide suivante (fraction, racine…)' },
          { a: 'efface', l: '⌫ Effacer', titre: 'Effacer' }, { a: 'tout', l: 'Tout effacer', titre: 'Effacer toute la réponse' },
