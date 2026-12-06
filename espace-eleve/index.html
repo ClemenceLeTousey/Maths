@@ -1401,7 +1401,7 @@
             onglets.forEach(function (o) { if (o.dataset.niveau) o.hidden = !s || (!!niv && !pourNiveau(o)); });
             document.querySelectorAll('.panneau [data-niveau]').forEach(function (e) { e.hidden = !!niv && !pourNiveau(e); });
             if (!window.CARTES || !CARTES.visible(s)) document.getElementById('onglet-cartes').hidden = true;
-            if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : comptes de LOGIQUE.comptes seulement (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
+            if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : Secondes (data-niveau) et comptes de LOGIQUE.comptes (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
             document.querySelectorAll('.cartes-chapitre-bouton').forEach(function (b) { b.hidden = document.getElementById('onglet-cartes').hidden; });   // boutons « Cartes mémoire » de Réviser : seulement si l'onglet Cartes est visible
             if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
             if (!window.EXOS_GC || !EXOS_GC.visible(s)) document.getElementById('onglet-exercices').hidden = true;   // corrigés d'exercices GC (exercices-gc.js), mêmes comptes
@@ -1417,7 +1417,7 @@
             if (window.CARTES) CARTES.eleve(CARTES.visible(s) ? s : null);
             if (window.COURS_GC) COURS_GC.eleve(COURS_GC.visible(s) ? s : null);
             if (window.EXOS_GC) EXOS_GC.eleve(EXOS_GC.visible(s) ? s : null);
-            if (window.LOGIQUE) LOGIQUE.eleve(LOGIQUE.visible(s) ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
+            if (window.LOGIQUE) LOGIQUE.eleve(!document.getElementById('onglet-logique').hidden ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)
             mesMessages(s);

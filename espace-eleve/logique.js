@@ -848,8 +848,8 @@ window.LOGIQUE = (function () {
 
     return {
         mondes: MONDES,
-        // « comptes » : seuls ces comptes voient l'onglet Logique (en préparation) ; null = tous les élèves de Seconde
-        comptes: ['PROF-2NDE'],
+        // « comptes » : seuls ces comptes voient l'onglet Logique ; null = tous les élèves de Seconde (ouvert le 2026-12-06)
+        comptes: null,
         visible: function (s) { var l = this.comptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
         eleve: function (s, conteneur) {
             zone = conteneur || document.getElementById('logique-zone');
