@@ -2052,15 +2052,21 @@
             return { faits: faits, total: p.trous.length };
         }
         function majProgression() {
-            var F = 0, T = 0;
+            var F = 0, T = 0, nFinis = 0;
             parties.forEach(function (p) {
                 var c = compte(p); F += c.faits; T += c.total;
                 p.bouton.querySelector('.cg-onglet-av').textContent = c.total ? (c.faits === c.total ? '✓ ' : '') + c.faits + ' / ' + c.total : '';
                 p.bouton.querySelector('.cg-onglet-barre span').style.width = (c.total ? 100 * c.faits / c.total : 0) + '%';
                 p.bouton.classList.toggle('fini', c.total > 0 && c.faits === c.total);
+                // commencé : au moins une réponse saisie ou vérifiée (tuiles de la vue épurée : ✓ pointillé)
+                p.bouton.classList.toggle('commence', p.trous.some(function (tr) { var v = etat.v[tr.id]; return !!etat.s[tr.id] || (v != null && v !== '' && !(Array.isArray(v) && !v.length)); }));
+                if (c.total > 0 && c.faits === c.total) nFinis++;
             });
             barreG.querySelector('.cg-barre span').style.width = (T ? 100 * F / T : 0) + '%';
             barreG.querySelector('.cg-compte').textContent = F + ' / ' + T + ' ' + LIB.unite;
+            // vue épurée (feuilles) : avancement compté en exercices terminés
+            if (opts.feuille && document.documentElement.classList.contains('accessibilite'))
+                barreG.querySelector('.cg-compte').textContent = nFinis + ' sur ' + parties.length + ' exercice' + (parties.length > 1 ? 's' : '') + ' terminé' + (nFinis > 1 ? 's' : '');
             etat.score = F; etat.total = T;
         }
         function ouvrir(n, defiler) {

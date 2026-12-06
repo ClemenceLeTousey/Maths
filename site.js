@@ -2265,6 +2265,9 @@ document.addEventListener('click', function (e) {
         A + 'button.cg-retour-envoyer { padding: 8px 18px; font-size: 1rem; }' +
         /* cours / feuilles : grille de pastilles d'exercices -> une ligne « ◀ [menu des exercices] ▶ » ; plus d'avancement global */
         A + '#avancement, ' + A + '.nav-links > li:has(> a[href$="prof.html"]), ' + A + '.exo-objectif, ' + A + '.cg-carte-barre, ' + A + '.cg-carte-av { display: none !important; }' +
+        /* feuilles d'exercices : avancement gardé, en texte seul « 3 sur 11 exercices terminés » (06/12/2026) */
+        A + 'body.cg-mode-feuille #avancement { display: flex !important; font-size: 1.1rem; font-weight: 600; margin: 4px 0 10px; }' +
+        A + 'body.cg-mode-feuille #avancement .cg-barre { display: none; }' +
         /* textes d'explication (p.aide, consignes de saisie .aide-champ) : masqués, réaffichés par le bouton « ? » ;
            on garde les messages d'état (id, aria-live) et les « Pas encore de… » (.groupe-vide) */
         AA + 'p.aide:not([id]):not([aria-live]):not(.groupe-vide), ' + AA + '.aide-champ { display: none !important; }' +
@@ -2308,6 +2311,9 @@ document.addEventListener('click', function (e) {
         '.exo-tuile .fait { position: absolute; top: 4px; right: 6px; font-size: 1.1rem; font-weight: 800; line-height: 1; }' +
         '.exo-tuile .mot { font-size: .95rem; font-weight: 600; }' +
         '.exo-tuile .num { font-size: 1.9rem; font-weight: 800; }' +
+        '.exo-tuile .etat { display: block; width: 1.5rem; height: 1.5rem; margin-top: 2px; }' +
+        '.exo-tuile .etat svg { width: 100%; height: 100%; display: block; }' +
+        '.exo-tuiles-bilan { margin: -4px 0 12px; font-size: 1.1rem; font-weight: 600; }' +
         /* cours : sommaire en bandes larges « 1  Titre de la partie » */
         '.exo-tuiles.sommaire { grid-template-columns: 1fr; }' +
         '.exo-tuiles.sommaire .exo-tuile { flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 3em; padding: 8px 40px 8px 14px; text-align: left; }' +
@@ -2434,7 +2440,7 @@ document.addEventListener('click', function (e) {
     document.addEventListener('DOMContentLoaded', function () {
         var grille = document.getElementById('parties');
         if (!grille) return;
-        var barre = null, changer, prec, suiv, fond, tuiles, vues, boutonsVue = {}, actif = 0, dernier = {};
+        var barre = null, changer, prec, suiv, fond, tuiles, bilan = null, vues, boutonsVue = {}, actif = 0, dernier = {};
         var SVG = {
             standard: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6z"/><path d="M6 3v18"/><path d="M4 7h4M4 12h4M4 17h4M10 8h6M10 12h6"/>',
             enligne: '<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',
@@ -2492,15 +2498,31 @@ document.addEventListener('click', function (e) {
             liste.forEach(function (b, i) {
                 var x = infos(b), t = el('button', 'exo-tuile' + (x.niv ? ' ' + x.niv : ''));
                 t.type = 'button';
-                var fini = b.classList.contains('fini');
-                if (x.mot === 'Partie') { t.appendChild(el('span', 'num', x.num)); t.appendChild(el('span', 'mot', x.court)); }
-                else { t.appendChild(el('span', 'mot', x.mot)); t.appendChild(el('span', 'num', x.num)); }
-                if (fini) { var f = el('span', 'fait', '✓'); f.setAttribute('aria-hidden', 'true'); t.appendChild(f); }
-                t.setAttribute('aria-label', x.mot + ' ' + x.num + (x.court ? ' : ' + x.court : '') + ({ vert: ', facile', bleu: ', moyen', rouge: ', difficile' }[x.niv] || '') + (fini ? ', terminé' : ''));
+                var fini = b.classList.contains('fini'), commence = b.classList.contains('commence');
+                var etatTxt = fini ? ', terminé' : '';
+                if (x.mot === 'Partie') {
+                    t.appendChild(el('span', 'num', x.num)); t.appendChild(el('span', 'mot', x.court));
+                    if (fini) { var f = el('span', 'fait', '✓'); f.setAttribute('aria-hidden', 'true'); t.appendChild(f); }
+                } else {
+                    // exercices (06/12/2026) : le numéro seul + l'état : ✓ terminé, ✓ en pointillé commencé, ✗ pas commencé
+                    t.appendChild(el('span', 'num', x.num));
+                    var e = el('span', 'etat'); e.setAttribute('aria-hidden', 'true');
+                    e.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+                        (fini ? '<path stroke-width="3.2" d="M5 12.5l4.5 4.5L19 7"/>'
+                              : commence ? '<path stroke-width="2.6" stroke-dasharray="2.2 3" d="M5 12.5l4.5 4.5L19 7"/>'
+                              : '<path stroke-width="2.6" d="M7 7l10 10M17 7L7 17"/>') + '</svg>';
+                    t.appendChild(e);
+                    etatTxt = fini ? ', terminé' : commence ? ', commencé' : ', pas commencé';
+                }
+                t.setAttribute('aria-label', x.mot + ' ' + x.num + (x.court ? ' : ' + x.court : '') + ({ vert: ', facile', bleu: ', moyen', rouge: ', difficile' }[x.niv] || '') + etatTxt);
                 if (i === actif) t.setAttribute('aria-current', 'true');
                 t.onclick = function () { fond.hidden = true; b.click(); changer.focus(); };
                 tuiles.appendChild(t);
             });
+            if (bilan) {
+                var nF = liste.filter(function (b) { return b.classList.contains('fini'); }).length;
+                bilan.textContent = nF + ' sur ' + liste.length + ' exercice' + (liste.length > 1 ? 's' : '') + ' terminé' + (nF > 1 ? 's' : '');
+            }
             fond.hidden = false;
             var c = tuiles.querySelector('[aria-current]') || tuiles.firstChild;
             if (c) c.focus();
@@ -2540,7 +2562,9 @@ document.addEventListener('click', function (e) {
                 var h = el('h2', null, mot === 'Partie' ? 'Sommaire' : 'Choisis un exercice'); h.id = 'exo-tuiles-titre';
                 var x = el('button', 'exo-tuiles-fermer', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Fermer');
                 tuiles = el('div', 'exo-tuiles' + (mot === 'Partie' ? ' sommaire' : ''));
-                boite.appendChild(x); boite.appendChild(h); boite.appendChild(tuiles); fond.appendChild(boite);
+                boite.appendChild(x); boite.appendChild(h);
+                if (mot !== 'Partie') { bilan = el('p', 'exo-tuiles-bilan'); boite.appendChild(bilan); }
+                boite.appendChild(tuiles); fond.appendChild(boite);
                 document.body.appendChild(fond);
                 changer.onclick = ouvrirTuiles;
                 x.onclick = fermer;
