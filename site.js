@@ -1714,28 +1714,26 @@ document.addEventListener('click', function (e) {
     if ((jour.getMonth() === 10 && jour.getDate() >= 28) || jour.getMonth() === 11 || (jour.getMonth() === 0 && jour.getDate() <= 6) || apercuNoel || /calendrier-avent\.html$/.test(location.pathname)) {
         LIENS.splice(1, 0, { texte: 'Calendrier de l’Avent', href: 'calendrier-avent.html', actif: /calendrier-avent\.html$/, icone: iconeCalendrier });
     }
-    // Icône du calendrier de l'Avent (05/12/2026, à la place du texte) : page de calendrier (mois + jour du jour) avec un nœud de Noël vert
+    // Icône du calendrier de l'Avent (06/12/2026) : au trait comme les autres icônes de la barre, bandeau rouge, nœud de Noël vert, jour du jour
     function iconeCalendrier() {
-        var d = new Date(), mois = ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'][d.getMonth()];
-        return '<svg class="icone-calendrier" viewBox="0 0 32 32" aria-hidden="true">' +
-            '<rect x="3" y="7" width="26" height="23" rx="5" fill="#fff" stroke="#c9ced8"/>' +
-            '<path d="M3 12V12a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v2.5H3z" fill="#e5383b"/>' +
-            '<text x="16" y="13.2" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="5.4" font-weight="700" fill="#fff" letter-spacing=".2">' + mois + '</text>' +
-            '<text x="16" y="27" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700" fill="#1d2330">' + d.getDate() + '</text>' +
-            // nœud : deux boucles, deux pans, un nœud central
-            '<path d="M16 6.2 12.6 10.6M16 6.2 19.4 10.6" stroke="#178a48" stroke-width="1.8" stroke-linecap="round" fill="none"/>' +
-            '<path d="M16 6.2C13.5 3 9.8 2.6 9.6 5.2 9.4 7.6 13.3 7.4 16 6.2Z" fill="#1fa35a" stroke="#137a3e" stroke-width=".8" stroke-linejoin="round"/>' +
-            '<path d="M16 6.2C18.5 3 22.2 2.6 22.4 5.2 22.6 7.6 18.7 7.4 16 6.2Z" fill="#1fa35a" stroke="#137a3e" stroke-width=".8" stroke-linejoin="round"/>' +
-            '<circle cx="16" cy="6.2" r="1.7" fill="#f2b705" stroke="#b98600" stroke-width=".6"/>' +
+        return '<svg class="icone-calendrier" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<rect x="3.5" y="6" width="17" height="14.5" rx="3"/>' +
+            '<path d="M3.5 10.6h17" stroke="#e5383b"/>' +
+            '<text x="12" y="18.6" text-anchor="middle" font-family="Lexend,system-ui,sans-serif" font-size="7" font-weight="600" fill="currentColor" stroke="none">' + new Date().getDate() + '</text>' +
+            // nœud : deux pans, deux boucles, un nœud central doré
+            '<path d="M12 6 10.4 8.6M12 6 13.6 8.6" stroke="#178a48" stroke-width="1.4"/>' +
+            '<path d="M12 6C10.1 3.4 7.2 3.1 7.1 4.9 7 6.6 9.9 6.6 12 6Z" fill="#1fa35a" stroke="#137a3e" stroke-width=".8"/>' +
+            '<path d="M12 6C13.9 3.4 16.8 3.1 16.9 4.9 17 6.6 14.1 6.6 12 6Z" fill="#1fa35a" stroke="#137a3e" stroke-width=".8"/>' +
+            '<circle cx="12" cy="6" r="1.3" fill="#f2b705" stroke="#b98600" stroke-width=".6"/>' +
             '</svg>';
     }
     var cssCal = document.createElement('style');
     cssCal.textContent =
-        '.nav-links a.lien-icone { display: flex; align-items: center; padding-top: 6px; padding-bottom: 6px; }' +
+        '.nav-links a.lien-icone { display: flex; align-items: center; padding: 10px; border-radius: 10px; color: var(--muted); }' +
+        '.nav-links a.lien-icone:hover, .nav-links a.lien-icone:focus-visible, .nav-links a.lien-icone.active { color: var(--text); background: rgba(102,112,138,.13); outline: none; }' +
         '.nav-links a.lien-icone::after { content: none !important; }' +
-        '.icone-calendrier { width: 30px; height: 30px; display: block; transition: transform .15s; }' +
+        '.icone-calendrier { width: 20px; height: 20px; display: block; overflow: visible; transition: transform .15s; }' +
         '.nav-links a.lien-icone:hover .icone-calendrier, .nav-links a.lien-icone:focus-visible .icone-calendrier { transform: rotate(-6deg) scale(1.08); }' +
-        '.nav-links a.lien-icone.active .icone-calendrier { filter: drop-shadow(0 0 3px rgba(229,56,59,.55)); }' +
         ':root.accessibilite .nav-links a.lien-icone { gap: 10px; }' +
         ':root.accessibilite .nav-links a.lien-icone::after { content: attr(aria-label) !important; }';
     (document.head || document.documentElement).appendChild(cssCal);
@@ -1781,8 +1779,8 @@ document.addEventListener('click', function (e) {
     var css = document.createElement('style');
     css.textContent =
         '.cadenas-prof { display: flex; align-items: center; }' +
-        '.cadenas-prof > a { display: flex; align-items: center; padding: 10px 12px; color: var(--muted); border: 0; background: none; }' +
-        '.cadenas-prof > a:hover, .cadenas-prof > a:focus-visible, .cadenas-prof > a.active { color: var(--text); outline: none; }' +
+        '.cadenas-prof > a { display: flex; align-items: center; padding: 10px; border-radius: 10px; color: var(--muted); border: 0; background: none; }' +
+        '.cadenas-prof > a:hover, .cadenas-prof > a:focus-visible, .cadenas-prof > a.active { color: var(--text); background: rgba(102,112,138,.13); outline: none; }' +
         '.cadenas-prof > a::after { content: none !important; }' +
         '.cadenas-prof svg { width: 20px; height: 20px; }' +
         ':root.accessibilite .nav-links .cadenas-prof > a { width: 100%; gap: 10px; padding: 12px 18px; color: var(--text, #222); font-size: 0.9rem; }' +
@@ -1801,7 +1799,7 @@ document.addEventListener('click', function (e) {
             a.title = 'Espace professeure (mot de passe)';
             a.setAttribute('aria-label', 'Espace professeure');
             if (/\/espace-eleve\/prof\.html$/.test(location.pathname)) { a.className = 'active'; a.setAttribute('aria-current', 'page'); }
-            a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
                 '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
             li.appendChild(a);
             var cloche = menu.querySelector(':scope > .cloche');
@@ -1896,10 +1894,10 @@ document.addEventListener('click', function (e) {
     var css = document.createElement('style');
     css.textContent =
         '.cloche { display: flex; align-items: center; }' +
-        '.cloche > button { position: relative; background: none; border: 0; cursor: pointer; color: var(--muted); padding: 10px 12px; display: flex; align-items: center; }' +
-        '.cloche > button:hover, .cloche > button:focus-visible, .cloche > button[aria-expanded="true"] { color: var(--text); outline: none; }' +
+        '.cloche > button { position: relative; background: none; border: 0; border-radius: 10px; cursor: pointer; color: var(--muted); padding: 10px; display: flex; align-items: center; }' +
+        '.cloche > button:hover, .cloche > button:focus-visible, .cloche > button[aria-expanded="true"] { color: var(--text); background: rgba(102,112,138,.13); outline: none; }' +
         '.cloche svg { width: 20px; height: 20px; }' +
-        '.cloche .compte { position: absolute; top: 4px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e5383b; color: #fff; font: 700 11px/17px system-ui, sans-serif; text-align: center; }' +
+        '.cloche .compte { position: absolute; top: 1px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e5383b; color: #fff; font: 700 11px/17px system-ui, sans-serif; text-align: center; }' +
         '.cloche-panneau { position: fixed; right: 12px; width: min(360px, calc(100vw - 24px)); max-height: 65vh; overflow-x: hidden; overflow-y: auto; overflow-wrap: anywhere; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 1100; }' +
         '.cloche-tete { display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--surface); }' +
         '.cloche-tete h2 { font-size: 0.95rem; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }' +
@@ -1932,7 +1930,7 @@ document.addEventListener('click', function (e) {
         bt.type = 'button';
         bt.setAttribute('aria-expanded', 'false');
         bt.setAttribute('aria-label', 'Notifications');
-        bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>';
         compte.className = 'compte'; compte.hidden = true;
         bt.appendChild(compte); li.appendChild(bt);
@@ -2080,8 +2078,10 @@ document.addEventListener('click', function (e) {
             var menu = document.querySelector('.navbar .nav-links');
             if (!menu) return;
             var li = document.createElement('li'), b = document.createElement('button');
-            b.type = 'button'; b.className = 'theme-toggle bouton-accessibilite';
-            b.textContent = '⊞ Vue épurée';
+            b.type = 'button'; b.className = 'theme-toggle theme-icone bouton-accessibilite';
+            // icône ⊞ seule (06/12/2026), comme la lune : le mot reste pour les lecteurs d'écran
+            b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M12 3.5v17M3.5 12h17"/></svg><span class="theme-mot">Vue épurée</span>';
             b.title = 'Vue épurée : moins de choses à l\'écran, pratique quand on zoome beaucoup';
             b.onclick = function () { try { localStorage.setItem(CLE, '1'); } catch (e) {} location.reload(); };
             li.appendChild(b); menu.appendChild(li);
