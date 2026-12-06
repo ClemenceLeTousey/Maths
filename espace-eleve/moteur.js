@@ -165,6 +165,8 @@
         var nav = document.querySelector('.navbar');
         if (!nav) return false;
         if (!compteNav) {
+            var ancien = nav.querySelector('.compte-nav');   // rond posé par site.js (au cas où) : remplacé par celui-ci
+            if (ancien) ancien.remove();
             var css = document.createElement('style');
             css.textContent =
                 '.navbar.avec-compte > .nav-links { margin-left: auto; }' +

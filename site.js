@@ -1810,9 +1810,9 @@ document.addEventListener('click', function (e) {
             var cloche = menu.querySelector(':scope > .cloche');
             menu.insertBefore(li, cloche || null);
             // Téléphone 📱 « Installer l'appli » (06/12/2026, remplace le lien texte) : juste à gauche du cadenas,
-            // sur l'accueil, l'espace élève et la page du tuto ; masqué dans l'appli installée
+            // sur toutes les pages (barre identique partout) ; masqué dans l'appli installée
             var chemin = location.pathname;
-            if (/\/Maths\/(index\.html)?$|\/espace-eleve\/(index\.html)?$|\/installer\.html$/.test(chemin) && !menu.querySelector('.installer-appli')) {
+            if (!menu.querySelector('.installer-appli')) {
                 var liT = document.createElement('li'), aT = document.createElement('a');
                 liT.className = 'cadenas-prof installer-appli';
                 aT.href = base + 'installer.html';
@@ -1825,6 +1825,104 @@ document.addEventListener('click', function (e) {
                 menu.insertBefore(liT, li);
             }
         }, 0);
+    });
+})();
+
+/* Rond « compte » 👤 (bonnet de Noël pendant le mode Noël) en haut à droite de la barre, sur TOUTES les pages (06/12/2026),
+   pour que la barre soit la même partout. Point vert = élève connecté·e. Menu : compte, « Mon espace élève »,
+   « Se déconnecter » ou « Se connecter » (→ espace élève). Les pages qui chargent espace-eleve/moteur.js
+   ont leur propre rond (même dessin, connexion sur place) : rien n'est ajouté ici. */
+(function () {
+    var script = document.currentScript;
+    var base = script ? script.src.replace(/site\.js(\?.*)?$/, '') : '';
+    var BASE = 'https://cxpupcwsafrfxdlgytwh.supabase.co', CLE = 'sb_publishable_ryT5LKm_TWnjc9u1fxqShA_s-jmtT34';
+    if (!base) return;
+    function lire() { try { var x = JSON.parse(localStorage.getItem('interactif-session')); return x && x.jeton ? x : null; } catch (e) { return null; } }
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    document.addEventListener('DOMContentLoaded', function () {
+        if (document.querySelector('script[src*="moteur.js"]')) return;
+        var nav = document.querySelector('.navbar');
+        if (!nav || nav.querySelector('.compte-nav')) return;
+        var css = document.createElement('style');
+        css.textContent =
+            '.navbar.avec-compte > .nav-links { margin-left: auto; }' +
+            '.compte-nav { position: relative; flex: none; order: 10; display: flex; align-items: center; }' +
+            ':root.accessibilite .compte-nav { margin-left: auto; }' +
+            '.compte-nav > button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0;' +
+            ' border-radius: 10px; border: 0; background: none; color: var(--muted); cursor: pointer; }' +
+            '.compte-nav > button:hover, .compte-nav > button:focus-visible, .compte-nav > button[aria-expanded="true"] { color: var(--text); background: rgba(102,112,138,.13); outline: none; }' +
+            '.compte-nav > button svg { width: 20px; height: 20px; overflow: visible; }' +
+            ':root:not(.accessibilite) .navbar.avec-compte:not(.deux-lignes) > .compte-nav { margin-left: -16px; }' +
+            '.compte-nav .bonnet { display: none; }' +
+            '.avec-noel .compte-nav .bonnet { display: inline; }' +
+            '.compte-nav > button .point { position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: #2b8a3e; border: 2px solid var(--surface); }' +
+            '.compte-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1100; min-width: 230px; max-width: calc(100vw - 24px);' +
+            ' background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 6px 0; }' +
+            '.compte-menu p { margin: 0; padding: 8px 16px; font-size: 0.85rem; color: var(--muted); }' +
+            '.compte-menu p strong { display: block; color: var(--text); font-family: var(--f-mono); font-size: 1.05rem; }' +
+            '.compte-menu button, .compte-menu a { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.95rem; padding: 10px 16px; text-decoration: none;' +
+            ' background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: var(--text); cursor: pointer; }' +
+            '.compte-menu button:hover, .compte-menu button:focus-visible, .compte-menu a:hover, .compte-menu a:focus-visible { background: var(--bg); outline: none; }' +
+            ':root:not(.accessibilite) .navbar.deux-lignes > .compte-nav { order: 1; margin-left: auto; }' +
+            ':root:not(.accessibilite) .navbar.deux-lignes > .nav-links { order: 2; flex-basis: 100%; margin-left: -10px; }' +
+            '@media print { .compte-nav { display: none !important; } }';
+        document.head.appendChild(css);
+        var boite = el('div', 'compte-nav'), bt = el('button'), menu = el('div', 'compte-menu');
+        bt.type = 'button'; bt.setAttribute('aria-haspopup', 'true'); bt.setAttribute('aria-expanded', 'false');
+        menu.hidden = true;
+        boite.appendChild(bt); boite.appendChild(menu);
+        nav.appendChild(boite); nav.classList.add('avec-compte');
+        function ouvrir(oui) { menu.hidden = !oui; bt.setAttribute('aria-expanded', oui ? 'true' : 'false'); }
+        bt.onclick = function (e) { e.stopPropagation(); ouvrir(menu.hidden); if (!menu.hidden) { var b = menu.querySelector('a, button'); if (b) b.focus(); } };
+        menu.addEventListener('click', function (e) { e.stopPropagation(); });
+        document.addEventListener('click', function () { if (!menu.hidden) ouvrir(false); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { ouvrir(false); bt.focus(); } });
+        // deux lignes seulement si tout ne tient pas sur une (comme moteur.js)
+        var liens = nav.querySelector('.nav-links'), logo = nav.querySelector('.logo');
+        function ajuster() {
+            if (!liens || !logo) return;
+            nav.classList.remove('deux-lignes');
+            var haut = logo.offsetTop, h = logo.offsetHeight;
+            if (Math.abs(boite.offsetTop - haut) > h / 2 || Math.abs(liens.offsetTop - haut) > h / 2 || liens.offsetHeight > h * 1.5) nav.classList.add('deux-lignes');
+        }
+        ajuster();
+        window.addEventListener('resize', ajuster);
+        window.addEventListener('load', ajuster);
+        if (window.ResizeObserver && liens) new ResizeObserver(ajuster).observe(liens);
+        if (window.MutationObserver) new MutationObserver(ajuster).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+        function dessiner() {
+            var s = lire();
+            ouvrir(false);
+            bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>' +
+                '<g class="bonnet" stroke-width="1"><path d="M7.9 6.2C8 2.9 10 1.2 12.6 1.2 15.1 1.2 17.4 2.6 19.2 5.2L16.1 6.2Z" fill="#e5383b" stroke="#b3202a"/>' +
+                '<rect x="7" y="5.4" width="10" height="2.5" rx="1.25" fill="#fff"/><circle cx="19.4" cy="5.9" r="1.5" fill="#fff"/></g></svg>' + (s ? '<span class="point" aria-hidden="true"></span>' : '');
+            bt.title = s ? 'Compte : ' + s.code : 'Compte : non connecté(e)';
+            bt.setAttribute('aria-label', bt.title);
+            menu.innerHTML = '';
+            var info = el('p', null, s ? 'Connecté(e) :' : 'Pas connecté(e)');
+            if (s) info.appendChild(el('strong', null, s.code));
+            menu.appendChild(info);
+            var lien = el('a', null, s ? 'Mon espace élève' : 'Se connecter');
+            lien.href = base + 'espace-eleve/';
+            menu.appendChild(lien);
+            if (s) {
+                var deco = el('button', null, 'Se déconnecter');
+                deco.type = 'button';
+                deco.onclick = function () {
+                    try { localStorage.removeItem('interactif-session'); } catch (e) {}
+                    try { window.dispatchEvent(new Event('interactif-session')); } catch (e) {}   // retire la cloche
+                    var fin = function () { return fetch(BASE + '/rest/v1/rpc/deconnexion', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE }, body: JSON.stringify({ p_jeton: s.jeton }) }); };
+                    fetch(BASE + '/rest/v1/rpc/quitter_presence', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE }, body: JSON.stringify({ p_jeton: s.jeton }) }).then(fin, fin).catch(function () {});
+                    dessiner(); bt.focus();
+                };
+                menu.appendChild(deco);
+            }
+        }
+        dessiner();
+        window.addEventListener('interactif-session', dessiner);
+        window.addEventListener('storage', function (e) { if (e.key === 'interactif-session') dessiner(); });   // autre onglet
     });
 })();
 
