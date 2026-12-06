@@ -210,8 +210,11 @@ var TrocEtoiles = (function () {
         h += attente.length ? tete + attente.map(function (x) { return ligne(x, true); }).join('') + '</table></div>' : '<p class="aide">Aucune demande en attente.</p>';
         h += '<h3>Déjà traitées</h3>';
         h += traites.length ? tete + traites.map(function (x) { return ligne(x, false); }).join('') + '</table></div>' : '<p class="aide">Rien pour l\'instant.</p>';
+        h += tableauEtoiles(n, nomDe);
         if (!Object.keys(n).length) h += '<p class="aide">Pour voir les noms, chargez les fichiers comptes-*.csv dans l\'onglet Comptes.</p>';
         zone.innerHTML = h;
+        var selEt = $('te-classe');
+        if (selEt) selEt.onchange = function () { classeEt = this.value; peindreProf(); };
         // grille de l'évaluation, chargée à la demande sous la ligne
         Array.prototype.forEach.call(zone.querySelectorAll('[data-grille]'), function (b) {
             b.onclick = function () {
@@ -245,6 +248,50 @@ var TrocEtoiles = (function () {
             };
         });
     }
+    /* ---------- Étoiles de chaque élève (même calcul que l'onglet ★ de l'élève) ---------- */
+    var etoilesNotes = null, erreurEt = '', classeEt = '';
+    function dateFr(d) { return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/^1 /, '1er '); }
+    function tableauEtoiles(n, nomDe) {
+        var d = window.interactifDonnees ? window.interactifDonnees() : null;
+        var h = '<h3>Étoiles des élèves</h3>';
+        if (!d) return h + '<p class="aide">Chargement…</p>';
+        if (etoilesNotes == null) return h + '<p class="aide">' + esc(erreurEt || 'Chargement…') + '</p>';
+        var classes = Array.from(new Set(d.eleves.map(function (e) { return e.classe; }))).sort();
+        if (!classeEt || classes.indexOf(classeEt) < 0) classeEt = classes.filter(function (c) { return /^2/.test(c); })[0] || classes[0] || '';
+        // remise à zéro : tant que la date n'est pas arrivée, tout compte (aperçu de ce qu'ont les élèves)
+        var d0 = conf().depuis ? new Date(conf().depuis + 'T00:00:00') : null;
+        if (d0 && new Date() < d0) d0 = null;
+        var apres = function (date) { return !d0 || (date && new Date(date) >= d0); };
+        var j4 = (window.INTERACTIF_CATALOGUE || []).filter(function (ex) { return ex.etoiles; });
+        h += '<p class="outils"><label>Classe <select id="te-classe">' + classes.map(function (c) {
+            return '<option' + (c === classeEt ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label></p>';
+        var lignes = d.eleves.filter(function (e) { return e.classe === classeEt; }).map(function (e) {
+            var interros = etoilesNotes.filter(function (x) { return x.code === e.code && apres(x.publie_le); });
+            var nI = interros.reduce(function (t, x) { return t + Number(x.etoiles); }, 0);
+            var detJ4 = j4.map(function (ex) {
+                var ok = d.resultats.filter(function (r) { return r.code === e.code && r.exercice === ex.id && (Number(r.score) || 0) >= ex.etoiles.seuil; })
+                    .map(function (r) { return r.fait_le; }).sort()[0];
+                return ok && apres(ok) ? { nom: ex.court || ex.id, n: ex.etoiles.n } : null;
+            }).filter(Boolean);
+            var nJ = detJ4.reduce(function (t, x) { return t + x.n; }, 0);
+            var siens = (echanges || []).filter(function (x) { return x.code === e.code && apres(x.demande_le); });
+            var ech = siens.filter(function (x) { return x.statut === 'valide'; }).reduce(function (t, x) { return t + x.etoiles; }, 0);
+            var att = siens.filter(function (x) { return x.statut === 'demande'; }).reduce(function (t, x) { return t + x.etoiles; }, 0);
+            return { e: e, nI: nI, nJ: nJ, ech: ech, att: att, solde: nI + nJ - ech - att,
+                     titreI: interros.map(function (x) { return x.evaluation + ' : ' + fmt(Number(x.etoiles)) + ' ★'; }).join('\n'),
+                     titreJ: detJ4.map(function (x) { return x.nom + ' : ' + x.n + ' ★'; }).join('\n') };
+        }).sort(function (a, b) { return (n[a.e.code] || a.e.code).localeCompare(n[b.e.code] || b.e.code, 'fr'); });
+        if (!lignes.length) return h + '<p class="aide">Aucun élève dans cette classe.</p>';
+        h += '<div class="tableau-defile"><table class="res troc-table"><tr><th>Élève</th><th>Interros</th><th>J4 facultatifs</th><th>Gagnées</th><th>Échangées</th><th>En attente</th><th>Solde</th></tr>';
+        lignes.forEach(function (l) {
+            h += '<tr><td>' + nomDe(l.e.code) + '</td><td title="' + esc(l.titreI) + '">' + fmt(l.nI) + '</td><td title="' + esc(l.titreJ) + '">' + l.nJ + '</td><td>' + fmt(l.nI + l.nJ) +
+                '</td><td>' + (l.ech || '—') + '</td><td>' + (l.att || '—') + '</td><td><b>' + fmt(l.solde) + ' ★</b></td></tr>';
+        });
+        h += '</table></div><p class="aide">' + (d0 ? 'Étoiles gagnées depuis le ' + dateFr(d0) + ' (remise à zéro).'
+            : 'Toutes les étoiles gagnées depuis la rentrée' + (conf().depuis ? ' : remise à zéro le ' + dateFr(new Date(conf().depuis + 'T00:00:00')) + ', ce tableau ne comptera plus que les étoiles gagnées depuis.' : '.')) +
+            ' Survoler un nombre pour le détail.</p>';
+        return h;
+    }
     // grille publiée (detail des notes) : exercices, questions, points, retraits, objectifs
     function grilleHTML(n, x) {
         var d = n.detail || {}, h = '<div class="troc-g"><p><b>' + esc(n.evaluation) + '</b> : ' + fmt(Number(n.total)) + ' / ' + fmt(Number(n.sur)) +
@@ -270,6 +317,11 @@ var TrocEtoiles = (function () {
     function charger() {
         var mdp = mdpProf();
         if (!mdp) { echanges = null; erreur = 'Reconnectez-vous à l\'espace professeure.'; peindreProf(); return; }
+        Interactif.rpc('prof_etoiles', { p_mdp: mdp }).then(function (l) { etoilesNotes = l || []; erreurEt = ''; if (echanges) peindreProf(); }, function (x) {
+            etoilesNotes = null;
+            erreurEt = 'Étoiles indisponibles (' + x.message + ')' + (/prof_etoiles/.test(x.message) ? ' : lancer « 2026-12-06 prof-etoiles.sql » dans Supabase.' : '.');
+            if (echanges) peindreProf();
+        });
         Interactif.rpc('prof_echanges', { p_mdp: mdp }).then(function (l) { echanges = l || []; erreur = ''; peindreProf(); }, function (x) {
             echanges = null;
             erreur = 'Échanges indisponibles (' + x.message + ')' + (/prof_echanges/.test(x.message) ? ' : lancer maj-troc-etoiles.sql dans Supabase.' : '.');
