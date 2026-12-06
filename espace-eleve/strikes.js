@@ -58,8 +58,9 @@ var Strikes = (function () {
             if (!s) s = parNom[nom] = { nom: nom, num: +m[1], jours: [], limite: limiteDe(ex.groupe) };
             s.jours.push({ id: ex.id, nom: j ? 'J' + j[1] : 'Série' });   // 1TC : un seul exercice par série
         });
+        var depuis = conf().depuis ? new Date(conf().depuis + 'T00:00:00') : null;   // séries plus anciennes : pas de strike
         return Object.keys(parNom).map(function (k) { return parNom[k]; })
-            .filter(function (s) { return s.limite; })
+            .filter(function (s) { return s.limite && (!depuis || s.limite >= depuis); })
             .sort(function (a, b) { return b.num - a.num; });
     }
 

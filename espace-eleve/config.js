@@ -77,10 +77,12 @@ window.OUVERTURE_SERIES = {
 /* Strikes (strikes.js, onglet « Strikes » de l'espace prof) : série pas faite en entier à la date limite.
    niveaux : élèves qui voient leur compteur ; comptes : comptes de test qui le voient en plus (et seuls cochés d'avance
    dans les classes hors « niveaux ») ; limite : jour et heure de la semaine de la série ; seuil : strikes avant la colle.
-   Ouvert à toutes les classes le 06/12/2026 (essai PROF-TST2S du 22/11 terminé). */
+   Ouvert à toutes les classes le 06/12/2026 (essai PROF-TST2S du 22/11 terminé).
+   depuis : lundi de la première semaine qui compte (les séries plus anciennes ne donnent pas de strike). */
 window.STRIKES_CONFIG = {
     niveaux: ['seconde', 'premiere', 'terminale'],
     comptes: [],
+    depuis: '2026-11-23',   // seules les deux dernières semaines comptent (semaines du 23/11 et du 30/11)
     limite: { jour: 'vendredi', heure: '23:59' },
     seuil: 3
 };
@@ -96,7 +98,7 @@ window.TROC_ETOILES = {
     depuis: '2027-01-01',
     devoir:  { paquet: 25, points: 0.25, plafond: 1 },   // devoir /20 coef 4
     interro: { paquet: 25, points: 0.5,  plafond: 2 },   // interro /10 coef 2 : même effet sur la moyenne
-    strikes: { 1: 25, 2: 40, 3: 50 }                      // nombre de strikes effacés : prix en étoiles
+    strikes: { 1: 25, 2: 40 }                             // strikes effacés : prix en étoiles ; à 3 strikes, colle (pas de rachat)
 };
 
 window.INTERACTIF_CATALOGUE = [

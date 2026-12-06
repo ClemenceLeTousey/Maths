@@ -1,7 +1,7 @@
 /* ==========================================================================
    Troc d'étoiles : l'élève échange ses étoiles d'automatismes contre
      · des points sur un devoir (DS) ou une interro, par paquets de 25 ★ ;
-     · l'effacement de strikes en cours (1 = 25 ★, 2 = 40 ★, 3 = 50 ★).
+     · l'effacement de strikes en cours (1 = 25 ★, 2 = 40 ★) ; à 3 strikes, la colle ne se rachète pas.
    - Espace élève, onglet ★ : TrocEtoiles.eleve(session, { gains, notes })
        gains : [{ nom, n, date }] (étoiles des notes publiées et des J4 facultatifs)
        notes : toutes les notes publiées (pour choisir le devoir ou l'interro)
@@ -15,7 +15,7 @@ var TrocEtoiles = (function () {
     function conf() {
         return Object.assign({ niveaux: [], comptes: [], depuis: null,
             devoir: { paquet: 25, points: 0.25, plafond: 1 }, interro: { paquet: 25, points: 0.5, plafond: 2 },
-            strikes: { 1: 25, 2: 40, 3: 50 } }, window.TROC_ETOILES || {});
+            strikes: { 1: 25, 2: 40 } }, window.TROC_ETOILES || {});
     }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
     function fmt(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
@@ -121,11 +121,14 @@ var TrocEtoiles = (function () {
         // strikes
         h += '<fieldset><legend>Effacer des strikes</legend>';
         var prixS = Object.keys(c.strikes).map(Number).filter(function (k) { return k <= strikesEnCours; });
+        var seuilColle = (window.STRIKES_CONFIG && window.STRIKES_CONFIG.seuil) || 3;
         if (!strikesEnCours) h += '<p class="troc-regle">Tu n\'as aucun strike en cours.</p>';
+        else if (strikesEnCours >= seuilColle) h += '<p class="troc-regle"><b>Tu as ' + strikesEnCours + ' strikes : la colle ne peut pas être rachetée.</b></p>';
         else h += prixS.map(function (k) {
             return '<button type="button" data-strikes="' + k + '"' + (c.strikes[k] > solde ? ' disabled' : '') + '>Effacer ' + k + ' strike' + (k > 1 ? 's' : '') + ' : ' + c.strikes[k] + ' ★</button> ';
         }).join('');
-        h += '<p class="troc-regle">' + Object.keys(c.strikes).map(function (k) { return k + ' strike' + (k > 1 ? 's' : '') + ' = ' + c.strikes[k] + ' ★'; }).join(' · ') + '.</p></fieldset>';
+        h += '<p class="troc-regle">' + Object.keys(c.strikes).map(function (k) { return k + ' strike' + (k > 1 ? 's' : '') + ' = ' + c.strikes[k] + ' ★'; }).join(' · ') +
+            '. À ' + seuilColle + ' strikes, c\'est la colle : elle ne se rachète pas.</p></fieldset>';
         h += '<p id="troc-msg" class="troc-regle" role="status"></p></form>';
 
         // historique
