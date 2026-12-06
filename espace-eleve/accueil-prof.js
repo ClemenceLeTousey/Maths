@@ -34,6 +34,8 @@ var AccueilProf = (function () {
 
     var classe = '', filtre = 'tous', sel = null, vue = 'accueil', groupe = null;
     var strikes = null, echanges = null, etoilesNotes = null, lance = false;
+    // notes publiées élève par élève et « Mes notes » (2026-12-06 maj-accueil-prof.sql) ; null = script pas lancé
+    var notesEleves = null, notesPerso = null, erreurNotesPerso = '';
     try { classe = localStorage.getItem(CLE_CLASSE) || ''; } catch (e) {}
 
     function donnees() { return window.interactifDonnees ? window.interactifDonnees() : null; }
@@ -101,16 +103,23 @@ var AccueilProf = (function () {
         });
         return Math.round(n * 100) / 100;
     }
+    // notes publiées de l'élève, de la plus ancienne à la plus récente
+    function notesDe(code) { return (notesEleves || []).filter(function (x) { return x.code === code; }); }
+    function fmtNote(x) {
+        return x.total == null ? 'abs.' : String(Math.round(Number(x.total) * 100) / 100).replace('.', ',') + ' / ' + String(Number(x.sur)).replace('.', ',');
+    }
     function nonLus(code) { return messages().filter(function (m) { return m.code === code && m.lu_prof === false; }); }
 
     function etatEleve(c, e, s) {
         var jours = joursSerie(c, e.code, s);
         var o = strikesOuverts(e.code).length;
         var retards = jours.filter(function (j) { return j.etat === 'ko' || j.etat === 'retard'; }).length;
-        return { e: e, jours: jours, strikes: o, retards: retards, etoiles: etoiles(e.code), messages: nonLus(e.code).length };
+        var ns = notesDe(e.code), der = ns[ns.length - 1] || null;
+        return { e: e, jours: jours, strikes: o, retards: retards, etoiles: etoiles(e.code), messages: nonLus(e.code).length,
+                 note: der, faible: !!der && der.total != null && Number(der.total) < Number(der.sur) / 2 };
     }
     function garde(x) {
-        if (filtre === 'surveiller') return x.strikes >= 2 || x.retards >= 2;
+        if (filtre === 'surveiller') return x.strikes >= 2 || x.retards >= 2 || x.faible;
         if (filtre === 'retard') return x.retards > 0;
         if (filtre === 'strikes') return x.strikes > 0;
         if (filtre === 'messages') return x.messages > 0;
@@ -218,7 +227,8 @@ var AccueilProf = (function () {
                     return '<span class="ep-j' + (j.etat === 'ok' ? ' ep-j-ok' : j.etat === 'afaire' ? '' : ' ep-j-ko') + '" title="' + esc(j.nom) + ' : ' +
                         { ok: 'fait', ko: 'pas fait', retard: 'fait en retard', afaire: 'à faire' }[j.etat] + '"></span>';
                 }).join('') + '</span>' +
-                '<span class="ep-carte-b"><span>' + (n[code] ? esc(code) : '') + '</span><span>' +
+                '<span class="ep-carte-b"><span' + (x.faible ? ' class="ep-faible"' : '') + ' title="Dernière note publiée">' +
+                (x.note ? esc(x.note.evaluation) + ' ' + esc(fmtNote(x.note)) : '') + '</span><span>' +
                 (x.messages ? '💬 ' + x.messages + ' · ' : '') + (x.etoiles == null ? '' : x.etoiles + ' ★') + '</span></span></button>';
         }).join('') : '<p class="aide">Aucun élève pour ce filtre.</p>';
         $('ep-noms').hidden = !!Object.keys(n).length;
@@ -245,6 +255,11 @@ var AccueilProf = (function () {
         var o = strikesOuverts(code);
         h += '<p>Strikes en cours : <b>' + o.length + ' / ' + seuil + '</b>' + (o.length ? ' (' + o.map(function (s) { return esc(s.serie); }).join(', ') + ')' : '') +
             (x.etoiles == null ? '' : ' · étoiles : <b>' + x.etoiles + ' ★</b>') + '</p>';
+        // évaluations publiées
+        var ns = notesDe(code);
+        if (ns.length) h += '<h3>Évaluations</h3><ul class="ep-liste">' + ns.slice().reverse().map(function (x) {
+            return '<li>' + esc(x.evaluation) + ' : <b' + (x.total != null && Number(x.total) < Number(x.sur) / 2 ? ' class="ep-faible"' : '') + '>' + esc(fmtNote(x)) + '</b></li>';
+        }).join('') + '</ul>';
         // TP
         if (window.SuiviTPProf) {
             var tps = SuiviTPProf.tps(classe).map(function (tp) { var b = SuiviTPProf.resultat(code, tp.id); return b ? { tp: tp, b: b } : null; }).filter(Boolean);
@@ -267,12 +282,24 @@ var AccueilProf = (function () {
                 h += '<h3>Soutien</h3><p>Inscrit' + (textes.length > 1 ? ' aux séances' : ' à la séance') + ' : ' + esc(textes.join(' · ') || ins.length + ' séance(s)') + '</p>';
             }
         }
+        // Mes notes : enregistrées dans la base en quittant le champ (lisibles par l'espace prof seulement)
+        var perso = (notesPerso || {})[code];
+        h += '<h3><label for="ep-perso">Mes notes</label></h3>' + (notesPerso == null
+            ? '<p class="aide">' + esc(erreurNotesPerso || 'Chargement…') + '</p>'
+            : '<textarea id="ep-perso" class="ep-perso" maxlength="4000" placeholder="Remarques sur l\'élève (visibles par toi seule)">' + esc(perso ? perso.texte : '') + '</textarea>' +
+              '<p class="aide ep-perso-etat" id="ep-perso-etat">' + (perso ? 'Modifié le ' + esc(dateCourte(perso.modifie_le)) : 'Enregistré automatiquement en quittant le champ.') + '</p>');
         h += '<div class="ep-actions">' + (notifiable(classe) ? '<button type="button" data-act="notifier">Notifier</button>' : '') +
             '<button type="button" class="secondaire" data-act="suivi">Séries QF</button>' +
             '<button type="button" class="secondaire" data-act="strikes">Strikes</button>' +
             '<button type="button" class="secondaire" data-act="suivi-tp">TP</button>' +
             '<button type="button" class="lien" data-act="fermer">Fermer</button></div>';
+        // repeinture pendant la frappe (données qui arrivent) : on garde le texte en cours et le curseur
+        var act = document.activeElement, enCours = act && act.id === 'ep-perso' && z.dataset.code === code ? { v: act.value, d: act.selectionStart, f: act.selectionEnd } : null;
         z.innerHTML = h;
+        z.dataset.code = code;
+        var ta = $('ep-perso');
+        if (ta && enCours) { ta.value = enCours.v; ta.focus(); ta.setSelectionRange(enCours.d, enCours.f); }
+        if (ta) ta.onchange = function () { enregistrerPerso(code, ta.value); };
         z.onclick = function (ev) {
             var b = ev.target.closest('[data-act]');
             if (!b) return;
@@ -372,6 +399,16 @@ var AccueilProf = (function () {
         peindre();
     }
 
+    function enregistrerPerso(code, texte) {
+        var etat = $('ep-perso-etat');
+        if (etat) etat.textContent = 'Enregistrement…';
+        Interactif.rpc('prof_note_perso_enregistrer', { p_mdp: mdp(), p_code: code, p_texte: texte }).then(function () {
+            if (texte.trim()) notesPerso[code] = { code: code, texte: texte, modifie_le: new Date().toISOString() };
+            else delete notesPerso[code];
+            if (etat && $('ep-perso-etat') === etat) etat.textContent = 'Enregistré ✓';
+        }, function (x) { if (etat) etat.textContent = 'Non enregistré : ' + x.message; });
+    }
+
     /* ---------- Chargement ---------- */
     function charger() {
         var m = mdp();
@@ -379,6 +416,14 @@ var AccueilProf = (function () {
         Interactif.rpc('prof_strikes', { p_mdp: m }).then(function (l) { strikes = l || []; peindre(); }, function () { strikes = null; });
         Interactif.rpc('prof_echanges', { p_mdp: m }).then(function (l) { echanges = l || []; peindre(); }, function () { echanges = null; });
         Interactif.rpc('prof_etoiles', { p_mdp: m }).then(function (l) { etoilesNotes = l || []; peindre(); }, function () { etoilesNotes = null; });
+        Interactif.rpc('prof_notes_eleves', { p_mdp: m }).then(function (l) { notesEleves = l || []; peindre(); }, function () { notesEleves = null; });
+        Interactif.rpc('prof_notes_perso', { p_mdp: m }).then(function (l) {
+            notesPerso = {}; (l || []).forEach(function (x) { notesPerso[x.code] = x; }); erreurNotesPerso = ''; peindre();
+        }, function (x) {
+            notesPerso = null;
+            erreurNotesPerso = /prof_notes_perso/.test(x.message) ? 'Pour écrire des notes : lancer « 2026-12-06 maj-accueil-prof.sql » dans Supabase.' : 'Notes indisponibles (' + x.message + ').';
+            peindre();
+        });
     }
     function demarrer() {
         if (!lance) {
