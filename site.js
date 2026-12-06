@@ -2271,6 +2271,12 @@ document.addEventListener('click', function (e) {
         '.aide-rond { flex: none; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line, #ccd); background: var(--surface, #fff);' +
         ' color: var(--text, #222); font: 700 1.2rem/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08); }' +
         '.aide-rond:hover, .aide-rond:focus-visible { border-color: var(--text, #222); outline: none; }' +
+        '.zoom-ronds { order: 1; flex: none; display: inline-flex; gap: 10px; }' +
+        '.zoom-rond { display: inline-flex; align-items: center; justify-content: center; }' +
+        '.zoom-rond svg { display: block; }' +
+        '.zoom-rond:disabled { opacity: .35; cursor: default; border-color: var(--line, #ccd); }' +
+        A + 'main { zoom: var(--zoom-epure, 1); }' +
+        '@media print { .zoom-ronds { display: none !important; } ' + A + 'main { zoom: 1; } }' +
         '.aide-rond[aria-pressed="true"] { background: var(--c-seconde, #2979cc); border-color: var(--c-seconde, #2979cc); color: #fff; }' +
         A + '#parties.remplace-menu { display: none !important; }' +
         '.exo-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; }' +
@@ -2352,6 +2358,33 @@ document.addEventListener('click', function (e) {
         majAides(false);
         aide.onclick = function () { majAides(!racine.classList.contains('montrer-aides')); };
         logo.appendChild(aide);
+
+        /* loupes + / − (06/12/2026) : à droite du rond ⛶ (CSS order : le ⛶ est posé plus tard par cours-gc.js / moteur.js).
+           Zoom du contenu seulement (<main>, CSS zoom : le texte se réarrange, pas de défilement de côté) ;
+           la barre, 💬 et le clavier gardent leur taille. Retenu sur l'appareil. */
+        var CLE_ZOOM = 'site-maths-zoom-epure', PAS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3], iz = 0;
+        try { iz = Math.max(0, PAS.indexOf(+localStorage.getItem(CLE_ZOOM))); } catch (e) {}
+        var groupe = el('span', 'zoom-ronds');
+        function loupe(signe) {
+            var b = el('button', 'aide-rond zoom-rond'); b.type = 'button';
+            b.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L20.5 20.5"/><path d="M7.5 10.5h6' + (signe > 0 ? 'M10.5 7.5v6' : '') + '"/></svg>';
+            b.onclick = function () { zoomer(iz + signe); };
+            groupe.appendChild(b); return b;
+        }
+        var plus = loupe(1), moins = loupe(-1);
+        groupe.insertBefore(moins, plus);
+        function zoomer(i) {
+            iz = Math.max(0, Math.min(PAS.length - 1, i));
+            var z = PAS[iz], pc = Math.round(z * 100) + ' %';
+            racine.style.setProperty('--zoom-epure', z);
+            try { localStorage.setItem(CLE_ZOOM, z === 1 ? '' : String(z)); } catch (e) {}
+            plus.disabled = iz === PAS.length - 1; moins.disabled = iz === 0;
+            plus.title = 'Agrandir (' + pc + ')'; moins.title = 'Rétrécir (' + pc + ')';
+            plus.setAttribute('aria-label', plus.title); moins.setAttribute('aria-label', moins.title);
+        }
+        zoomer(iz);
+        logo.appendChild(groupe);
 
         /* entrées propres à la page, recalculées à chaque ouverture (elles apparaissent après le chargement) :
            📄 / 🧑‍🎓 des ronds flottants, « Se déconnecter », puis « Quitter le mode accessibilité » tout en bas */
