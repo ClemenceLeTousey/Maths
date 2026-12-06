@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Installer l'appli Maths Lebrun</title>
 <meta name="description" content="Tuto : installer le site Maths Lebrun comme une application sur Android ou iPhone.">
-<meta name="theme-color" content="#14213d">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/favicon-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -13,57 +12,31 @@
 <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="site.js"></script>
 <style>
 /* Mise en page : une colonne étroite façon écran de téléphone, onglets Android / iPhone, étapes numérotées. */
-:root {
-  --nuit: #14213d;
-  --orange: #ff6f26;
-  --bg: #f5f7fb;
-  --surface: #ffffff;
-  --text: #14213d;
-  --muted: #5d6782;
-  --line: #e3e7ef;
-  --vert: #0f9d76;
-  --bleu: #2f6fdf;
-  --bleu-doux: #edf3ff;
-  --orange-doux: #fff1e8;
-  --f-texte: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --nuit: #0b1222; --orange: #ff8a4d; --bg: #10141c; --surface: #171c26;
-    --text: #e6eaf2; --muted: #98a2b6; --line: #283042; --vert: #34c79c;
-    --bleu: #6e9fff; --bleu-doux: #1b2540; --orange-doux: #2c1d14;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --nuit: #0b1222; --orange: #ff8a4d; --bg: #10141c; --surface: #171c26;
-  --text: #e6eaf2; --muted: #98a2b6; --line: #283042; --vert: #34c79c;
-  --bleu: #6e9fff; --bleu-doux: #1b2540; --orange-doux: #2c1d14;
-  color-scheme: dark;
+:root { --vert: #0f9d76; --bleu: #2f6fdf; --orange-doux: #fff1e8; }
+/* sombre seulement comme le reste du site : bouton « Sombre » (data-theme) ou téléphone réglé en sombre */
+:root[data-theme="dark"] { --vert: #34c79c; --bleu: #6e9fff; --orange-doux: #2c1d14; }
+@media (prefers-color-scheme: dark) and (hover: none) and (pointer: coarse) {
+  :root { --vert: #34c79c; --bleu: #6e9fff; --orange-doux: #2c1d14; }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
-.retour { color: #c9d1e4; font-size: .85rem; text-decoration: none; display: inline-block; margin-top: .5rem; }
-.retour:hover, .retour:focus-visible { color: #fff; text-decoration: underline; }
-body {
-  background: var(--bg); color: var(--text);
-  font-family: var(--f-texte); font-size: 1rem; line-height: 1.55;
-}
-.bandeau { background: var(--nuit); color: #fff; }
-.bandeau .in, main {
+body { font-size: 1rem; line-height: 1.55; }
+.bandeau { background: var(--surface); color: var(--text); border-bottom: 1px solid var(--line); }
+.bandeau .in, .tuto {
   max-width: 34rem; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
 .bandeau .in { padding-block: 1.75rem 1.5rem; display: flex; gap: 1rem; align-items: center; }
-.bandeau img { width: 64px; height: 64px; border-radius: 16px; flex: none; background: #fff; }
+.bandeau img { width: 64px; height: 64px; border-radius: 16px; flex: none; background: #fff; border: 1px solid var(--line); }
 .bandeau h1 { margin: 0; font-size: 1.45rem; line-height: 1.2; font-weight: 700; text-wrap: balance; }
-.bandeau p { margin: .25rem 0 0; color: #c9d1e4; font-size: .92rem; }
-main { padding-block: 1.25rem 2.5rem; display: grid; gap: 1.25rem; }
+.bandeau p { margin: .25rem 0 0; color: var(--muted); font-size: .92rem; }
+.tuto { padding-block: 1.25rem 2.5rem; display: grid; gap: 1.25rem; }
 .pourquoi { margin: 0; color: var(--muted); }
 .adresse {
   display: flex; flex-wrap: wrap; gap: .5rem; align-items: center;
@@ -101,7 +74,7 @@ button { font: inherit; cursor: pointer; }
 .choix-nav .aide strong { color: var(--text); }
 ol.etapes { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; counter-reset: e; }
 ol.etapes > li {
-  counter-increment: e; display: grid; grid-template-columns: 2.1rem 1fr; gap: .8rem; align-items: start;
+  margin: 0; counter-increment: e; display: grid; grid-template-columns: 2.1rem 1fr; gap: .8rem; align-items: start;
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .9rem;
 }
 ol.etapes > li::before {
@@ -126,6 +99,7 @@ ol.etapes > li::before {
 .encadre p + p { margin-top: .4rem; }
 details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .95rem; font-size: .92rem; }
 summary { cursor: pointer; font-weight: 500; }
+details ul li { margin: 0; }
 details ul { margin: .5rem 0 0; padding-left: 1.1rem; color: var(--muted); display: grid; gap: .35rem; }
 .fin {
   display: flex; gap: .8rem; align-items: center;
@@ -144,18 +118,25 @@ h2 { margin: 0; font-size: 1.1rem; }
 <body>
 
 
-<header class="bandeau">
+<!-- Barre de navigation (la même que sur les autres pages) -->
+<nav class="navbar">
+  <div class="logo"><span class="logo-ligne"><button type="button" data-effet="ecrire" title="Réécrire le titre"></button><button type="button" data-effet="matrix" title="Mode Matrix"></button><button type="button" data-effet="futur" title="Mode BTTF (Back to the Future)"></button><button type="button" data-effet="halloween" title="Mode Halloween"></button></span><a href="index.html">Année 2026-2027 - Lycée Lebrun</a></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Accueil</a></li>
+  </ul>
+</nav>
+
+<div class="bandeau">
   <div class="in">
     <img src="img/icone-appli-192.png" alt="Icône de l'appli Maths Lebrun">
     <div>
       <h1>Installer l'appli Maths Lebrun sur ton téléphone</h1>
       <p>2 minutes, gratuit, sans passer par un store.</p>
-      <a class="retour" href="index.html">← Retour au site</a>
     </div>
   </div>
-</header>
+</div>
 
-<main>
+<main class="tuto">
   <p class="pourquoi">Une fois installée, l'appli s'ouvre d'un seul geste depuis ton écran d'accueil, en plein écran, comme une vraie application : cours, exercices interactifs et automatismes.</p>
 
   <div class="adresse">

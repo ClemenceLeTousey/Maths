@@ -1789,6 +1789,7 @@ document.addEventListener('click', function (e) {
         '.cadenas-prof svg { width: 20px; height: 20px; }' +
         ':root.accessibilite .nav-links .cadenas-prof > a { width: 100%; gap: 10px; padding: 12px 18px; color: var(--text, #222); font-size: 0.9rem; }' +
         ':root.accessibilite .nav-links .cadenas-prof > a::after { content: "Espace professeure" !important; }' +
+        ':root.accessibilite .nav-links .installer-appli > a::after { content: "Installer l’appli" !important; }' +
         '.appli-installee .cadenas-prof { display: none !important; }' +
         '@media print { .cadenas-prof { display: none !important; } }';
     (document.head || document.documentElement).appendChild(css);
@@ -1808,6 +1809,21 @@ document.addEventListener('click', function (e) {
             li.appendChild(a);
             var cloche = menu.querySelector(':scope > .cloche');
             menu.insertBefore(li, cloche || null);
+            // Téléphone 📱 « Installer l'appli » (06/12/2026, remplace le lien texte) : juste à gauche du cadenas,
+            // sur l'accueil, l'espace élève et la page du tuto ; masqué dans l'appli installée
+            var chemin = location.pathname;
+            if (/\/Maths\/(index\.html)?$|\/espace-eleve\/(index\.html)?$|\/installer\.html$/.test(chemin) && !menu.querySelector('.installer-appli')) {
+                var liT = document.createElement('li'), aT = document.createElement('a');
+                liT.className = 'cadenas-prof installer-appli';
+                aT.href = base + 'installer.html';
+                aT.title = 'Installer l’appli sur son téléphone';
+                aT.setAttribute('aria-label', 'Installer l’appli');
+                if (/\/installer\.html$/.test(chemin)) { aT.className = 'active'; aT.setAttribute('aria-current', 'page'); }
+                aT.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
+                liT.appendChild(aT);
+                menu.insertBefore(liT, li);
+            }
         }, 0);
     });
 })();
