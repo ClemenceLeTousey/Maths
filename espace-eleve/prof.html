@@ -27,6 +27,9 @@
     <script src="reunion-pp.js?v=20261118"></script>
     <script src="strikes.js?v=20261206"></script>
     <script src="troc-etoiles.js?v=20261206"></script>
+    <script src="logique.js?v=20261206"></script>
+    <script src="suivi-logique.js?v=20261206"></script>
+    <script src="accueil-prof.js?v=20261206b"></script>
     <script src="groupes.js?v=20261126"></script>
     <script src="cours-gc.js?v=20261205y"></script>
     <script src="cours-prof.js?v=20261204d"></script>
@@ -184,6 +187,11 @@
         .cours-passe.fait { background: var(--ko); border-color: var(--ko); color: #fff; }
         table.res td.non-fait { background: var(--ko); color: #fff; font-weight: 600; }
         table.res td.non-fait .n-tent { color: #fff; }
+        /* onglet Logique (suivi-logique.js) */
+        #lg-tableau th.lg-niv { font-weight: 400; min-width: 2.6em; }
+        #lg-tableau td.lg-et { text-align: center; white-space: nowrap; color: #b8860b; }
+        #lg-tableau td.lg-0 { color: var(--ko); }
+        #lg-tableau td.lg-3 { background: #fff4c2; }
         /* Suivi TP */
         #tp-tableau tr.cliquable { cursor: pointer; }
         #tp-tableau tr.cliquable:hover td { background: var(--bleu-doux); }
@@ -222,6 +230,78 @@
         #cv-squelette { width: 100%; min-height: 420px; font-family: var(--f-mono, monospace); font-size: 0.85rem; line-height: 1.45; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
         #cv-cadre { width: 100%; height: 85vh; border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-top: 10px; }
         #cv-miniatures { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+        /* ---------- Accueil par classe (accueil-prof.js, refonte du 06/12/2026) ---------- */
+        .interactif { max-width: 1240px; }
+        .ep-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+        .ep-classes { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bleu-doux); }
+        .interactif .ep-classes button { border: none; background: transparent; color: var(--c-seconde); font-weight: 600; padding: 8px 14px; border-radius: 9px; }
+        .interactif .ep-classes button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+        .interactif .ep-tous { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); color: var(--c-seconde); border: 1px solid var(--c-seconde); font-weight: 600; }
+        .interactif .ep-tous[aria-pressed="true"] { background: var(--c-seconde); color: #fff; }
+        .ep-esp { flex: 1; }
+        #ep-cherche { font: inherit; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); width: 230px; max-width: 100%; }
+        .ep-badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--ko); color: #fff; font-size: 0.78rem; font-weight: 700; }
+        .ep-badge[hidden] { display: none; }
+        .ep-outil-tete { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin-bottom: 8px; }
+        .ep-outil-tete[hidden] { display: none; }
+        .ep-outil-tete h2 { margin: 0; }
+        .interactif .onglets[hidden] { display: none; }
+        .ep-section-t { margin: 0 6px 0 0; font-size: 0.8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+        .ep-a-traiter-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+        #ep-a-traiter { display: contents; }
+        .interactif .ep-alerte { display: inline-flex; align-items: center; gap: 8px; text-align: left; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 0.95rem; }
+        .interactif .ep-alerte:hover, .interactif .ep-ligne:hover { border-color: var(--c-seconde); background: var(--bleu-doux); }
+        .ep-detail { color: var(--muted); }
+        .ep-point { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c-seconde); }
+        .ep-ko { background: var(--ko); } .ep-att { background: #d9480f; } .ep-or { background: #b08800; } .ep-vert { background: var(--ok); }
+        .ep-rien { color: var(--ok); font-weight: 600; }
+        .ep-corps { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
+        .ep-classe { flex: 999 1 560px; min-width: 0; }
+        .ep-fiche { flex: 1 1 300px; max-width: 380px; box-sizing: border-box; padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); position: sticky; top: 12px; }
+        .ep-fiche h2 { margin: 0; font-size: 1.25rem; }
+        .ep-fiche h3 { margin: 14px 0 4px; font-size: 0.78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+        .ep-fiche p { margin: 4px 0; }
+        .ep-code { color: var(--muted); }
+        .ep-mini { border-collapse: collapse; font-size: 0.9rem; }
+        .ep-mini th { text-align: left; padding: 2px 10px 2px 0; font-weight: 600; white-space: nowrap; }
+        .ep-mini td { padding: 2px 8px 2px 0; white-space: nowrap; color: var(--muted); }
+        .ep-mini td.ok { color: var(--ok); font-weight: 600; } .ep-mini td.ko { color: var(--ko); font-weight: 600; }
+        .ep-liste { margin: 0; padding-left: 1.1em; font-size: 0.92rem; }
+        .ep-liste li { margin: 2px 0; }
+        .ep-nouveau { font-weight: 600; }
+        .ep-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .ep-outils-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .ep-filtres { display: contents; }
+        .interactif .ep-filtres button { border-radius: 999px; padding: 6px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 500; }
+        .interactif .ep-filtres button[aria-pressed="true"] { background: var(--c-seconde); border-color: var(--c-seconde); color: #fff; }
+        .ep-legende { color: var(--muted); font-size: 0.85rem; margin: 0 0 10px; }
+        .ep-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+        .interactif .ep-carte { display: flex; flex-direction: column; gap: 9px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 0.95rem; }
+        .interactif .ep-carte:hover { border-color: var(--c-seconde); }
+        .interactif .ep-carte[aria-pressed="true"] { border: 2px solid var(--c-seconde); padding: 11px 13px; }
+        .ep-carte-t { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+        .ep-carte-b { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: 0.8rem; }
+        .ep-etiq { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: #b45309; border: 1px solid #b45309; }
+        .ep-etiq-ko { color: #fff; background: var(--ko); border-color: var(--ko); }
+        .ep-jours { display: flex; gap: 4px; min-height: 10px; }
+        .ep-j { display: inline-block; width: 24px; height: 10px; border-radius: 5px; background: var(--line); vertical-align: middle; }
+        .ep-j-ok { background: var(--ok); } .ep-j-ko { background: var(--ko); }
+        .ep-legende .ep-j { width: 16px; margin-left: 8px; }
+        .ep-tous-liste { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
+        .interactif .ep-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; text-align: left; padding: 12px 16px; border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--text); font-size: 0.95rem; }
+        .ep-cl { min-width: 56px; text-align: center; padding: 3px 8px; border-radius: 8px; background: var(--bleu-doux); color: var(--c-seconde); font-weight: 700; }
+        .ep-ligne-t { flex: 1 1 300px; }
+        .ep-ouvrir { color: var(--c-seconde); font-weight: 600; }
+        .ep-tuiles-zone { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
+        .ep-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
+        .interactif .ep-tuile { position: relative; display: flex; flex-direction: column; gap: 5px; text-align: left; min-height: 84px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+        .interactif .ep-tuile:hover { border-color: var(--c-seconde); }
+        .interactif .ep-tuile[aria-pressed="true"] { border: 2px solid var(--c-seconde); padding: 11px 13px; }
+        .ep-tuile b { font-size: 1.02rem; }
+        .ep-tuile > span:not(.ep-badge) { color: var(--muted); font-size: 0.82rem; }
+        .ep-tuile .ep-badge { position: absolute; top: 8px; right: 8px; }
+        .interactif .ep-tuile.ep-discret { background: transparent; border-style: dashed; }
+        @media (max-width: 900px) { .ep-fiche { position: static; max-width: none; } }
         .cv-page { margin: 0; } .cv-page canvas { border: 1px solid var(--line); max-width: 100%; height: auto; }
     </style>
 </head>
@@ -246,25 +326,69 @@
         </form>
 
         <div id="vue" hidden>
-            <div class="onglets" role="tablist" aria-label="Rubriques de l'espace professeure">
-                <button type="button" role="tab" id="onglet-suivi" aria-controls="panneau-suivi" data-onglet="suivi">Suivi QF</button>
-                <button type="button" role="tab" id="onglet-suivi-eval" aria-controls="panneau-suivi-eval" data-onglet="suivi-eval">Suivi Eval</button>
-                <button type="button" role="tab" id="onglet-suivi-tp" aria-controls="panneau-suivi-tp" data-onglet="suivi-tp">Suivi TP</button>
-                <button type="button" role="tab" id="onglet-remediation" aria-controls="panneau-remediation" data-onglet="remediation">Remédiation</button>
-                <button type="button" role="tab" id="onglet-notifs" aria-controls="panneau-notifs" data-onglet="notifs">Notifications</button>
-                <button type="button" role="tab" id="onglet-plan" aria-controls="panneau-plan" data-onglet="plan">Plan de travail</button>
-                <button type="button" role="tab" id="onglet-diapos" aria-controls="panneau-diapos" data-onglet="diapos">Diapo des corrections</button>
-                <button type="button" role="tab" id="onglet-groupes" aria-controls="panneau-groupes" data-onglet="groupes">Groupes</button>
-                <button type="button" role="tab" id="onglet-cours" aria-controls="panneau-cours" data-onglet="cours">Cours</button>
-                <button type="button" role="tab" id="onglet-conversion" aria-controls="panneau-conversion" data-onglet="conversion">Conversion en interactif</button>
-                <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien">Soutien</button>
-                <button type="button" role="tab" id="onglet-en-ligne" aria-controls="panneau-en-ligne" data-onglet="en-ligne">En ligne</button>
-                <button type="button" role="tab" id="onglet-sondage" aria-controls="panneau-sondage" data-onglet="sondage">Sondage</button>
-                <button type="button" role="tab" id="onglet-reunion-pp" aria-controls="panneau-reunion-pp" data-onglet="reunion-pp">Réunion P-P</button>
+            <!-- Barre du haut : classe (pour tous les outils), À traiter dans toutes les classes, recherche -->
+            <div class="ep-barre">
+                <div class="ep-classes" id="ep-classes" role="group" aria-label="Classe"></div>
+                <button type="button" class="ep-tous" id="ep-tous" aria-pressed="false">À traiter · toutes les classes <span class="ep-badge" id="ep-tous-n" hidden></span></button>
+                <span class="ep-esp"></span>
+                <input type="search" id="ep-cherche" list="ep-eleves" placeholder="🔍 Élève (nom ou code)" aria-label="Chercher un élève">
+                <datalist id="ep-eleves"></datalist>
+                <button type="button" id="ep-actualiser" class="secondaire">Actualiser</button>
+                <button type="button" id="ep-deconnexion" class="secondaire">Se déconnecter</button>
+            </div>
+
+            <div class="ep-outil-tete" id="ep-outil-tete" hidden>
+                <button type="button" class="lien" id="ep-retour">← Classe</button>
+                <h2 id="ep-outil-titre"></h2>
+            </div>
+            <!-- Sous-onglets : seuls ceux de l'outil ouvert sont affichés (tuiles : accueil-prof.js) -->
+            <div class="onglets" role="tablist" aria-label="Rubriques de l'outil" hidden>
+                <button type="button" role="tab" id="onglet-suivi" aria-controls="panneau-suivi" data-onglet="suivi">Séries QF</button>
                 <button type="button" role="tab" id="onglet-strikes" aria-controls="panneau-strikes" data-onglet="strikes">Strikes</button>
                 <button type="button" role="tab" id="onglet-troc" aria-controls="panneau-troc" data-onglet="troc">Étoiles</button>
+                <button type="button" role="tab" id="onglet-logique" aria-controls="panneau-logique" data-onglet="logique">Logique</button>
+                <button type="button" role="tab" id="onglet-suivi-eval" aria-controls="panneau-suivi-eval" data-onglet="suivi-eval">Notes et grilles</button>
+                <button type="button" role="tab" id="onglet-remediation" aria-controls="panneau-remediation" data-onglet="remediation">Remédiation</button>
+                <button type="button" role="tab" id="onglet-suivi-tp" aria-controls="panneau-suivi-tp" data-onglet="suivi-tp">Suivi TP</button>
+                <button type="button" role="tab" id="onglet-en-ligne" aria-controls="panneau-en-ligne" data-onglet="en-ligne">En ligne</button>
+                <button type="button" role="tab" id="onglet-groupes" aria-controls="panneau-groupes" data-onglet="groupes">Groupes</button>
+                <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien">Soutien</button>
                 <button type="button" role="tab" id="onglet-messages" aria-controls="panneau-messages" data-onglet="messages">Messages</button>
+                <button type="button" role="tab" id="onglet-notifs" aria-controls="panneau-notifs" data-onglet="notifs">Notifications</button>
+                <button type="button" role="tab" id="onglet-sondage" aria-controls="panneau-sondage" data-onglet="sondage">Sondages</button>
+                <button type="button" role="tab" id="onglet-plan" aria-controls="panneau-plan" data-onglet="plan">Plan de travail</button>
+                <button type="button" role="tab" id="onglet-cours" aria-controls="panneau-cours" data-onglet="cours">Cours</button>
+                <button type="button" role="tab" id="onglet-conversion" aria-controls="panneau-conversion" data-onglet="conversion">Conversion en interactif</button>
+                <button type="button" role="tab" id="onglet-diapos" aria-controls="panneau-diapos" data-onglet="diapos">Diapo des corrections</button>
+                <button type="button" role="tab" id="onglet-reunion-pp" aria-controls="panneau-reunion-pp" data-onglet="reunion-pp">Réunion P-P</button>
                 <button type="button" role="tab" id="onglet-comptes" aria-controls="panneau-comptes" data-onglet="comptes">Comptes</button>
+            </div>
+
+            <!-- Accueil d'une classe -->
+            <div id="panneau-accueil">
+                <div class="ep-a-traiter-zone">
+                    <span class="ep-section-t" id="ep-a-traiter-t">À traiter</span>
+                    <div id="ep-a-traiter"></div>
+                </div>
+                <div class="ep-corps">
+                    <div class="ep-classe">
+                        <div class="ep-outils-barre">
+                            <div class="ep-filtres" id="ep-filtres" role="group" aria-label="Filtrer les élèves"></div>
+                            <span class="ep-esp"></span>
+                            <button type="button" id="ep-notifier">Notifier</button>
+                        </div>
+                        <p class="ep-legende" id="ep-legende"></p>
+                        <p class="aide" id="ep-noms" hidden>Pour voir les noms : outil Ponctuel › Comptes (fichiers comptes-*.csv).</p>
+                        <div class="ep-cartes" id="ep-cartes"></div>
+                    </div>
+                    <aside class="ep-fiche" id="ep-fiche" aria-live="polite"></aside>
+                </div>
+            </div>
+
+            <!-- À traiter dans toutes les classes -->
+            <div id="panneau-tous" hidden>
+                <h2>À traiter dans toutes les classes</h2>
+                <div class="ep-tous-liste" id="ep-tous-liste"></div>
             </div>
 
             <div class="panneau" role="tabpanel" id="panneau-messages" aria-labelledby="onglet-messages" hidden>
@@ -510,6 +634,17 @@
                 <div id="te-zone"></div>
             </div>
 
+            <div class="panneau" role="tabpanel" id="panneau-logique" aria-labelledby="onglet-logique" hidden>
+                <h2>Logique · progression dans le jeu</h2>
+                <p class="aide">Onglet Logique de l'espace élève (Secondes) : meilleures étoiles de chaque élève par niveau (★ à ★★★ ; ✗ = niveau tenté sans étoile, ce qui ne débloque pas le suivant). Un monde est fini quand chacun de ses niveaux a au moins une étoile. Survoler une case : nom du niveau, nombre d'essais, date de la dernière partie. Cliquer sur « Actualiser » pour les dernières données.</p>
+                <div class="outils">
+                    <label>Classe <select id="lg-classe"></select></label>
+                    <button type="button" class="secondaire" onclick="document.getElementById('actualiser').click()">Actualiser</button>
+                </div>
+                <p class="aide" id="lg-resume" aria-live="polite"></p>
+                <div class="tableau-defile"><table class="res" id="lg-tableau"></table></div>
+            </div>
+
             <div class="panneau" role="tabpanel" id="panneau-comptes" aria-labelledby="onglet-comptes" hidden>
                 <h2>Comptes des élèves</h2>
                 <p class="aide">Chargez ici les fichiers <code>comptes-*.csv</code> (dossier « Site - Coulisses/Comptes/&lt;classe&gt; » sur cet ordinateur) pour afficher les noms à la place des codes dans tous les onglets. Les fichiers sont lus par le navigateur et ne sont jamais envoyés ; seuls le nom et le code sont gardés (pas les mots de passe).</p>
@@ -560,6 +695,12 @@
             <div class="tableau-defile"><table class="res" id="tableau"></table></div>
             <div id="detail"></div>
             </div>
+
+            <!-- Outils : chaque tuile ouvre un groupe d'onglets (accueil-prof.js, TUILES) -->
+            <div class="ep-tuiles-zone">
+                <span class="ep-section-t">Outils</span>
+                <div class="ep-tuiles" id="ep-tuiles"></div>
+            </div>
         </div>
     </main>
 
@@ -571,6 +712,10 @@
         try { mdp = sessionStorage.getItem('interactif-prof'); } catch (e) {}
         window.interactifNoms = function () { return noms; };   // pour les onglets Suivi Eval et Notifications
         window.interactifDonnees = function () { return donnees; };   // pour l'onglet Remédiation
+        // pour l'accueil par classe (accueil-prof.js)
+        window.interactifMessages = function () { return messages; };
+        window.interactifInscriptions = function () { return inscriptions; };
+        window.interactifPasses = function () { return passes; };
 
         var form = document.getElementById('f-prof');
         form.onsubmit = function (e) { e.preventDefault(); mdp = form.mdp.value; charger(); };
@@ -604,6 +749,7 @@
                 if (!document.getElementById('panneau-reunion-pp').hidden) ReunionPP.demarrer();
                 if (!document.getElementById('panneau-strikes').hidden) Strikes.demarrer();
                 if (!document.getElementById('panneau-troc').hidden) TrocEtoiles.demarrer();
+                if (!document.getElementById('panneau-logique').hidden) SuiviLogique.demarrer();
                 if (!document.getElementById('panneau-groupes').hidden) Groupes.demarrer();
                 if (!document.getElementById('panneau-cours').hidden) CoursProf.demarrer();
                 var sel = document.getElementById('classe'), avant = sel.value;
@@ -618,6 +764,7 @@
                 afficherComptes();
                 chargerSoutien();
                 chargerMessages();
+                AccueilProf.demarrer();
             }, function (x) {
                 err.textContent = x.message;
                 form.hidden = false;
@@ -847,6 +994,11 @@
             $classe.onchange = function () { remplirTP(); remplirEleves(); afficher(); };
             $tp.onchange = afficher;
             $eleve.onchange = afficher;
+            // pour la fiche élève de l'accueil (accueil-prof.js) : TP de la classe et note
+            window.SuiviTPProf = {
+                resultat: function (code, id) { return donnees ? resultat(code, id) : null; },
+                tps: function (classe) { var n = Interactif.niveauClasse(classe); return TPS.filter(function (e) { return !n || !e.niveau || e.niveau === n; }); }
+            };
             return { remplir: remplir, afficher: afficher };
         })();
 
@@ -971,7 +1123,7 @@
             var ids = INTERACTIF_CATALOGUE.filter(function (e) { return !e.archive && duNiveau(e) && !tpMasque(e) && (choix === '*' || serieDe(e) === choix); })
                                           .map(function (e) { return e.id; });
             // résultats d'exercices hors catalogue : seulement dans « Toutes les séries »
-            if (choix === '*') donnees.resultats.forEach(function (r) { if (ids.indexOf(r.exercice) < 0 && masques.indexOf(r.exercice) < 0 && !/#acces-temp$/.test(r.exercice)) ids.push(r.exercice); });
+            if (choix === '*') donnees.resultats.forEach(function (r) { if (ids.indexOf(r.exercice) < 0 && masques.indexOf(r.exercice) < 0 && !/#acces-temp$/.test(r.exercice) && !/^logique:/.test(r.exercice)) ids.push(r.exercice); });   // jeu de logique : onglet Logique
             return ids;
         }
         function titre(id) {
@@ -1008,7 +1160,7 @@
             Interactif.rpc('prof_plan', { p_mdp: mdp }).then(function (lignes) {
                 var l = (lignes || []).find(function (x) { return x.classe === LIGNE_PASSES; });
                 passes = (l && l.coches) || {};
-                if (donnees) afficher();
+                if (donnees) { afficher(); AccueilProf.peindre(); }
             }, function () { passes = null; });
         }
         function basculerPasse(classe, id) {
@@ -1109,7 +1261,7 @@
             }).then(function (l) {
                 messages = l || [];
                 messages.forEach(function (m) { m.nouveau = m.lu_prof === false; });   // reste marqué « nouveau » jusqu'au prochain chargement
-                afficherMessages(); marquerMessagesLus();
+                afficherMessages(); marquerMessagesLus(); AccueilProf.peindre();
             }, function (x) { messages = null; etat.textContent = 'Messages indisponibles (' + x.message + ') : le script maj-messages.sql a-t-il été lancé dans Supabase ?'; });
         }
         /* Pastille de l'onglet : messages pas encore vus ; ils deviennent « vus » quand l'onglet Messages est ouvert */
@@ -1124,7 +1276,7 @@
             if (!messages || document.getElementById('panneau-messages').hidden) return;
             if (!messages.some(function (m) { return m.lu_prof === false; })) return;
             Interactif.rpc('prof_messages_lus', { p_mdp: mdp }).then(function () {
-                messages.forEach(function (m) { m.lu_prof = true; }); pastilleMessages();
+                messages.forEach(function (m) { m.lu_prof = true; }); pastilleMessages(); AccueilProf.peindre();
             }, function () {});   // maj-reponses.sql pas encore (re)lancé : la pastille reste
         }
         function afficherMessages() {
@@ -1235,7 +1387,7 @@
 
         /* ---------- Onglet Soutien : inscrits par séance, modifiables ---------- */
         function chargerSoutien() {
-            Interactif.rpc('prof_creneaux', { p_mdp: mdp }).then(function (l) { inscriptions = l || []; afficherSoutien(); },
+            Interactif.rpc('prof_creneaux', { p_mdp: mdp }).then(function (l) { inscriptions = l || []; afficherSoutien(); AccueilProf.peindre(); },
                 function (x) { inscriptions = null; etatSoutien('Inscriptions indisponibles (' + x.message + ') : le script maj-soutien.sql a-t-il été lancé dans Supabase ?', true); });
         }
         function etatSoutien(t, ko) { var e = document.getElementById('soutien-etat'); e.textContent = t; e.classList.toggle('ko', !!ko); }
@@ -1391,18 +1543,25 @@
 
     <script>
     (function () {
-        /* ---------- Onglets : Suivi QF par défaut ; #messages, #suivi-eval, #plan dans l'adresse ouvre l'onglet correspondant ---------- */
+        /* ---------- Onglets ----------
+           Accueil d'une classe par défaut (accueil-prof.js) ; « #tous » = À traiter dans toutes les classes.
+           Un onglet ouvre l'outil (tuile) qui le contient : seuls les sous-onglets de cet outil sont affichés.
+           #messages, #suivi-eval, #plan… dans l'adresse ouvrent toujours l'onglet correspondant. */
         var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglets [role="tab"]'));
         function ouvrirOnglet(nom, focus) {
-            if (!onglets.some(function (o) { return o.dataset.onglet === nom; })) nom = 'suivi';
+            if (nom !== 'tous' && !onglets.some(function (o) { return o.dataset.onglet === nom; })) nom = 'accueil';
+            var groupe = AccueilProf.groupeDe(nom);
+            document.querySelector('.onglets').hidden = !groupe;
             onglets.forEach(function (o) {
                 var actif = o.dataset.onglet === nom;
+                o.hidden = !groupe || AccueilProf.groupeDe(o.dataset.onglet) !== groupe;
                 o.setAttribute('aria-selected', actif ? 'true' : 'false');
                 o.tabIndex = actif ? 0 : -1;
                 document.getElementById(o.getAttribute('aria-controls')).hidden = !actif;
                 if (actif && focus) o.focus();
             });
-            try { history.replaceState(null, '', nom === 'suivi' ? location.pathname + location.search : '#' + nom); } catch (e) {}
+            AccueilProf.changerVue(nom);
+            try { history.replaceState(null, '', nom === 'accueil' ? location.pathname + location.search : '#' + nom); } catch (e) {}
             if (nom === 'plan' && !document.getElementById('vue').hidden) PlanTravail.demarrer();
             if (nom === 'suivi-eval') SuiviEval.demarrer();
             if (nom === 'notifs' && !document.getElementById('vue').hidden) NotifProf.demarrer();
@@ -1413,20 +1572,22 @@
             if (nom === 'reunion-pp' && !document.getElementById('vue').hidden) ReunionPP.demarrer();
             if (nom === 'strikes' && !document.getElementById('vue').hidden) Strikes.demarrer();
             if (nom === 'troc' && !document.getElementById('vue').hidden) TrocEtoiles.demarrer();
+            if (nom === 'logique' && !document.getElementById('vue').hidden) SuiviLogique.demarrer();
             if (nom === 'groupes' && !document.getElementById('vue').hidden) Groupes.demarrer();
             if (nom === 'cours' && !document.getElementById('vue').hidden) CoursProf.demarrer();
             if (nom === 'conversion') ConversionInteractif.demarrer();
             if (nom === 'soutien' && window.afficherSoutien) afficherSoutien();
             if (nom === 'comptes' && window.afficherComptes) afficherComptes();
         }
+        window.ouvrirOngletProf = ouvrirOnglet;
         onglets.forEach(function (o) {
             o.onclick = function () { ouvrirOnglet(o.dataset.onglet); };
             o.onkeydown = function (e) {
                 var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
                 if (!d) return;
                 e.preventDefault();
-                var k = onglets.indexOf(o);
-                ouvrirOnglet(onglets[(k + d + onglets.length) % onglets.length].dataset.onglet, true);
+                var vus = onglets.filter(function (x) { return !x.hidden; }), k = vus.indexOf(o);
+                ouvrirOnglet(vus[(k + d + vus.length) % vus.length].dataset.onglet, true);
             };
         });
         window.addEventListener('hashchange', function () { ouvrirOnglet(location.hash.slice(1)); });

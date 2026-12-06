@@ -1,0 +1,416 @@
+/* ==========================================================================
+   Espace professeure : accueil par classe (refonte du 06/12/2026, maquette « C + A »).
+   - Barre du haut : classe choisie une fois pour tous les outils, « À traiter · toutes les classes »,
+     recherche d'un élève.
+   - Accueil d'une classe : « À traiter » en pastilles, cartes des élèves (série en cours, strikes,
+     étoiles, messages) avec filtres, fiche de l'élève à droite.
+   - Tuiles « Outils » : chaque tuile regroupe des onglets existants (sous-onglets), inchangés.
+   Données : interactifDonnees / interactifNoms / interactifMessages / interactifInscriptions /
+   interactifPasses (prof.html), Strikes.series / Strikes.etatSerie (strikes.js),
+   RPC prof_strikes, prof_echanges, prof_etoiles (comme les onglets Strikes et Étoiles).
+   Pour ajouter un outil : un onglet dans prof.html + son nom dans une tuile de TUILES.
+   ========================================================================== */
+var AccueilProf = (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+    function dateCourte(d) { return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
+
+    var TUILES = [
+        { id: 'auto', nom: 'Automatismes', desc: 'Séries QF · Strikes · Étoiles · Logique', onglets: ['suivi', 'strikes', 'troc', 'logique'] },
+        { id: 'eval', nom: 'Évaluations', desc: 'Notes et grilles · Remédiation', onglets: ['suivi-eval', 'remediation'] },
+        { id: 'tp', nom: 'TP', desc: 'Suivi des TP et des quiz', onglets: ['suivi-tp'] },
+        { id: 'logique', nom: 'Logique', desc: 'Jeu de logique : étoiles par niveau', onglets: ['logique'] },
+        { id: 'classe', nom: 'En classe', desc: 'En ligne · Groupes · Soutien', onglets: ['en-ligne', 'groupes', 'soutien'] },
+        { id: 'comm', nom: 'Communiquer', desc: 'Messages · Notifications · Sondages', onglets: ['messages', 'notifs', 'sondage'] },
+        { id: 'prep', nom: 'Préparer', desc: 'Plan de travail · Cours · Conversion · Diapos', onglets: ['plan', 'cours', 'conversion', 'diapos'] },
+        { id: 'ponct', nom: 'Ponctuel', desc: 'Réunion parents-profs · Comptes', onglets: ['reunion-pp', 'comptes'], discret: true }
+    ];
+    var FILTRES = [
+        ['tous', 'Tous'], ['surveiller', 'À surveiller'], ['retard', 'Série pas faite'],
+        ['strikes', 'Strikes en cours'], ['messages', 'Messages non lus']
+    ];
+    var CLASSES_EN_TETE = ['2B', '2F', '2H'];
+    var CLE_CLASSE = 'prof-accueil-classe';
+
+    var classe = '', filtre = 'tous', sel = null, vue = 'accueil', groupe = null;
+    var strikes = null, echanges = null, etoilesNotes = null, lance = false;
+    try { classe = localStorage.getItem(CLE_CLASSE) || ''; } catch (e) {}
+
+    function donnees() { return window.interactifDonnees ? window.interactifDonnees() : null; }
+    function noms() { return window.interactifNoms ? window.interactifNoms() : {}; }
+    function messages() { return (window.interactifMessages && window.interactifMessages()) || []; }
+    function inscriptions() { return (window.interactifInscriptions && window.interactifInscriptions()) || []; }
+    function passes() { return (window.interactifPasses && window.interactifPasses()) || {}; }
+    function mdp() { try { return sessionStorage.getItem('interactif-prof'); } catch (e) { return null; } }
+    function confStrikes() { return Object.assign({ niveaux: ['seconde'], seuil: 3 }, window.STRIKES_CONFIG || {}); }
+    function nomDe(code) { return noms()[code] || code; }
+    function groupeDe(onglet) { var t = TUILES.filter(function (x) { return x.onglets.indexOf(onglet) >= 0; })[0]; return t ? t.id : null; }
+    function tuile(id) { return TUILES.filter(function (x) { return x.id === id; })[0]; }
+
+    function ordreClasses(a, b) {
+        var ia = CLASSES_EN_TETE.indexOf(a), ib = CLASSES_EN_TETE.indexOf(b);
+        if (ia < 0) ia = CLASSES_EN_TETE.length;
+        if (ib < 0) ib = CLASSES_EN_TETE.length;
+        return ia - ib || a.localeCompare(b, 'fr');
+    }
+    function classes() {
+        var d = donnees();
+        return d ? Array.from(new Set(d.eleves.map(function (e) { return e.classe; }))).sort(ordreClasses) : [];
+    }
+    function elevesDe(c) {
+        var d = donnees(), n = noms();
+        return d.eleves.filter(function (e) { return e.classe === c; }).sort(function (a, b) {
+            var na = n[a.code] || '', nb = n[b.code] || '';
+            if (na && !nb) return -1;
+            if (nb && !na) return 1;
+            return na.localeCompare(nb, 'fr', { sensitivity: 'base' }) || a.code.localeCompare(b.code, 'fr', { numeric: true });
+        });
+    }
+
+    /* ---------- État d'un élève ---------- */
+    function strikesOuverts(code) { return (strikes || []).filter(function (s) { return s.code === code && !s.solde_le; }); }
+    // série en cours de la classe (la plus récente ouverte), jours J1-J3 : vert = fait, rouge = pas fait
+    // après le « Cours passé » ou la date limite, gris = à faire
+    function serieEnCours(c) { return window.Strikes ? Strikes.series(c)[0] || null : null; }
+    function joursSerie(c, code, s) {
+        if (!s) return [];
+        var d = donnees(), p = passes(), maintenant = new Date();
+        var st = Strikes.etatSerie(d.resultats, code, s);
+        return st.jours.map(function (j, k) {
+            var id = s.jours[k].id, cours = p[c + '|' + id];
+            var siens = d.resultats.filter(function (r) { return r.code === code && r.exercice === id; });
+            // « Cours passé » : rouge si rien n'était fait à ce moment-là (comme le Suivi QF)
+            var apresCours = cours && !siens.some(function (r) { return new Date(r.fait_le) <= new Date(cours); });
+            var etat = j.ok && !apresCours ? 'ok' : (s.limite < maintenant || cours) ? (siens.length ? 'retard' : 'ko') : 'afaire';
+            return { nom: j.nom, etat: etat };
+        });
+    }
+    // étoiles gagnées (notes publiées + J4 facultatifs), depuis la remise à zéro si elle est passée (comme l'onglet Étoiles)
+    function etoiles(code) {
+        if (etoilesNotes == null) return null;
+        var d = donnees(), conf = window.TROC_ETOILES || {};
+        var d0 = conf.depuis ? new Date(conf.depuis + 'T00:00:00') : null;
+        if (d0 && new Date() < d0) d0 = null;
+        var apres = function (date) { return !d0 || (date && new Date(date) >= d0); };
+        var n = etoilesNotes.filter(function (x) { return x.code === code && apres(x.publie_le); })
+            .reduce(function (t, x) { return t + Number(x.etoiles); }, 0);
+        (window.INTERACTIF_CATALOGUE || []).filter(function (ex) { return ex.etoiles; }).forEach(function (ex) {
+            var ok = d.resultats.filter(function (r) { return r.code === code && r.exercice === ex.id && (Number(r.score) || 0) >= ex.etoiles.seuil; })
+                .map(function (r) { return r.fait_le; }).sort()[0];
+            if (ok && apres(ok)) n += ex.etoiles.n;
+        });
+        return Math.round(n * 100) / 100;
+    }
+    function nonLus(code) { return messages().filter(function (m) { return m.code === code && m.lu_prof === false; }); }
+
+    function etatEleve(c, e, s) {
+        var jours = joursSerie(c, e.code, s);
+        var o = strikesOuverts(e.code).length;
+        var retards = jours.filter(function (j) { return j.etat === 'ko' || j.etat === 'retard'; }).length;
+        return { e: e, jours: jours, strikes: o, retards: retards, etoiles: etoiles(e.code), messages: nonLus(e.code).length };
+    }
+    function garde(x) {
+        if (filtre === 'surveiller') return x.strikes >= 2 || x.retards >= 2;
+        if (filtre === 'retard') return x.retards > 0;
+        if (filtre === 'strikes') return x.strikes > 0;
+        if (filtre === 'messages') return x.messages > 0;
+        return true;
+    }
+
+    /* ---------- À traiter pour une classe ---------- */
+    function aTraiter(c) {
+        var d = donnees(), conf = confStrikes(), seuil = conf.seuil, maintenant = new Date(), liste = [];
+        var eleves = elevesDe(c), codes = eleves.map(function (e) { return e.code; });
+        if (strikes) {
+            var colles = eleves.filter(function (e) { return strikesOuverts(e.code).length >= seuil; });
+            if (colles.length) liste.push({ ton: 'ko', titre: colles.length + ' élève' + (colles.length > 1 ? 's' : '') + ' à ' + seuil + ' strikes : colle',
+                detail: colles.map(function (e) { return nomDe(e.code); }).join(', '),
+                act: colles.length === 1 ? { filtre: 'strikes', sel: colles[0].code } : { filtre: 'strikes' } });
+            // série dont la date limite est passée et pour laquelle aucun strike n'a encore été donné dans la classe
+            var niv = window.Interactif ? Interactif.niveauClasse(c) : null;
+            var passee = window.Strikes && conf.niveaux.indexOf(niv) >= 0 ? Strikes.series(c).filter(function (s) { return s.limite < maintenant; })[0] : null;
+            if (passee) {
+                var incomplets = eleves.filter(function (e) { return !Strikes.etatSerie(d.resultats, e.code, passee).complet; });
+                var donnes = strikes.filter(function (x) { return x.serie === passee.nom && codes.indexOf(x.code) >= 0; });
+                if (incomplets.length && !donnes.length) liste.push({ ton: 'att', titre: 'Strikes de la ' + passee.nom + ' à valider',
+                    detail: incomplets.length + ' élève' + (incomplets.length > 1 ? 's' : '') + ' n\'ont pas fini la série verte', act: { onglet: 'strikes' } });
+            }
+        }
+        var s = serieEnCours(c);
+        if (s && s.limite >= maintenant) {
+            var p = passes(), enRetard = eleves.filter(function (e) {
+                return joursSerie(c, e.code, s).some(function (j) { return j.etat === 'ko' || j.etat === 'retard'; });
+            });
+            if (enRetard.length && s.jours.some(function (j) { return p[c + '|' + j.id]; }))
+                liste.push({ ton: 'att', titre: s.nom + ' : ' + enRetard.length + ' élève' + (enRetard.length > 1 ? 's' : '') + ' en retard',
+                    detail: 'pas fait avant le cours', act: { filtre: 'retard' } });
+        }
+        var nl = messages().filter(function (m) { return m.lu_prof === false && codes.indexOf(m.code) >= 0; });
+        if (nl.length) liste.push({ ton: 'info', titre: nl.length + ' message' + (nl.length > 1 ? 's' : '') + ' non lu' + (nl.length > 1 ? 's' : ''),
+            detail: 'de ' + Array.from(new Set(nl.map(function (m) { return nomDe(m.code); }))).join(', '), act: { onglet: 'messages' } });
+        var ech = (echanges || []).filter(function (x) { return x.statut === 'demande' && codes.indexOf(x.code) >= 0; });
+        if (ech.length) liste.push({ ton: 'or', titre: ech.length + ' échange' + (ech.length > 1 ? 's' : '') + ' d\'étoiles à valider',
+            detail: Array.from(new Set(ech.map(function (x) { return nomDe(x.code); }))).join(', '), act: { onglet: 'troc' } });
+        if (window.SOUTIEN) {
+            var ins = inscriptions().filter(function (i) { return i.classe === c && !SOUTIEN.passee(i.seance); });
+            if (ins.length) liste.push({ ton: 'vert', titre: ins.length + ' inscription' + (ins.length > 1 ? 's' : '') + ' au soutien',
+                detail: 'séances à venir', act: { onglet: 'soutien' } });
+        }
+        return liste;
+    }
+
+    /* ---------- Peinture ---------- */
+    function peindreBarre(tous) {
+        var cl = classes();
+        if (cl.length && cl.indexOf(classe) < 0) classe = cl[0];
+        $('ep-classes').innerHTML = cl.map(function (c) {
+            return '<button type="button" data-c="' + esc(c) + '" aria-pressed="' + (c === classe && vue !== 'tous') + '">' + esc(c) + '</button>';
+        }).join('');
+        var n = tous.reduce(function (t, x) { return t + x.items.length; }, 0);
+        $('ep-tous-n').textContent = n || '';
+        $('ep-tous-n').hidden = !n;
+        $('ep-tous').setAttribute('aria-pressed', vue === 'tous');
+        var n2 = noms();
+        $('ep-eleves').innerHTML = donnees().eleves.map(function (e) {
+            return '<option value="' + esc((n2[e.code] ? n2[e.code] + ' ' : '') + '(' + e.code + ')') + '">' + esc(e.classe) + '</option>';
+        }).join('');
+    }
+    function peindreTuiles() {
+        var nl = messages().filter(function (m) { return m.lu_prof === false; }).length;
+        var ech = (echanges || []).filter(function (x) { return x.statut === 'demande'; }).length;
+        var badges = { comm: nl, auto: ech };
+        $('ep-tuiles').innerHTML = TUILES.map(function (t) {
+            return '<button type="button" class="ep-tuile' + (t.discret ? ' ep-discret' : '') + '" data-t="' + t.id + '" aria-pressed="' + (t.id === groupe) + '">' +
+                (badges[t.id] ? '<span class="ep-badge">' + badges[t.id] + '</span>' : '') +
+                '<b>' + esc(t.nom) + '</b><span>' + esc(t.desc) + '</span></button>';
+        }).join('');
+    }
+    function pastilles(items) {
+        return items.map(function (a, k) {
+            return '<button type="button" class="ep-alerte" data-k="' + k + '"><span class="ep-point ep-' + a.ton + '"></span><span><b>' + esc(a.titre) + '</b>' +
+                (a.detail ? ' <span class="ep-detail">· ' + esc(a.detail) + '</span>' : '') + '</span></button>';
+        }).join('');
+    }
+    function peindreAccueil(items) {
+        var s = serieEnCours(classe), d = donnees();
+        $('ep-a-traiter-t').textContent = 'À traiter · ' + classe;
+        $('ep-a-traiter').innerHTML = items.length ? pastilles(items) : '<span class="ep-rien">Rien à traiter ✓</span>';
+        $('ep-a-traiter').onclick = function (ev) { var b = ev.target.closest('[data-k]'); if (b) agir(classe, items[+b.dataset.k].act); };
+        $('ep-filtres').innerHTML = FILTRES.map(function (f) {
+            return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filtre) + '">' + esc(f[1]) + '</button>';
+        }).join('');
+        var tous = elevesDe(classe).map(function (e) { return etatEleve(classe, e, s); });
+        var liste = tous.filter(garde);
+        $('ep-legende').innerHTML = s ? 'Pastilles : ' + esc(s.nom) + ' (' + s.jours.map(function (j) { return esc(j.nom); }).join(', ') +
+            ') · <span class="ep-j ep-j-ok"></span> fait <span class="ep-j ep-j-ko"></span> pas fait après le cours ou la date limite <span class="ep-j"></span> à faire' : 'Aucune série ouverte pour cette classe.';
+        $('ep-notifier').textContent = 'Notifier ' + (liste.length === tous.length ? 'la classe' : 'ces ' + liste.length + ' élève' + (liste.length > 1 ? 's' : ''));
+        // notifications : Secondes seulement (menu « Classes » de l'onglet Notifications)
+        $('ep-notifier').disabled = !liste.length || !notifiable(classe);
+        $('ep-notifier').title = notifiable(classe) ? '' : 'Les notifications ne sont prévues que pour les Secondes.';
+        $('ep-notifier').onclick = function () { notifier(liste.map(function (x) { return x.e.code; })); };
+        var n = noms();
+        $('ep-cartes').innerHTML = liste.length ? liste.map(function (x) {
+            var code = x.e.code, seuil = confStrikes().seuil;
+            return '<button type="button" class="ep-carte" data-code="' + esc(code) + '" aria-pressed="' + (code === sel) + '">' +
+                '<span class="ep-carte-t"><b>' + esc(n[code] || code) + '</b>' +
+                (x.strikes ? '<span class="ep-etiq' + (x.strikes >= seuil ? ' ep-etiq-ko' : '') + '">' + x.strikes + ' strike' + (x.strikes > 1 ? 's' : '') + '</span>' : '') + '</span>' +
+                '<span class="ep-jours">' + x.jours.map(function (j) {
+                    return '<span class="ep-j' + (j.etat === 'ok' ? ' ep-j-ok' : j.etat === 'afaire' ? '' : ' ep-j-ko') + '" title="' + esc(j.nom) + ' : ' +
+                        { ok: 'fait', ko: 'pas fait', retard: 'fait en retard', afaire: 'à faire' }[j.etat] + '"></span>';
+                }).join('') + '</span>' +
+                '<span class="ep-carte-b"><span>' + (n[code] ? esc(code) : '') + '</span><span>' +
+                (x.messages ? '💬 ' + x.messages + ' · ' : '') + (x.etoiles == null ? '' : x.etoiles + ' ★') + '</span></span></button>';
+        }).join('') : '<p class="aide">Aucun élève pour ce filtre.</p>';
+        $('ep-noms').hidden = !!Object.keys(n).length;
+        peindreFiche(tous);
+    }
+    function peindreFiche(tous) {
+        var z = $('ep-fiche'), x = tous.filter(function (t) { return t.e.code === sel; })[0];
+        if (!x) {
+            var s = serieEnCours(classe), faits = s ? tous.filter(function (t) { return t.jours.length && t.jours.every(function (j) { return j.etat === 'ok'; }); }).length : 0;
+            z.innerHTML = '<h2>Classe ' + esc(classe) + '</h2><p>' + tous.length + ' élèves. Choisir un élève pour voir sa fiche.</p>' +
+                (s ? '<p class="aide">' + esc(s.nom) + ' : ' + faits + ' élève' + (faits > 1 ? 's' : '') + ' sur ' + tous.length + ' ont tout fait (série verte).</p>' : '');
+            return;
+        }
+        var code = x.e.code, d = donnees(), n = noms(), seuil = confStrikes().seuil, h = '';
+        h += '<h2>' + esc(n[code] || code) + '</h2><p class="ep-code">' + esc(code) + ' · ' + esc(classe) + '</p>';
+        // automatismes : 4 dernières séries
+        var series = window.Strikes ? Strikes.series(classe).slice(0, 4) : [];
+        h += '<h3>Automatismes</h3>';
+        if (series.length) h += '<table class="ep-mini">' + series.map(function (s) {
+            return '<tr><th>' + esc(s.nom) + '</th>' + joursSerie(classe, code, s).map(function (j) {
+                return '<td class="' + (j.etat === 'ok' ? 'ok' : j.etat === 'afaire' ? '' : 'ko') + '">' + esc(j.nom) + ' ' + (j.etat === 'ok' ? '✓' : j.etat === 'afaire' ? '·' : j.etat === 'retard' ? '⏰' : '✗') + '</td>';
+            }).join('') + '</tr>';
+        }).join('') + '</table>';
+        var o = strikesOuverts(code);
+        h += '<p>Strikes en cours : <b>' + o.length + ' / ' + seuil + '</b>' + (o.length ? ' (' + o.map(function (s) { return esc(s.serie); }).join(', ') + ')' : '') +
+            (x.etoiles == null ? '' : ' · étoiles : <b>' + x.etoiles + ' ★</b>') + '</p>';
+        // TP
+        if (window.SuiviTPProf) {
+            var tps = SuiviTPProf.tps(classe).map(function (tp) { var b = SuiviTPProf.resultat(code, tp.id); return b ? { tp: tp, b: b } : null; }).filter(Boolean);
+            if (tps.length) h += '<h3>TP</h3><ul class="ep-liste">' + tps.slice(-4).map(function (t) {
+                return '<li>' + esc(t.tp.titre.replace(/\s*\(.*\)$/, '')) + ' : ' + (t.b.globale == null ? t.b.reussies + ' / ' + t.b.comptees + ' étapes' : '<b>' + String(t.b.globale).replace('.', ',') + ' / 20</b>') + '</li>';
+            }).join('') + '</ul>';
+        }
+        // messages
+        var ms = messages().filter(function (m) { return m.code === code; }).slice(0, 3);
+        if (ms.length) h += '<h3>Messages</h3><ul class="ep-liste">' + ms.map(function (m) {
+            var t = String(m.texte || '');
+            return '<li' + (m.lu_prof === false ? ' class="ep-nouveau"' : '') + '>' + esc(dateCourte(m.envoye_le)) + ' · ' + esc(t.length > 90 ? t.slice(0, 90) + '…' : t) + (m.reponse ? ' <span class="aide">(répondu)</span>' : '') + '</li>';
+        }).join('') + '</ul>';
+        // soutien
+        if (window.SOUTIEN) {
+            var ins = inscriptions().filter(function (i) { return i.code === code && !SOUTIEN.passee(i.seance); }).map(function (i) { return i.seance; });
+            if (ins.length) {
+                var textes = [];
+                SOUTIEN.seances().forEach(function (sem) { sem.seances.forEach(function (se) { if (ins.indexOf(se.id) >= 0) textes.push(se.texte); }); });
+                h += '<h3>Soutien</h3><p>Inscrit' + (textes.length > 1 ? ' aux séances' : ' à la séance') + ' : ' + esc(textes.join(' · ') || ins.length + ' séance(s)') + '</p>';
+            }
+        }
+        h += '<div class="ep-actions">' + (notifiable(classe) ? '<button type="button" data-act="notifier">Notifier</button>' : '') +
+            '<button type="button" class="secondaire" data-act="suivi">Séries QF</button>' +
+            '<button type="button" class="secondaire" data-act="strikes">Strikes</button>' +
+            '<button type="button" class="secondaire" data-act="suivi-tp">TP</button>' +
+            '<button type="button" class="lien" data-act="fermer">Fermer</button></div>';
+        z.innerHTML = h;
+        z.onclick = function (ev) {
+            var b = ev.target.closest('[data-act]');
+            if (!b) return;
+            var a = b.dataset.act;
+            if (a === 'fermer') { sel = null; peindre(); }
+            else if (a === 'notifier') notifier([code]);
+            else {
+                ouvrir(a);
+                if (a === 'suivi-tp') setTimeout(function () { var s = $('tp-eleve'); if (s && s.querySelector('option[value="' + code + '"]')) { s.value = code; s.dispatchEvent(new Event('change')); } }, 300);
+            }
+        };
+    }
+    function peindreTous(tous) {
+        var lignes = [];
+        tous.forEach(function (g) { g.items.forEach(function (a, k) { lignes.push({ c: g.c, a: a, k: k }); }); });
+        $('ep-tous-liste').innerHTML = lignes.length ? lignes.map(function (l, i) {
+            return '<button type="button" class="ep-ligne" data-i="' + i + '"><span class="ep-cl">' + esc(l.c) + '</span><span class="ep-point ep-' + l.a.ton + '"></span>' +
+                '<span class="ep-ligne-t"><b>' + esc(l.a.titre) + '</b>' + (l.a.detail ? ' <span class="ep-detail">· ' + esc(l.a.detail) + '</span>' : '') + '</span>' +
+                '<span class="ep-ouvrir">Ouvrir dans la classe →</span></button>';
+        }).join('') : '<p class="ep-rien">Rien à traiter dans aucune classe ✓</p>';
+        $('ep-tous-liste').onclick = function (ev) { var b = ev.target.closest('[data-i]'); if (b) { var l = lignes[+b.dataset.i]; agir(l.c, l.a.act); } };
+    }
+
+    function peindre() {
+        if (!donnees() || !$('ep-classes')) return;
+        var tous = classes().map(function (c) { return { c: c, items: aTraiter(c) }; });
+        peindreBarre(tous);
+        peindreTuiles();
+        $('ep-outil-tete').hidden = !groupe;
+        if (groupe) {
+            $('ep-retour').textContent = '← Classe ' + classe;
+            $('ep-outil-titre').textContent = tuile(groupe).nom;
+        }
+        if (vue === 'accueil') peindreAccueil((tous.filter(function (g) { return g.c === classe; })[0] || { items: [] }).items);
+        if (vue === 'tous') peindreTous(tous);
+    }
+
+    /* ---------- Actions ---------- */
+    function ouvrir(nom) { if (window.ouvrirOngletProf) ouvrirOngletProf(nom); }
+    function agir(c, act) {
+        choisirClasse(c, true);
+        if (act.onglet) { ouvrir(act.onglet); return; }
+        filtre = act.filtre || 'tous';
+        if (act.sel) sel = act.sel;
+        ouvrir('accueil');
+    }
+    function choisirClasse(c, silencieux) {
+        if (c !== classe) sel = null;
+        classe = c;
+        try { localStorage.setItem(CLE_CLASSE, c); } catch (e) {}
+        synchroClasse();
+        if (!silencieux) { if (vue === 'tous') ouvrir('accueil'); else peindre(); }
+    }
+    // la classe choisie en haut est reportée dans les menus « Classe » des outils
+    function synchroClasse() {
+        ['classe', 'tp-classe', 'soutien-classe', 'rm-classe', 'se-classe', 'el-classe', 'sk-classe', 'te-classe'].forEach(function (id) {
+            var s = $(id);
+            if (!s || s.value === classe || !Array.prototype.some.call(s.options, function (o) { return o.value === classe; })) return;
+            s.value = classe;
+            s.dispatchEvent(new Event('change'));
+        });
+        var b = document.querySelector('#pt-filtre [data-f="' + classe + '"]');
+        if (b && b.getAttribute('aria-pressed') !== 'true' && !b.classList.contains('actif')) b.click();
+        var g = document.querySelector('#gr-classes [data-c="' + classe + '"]');
+        if (g && g.getAttribute('aria-pressed') !== 'true') g.click();
+    }
+    // les menus des outils se remplissent après chargement : on reporte la classe plusieurs fois
+    function synchroDifferee() { [0, 400, 1200, 2500].forEach(function (t) { setTimeout(synchroClasse, t); }); }
+
+    function notifiable(c) { return /^2/.test(c); }
+    // onglet Notifications avec ces élèves cochés (toute la classe : aucun coché, menu « Classes » sur la classe)
+    function notifier(codes) {
+        if (!notifiable(classe)) { alert('Les notifications ne sont prévues que pour les Secondes.'); return; }
+        ouvrir('notifs');
+        var essais = 0;
+        (function attendre() {
+            var s = $('nt-classe'), z = $('nt-eleves');
+            if (!s || !s.options.length) { if (++essais < 40) setTimeout(attendre, 150); return; }
+            var v = Array.prototype.some.call(s.options, function (o) { return o.value === classe; }) ? classe : '2%';
+            if (s.value !== v) { s.value = v; s.dispatchEvent(new Event('change')); }
+            var cases = z.querySelectorAll('input[type=checkbox]');
+            if (!cases.length && ++essais < 40) { setTimeout(attendre, 150); return; }
+            Array.prototype.forEach.call(cases, function (i) { i.checked = codes.length < elevesDe(classe).length && codes.indexOf(i.value) >= 0; });
+            z.dispatchEvent(new Event('change'));
+            var det = z.closest('details'); if (det && codes.length < elevesDe(classe).length) det.open = true;
+            if ($('nt-titre')) $('nt-titre').focus();
+        })();
+    }
+
+    /* ---------- Vue (appelée par l'ouverture d'un onglet dans prof.html) ---------- */
+    function changerVue(v) {
+        vue = v === 'tous' ? 'tous' : groupeDe(v) ? 'outil' : 'accueil';
+        groupe = groupeDe(v);
+        $('panneau-accueil').hidden = vue !== 'accueil';
+        $('panneau-tous').hidden = vue !== 'tous';
+        if (groupe) synchroDifferee();
+        peindre();
+    }
+
+    /* ---------- Chargement ---------- */
+    function charger() {
+        var m = mdp();
+        if (!m) return;
+        Interactif.rpc('prof_strikes', { p_mdp: m }).then(function (l) { strikes = l || []; peindre(); }, function () { strikes = null; });
+        Interactif.rpc('prof_echanges', { p_mdp: m }).then(function (l) { echanges = l || []; peindre(); }, function () { echanges = null; });
+        Interactif.rpc('prof_etoiles', { p_mdp: m }).then(function (l) { etoilesNotes = l || []; peindre(); }, function () { etoilesNotes = null; });
+    }
+    function demarrer() {
+        if (!lance) {
+            lance = true;
+            $('ep-classes').onclick = function (ev) { var b = ev.target.closest('[data-c]'); if (b) { choisirClasse(b.dataset.c); if (vue === 'outil') synchroDifferee(); } };
+            $('ep-tous').onclick = function () { ouvrir('tous'); };
+            $('ep-retour').onclick = function () { ouvrir('accueil'); };
+            $('ep-tuiles').onclick = function (ev) { var b = ev.target.closest('[data-t]'); if (b) ouvrir(tuile(b.dataset.t).onglets[0]); };
+            $('ep-filtres').onclick = function (ev) { var b = ev.target.closest('[data-f]'); if (b) { filtre = b.dataset.f; peindre(); } };
+            $('ep-cartes').onclick = function (ev) {
+                var b = ev.target.closest('[data-code]');
+                if (!b) return;
+                sel = sel === b.dataset.code ? null : b.dataset.code;
+                peindre();
+                if (sel && window.matchMedia('(max-width: 900px)').matches) $('ep-fiche').scrollIntoView();
+            };
+            $('ep-actualiser').onclick = function () { $('actualiser').click(); };
+            $('ep-deconnexion').onclick = function () { $('deconnexion').click(); };
+            $('ep-cherche').onchange = function () {
+                var v = this.value.trim(), m = /\(([^()]+)\)\s*$/.exec(v), code = (m ? m[1] : v).toUpperCase();
+                var e = donnees().eleves.filter(function (x) { return x.code.toUpperCase() === code; })[0];
+                if (!e) return;
+                this.value = '';
+                choisirClasse(e.classe, true);
+                filtre = 'tous'; sel = e.code;
+                ouvrir('accueil');
+            };
+        }
+        charger();
+        peindre();
+        synchroDifferee();
+    }
+
+    return { demarrer: demarrer, peindre: peindre, changerVue: changerVue, groupeDe: groupeDe, titreOnglets: function () { return TUILES; } };
+})();
