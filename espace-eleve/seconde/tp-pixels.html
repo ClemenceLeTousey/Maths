@@ -981,11 +981,12 @@ def _console(ligne, n):
               consigne: encadre('', 'Créer une image avec PIL', schemaImageNew() +
                     '<p><code>mon_image.show()</code> → on <b>affiche</b> l’image.</p>') +
                 '<p>🎨 Besoin d’aide sur les couleurs ? Bouton 🎨 à droite de l’écran.</p>' +
-                '<p>Le script A ne précise pas la couleur : la couleur par défaut est un choix de la bibliothèque PIL, impossible à deviner. ✍️ Exécute-le pour la découvrir.</p>' +
+                '<p>Le script A ne donne <b>pas</b> la couleur : <code>Image.new("RGB", (60, 40))</code>. On dit que Python utilise alors la couleur <b>par défaut</b>.</p>' +
+                encadre('', 'Que veut dire « par défaut » ?', '<p><b>Par défaut</b> = quand on ne donne pas un paramètre (ici, la couleur), Python prend une valeur choisie à l’avance.</p><p>Cette valeur ne se devine pas : ✍️ exécute le script A pour la découvrir.</p>') +
                 '<p>Pour les scripts B, C et D, ✍️ <b>prévois d’abord</b>, sans ordinateur.<br>Si ta prévision est fausse, tu exécuteras le script pour voir l’image, puis tu te corrigeras.</p>',
               scripts: [
                   { nom: 'Script A', code: 'rectangle = Image.new("RGB", (60, 40))\nrectangle.show()\n', attendu: 'noir', aussi: ['noire'],
-                    observer: '✍️ Exécute ce script pour découvrir la couleur par défaut.', libelleVerif: 'L’image affichée est de couleur', aideVerif: 'Exécute le script et regarde la couleur de l’image.' },
+                    observer: '✍️ Ici, on ne donne pas la couleur : Python utilise la couleur <b>par défaut</b>. Exécute ce script pour la découvrir.', libelleVerif: 'L’image affichée est de couleur', aideVerif: 'Exécute le script et regarde la couleur de l’image.' },
                   couleur('Script B', '(255, 255, 0)', 'jaune'),
                   couleur('Script C', '(255, 255, 255)', 'blanc', ['blanche']),
                   couleur('Script D', '(80, 80, 80)', 'gris', ['gris fonce', 'gris foncé', 'grise', 'gris moyen'])
@@ -1063,8 +1064,8 @@ def _console(ligne, n):
               consigne: '<p>Crée une image de 300x200 pixels représentant le drapeau de la France (bleu, blanc, rouge).</p>' + DRAPEAU +
                 '<p>Les pixels bleus ont une abscisse entre 0 et 99 et une ordonnée entre 0 et 199 : le programme les colorie déjà.</p>' +
                 '<p>✍️ Termine le programme pour colorier les pixels blancs et rouges. Commence par trouver, sur ton cahier, entre quelles valeurs varient leurs abscisses et leurs ordonnées.</p>',
-              code: '# Création de l\'image (noire par défaut)\nimg_drapeau = Image.new("RGB", (300, 200))\n\n# Coloriage des pixels bleus\nfor x in range(0, 100):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (0, 0, 255))\n\n# Coloriage des pixels blancs\n\n\n# Coloriage des pixels rouges\n\n\nimg_drapeau.show()\n', console: false,
-              solutionCode: 'img_drapeau = Image.new("RGB", (300, 200))\n\nfor x in range(0, 100):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (0, 0, 255))\n\nfor x in range(100, 200):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (255, 255, 255))\n\nfor x in range(200, 300):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (255, 0, 0))\n\nimg_drapeau.show()\n',
+              code: '# Création de l\'image (noire par défaut)\ndrapeau = Image.new("RGB", (300, 200))\n\n# Coloriage des pixels bleus\nfor x in range(0, 100):\n    for y in range(0, 200):\n        drapeau.putpixel((x, y), (0, 0, 255))\n\n# Coloriage des pixels blancs\n\n\n# Coloriage des pixels rouges\n\n\ndrapeau.show()\n', console: false,
+              solutionCode: 'drapeau = Image.new("RGB", (300, 200))\n\nfor x in range(0, 100):\n    for y in range(0, 200):\n        drapeau.putpixel((x, y), (0, 0, 255))\n\nfor x in range(100, 200):\n    for y in range(0, 200):\n        drapeau.putpixel((x, y), (255, 255, 255))\n\nfor x in range(200, 300):\n    for y in range(0, 200):\n        drapeau.putpixel((x, y), (255, 0, 0))\n\ndrapeau.show()\n',
               bilan: [
                   'Blanc : <code>x</code> de 100 à 199, donc <code>range(100, 200)</code> ; rouge : <code>range(200, 300)</code>.',
                   'Les bandes sont <b>verticales</b> : seul l’intervalle des <code>x</code> change d’une bande à l’autre.'
