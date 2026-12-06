@@ -365,9 +365,15 @@ def _var(ns, nom):
 
 
 def _image(ns, nom, taille):
-    im = _var(ns, nom)
+    # nom libre : si la variable attendue n'existe pas, on prend l'image créée par l'élève
+    # (de préférence celle de la bonne taille), sauf la photo de départ
+    im = ns.get(nom)
     if not isinstance(im, Image.Image):
-        raise Stop(f"{nom} n'est pas une image.")
+        autres = [v for k, v in ns.items() if not k.startswith("_") and k not in ("vague", "gris", "Image") and isinstance(v, Image.Image)]
+        if not autres:
+            raise Stop("Aucune image n'a été créée : écris par exemple mon_image = Image.new(…).")
+        bonnes = [v for v in autres if v.size == taille]
+        im = (bonnes or autres)[-1]
     return _taille(im.convert("RGB"), taille)
 
 
@@ -408,7 +414,7 @@ def _bandes(im, bandes, sens):
 
 # Étape 4 · colorier des pixels
 def _e_pixels(ns, src, out):
-    im = _image(ns, "img", (9, 9))
+    im = _image(ns, "grille", (9, 9))
     attendus = [((6, 1), (0, 255, 0), "vert"), ((3, 4), (0, 255, 0), "vert"),
                 ((1, 1), (255, 0, 0), "rouge"), ((3, 5), (0, 0, 255), "bleu"),
                 ((8, 8), (255, 255, 255), "blanc")]
@@ -420,7 +426,7 @@ def _e_pixels(ns, src, out):
 # Étape 5 · une image magenta de 300x200
 def _e_magenta(ns, src, out):
     _boucles(src)
-    c = _unie(_image(ns, "img", (300, 200)))
+    c = _unie(_image(ns, "image_magenta", (300, 200)))
     if c == (255, 0, 0):
         return "L'image est encore rouge : le magenta mélange du rouge et du bleu, sans vert."
     if c != (255, 0, 255):
@@ -430,7 +436,7 @@ def _e_magenta(ns, src, out):
 # Étape 6 · corriger : la moitié gauche en bleu
 def _e_moitie(ns, src, out):
     _boucles(src)
-    im = _image(ns, "img", (200, 100))
+    im = _image(ns, "moitie_bleue", (200, 100))
     gauche, droite = _unie(im.crop((0, 0, 100, 100))), _unie(im.crop((100, 0, 200, 100)))
     if gauche == (0, 0, 255) and droite == (0, 0, 0):
         return None
@@ -937,18 +943,18 @@ def _console(ligne, n):
                 '</div></div>';
         }
         var PREVOIR_IMAGE = '<p>✍️ <b>Prévois d’abord</b>, sans ordinateur.<br>Si ta prévision est fausse, tu exécuteras le script pour voir l’image, puis tu te corrigeras.</p>';
-        var BOUCLE_4x3 = 'img = Image.new("RGB", (4, 3))\n\nfor x in range(4):\n    for y in range(3):\n        img.putpixel((x, y), (255, 0, 0))\n\nimg.show()\n';
-        var BOUCLE_2x3 = 'img = Image.new("RGB", (4, 3))\n\nfor x in range(2):\n    for y in range(3):\n        img.putpixel((x, y), (255, 0, 0))\n\nimg.show()\n';
-        var MOITIE_BUG = 'img = Image.new("RGB", (200, 100))\n\nfor x in range(100):\n    for y in range(50):\n        img.putpixel((x, y), (0, 0, 255))\n\nimg.show()\n';
+        var BOUCLE_4x3 = 'petite_image = Image.new("RGB", (4, 3))\n\nfor x in range(4):\n    for y in range(3):\n        petite_image.putpixel((x, y), (255, 0, 0))\n\npetite_image.show()\n';
+        var BOUCLE_2x3 = 'petite_image = Image.new("RGB", (4, 3))\n\nfor x in range(2):\n    for y in range(3):\n        petite_image.putpixel((x, y), (255, 0, 0))\n\npetite_image.show()\n';
+        var MOITIE_BUG = 'moitie_bleue = Image.new("RGB", (200, 100))\n\nfor x in range(100):\n    for y in range(50):\n        moitie_bleue.putpixel((x, y), (0, 0, 255))\n\nmoitie_bleue.show()\n';
         var VOISINS = '<div class="figure"><svg viewBox="0 0 260 190" width="240" role="img" aria-label="Le pixel (x ; y) et ses quatre voisins : (x ; y − 1) au-dessus, (x ; y + 1) en dessous, (x − 1 ; y) à gauche, (x + 1 ; y) à droite">' +
             '<g stroke="#888" fill="#fff"><rect x="95" y="10" width="70" height="50"/><rect x="25" y="70" width="70" height="50"/><rect x="95" y="70" width="70" height="50" fill="#ffd43b"/><rect x="165" y="70" width="70" height="50"/><rect x="95" y="130" width="70" height="50"/></g>' +
             '<g font-size="12" text-anchor="middle" fill="#14213d"><text x="130" y="32">p1</text><text x="130" y="48">(x ; y − 1)</text><text x="130" y="152">p2</text><text x="130" y="168">(x ; y + 1)</text>' +
             '<text x="60" y="92">p3</text><text x="60" y="108">(x − 1 ; y)</text><text x="200" y="92">p4</text><text x="200" y="108">(x + 1 ; y)</text><text x="130" y="100">(x ; y)</text></g></svg>' +
             '<p class="aide">Attention : l’axe des ordonnées est dirigé vers le bas, le voisin du dessus a donc pour ordonnée y − 1.</p></div>';
         var SOLUTION_CONTOUR = "from math import sqrt\n\nvague = Image.open(\"Hokusai.jpg\")\ngris = vague.convert(\"L\")\nlargeur = gris.width\nhauteur = gris.height\n\ncontour = Image.new(\"RGB\", (largeur, hauteur), (255, 255, 255))\nseuil = 30\n\ndef norme(p1, p2, p3, p4):\n    return sqrt((p1 - p2) ** 2 + (p3 - p4) ** 2)\n\nfor x in range(1, largeur - 1):\n    for y in range(1, hauteur - 1):\n        p1 = gris.getpixel((x, y - 1))\n        p2 = gris.getpixel((x, y + 1))\n        p3 = gris.getpixel((x - 1, y))\n        p4 = gris.getpixel((x + 1, y))\n        n = norme(p1, p2, p3, p4)\n        if n < seuil:\n            contour.putpixel((x, y), (255, 255, 255))\n        else:\n            contour.putpixel((x, y), (0, 0, 0))\n\ncontour.show()\n";
-        var COMPOSANTE = 'vague = Image.open("Hokusai.jpg")\n\ndef composanterouge(img):\n    (largeur, hauteur) = img.size\n    image = Image.new("RGB", (largeur, hauteur))\n    for x in range(largeur):\n        for y in range(hauteur):\n            (rouge, vert, bleu) = img.getpixel((x, y))\n            vert = 0\n            bleu = 0\n            image.putpixel((x, y), (rouge, vert, bleu))\n    return image\n\ncomposanterouge(vague).show()\n';
+        var COMPOSANTE = 'vague = Image.open("Hokusai.jpg")\n\ndef composanterouge(photo):\n    (largeur, hauteur) = photo.size\n    image = Image.new("RGB", (largeur, hauteur))\n    for x in range(largeur):\n        for y in range(hauteur):\n            (rouge, vert, bleu) = photo.getpixel((x, y))\n            vert = 0\n            bleu = 0\n            image.putpixel((x, y), (rouge, vert, bleu))\n    return image\n\ncomposanterouge(vague).show()\n';
         function couleur(nom, rgb, attendu, aussi) {
-            return { nom: nom, code: 'img = Image.new("RGB", (60, 40), ' + rgb + ')\nimg.show()\n', attendu: attendu, aussi: aussi,
+            return { nom: nom, code: 'rectangle = Image.new("RGB", (60, 40), ' + rgb + ')\nrectangle.show()\n', attendu: attendu, aussi: aussi,
                      libelle: 'Je prévois que l’image est de couleur ', libelleVerif: 'L’image affichée est de couleur',
                      aideVerif: 'Exécute le script et regarde la couleur de l’image.' };
         }
@@ -973,13 +979,12 @@ def _console(ligne, n):
 
             { titre: 'A · Prévoir une couleur', type: 'prevoir',
               consigne: encadre('', 'Créer une image avec PIL', schemaImageNew() +
-                    '<p><code>mon_image.show()</code> → on <b>affiche</b> l’image.</p>' +
-                    '<p class="aide">Dans les scripts ci-dessous, l’image s’appelle simplement <code>img</code>. PIL est une bibliothèque Python (des outils tout prêts pour les images), déjà chargée dans ce TP.</p>') +
+                    '<p><code>mon_image.show()</code> → on <b>affiche</b> l’image.</p>') +
                 '<p>🎨 Besoin d’aide sur les couleurs ? Bouton 🎨 à droite de l’écran.</p>' +
                 '<p>Le script A ne précise pas la couleur : la couleur par défaut est un choix de la bibliothèque PIL, impossible à deviner. ✍️ Exécute-le pour la découvrir.</p>' +
                 '<p>Pour les scripts B, C et D, ✍️ <b>prévois d’abord</b>, sans ordinateur.<br>Si ta prévision est fausse, tu exécuteras le script pour voir l’image, puis tu te corrigeras.</p>',
               scripts: [
-                  { nom: 'Script A', code: 'img = Image.new("RGB", (60, 40))\nimg.show()\n', attendu: 'noir', aussi: ['noire'],
+                  { nom: 'Script A', code: 'rectangle = Image.new("RGB", (60, 40))\nrectangle.show()\n', attendu: 'noir', aussi: ['noire'],
                     observer: '✍️ Exécute ce script pour découvrir la couleur par défaut.', libelleVerif: 'L’image affichée est de couleur', aideVerif: 'Exécute le script et regarde la couleur de l’image.' },
                   couleur('Script B', '(255, 255, 0)', 'jaune'),
                   couleur('Script C', '(255, 255, 255)', 'blanc', ['blanche']),
@@ -1015,13 +1020,13 @@ def _console(ligne, n):
               ] },
 
             { titre: 'B · Colorier des pixels', type: 'code',
-              consigne: encadre('', 'Comment colorier un pixel ?', 'Comme dans le programme de la séance de cours, <code>img.putpixel((x, y), (R, G, B))</code> colorie le pixel de coordonnées <code>(x, y)</code> avec la couleur <code>(R, G, B)</code>.') +
-                encadre('attention', 'Attention aux parenthèses !', 'Celles de <code>putpixel( … )</code>, et celles de chacun des deux arguments : <code>img.putpixel(<span class="paren">(</span>6, 1<span class="paren">)</span>, <span class="paren">(</span>0, 255, 0<span class="paren">)</span>)</code>.') +
-                '<p>Par exemple, <code>img.putpixel((6, 1), (0, 255, 0))</code> colorie le pixel (6 ; 1) en vert.</p>' +
+              consigne: encadre('', 'Comment colorier un pixel ?', 'Comme dans le programme de la séance de cours, <code>mon_image.putpixel((x, y), (R, G, B))</code> colorie le pixel de coordonnées <code>(x, y)</code> avec la couleur <code>(R, G, B)</code>.') +
+                encadre('attention', 'Attention aux parenthèses !', 'Celles de <code>putpixel( … )</code>, et celles de chacun des deux arguments : <code>mon_image.putpixel(<span class="paren">(</span>6, 1<span class="paren">)</span>, <span class="paren">(</span>0, 255, 0<span class="paren">)</span>)</code>.') +
+                '<p>Par exemple, <code>mon_image.putpixel((6, 1), (0, 255, 0))</code> colorie le pixel (6 ; 1) en vert.</p>' +
                 '<p>✍️ Complète le programme pour colorier :</p><ul><li>le pixel (3 ; 4) en vert ;</li><li>le pixel (1 ; 1) en rouge ;</li><li>le pixel (3 ; 5) en bleu ;</li><li>le pixel en bas à droite en blanc.</li></ul>' +
-                '<p>Les instructions pour colorier s’écrivent <b>avant</b> <code>img.show()</code>.</p>',
-              code: 'img = Image.new("RGB", (9, 9))\n\nimg.putpixel((6, 1), (0, 255, 0))\n# à compléter\n\n\nimg.show()\n', console: false,
-              solutionCode: 'img = Image.new("RGB", (9, 9))\n\nimg.putpixel((6, 1), (0, 255, 0))\nimg.putpixel((3, 4), (0, 255, 0))\nimg.putpixel((1, 1), (255, 0, 0))\nimg.putpixel((3, 5), (0, 0, 255))\nimg.putpixel((8, 8), (255, 255, 255))\n\nimg.show()\n',
+                '<p>Les instructions pour colorier s’écrivent <b>avant</b> <code>grille.show()</code>.</p>',
+              code: 'grille = Image.new("RGB", (9, 9))\n\ngrille.putpixel((6, 1), (0, 255, 0))\n# à compléter\n\n\ngrille.show()\n', console: false,
+              solutionCode: 'grille = Image.new("RGB", (9, 9))\n\ngrille.putpixel((6, 1), (0, 255, 0))\ngrille.putpixel((3, 4), (0, 255, 0))\ngrille.putpixel((1, 1), (255, 0, 0))\ngrille.putpixel((3, 5), (0, 0, 255))\ngrille.putpixel((8, 8), (255, 255, 255))\n\ngrille.show()\n',
               bilan: [
                   'Le pixel en bas à droite d’une image de 9x9 pixels a pour coordonnées (8 ; 8).',
                   'Colorier pixel par pixel, c’est long : pour une grande image, on utilise une boucle.'
@@ -1031,7 +1036,7 @@ def _console(ligne, n):
               consigne: '<p>On reprend le script E, qui colorie en rouge tous les pixels d’une image de 4x3 pixels.</p>' +
                 '<p>✍️ Modifie-le pour créer une image de <b>300x200</b> pixels, entièrement <b>magenta</b>.</p>',
               code: BOUCLE_4x3, console: false,
-              solutionCode: 'img = Image.new("RGB", (300, 200))\n\nfor x in range(300):\n    for y in range(200):\n        img.putpixel((x, y), (255, 0, 255))\n\nimg.show()\n',
+              solutionCode: 'image_magenta = Image.new("RGB", (300, 200))\n\nfor x in range(300):\n    for y in range(200):\n        image_magenta.putpixel((x, y), (255, 0, 255))\n\nimage_magenta.show()\n',
               bilan: [
                   'On change la taille de l’image <b>et</b> les deux <code>range</code> : 300 pour <code>x</code>, 200 pour <code>y</code>.',
                   'Magenta = rouge + bleu : <code>(255, 0, 255)</code>.'
@@ -1047,7 +1052,7 @@ def _console(ligne, n):
                                 { valeur: '50', avant: 'Nombre de valeurs prises par <code>y</code> :', raison: 'y va de 0 à 49 : seulement la moitié du haut', aide: 'Combien de valeurs donne range(50) ?' },
                                 { fin: 'Moitié gauche et moitié haute : seul le quart en haut à gauche est bleu.' }] }],
               code: MOITIE_BUG, verifCode: true, console: false,
-              solutionCode: 'img = Image.new("RGB", (200, 100))\n\nfor x in range(100):\n    for y in range(100):\n        img.putpixel((x, y), (0, 0, 255))\n\nimg.show()\n',
+              solutionCode: 'moitie_bleue = Image.new("RGB", (200, 100))\n\nfor x in range(100):\n    for y in range(100):\n        moitie_bleue.putpixel((x, y), (0, 0, 255))\n\nmoitie_bleue.show()\n',
               consigneCode: '<h3>Corriger le programme</h3><p>✍️ Corrige le programme pour que toute la moitié gauche de l’image soit bleue.</p>',
               bilan: [
                   'La moitié gauche, c’est <code>x</code> de 0 à 99 et <code>y</code> sur <b>toute</b> la hauteur : <code>range(100)</code> pour les deux.',
@@ -1087,10 +1092,10 @@ def _console(ligne, n):
                   { texte: 'Laquelle de ces couleurs est un gris ?',
                     choix: ['<code>(120, 120, 120)</code>', '<code>(255, 0, 0)</code>', '<code>(120, 0, 120)</code>', '<code>(0, 120, 255)</code>'], bonne: 0,
                     explication: 'Un gris a ses trois composantes égales.' },
-                  { texte: 'Combien de fois <code>putpixel</code> est-il exécuté ?', code: 'for x in range(10):\n    for y in range(5):\n        img.putpixel((x, y), (0, 0, 0))\n',
+                  { texte: 'Combien de fois <code>putpixel</code> est-il exécuté ?', code: 'for x in range(10):\n    for y in range(5):\n        mon_image.putpixel((x, y), (0, 0, 0))\n',
                     choix: ['15', '50', '10', '5'], bonne: 1,
                     explication: 'Pour chacune des 10 valeurs de <code>x</code>, <code>y</code> prend 5 valeurs : 10 × 5 = 50.' },
-                  { texte: 'Dans une image de 200x100 pixels, quelle zone ce programme colorie-t-il ?', code: 'for x in range(200):\n    for y in range(50, 100):\n        img.putpixel((x, y), (255, 0, 0))\n',
+                  { texte: 'Dans une image de 200x100 pixels, quelle zone ce programme colorie-t-il ?', code: 'for x in range(200):\n    for y in range(50, 100):\n        mon_image.putpixel((x, y), (255, 0, 0))\n',
                     choix: ['la moitié gauche', 'la moitié droite', 'la moitié du haut', 'la moitié du bas'], bonne: 3,
                     explication: '<code>x</code> parcourt toute la largeur, <code>y</code> va de 50 à 99 : c’est la moitié du bas (l’axe des <code>y</code> est dirigé vers le bas).' }
               ] }
