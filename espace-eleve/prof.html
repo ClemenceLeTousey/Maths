@@ -742,6 +742,7 @@
                 donnees = d; err.textContent = '';
                 chargerPasses();
                 try { sessionStorage.setItem('interactif-prof', mdp); } catch (e) {}
+                try { window.dispatchEvent(new Event('interactif-prof')); } catch (e) {}   // rond compte → baguette du mode prof (site.js)
                 // ce navigateur est celui de la professeure : le mode BTTF complet (en travaux) y est actif
                 try { localStorage.setItem('site-maths-bttf-complet', '1'); } catch (e) {}
                 form.hidden = true; document.getElementById('vue').hidden = false;
@@ -772,6 +773,7 @@
                 err.textContent = x.message;
                 form.hidden = false;
                 try { sessionStorage.removeItem('interactif-prof'); } catch (e) {}
+                try { window.dispatchEvent(new Event('interactif-prof')); } catch (e) {}
             });
         }
 

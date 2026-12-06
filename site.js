@@ -1840,7 +1840,9 @@ document.addEventListener('click', function (e) {
     function lire() { try { var x = JSON.parse(localStorage.getItem('interactif-session')); return x && x.jeton ? x : null; } catch (e) { return null; } }
     function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
     document.addEventListener('DOMContentLoaded', function () {
-        if (document.querySelector('script[src*="moteur.js"]')) return;
+        // Espace professeure : moteur.js y est chargé mais ne pose pas de rond → rond « mode prof » (baguette magique ✨)
+        var pageProf = /\/espace-eleve\/prof\.html$/.test(location.pathname);
+        if (!pageProf && document.querySelector('script[src*="moteur.js"]')) return;
         var nav = document.querySelector('.navbar');
         if (!nav || nav.querySelector('.compte-nav')) return;
         var css = document.createElement('style');
@@ -1855,6 +1857,12 @@ document.addEventListener('click', function (e) {
             ':root:not(.accessibilite) .navbar.avec-compte:not(.deux-lignes) > .compte-nav { margin-left: -16px; }' +
             '.compte-nav .bonnet { display: none; }' +
             '.avec-noel .compte-nav .bonnet { display: inline; }' +
+            '.compte-nav > button .baguette { position: absolute; right: 1px; bottom: 1px; width: 17px; height: 17px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; }' +
+            '.compte-nav > button .baguette svg { width: 15px; height: 15px; }' +
+            '.compte-nav > button .baguette .etincelle { transform-origin: 11.5px 4.5px; animation: baguette-scintille 2.4s ease-in-out infinite; }' +
+            '@keyframes baguette-scintille { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.25) rotate(20deg); } }' +
+            '@media (prefers-reduced-motion: reduce) { .compte-nav > button .baguette .etincelle { animation: none; } }' +
+            '.compte-menu p.mode-prof { color: var(--text); font-weight: 600; }' +
             '.compte-nav > button .point { position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: #2b8a3e; border: 2px solid var(--surface); }' +
             '.compte-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1100; min-width: 230px; max-width: calc(100vw - 24px);' +
             ' background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 6px 0; }' +
@@ -1891,7 +1899,13 @@ document.addEventListener('click', function (e) {
         if (window.ResizeObserver && liens) new ResizeObserver(ajuster).observe(liens);
         if (window.MutationObserver) new MutationObserver(ajuster).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
+        function prof() { try { return !!sessionStorage.getItem('interactif-prof'); } catch (e) { return false; } }
+        var BAGUETTE = '<span class="baguette" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 13.5L9.6 6.4" stroke="#5b4636" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path d="M8.3 7.7L9.6 6.4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' +
+            '<path class="etincelle" d="M11.5 .8l.9 2.8 2.8.9-2.8.9-.9 2.8-.9-2.8-2.8-.9 2.8-.9z" fill="#f4b400" stroke="#c98a00" stroke-width=".6" stroke-linejoin="round"/>' +
+            '<circle cx="14.6" cy="9" r=".8" fill="#f4b400"/><circle cx="7.2" cy="2.2" r=".6" fill="#f4b400"/></svg></span>';
         function dessiner() {
+            if (pageProf) return dessinerProf();
             var s = lire();
             ouvrir(false);
             bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -1920,7 +1934,38 @@ document.addEventListener('click', function (e) {
                 menu.appendChild(deco);
             }
         }
+        function iconeCompte() {
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>' +
+                '<g class="bonnet" stroke-width="1"><path d="M7.9 6.2C8 2.9 10 1.2 12.6 1.2 15.1 1.2 17.4 2.6 19.2 5.2L16.1 6.2Z" fill="#e5383b" stroke="#b3202a"/>' +
+                '<rect x="7" y="5.4" width="10" height="2.5" rx="1.25" fill="#fff"/><circle cx="19.4" cy="5.9" r="1.5" fill="#fff"/></g></svg>';
+        }
+        // page prof.html : connectée = mot de passe prof gardé pour la session (sessionStorage « interactif-prof »)
+        function dessinerProf() {
+            var p = prof();
+            ouvrir(false);
+            bt.innerHTML = iconeCompte() + (p ? BAGUETTE : '');
+            bt.title = p ? 'Mode professeure' : 'Espace professeure : non connectée';
+            bt.setAttribute('aria-label', bt.title);
+            menu.innerHTML = '';
+            if (p) {
+                menu.appendChild(el('p', 'mode-prof', '✨ Mode professeure'));
+                var vers = el('a', null, 'Voir l’espace élève');
+                vers.href = base + 'espace-eleve/';
+                menu.appendChild(vers);
+                var deco = el('button', null, 'Se déconnecter');
+                deco.type = 'button';
+                deco.onclick = function () { var d = document.getElementById('deconnexion'); if (d) d.click(); else { try { sessionStorage.removeItem('interactif-prof'); } catch (e) {} location.reload(); } };
+                menu.appendChild(deco);
+            } else {
+                menu.appendChild(el('p', null, 'Pas connectée : mot de passe professeure ci-dessous'));
+                var acc = el('a', null, 'Espace élève');
+                acc.href = base + 'espace-eleve/';
+                menu.appendChild(acc);
+            }
+        }
         dessiner();
+        window.addEventListener('interactif-prof', dessiner);
         window.addEventListener('interactif-session', dessiner);
         window.addEventListener('storage', function (e) { if (e.key === 'interactif-session') dessiner(); });   // autre onglet
     });
