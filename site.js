@@ -2388,6 +2388,8 @@ document.addEventListener('click', function (e) {
             plus.disabled = iz === PAS.length - 1; moins.disabled = iz === 0;
             plus.title = 'Agrandir (' + pc + ')'; moins.title = 'Rétrécir (' + pc + ')';
             plus.setAttribute('aria-label', plus.title); moins.setAttribute('aria-label', moins.title);
+            // ce qui se place en pixels (surlignages de cours-gc.js…) se recalcule comme après un redimensionnement
+            try { window.dispatchEvent(new Event('resize')); } catch (e) {}
         }
         zoomer(iz);
         logo.appendChild(groupe);
