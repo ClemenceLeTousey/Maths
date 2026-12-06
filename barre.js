@@ -257,4 +257,11 @@
     var vocab = document.createElement('script');
     vocab.src = base + 'vocabulaire.js';
     (document.head || racine).appendChild(vocab);
+
+    /* ---------- Outils communs (💬 signaler un problème, 🖍 surligneur, clavier maths) ---------- */
+    if (!document.querySelector('script[src*="outils-page.js"]')) {
+        var outils = document.createElement('script');
+        outils.src = base + 'outils-page.js';
+        (document.head || racine).appendChild(outils);
+    }
 })();

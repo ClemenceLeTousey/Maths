@@ -2631,3 +2631,12 @@ document.addEventListener('click', function (e) {
         majMenu();
     });
 })();
+
+/* ---------- Outils communs (💬 signaler un problème, 🖍 surligneur, clavier maths) : outils-page.js ---------- */
+(function () {
+    var sc = document.currentScript;
+    if (!sc || document.querySelector('script[src*="outils-page.js"]')) return;
+    var s = document.createElement('script');
+    s.src = sc.src.replace(/site\.js(\?.*)?$/, '') + 'outils-page.js';
+    document.head.appendChild(s);
+})();
