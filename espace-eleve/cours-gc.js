@@ -1316,6 +1316,7 @@
         var code = codeSession(s);
         var cle = cleCours(code, opts.id);
         var etat = lireLocal(cle) || { v: {}, s: {}, t: 0 };
+        var affichages = [], CLE_AFF = cleCours(code, 'feuilles') + ':affichage';   // feuilles : choix d'affichage (installerAffichage)
         etat.n = etat.n || {};      // commentaires post-it des cadres
         // écriture à la main : sur l'appareil (d : traits, t : date, p : à envoyer) + table cours_dessins
         // (maj-cours-dessins.sql), envoyée 3 s après le dernier trait et quand on quitte la page
@@ -1682,12 +1683,12 @@
                 var lab = el('label'), r = el('input');
                 r.type = 'radio'; r.name = 'affichage-' + idCadre; r.value = o[0];
                 r.onchange = function () {
-                    appliquer(o[0]);
-                    var aff = lireLocal(cle + ':affichage') || {};
-                    if (o[0] === 'enligne') delete aff[idCadre]; else aff[idCadre] = o[0];
-                    ecrireLocal(cle + ':affichage', aff);
-                    var seuls = lireLocal(cle + ':seul') || {};
-                    if (seuls[idCadre]) { delete seuls[idCadre]; ecrireLocal(cle + ':seul', seuls); }
+                    // le choix vaut pour tous les exercices de la feuille, et devient l'affichage par défaut des autres feuilles
+                    affichages.forEach(function (a) { a(o[0]); });
+                    ecrireLocal(cle + ':affichage', {});           // anciens choix exercice par exercice : abandonnés
+                    ecrireLocal(cle + ':affichage-feuille', o[0]);
+                    ecrireLocal(CLE_AFF, o[0]);
+                    ecrireLocal(cle + ':seul', {});
                     choix.scrollIntoView({ block: 'nearest' });
                 };
                 radios[o[0]] = r;
@@ -1702,8 +1703,13 @@
                 if (s && ard && !zoneMain.hidden) ard.dimensionner();
             }
             cadre.parentNode.insertBefore(choix, cadre);
-            var memo = (lireLocal(cle + ':affichage') || {})[idCadre];
-            appliquer(memo === 'standard' || memo === 'corrige' ? memo : (lireLocal(cle + ':seul') || {})[idCadre] ? 'corrige' : 'enligne');
+            affichages.push(appliquer);
+            // choix fait sur cette feuille, sinon ancien choix propre à l'exercice, sinon dernier choix fait sur une autre feuille
+            var MODES = { standard: 1, enligne: 1, corrige: 1 };
+            var memo = lireLocal(cle + ':affichage-feuille');
+            if (!MODES[memo]) memo = (lireLocal(cle + ':affichage') || {})[idCadre] || ((lireLocal(cle + ':seul') || {})[idCadre] ? 'corrige' : null);
+            if (!MODES[memo]) memo = lireLocal(CLE_AFF);
+            appliquer(MODES[memo] ? memo : 'enligne');
         }
 
         function enregistrerEtat(t) {
