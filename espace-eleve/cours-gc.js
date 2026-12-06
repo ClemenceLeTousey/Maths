@@ -1382,6 +1382,12 @@
             sec.querySelectorAll('.cadre').forEach(function (cadre, ic) {
                 if (!cadre.querySelector('.t, .placer, .colorier, .rep')) { cadre.removeAttribute('data-scan'); return; }
                 var brut = opts.feuille && cadre.classList.contains('exo') ? cadre.cloneNode(true) : null;
+                // identifiants des trous du cadre (case « Fait sur mon cahier et corrigé » de l'affichage standard)
+                var idsCadre = [];
+                cadre.querySelectorAll('.t, .placer, .colorier').forEach(function (t) {
+                    if (t.classList.contains('placer')) t.dataset.points.split(';').forEach(function (pt) { idsCadre.push(t.dataset['id' + pt.split(':')[0]]); });
+                    else idsCadre.push(t.dataset.id);
+                });
                 var copie = cadre.cloneNode(true);
                 copie.classList.add('complet');
                 copie.removeAttribute('id');
@@ -1443,7 +1449,7 @@
                 cadre._cgContenu = contenu;     // pour la coche « version complétée par-dessus » (surexposition)
                 if (opts.feuille && cadre.classList.contains('exo') && !contenu.classList.contains('cg-scan')) coches(cadre, contenu);
                 if ((lireLocal(cle + ':seul') || {})[idCadre]) appliquerSeul(true);
-                if (brut) { lab.hidden = true; installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1), appliquerSeul); }
+                if (brut) { lab.hidden = true; installerAffichage(sec, cadre, brut, contenu, idCadre, 'p' + p.num + '-ecrit' + (ic + 1), appliquerSeul, p, idsCadre); }
             });
             // trous -> champs
             sec.querySelectorAll('.t, .placer, .colorier').forEach(function (t) {
@@ -1610,7 +1616,7 @@
            réponse écrite à la main ou sur papier, corrigé en bas), « À compléter en ligne » (champs guidés)
            et « Seulement le corrigé » (remplace la case « N'afficher que le corrigé », masquée ici).
            Choix mémorisé sur l'appareil (clé …:affichage) ; écriture à la main enregistrée comme un trou (idMain). */
-        function installerAffichage(sec, cadre, std, contenu, idCadre, idMain, appliquerSeul) {
+        function installerAffichage(sec, cadre, std, contenu, idCadre, idMain, appliquerSeul, p, idsCadre) {
             std.classList.add('cg-standard');
             std.removeAttribute('id');
             std.querySelectorAll('.ligne-ex, .aide-champ, .rep-note').forEach(function (x) { x.remove(); });
@@ -1653,6 +1659,19 @@
             det.appendChild(el('summary', null, LIB.complet));
             det.appendChild(contenu.cloneNode(true));
             std.appendChild(det);
+            // « Fait sur mon cahier et corrigé » : l'exercice compte comme fait dans l'avancement (etat.cahier, envoyé avec le reste)
+            p.cahier = p.cahier || {};
+            p.cahier[idCadre] = idsCadre;
+            var labCahier = el('label', 'cg-cahier'), cCahier = el('input');
+            cCahier.type = 'checkbox';
+            cCahier.checked = !!(etat.cahier && etat.cahier[idCadre]);
+            labCahier.appendChild(cCahier); labCahier.appendChild(document.createTextNode(' Fait sur mon cahier et corrigé'));
+            cCahier.onchange = function () {
+                etat.cahier = etat.cahier || {};
+                if (cCahier.checked) etat.cahier[idCadre] = 1; else delete etat.cahier[idCadre];
+                enregistrerEtat(true);
+            };
+            std.appendChild(labCahier);
             cadre.parentNode.insertBefore(std, cadre.nextSibling);
             if (dessins[idMain]) bMain.onclick();
 
@@ -2080,7 +2099,9 @@
         });
 
         function compte(p) {
-            var faits = p.trous.filter(function (tr) { var e = etat.s[tr.id]; return e === 'ok' || e === 'fait'; }).length;
+            var cahier = {};   // trous des exercices cochés « Fait sur mon cahier et corrigé »
+            if (p.cahier && etat.cahier) Object.keys(p.cahier).forEach(function (k) { if (etat.cahier[k]) p.cahier[k].forEach(function (id) { cahier[id] = 1; }); });
+            var faits = p.trous.filter(function (tr) { var e = etat.s[tr.id]; return cahier[tr.id] || e === 'ok' || e === 'fait'; }).length;
             return { faits: faits, total: p.trous.length };
         }
         function majProgression() {
@@ -2091,7 +2112,7 @@
                 p.bouton.querySelector('.cg-onglet-barre span').style.width = (c.total ? 100 * c.faits / c.total : 0) + '%';
                 p.bouton.classList.toggle('fini', c.total > 0 && c.faits === c.total);
                 // commencé : au moins une réponse saisie ou vérifiée (tuiles de la vue épurée : ✓ pointillé)
-                p.bouton.classList.toggle('commence', p.trous.some(function (tr) { var v = etat.v[tr.id]; return !!etat.s[tr.id] || (v != null && v !== '' && !(Array.isArray(v) && !v.length)); }));
+                p.bouton.classList.toggle('commence', c.faits > 0 || p.trous.some(function (tr) { var v = etat.v[tr.id]; return !!etat.s[tr.id] || (v != null && v !== '' && !(Array.isArray(v) && !v.length)); }));
                 if (c.total > 0 && c.faits === c.total) nFinis++;
             });
             barreG.querySelector('.cg-barre span').style.width = (T ? 100 * F / T : 0) + '%';
@@ -2134,7 +2155,7 @@
             aEnvoyer = false;
             Interactif.rpc('enregistrer', {
                 p_jeton: se.jeton, p_exercice: 'cours:' + opts.id, p_score: etat.score || 0, p_total: etat.total || 0,
-                p_details: { v: etat.v, s: etat.s, n: etat.n, hl: etat.hl, t: etat.t }, p_duree: 0
+                p_details: { v: etat.v, s: etat.s, n: etat.n, hl: etat.hl, cahier: etat.cahier, t: etat.t }, p_duree: 0
             }).then(function () { majEtatEnvoi('✓ Avancement enregistré en ligne.'); },
                 function () { aEnvoyer = true; majEtatEnvoi('Avancement gardé sur cet appareil.'); });
         }
@@ -2639,7 +2660,7 @@
             Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
                 var r = (l || []).filter(function (x) { return x.exercice === 'cours:' + opts.id; })[0];
                 if (r && r.details && (r.details.t || 0) > (etat.t || 0)) {
-                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.n = r.details.n || etat.n; etat.hl = r.details.hl || etat.hl; etat.t = r.details.t;
+                    etat.v = r.details.v || {}; etat.s = r.details.s || {}; etat.n = r.details.n || etat.n; etat.hl = r.details.hl || etat.hl; etat.cahier = r.details.cahier || etat.cahier; etat.t = r.details.t;
                     ecrireLocal(cle, etat);
                     location.reload();
                 }
