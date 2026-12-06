@@ -225,7 +225,7 @@ window.INTERACTIF_CATALOGUE = [
     // (ancien code DOPAGE-517 : pour le remettre, ajouter codeAcces: '4faa0e5775e86206c01c5b9f5bbbdb08889dd89af0911746d84b05024a4033a3')
     { niveau: 'premiere', id: 'premiere/activite-probas', groupe: 'Activité · Probabilités conditionnelles', titre: 'Contrôlé positif… donc dopé ?', court: '1 · Act. Probas', url: 'premiere/activite-probas.html', tp: true, vueProf: true,
       fermeLe: '2026-11-27T13:30:00+01:00',   // accès et modification bloqués à partir du vendredi 27/11/2026 13h30 (progression gardée, vue prof inchangée)
-      codeAccesTemporaire: { h: '272f5731bc4c07560e43ef5383fb83fbfecc90e972d5b0e8f818db982278e3ea', min: 60, groupe: 'premiere/activite-probas' } },   // code de déblocage après la fermeture : 60 min, une seule fois par élève
+      codeAccesTemporaire: { h: '272f5731bc4c07560e43ef5383fb83fbfecc90e972d5b0e8f818db982278e3ea', min: 90, groupe: 'premiere/activite-probas' } },   // code de déblocage après la fermeture : 90 min, une seule fois par élève (déconnexion et reconnexion possibles pendant ces 90 min)
 ];
 
 /* Description de chaque groupe (même libellé que « groupe » ci-dessus), affichée sous son titre sur la page élève :

@@ -13,7 +13,7 @@
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261205e"></script>
+    <script src="moteur.js?v=20261206p"></script>
     <script src="soutien.js"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
@@ -818,6 +818,10 @@
             var listeTP = liste.filter(function (ex) { return ex.tp; });
             liste = liste.filter(function (ex) { return !ex.tp; });
             remplirTP(listeTP, parExercice);
+            // accès temporaire (code de déblocage) commencé ailleurs ou avant une déconnexion : repris sans retaper le code
+            Promise.all(listeTP.filter(function (ex) { return ex.codeAccesTemporaire && Interactif.reprendreTemporaire && Interactif.tpFerme(ex, s); })
+                .map(function (ex) { return Interactif.reprendreTemporaire(ex, resultats); }))
+                .then(function (fins) { if (fins.some(function (f) { return f > 0; })) remplirTP(listeTP, parExercice); });
             // dès qu'une série plus récente est visible, la précédente (et son bilan) passe d'elle-même dans « Anciennes séries »
             var numSerie = function (ex) { var m = /^(?:Facultatif · )?Série (\d+)/.exec(ex.groupe); return m ? +m[1] : null; };
             // série en cours = la plus récente OUVERTE pour la classe à cette date (pas celles vues en avance grâce à « comptes », ex. PROF-1TC)

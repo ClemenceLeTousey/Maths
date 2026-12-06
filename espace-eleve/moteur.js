@@ -1629,6 +1629,26 @@
             });
         });
     }
+    /* Reprise automatique d'un accès temporaire en cours, sans retaper le code : après une déconnexion puis une
+       reconnexion, sur un autre appareil ou un navigateur vidé. Cherche en base le départ « <groupe>#acces-temp »
+       de l'élève connecté (dans « resultats » s'il est fourni, sinon via mes_resultats) et, s'il reste du temps,
+       le mémorise sur l'appareil. Renvoie une promesse : l'heure de fin (ms) si l'accès est rouvert, 0 sinon. */
+    function reprendreTemporaire(ex, resultats) {
+        var s = session();
+        if (!ex || !ex.codeAccesTemporaire || !s || fermeClasse(ex, s) || accesTemporaire(ex, s) !== 0) return Promise.resolve(0);
+        var T = ex.codeAccesTemporaire, id = (T.groupe || ex.id) + '#acces-temp', duree = (T.min || 60) * 60000;
+        var liste = resultats ? Promise.resolve(resultats) : rpc('mes_resultats', { p_jeton: s.jeton });
+        return liste.then(function (l) {
+            var d = (l || []).filter(function (r) { return r.exercice === id; })
+                             .map(function (r) { return new Date(r.fait_le).getTime(); }).sort()[0];
+            if (!d) return 0;
+            return heureServeur().then(function (maintenant) {
+                var fin = d + duree, fini = fin <= maintenant();
+                ecrireLocal(cleTemp(ex), { code: s.code, fin: fin, fini: fini });
+                return fini ? 0 : fin;
+            });
+        }).catch(function () { return 0; });
+    }
     // bandeau « il reste … min » pendant l'accès temporaire, décompté à l'heure d'internet ;
     // à la fin, l'accès est marqué terminé sur l'appareil et la page se recharge (TP refermé)
     function minuteurAcces(fin, ex) {
@@ -1696,6 +1716,6 @@
     window.Interactif = {
         scriptFige: scriptFige,
         rpc: rpc, session: session, connecter: connecter, deconnecter: deconnecter,
-        bandeau: bandeau, exercice: exercice, pleinEcranCartes: pleinEcranCartes, alea: alea, poly: poly, par: par, maths: maths, mixte: mixte, niveauClasse: niveauClasse, visible: visible, publie: publie, ouvertureSerie: ouvertureSerie, classeSession: classeSession, codeAccesTP: codeAccesTP, tpFerme: tpFerme, tpNoteFigee: tpNoteFigee, noteTP: noteTP, accesTemporaire: accesTemporaire, ouvrirTemporaire: ouvrirTemporaire, minuteurAcces: minuteurAcces, couleurs: couleurs, bilanCouleurs: bilanCouleurs, pastilles: pastilles
+        bandeau: bandeau, exercice: exercice, pleinEcranCartes: pleinEcranCartes, alea: alea, poly: poly, par: par, maths: maths, mixte: mixte, niveauClasse: niveauClasse, visible: visible, publie: publie, ouvertureSerie: ouvertureSerie, classeSession: classeSession, codeAccesTP: codeAccesTP, tpFerme: tpFerme, tpNoteFigee: tpNoteFigee, noteTP: noteTP, accesTemporaire: accesTemporaire, ouvrirTemporaire: ouvrirTemporaire, reprendreTemporaire: reprendreTemporaire, minuteurAcces: minuteurAcces, couleurs: couleurs, bilanCouleurs: bilanCouleurs, pastilles: pastilles
     };
 })();
