@@ -1251,6 +1251,9 @@ window.CARTES = (function () {
         // « comptes » : seuls ces comptes voient l'onglet Cartes (en préparation) ; null = tous les élèves des niveaux concernés
         comptes: null,
         visible: function (s) { var l = this.comptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
+        // onglet « Cartes » : seulement ces comptes (professeure) ; les élèves n'ont que les boutons « Cartes mémoire » de Réviser (06/12/2026)
+        ongletComptes: ['PROF-2NDE'],
+        onglet: function (s) { var l = this.ongletComptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
         // plus tard : cartes venues de l'espace professeure
         ajouter: function (liste) { (liste || []).forEach(function (c) { if (c && c.id && !CARTES.some(function (x) { return x.id === c.id; })) CARTES.push(c); }); },
         // s : session élève (ou null). Niveau absent (compte TEST) : toutes les cartes.
