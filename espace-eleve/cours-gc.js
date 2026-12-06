@@ -2355,8 +2355,12 @@
                 calque.textContent = '';
                 if (!affiche(c.el)) return;
                 // (cadre en plein écran : position fixed + défilement interne → on compte le défilement)
-                var us = unites(c.el), cr = c.el.getBoundingClientRect();
-                var ox = cr.left + c.el.clientLeft - c.el.scrollLeft, oy = cr.top + c.el.clientTop - c.el.scrollTop;
+                // origine et échelle prises sur le calque lui-même (inset 0, défile avec le cadre) : justes aussi sous
+                // le zoom CSS des loupes de la vue épurée (site.js), où les rectangles écran sont multipliés par le zoom
+                var us = unites(c.el), cr = calque.getBoundingClientRect();
+                var ech = calque.offsetWidth ? cr.width / calque.offsetWidth : 1;
+                if (!(ech > 0.01)) ech = 1;
+                var ox = cr.left, oy = cr.top;
                 function point(pos, fin) {
                     for (var i = 0; i < us.length; i++) {
                         var u = us[i];
@@ -2384,8 +2388,8 @@
                     });
                     lignes.forEach(function (L) {
                         var b = el('div', 'cg-surl-fond cg-surl-' + z[2]); b.dataset.surl = iz;
-                        b.style.left = (L.l - ox - 2) + 'px'; b.style.top = (L.t - oy) + 'px';
-                        b.style.width = (L.r - L.l + 4) + 'px'; b.style.height = (L.b - L.t) + 'px';
+                        b.style.left = ((L.l - ox) / ech - 2) + 'px'; b.style.top = ((L.t - oy) / ech) + 'px';
+                        b.style.width = ((L.r - L.l) / ech + 4) + 'px'; b.style.height = ((L.b - L.t) / ech) + 'px';
                         calque.appendChild(b);
                     });
                 });
