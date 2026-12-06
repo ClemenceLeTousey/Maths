@@ -2274,7 +2274,7 @@ function wireItem(el, it, id) {
       return show({ s: 'good', m: 'Bravo, c’est juste.' });
     }
     if (it.t === 'lin' || it.t === 'ab') {
-      const ins = [...el.querySelectorAll('[data-c]')], raw = ins.map(x => x.value.trim());
+      const ins = [...el.querySelectorAll('input[data-c]')], raw = ins.map(x => x.value.trim());
       if (raw.some(r => !r)) return show({ s: 'part', m: 'Complète les deux cases.' });
       if (it.t === 'ab') {
         const ok = raw.map((r, k) => { try { const f = compile(r, true), g = compile(it.a[k], true); return SAMPLE.every(x => close(f(x), g(x))); } catch (e) { return null; } });
