@@ -366,7 +366,8 @@
     /* =================== ⌨ Clavier maths =================== */
     var CHAMP = 'input:not([type]), input[type="text"], input[type="search"], textarea';
     function estChamp(n) {
-        return n && n.matches && n.matches(CHAMP) && !n.readOnly && !n.disabled && !n.closest('.po-outil, .tp-outil, .barre-vocab, .barre-site, .navbar');
+        return n && n.matches && n.matches(CHAMP) && !n.readOnly && !n.disabled && !/username|email/.test(n.autocomplete || '') &&
+            !n.closest('.po-outil, .tp-outil, .barre-vocab, .barre-site, .navbar');
     }
     var TOUCHES = ['²', '³', '√', 'π', '×', '÷',
                    '(', ')', '^', '/', '−', '±',
@@ -441,7 +442,8 @@
         }
         if (!document.querySelector('.cg-retour-bouton')) bulle(rail);
         if (!gc) surligneur(rail);
-        if (!gc) clavier(rail);
+        // accueil de l'espace élève : seulement la connexion et la messagerie, pas besoin du clavier maths
+        if (!gc && !/\/espace-eleve\/(index\.html)?$/.test(location.pathname)) clavier(rail);
         envoyerAttente();
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermerAutres(null); });
     }
