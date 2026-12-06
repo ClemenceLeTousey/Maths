@@ -675,3 +675,7 @@ body.cg-surl-gomme .cg-surl-fond { outline: 2px dashed #e03131; }
 .cadre.cg-seul-complet > .cg-sur, .cadre.cg-seul-complet > .cg-sur-coche { display: none !important; }
 @media print { .interactif button.cg-sur-coche, .cadre > .cg-sur { display: none !important; } .cadre.cg-sur-on > * { visibility: visible !important; } }
 .cadre.cg-focus-cadre > .cg-sur-coche { margin-right: 44px; }
+/* plein écran + corrigé par-dessus : la version complétée prend la place du cadre (au lieu de flotter
+   par-dessus), pour que les flèches ← → restent en dessous, même quand le corrigé est plus long (rep-note…) */
+.cadre.cg-focus-cadre.cg-sur-on > .cg-sur { position: static; }
+.cadre.cg-focus-cadre.cg-sur-on > :not(.cg-sur):not(.cg-sur-coche):not(.cg-postit-bouton):not(.cg-postit):not(.cadre-titre):not(.cg-focus-nav-q) { display: none; }
