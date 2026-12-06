@@ -18,6 +18,7 @@
     <script src="../expr.js"></script>
     <script src="../moteur.js?v=20261205e"></script>
     <script src="../anti-triche.js?v=20261205d"></script>
+    <script src="../tp-outils.js?v=20261206a"></script>
     <style>
         .progression { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
         .progression .barre { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -924,20 +925,20 @@ def _console(ligne, n):
         }
         var DRAPEAU = '<div class="figure"><svg viewBox="0 0 300 200" width="210" role="img" aria-label="Drapeau de la France"><rect width="100" height="200" fill="#0000ff"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ff0000"/><rect width="300" height="200" fill="none" stroke="#888"/></svg></div>';
         var DRAPEAU_DE = '<div class="figure"><svg viewBox="0 0 300 180" width="210" role="img" aria-label="Drapeau de l’Allemagne : bandes horizontales noire, rouge et or"><rect width="300" height="60" fill="#000"/><rect y="60" width="300" height="60" fill="#ff0000"/><rect y="120" width="300" height="60" fill="#ffcc00"/><rect width="300" height="180" fill="none" stroke="#888"/></svg></div>';
-        function aideCouleurs(ouverte) {
+        function aideCouleurs() {
             var p = function (c) { return '<span class="pastille-c" style="background:' + c + '"></span>'; };
             var cercles = '<svg viewBox="0 0 180 170" width="160" role="img" aria-label="Synthèse additive : trois cercles de lumière rouge, verte et bleue qui se superposent">' +
                 '<rect width="180" height="170" rx="10" fill="#000"/><g style="mix-blend-mode: screen">' +
                 '<circle cx="65" cy="65" r="45" fill="#ff0000" style="mix-blend-mode: screen"/>' +
                 '<circle cx="115" cy="65" r="45" fill="#00ff00" style="mix-blend-mode: screen"/>' +
                 '<circle cx="90" cy="108" r="45" fill="#0000ff" style="mix-blend-mode: screen"/></g></svg>';
-            return '<details class="couleurs"' + (ouverte ? ' open' : '') + '><summary>🎨 Aide : les couleurs RGB</summary><div class="couleurs-contenu">' + cercles + '<div>' +
+            return '<div class="couleurs-contenu">' + cercles + '<div>' +
                 '<p>Chaque pixel est formé de <b>trois lumières</b> : <b>R</b>ed (rouge), <b>G</b>reen (vert) et <b>B</b>lue (bleu). En français, on dit aussi <b>RVB</b>.</p>' +
                 '<p>Une couleur s’écrit avec trois nombres <code>(R, G, B)</code>, de <b>0</b> (lumière éteinte) à <b>255</b> (allumée à fond).</p>' +
                 '<p>' + p('#ff0000') + '<code>(255, 0, 0)</code> rouge · ' + p('#00ff00') + '<code>(0, 255, 0)</code> vert · ' + p('#0000ff') + '<code>(0, 0, 255)</code> bleu</p>' +
                 '<p>Les lumières <b>s’additionnent</b> : deux lumières à fond donnent jaune, cyan ou magenta, les trois donnent du blanc, et tout éteint donne du noir.</p>' +
                 '<p>Si les trois nombres sont <b>égaux</b>, on obtient un <b>gris</b> : plus ils sont grands, plus le gris est clair.</p>' +
-                '</div></div></details>';
+                '</div></div>';
         }
         var PREVOIR_IMAGE = '<p>✍️ <b>Prévois d’abord</b>, sans ordinateur.<br>Si ta prévision est fausse, tu exécuteras le script pour voir l’image, puis tu te corrigeras.</p>';
         var BOUCLE_4x3 = 'img = Image.new("RGB", (4, 3))\n\nfor x in range(4):\n    for y in range(3):\n        img.putpixel((x, y), (255, 0, 0))\n\nimg.show()\n';
@@ -1419,6 +1420,7 @@ def _console(ligne, n):
             }
             var corps = el('div', 'etape-corps', accorder(e.consigne));
             c.appendChild(tete); c.appendChild(corps);
+            if (window.TPOutils) TPOutils.zones(corps, n);   // surligneur + notes sur les encadrés
             var cm = null, cms = [], construit = false, bilanMontre = false, retour;
             function faux() { if (n > faites) { erreurs[n] = (erreurs[n] || 0) + 1; ecrireLocal(); } }   // réponse fausse avant la réussite
 
@@ -1461,7 +1463,9 @@ def _console(ligne, n):
                 if (!e.bilan || bilanMontre) return;
                 bilanMontre = true;
                 var texteB = Array.isArray(e.bilan) ? '<ol>' + e.bilan.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : e.bilan;
-                corps.appendChild(el('div', 'encadre astuce bilan', '<b>À retenir</b>' + texteB + CASE_LU));
+                var cadreB = el('div', 'encadre astuce bilan', '<b>À retenir</b>' + texteB + CASE_LU);
+                corps.appendChild(cadreB);
+                if (window.TPOutils) TPOutils.zone(cadreB, n + '-b');
                 brancherLus();
             }
 
@@ -2049,6 +2053,8 @@ def _console(ligne, n):
             pan.querySelector('.calc-fermer').onclick = function () { pan.hidden = true; bc.focus(); };
             document.body.appendChild(bc); document.body.appendChild(pan);
         })();
+        // rail d'outils à droite : calculatrice, palette des couleurs, surligneur (tp-outils.js)
+        if (window.TPOutils) TPOutils.init({ id: ID, palette: aideCouleurs(), lecture: !!VUE });
         if (compteProf()) {
             var choix = el('div', 'choix-mode');
             choix.setAttribute('role', 'radiogroup'); choix.setAttribute('aria-label', 'Affichage du TP');

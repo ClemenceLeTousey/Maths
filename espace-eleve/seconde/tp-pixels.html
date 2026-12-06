@@ -18,6 +18,7 @@
     <script src="../expr.js"></script>
     <script src="../moteur.js?v=20261205e"></script>
     <script src="../anti-triche.js?v=20261205d"></script>
+    <script src="../tp-outils.js?v=20261206a"></script>
     <style>
         .progression { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
         .progression .barre { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -886,20 +887,54 @@ def _console(ligne, n):
         }
         var DRAPEAU = '<div class="figure"><svg viewBox="0 0 300 200" width="210" role="img" aria-label="Drapeau de la France"><rect width="100" height="200" fill="#0000ff"/><rect x="100" width="100" height="200" fill="#fff"/><rect x="200" width="100" height="200" fill="#ff0000"/><rect width="300" height="200" fill="none" stroke="#888"/></svg></div>';
         var DRAPEAU_DE = '<div class="figure"><svg viewBox="0 0 300 180" width="210" role="img" aria-label="Drapeau de l’Allemagne : bandes horizontales noire, rouge et or"><rect width="300" height="60" fill="#000"/><rect y="60" width="300" height="60" fill="#ff0000"/><rect y="120" width="300" height="60" fill="#ffcc00"/><rect width="300" height="180" fill="none" stroke="#888"/></svg></div>';
-        function aideCouleurs(ouverte) {
+        /* Schéma annoté de mon_image = Image.new("RGB", (60, 40), (255, 0, 0)) : un <text> par morceau, largeur imposée
+           (textLength) pour que flèches et accolades tombent juste quelle que soit la police à chasse fixe */
+        function schemaImageNew() {
+            var cw = 12, x0 = 30, yc = 112, F = 'font-family: var(--f-mono); white-space: pre';
+            var morceaux = [[0, 'mon_image', '#8e44ad'], [10, '='], [12, 'Image.new', '#2f6fdf'], [21, '('], [22, '"RGB"', '#e8590c'], [27, ','],
+                            [29, '(60, 40)', '#2b8a3e'], [37, ','], [39, '(255, 0, 0)', '#e03131'], [50, ')']];
+            function X(i) { return x0 + i * cw; }
+            function fleche(x, y1, y2, c) {   // pointe en y2
+                var d = y2 > y1 ? -1 : 1;
+                return '<line x1="' + x + '" y1="' + y1 + '" x2="' + x + '" y2="' + (y2 + 6 * d) + '" stroke="' + c + '" stroke-width="2"/>' +
+                       '<path d="M' + (x - 5) + ' ' + (y2 + 8 * d) + ' L' + x + ' ' + y2 + ' L' + (x + 5) + ' ' + (y2 + 8 * d) + 'Z" fill="' + c + '"/>';
+            }
+            function accolade(x1, x2, y, s, c) {   // s = 1 : pointe vers le haut ; −1 : vers le bas
+                var h = 14, m = (x1 + x2) / 2, r = 8, yh = y - s * h / 2, yt = y - s * h;
+                return '<path d="M' + x1 + ' ' + y + ' Q' + x1 + ' ' + yh + ' ' + (x1 + r) + ' ' + yh + ' L' + (m - r) + ' ' + yh + ' Q' + m + ' ' + yh + ' ' + m + ' ' + yt +
+                       ' Q' + m + ' ' + yh + ' ' + (m + r) + ' ' + yh + ' L' + (x2 - r) + ' ' + yh + ' Q' + x2 + ' ' + yh + ' ' + x2 + ' ' + y + '" fill="none" stroke="' + c + '" stroke-width="2"/>';
+            }
+            function etiq(x, y, t, c, petit) {
+                return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (petit ? 13 : 15) + '" font-weight="' + (petit ? 400 : 600) + '" fill="' + (c || 'currentColor') + '"' + (petit ? ' opacity=".8"' : '') + '>' + t + '</text>';
+            }
+            var s = '<svg viewBox="0 22 672 182" width="100%" style="max-width: 672px; display: block; margin: 6px auto" role="img" aria-label="mon_image = Image.new(&quot;RGB&quot;, (60, 40), (255, 0, 0)) : mon_image est le nom de l’image que l’on crée ; Image.new crée une image ; &quot;RGB&quot; indique le format de couleur ; (60, 40) donne la dimension, largeur puis hauteur ; (255, 0, 0) donne la couleur.">';
+            s += '<rect x="16" y="' + (yc - 27) + '' + '" width="640" height="40" rx="8" style="fill: var(--surface); stroke: var(--line)"/>';
+            morceaux.forEach(function (m) {
+                s += '<text x="' + X(m[0]) + '" y="' + yc + '" font-size="20" textLength="' + m[1].length * cw + '" lengthAdjust="spacingAndGlyphs" style="' + F + '" fill="' + (m[2] || 'currentColor') + '"' + (m[2] ? ' font-weight="700"' : '') + '>' + m[1].replace(/"/g, '&quot;') + '</text>';
+            });
+            // au-dessus : le format de couleur et la couleur
+            s += fleche(X(24.5), 50, yc - 30, '#e8590c') + etiq(X(24.5), 40, 'on indique le format de couleur', '#e8590c');
+            s += accolade(X(39), X(50), yc - 32, 1, '#e03131') + etiq(X(44.5), 52, 'on donne la couleur', '#e03131');
+            // en dessous : le nom, la création, la dimension
+            s += fleche(X(4.5), 156, yc + 16, '#8e44ad') + etiq(X(4.5), 172, 'le nom de l’image', '#8e44ad') + etiq(X(4.5), 190, 'que l’on crée', '#8e44ad');
+            s += fleche(X(16.5), 156, yc + 16, '#2f6fdf') + etiq(X(16.5), 172, 'on crée une image', '#2f6fdf');
+            s += accolade(X(29), X(37), yc + 18, -1, '#2b8a3e') + etiq(X(33), 172, 'on donne la dimension', '#2b8a3e') + etiq(X(33), 190, '(largeur, hauteur)', '#2b8a3e', true);
+            return '<div class="figure schema-image-new">' + s + '</svg></div>';
+        }
+        function aideCouleurs() {
             var p = function (c) { return '<span class="pastille-c" style="background:' + c + '"></span>'; };
             var cercles = '<svg viewBox="0 0 180 170" width="160" role="img" aria-label="Synthèse additive : trois cercles de lumière rouge, verte et bleue qui se superposent">' +
                 '<rect width="180" height="170" rx="10" fill="#000"/><g style="mix-blend-mode: screen">' +
                 '<circle cx="65" cy="65" r="45" fill="#ff0000" style="mix-blend-mode: screen"/>' +
                 '<circle cx="115" cy="65" r="45" fill="#00ff00" style="mix-blend-mode: screen"/>' +
                 '<circle cx="90" cy="108" r="45" fill="#0000ff" style="mix-blend-mode: screen"/></g></svg>';
-            return '<details class="couleurs"' + (ouverte ? ' open' : '') + '><summary>🎨 Aide : les couleurs RGB</summary><div class="couleurs-contenu">' + cercles + '<div>' +
+            return '<div class="couleurs-contenu">' + cercles + '<div>' +
                 '<p>Chaque pixel est formé de <b>trois lumières</b> : <b>R</b>ed (rouge), <b>G</b>reen (vert) et <b>B</b>lue (bleu). En français, on dit aussi <b>RVB</b>.</p>' +
                 '<p>Une couleur s’écrit avec trois nombres <code>(R, G, B)</code>, de <b>0</b> (lumière éteinte) à <b>255</b> (allumée à fond).</p>' +
                 '<p>' + p('#ff0000') + '<code>(255, 0, 0)</code> rouge · ' + p('#00ff00') + '<code>(0, 255, 0)</code> vert · ' + p('#0000ff') + '<code>(0, 0, 255)</code> bleu</p>' +
                 '<p>Les lumières <b>s’additionnent</b> : deux lumières à fond donnent jaune, cyan ou magenta, les trois donnent du blanc, et tout éteint donne du noir.</p>' +
                 '<p>Si les trois nombres sont <b>égaux</b>, on obtient un <b>gris</b> : plus ils sont grands, plus le gris est clair.</p>' +
-                '</div></div></details>';
+                '</div></div>';
         }
         var PREVOIR_IMAGE = '<p>✍️ <b>Prévois d’abord</b>, sans ordinateur.<br>Si ta prévision est fausse, tu exécuteras le script pour voir l’image, puis tu te corrigeras.</p>';
         var BOUCLE_4x3 = 'img = Image.new("RGB", (4, 3))\n\nfor x in range(4):\n    for y in range(3):\n        img.putpixel((x, y), (255, 0, 0))\n\nimg.show()\n';
@@ -937,8 +972,10 @@ def _console(ligne, n):
               ] },
 
             { titre: 'A · Prévoir une couleur', type: 'prevoir',
-              consigne: encadre('', 'Créer une image avec PIL', '<p><b>PIL</b> (<i>Python Imaging Library</i>) est une <b>bibliothèque</b> Python : un ensemble d’outils déjà programmés pour créer et modifier des images. Dans ce TP, elle est déjà chargée ; dans un autre éditeur, il faudrait écrire <code>from PIL import Image</code> au début du programme.</p><p><code>Image.new("RGB", (60, 40), (255, 0, 0))</code> crée une image de 60x40 pixels (largeur, puis hauteur), entièrement de couleur <code>(255, 0, 0)</code>, c’est-à-dire rouge. Sans la couleur, l’image est créée avec la couleur par défaut.</p><p><code>img.show()</code> affiche l’image.</p>') +
-                aideCouleurs(false) +
+              consigne: encadre('', 'Créer une image avec PIL', schemaImageNew() +
+                    '<p><code>mon_image.show()</code> → on <b>affiche</b> l’image.</p>' +
+                    '<p class="aide">Dans les scripts ci-dessous, l’image s’appelle simplement <code>img</code>. PIL est une bibliothèque Python (des outils tout prêts pour les images), déjà chargée dans ce TP.</p>') +
+                '<p>🎨 Besoin d’aide sur les couleurs ? Bouton 🎨 à droite de l’écran.</p>' +
                 '<p>Le script A ne précise pas la couleur : la couleur par défaut est un choix de la bibliothèque PIL, impossible à deviner. ✍️ Exécute-le pour la découvrir.</p>' +
                 '<p>Pour les scripts B, C et D, ✍️ <b>prévois d’abord</b>, sans ordinateur.<br>Si ta prévision est fausse, tu exécuteras le script pour voir l’image, puis tu te corrigeras.</p>',
               scripts: [
@@ -957,7 +994,7 @@ def _console(ligne, n):
             { titre: 'A · La double boucle', type: 'prevoir',
               consigne: '<p>Pour colorier <b>tous</b> les pixels d’une image, on les parcourt avec une <b>double boucle <code>for</code></b>, comme au TP3.</p>' +
                 encadre('', 'Une boucle dans une boucle', 'Pour <b>chaque</b> valeur de <code>x</code>, la variable <code>y</code> prend toutes ses valeurs : le couple <code>(x, y)</code> parcourt toute la grille, colonne par colonne.') +
-                aideCouleurs(false) + PREVOIR_IMAGE,
+                PREVOIR_IMAGE,
               scripts: [
                   { nom: 'Script E', code: BOUCLE_4x3, attendu: 12, libelle: 'Je prévois que l’image contient ', apres: ' pixels rouges.',
                     libelleVerif: 'Nombre de pixels rouges sur l’image affichée (elle est agrandie) :', aideVerif: 'Exécute le script et compte les pixels rouges de l’image.',
@@ -982,7 +1019,7 @@ def _console(ligne, n):
                 encadre('attention', 'Attention aux parenthèses !', 'Celles de <code>putpixel( … )</code>, et celles de chacun des deux arguments : <code>img.putpixel(<span class="paren">(</span>6, 1<span class="paren">)</span>, <span class="paren">(</span>0, 255, 0<span class="paren">)</span>)</code>.') +
                 '<p>Par exemple, <code>img.putpixel((6, 1), (0, 255, 0))</code> colorie le pixel (6 ; 1) en vert.</p>' +
                 '<p>✍️ Complète le programme pour colorier :</p><ul><li>le pixel (3 ; 4) en vert ;</li><li>le pixel (1 ; 1) en rouge ;</li><li>le pixel (3 ; 5) en bleu ;</li><li>le pixel en bas à droite en blanc.</li></ul>' +
-                '<p>Les instructions pour colorier s’écrivent <b>avant</b> <code>img.show()</code>.</p>' + aideCouleurs(false),
+                '<p>Les instructions pour colorier s’écrivent <b>avant</b> <code>img.show()</code>.</p>',
               code: 'img = Image.new("RGB", (9, 9))\n\nimg.putpixel((6, 1), (0, 255, 0))\n# à compléter\n\n\nimg.show()\n', console: false,
               solutionCode: 'img = Image.new("RGB", (9, 9))\n\nimg.putpixel((6, 1), (0, 255, 0))\nimg.putpixel((3, 4), (0, 255, 0))\nimg.putpixel((1, 1), (255, 0, 0))\nimg.putpixel((3, 5), (0, 0, 255))\nimg.putpixel((8, 8), (255, 255, 255))\n\nimg.show()\n',
               bilan: [
@@ -992,7 +1029,7 @@ def _console(ligne, n):
 
             { titre: 'B · Une image magenta', type: 'code',
               consigne: '<p>On reprend le script E, qui colorie en rouge tous les pixels d’une image de 4x3 pixels.</p>' +
-                '<p>✍️ Modifie-le pour créer une image de <b>300x200</b> pixels, entièrement <b>magenta</b>.</p>' + aideCouleurs(false),
+                '<p>✍️ Modifie-le pour créer une image de <b>300x200</b> pixels, entièrement <b>magenta</b>.</p>',
               code: BOUCLE_4x3, console: false,
               solutionCode: 'img = Image.new("RGB", (300, 200))\n\nfor x in range(300):\n    for y in range(200):\n        img.putpixel((x, y), (255, 0, 255))\n\nimg.show()\n',
               bilan: [
@@ -1001,7 +1038,7 @@ def _console(ligne, n):
               ] },
 
             { titre: 'B · Corriger un programme', type: 'prevoir',
-              consigne: '<p>Un élève veut colorier en bleu la <b>moitié gauche</b> d’une image de 200x100 pixels. Voici son programme.</p>' + aideCouleurs(false) + PREVOIR_IMAGE,
+              consigne: '<p>Un élève veut colorier en bleu la <b>moitié gauche</b> d’une image de 200x100 pixels. Voici son programme.</p>' + PREVOIR_IMAGE,
               scripts: [{ nom: 'Script G', code: MOITIE_BUG, attendu: '1/4', aussi: ['un quart', '1 quart', '0.25', '0,25', 'quart', 'le quart'],
                           libelle: 'Je prévois que la partie bleue représente ', apres: ' de l’image (écris une fraction).',
                           libelleVerif: 'Sur l’image affichée, la partie bleue représente', aideVerif: 'Exécute le script : quelle fraction de l’image est bleue (1/2, 1/4…) ?',
@@ -1020,7 +1057,7 @@ def _console(ligne, n):
             { titre: 'C · Le drapeau français', type: 'code',
               consigne: '<p>Crée une image de 300x200 pixels représentant le drapeau de la France (bleu, blanc, rouge).</p>' + DRAPEAU +
                 '<p>Les pixels bleus ont une abscisse entre 0 et 99 et une ordonnée entre 0 et 199 : le programme les colorie déjà.</p>' +
-                '<p>✍️ Termine le programme pour colorier les pixels blancs et rouges. Commence par trouver, sur ton cahier, entre quelles valeurs varient leurs abscisses et leurs ordonnées.</p>' + aideCouleurs(false),
+                '<p>✍️ Termine le programme pour colorier les pixels blancs et rouges. Commence par trouver, sur ton cahier, entre quelles valeurs varient leurs abscisses et leurs ordonnées.</p>',
               code: '# Création de l\'image (noire par défaut)\nimg_drapeau = Image.new("RGB", (300, 200))\n\n# Coloriage des pixels bleus\nfor x in range(0, 100):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (0, 0, 255))\n\n# Coloriage des pixels blancs\n\n\n# Coloriage des pixels rouges\n\n\nimg_drapeau.show()\n', console: false,
               solutionCode: 'img_drapeau = Image.new("RGB", (300, 200))\n\nfor x in range(0, 100):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (0, 0, 255))\n\nfor x in range(100, 200):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (255, 255, 255))\n\nfor x in range(200, 300):\n    for y in range(0, 200):\n        img_drapeau.putpixel((x, y), (255, 0, 0))\n\nimg_drapeau.show()\n',
               bilan: [
@@ -1030,7 +1067,7 @@ def _console(ligne, n):
 
             { titre: 'C · Page blanche : le drapeau allemand', type: 'code',
               consigne: '<p>Le drapeau de l’Allemagne a trois bandes <b>horizontales</b> : noire, rouge et or.</p>' + DRAPEAU_DE +
-                '<p>✍️ <b>Sans modèle</b> : écris {{toute seule|tout seul}} un programme qui crée et affiche ce drapeau, sur une image de <b>300x180</b> pixels (trois bandes de 60 pixels de haut). Pour l’or, on prendra la couleur <code>(255, 204, 0)</code>.</p>' + aideCouleurs(false),
+                '<p>✍️ <b>Sans modèle</b> : écris {{toute seule|tout seul}} un programme qui crée et affiche ce drapeau, sur une image de <b>300x180</b> pixels (trois bandes de 60 pixels de haut). Pour l’or, on prendra la couleur <code>(255, 204, 0)</code>.</p>',
               code: '# Écris ici ton programme\n', console: false,
               solutionCode: 'drapeau = Image.new("RGB", (300, 180))\n\n# bande noire : rien à faire, l\'image est noire par défaut\nfor x in range(300):\n    for y in range(60, 120):\n        drapeau.putpixel((x, y), (255, 0, 0))\n\nfor x in range(300):\n    for y in range(120, 180):\n        drapeau.putpixel((x, y), (255, 204, 0))\n\ndrapeau.show()\n',
               bilan: [
@@ -1039,7 +1076,7 @@ def _console(ligne, n):
               ] },
 
             { titre: 'Quiz final · 5 questions', type: 'quiz',
-              consigne: '<p>Pour finir, 5 questions rapides sur tout le TP. ✍️ Réponds à chaque question <b>sans ordinateur</b>, puis valide : tu n’as droit qu’à <b>une seule validation</b>.</p>' + aideCouleurs(false),
+              consigne: '<p>Pour finir, 5 questions rapides sur tout le TP. ✍️ Réponds à chaque question <b>sans ordinateur</b>, puis valide : tu n’as droit qu’à <b>une seule validation</b>.</p>',
               questions: [
                   { texte: 'Dans une image de 100x50 pixels, quelles sont les coordonnées du pixel en bas à droite ?',
                     choix: ['(100 ; 50)', '(99 ; 49)', '(50 ; 100)', '(49 ; 99)'], bonne: 1,
@@ -1385,6 +1422,7 @@ def _console(ligne, n):
             }
             var corps = el('div', 'etape-corps', accorder(e.consigne));
             c.appendChild(tete); c.appendChild(corps);
+            if (window.TPOutils) TPOutils.zones(corps, n);   // surligneur + notes sur les encadrés
             var cm = null, cms = [], construit = false, bilanMontre = false, retour;
             function faux() { if (n > faites) { erreurs[n] = (erreurs[n] || 0) + 1; ecrireLocal(); } }   // réponse fausse avant la réussite
 
@@ -1427,7 +1465,9 @@ def _console(ligne, n):
                 if (!e.bilan || bilanMontre) return;
                 bilanMontre = true;
                 var texteB = Array.isArray(e.bilan) ? '<ol>' + e.bilan.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : e.bilan;
-                corps.appendChild(el('div', 'encadre astuce bilan', '<b>À retenir</b>' + texteB + CASE_LU));
+                var cadreB = el('div', 'encadre astuce bilan', '<b>À retenir</b>' + texteB + CASE_LU);
+                corps.appendChild(cadreB);
+                if (window.TPOutils) TPOutils.zone(cadreB, n + '-b');
                 brancherLus();
             }
 
@@ -2016,6 +2056,8 @@ def _console(ligne, n):
             pan.querySelector('.calc-fermer').onclick = function () { pan.hidden = true; bc.focus(); };
             document.body.appendChild(bc); document.body.appendChild(pan);
         })();
+        // rail d'outils à droite : calculatrice, palette des couleurs, surligneur (tp-outils.js)
+        if (window.TPOutils) TPOutils.init({ id: ID, palette: aideCouleurs(), lecture: !!VUE });
         if (compteProf()) {
             var choix = el('div', 'choix-mode');
             choix.setAttribute('role', 'radiogroup'); choix.setAttribute('aria-label', 'Affichage du TP');
