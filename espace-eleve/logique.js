@@ -788,7 +788,6 @@ window.LOGIQUE = (function () {
         var p = partie, total = p.questions.length, score = total - p.erreurs, et = etoiles(p.erreurs, total);
         var avant = mondeFini(p.monde);
         noter(p.niveau.id, et);
-        enregistrer(p, score, total, et);
         zone.textContent = '';
         var bilan = el('div', 'logique-bilan', zone);
         el('div', 'logique-grandes-etoiles', bilan).textContent = rangee(et, 3);
@@ -796,6 +795,7 @@ window.LOGIQUE = (function () {
         el('p', '', bilan).textContent = score + ' bonne' + (score > 1 ? 's' : '') + ' réponse' + (score > 1 ? 's' : '') + ' sur ' + total + '.';
         var etat = el('p', 'aide logique-etat', bilan); etat.setAttribute('aria-live', 'polite');
         p.etat = etat;
+        try { enregistrer(p, score, total, et); } catch (e) { etat.textContent = 'Résultat gardé sur cet appareil seulement.'; }
         if (!avant && mondeFini(p.monde) && p.monde.carte) {
             var c = el('div', 'logique-carte nouvelle', bilan);
             el('span', 'logique-carte-badge', c).textContent = '🎴 Nouvelle carte gagnée !';
