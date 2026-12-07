@@ -8,12 +8,12 @@
     <link rel="manifest" href="../manifest.json">
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="interactif.css?v=20261205j4">
+    <link rel="stylesheet" href="interactif.css?v=20261207bttf">
     <link rel="stylesheet" href="cours-gc.css?v=20261206e">
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261206p"></script>
+    <script src="moteur.js?v=20261207bttf"></script>
     <script src="soutien.js?v=20261207"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
@@ -21,7 +21,7 @@
     <script src="cours-gc.js?v=20261206e"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
     <script src="sondage.js?v=20261118d"></script>
-    <script src="strikes.js?v=20261206"></script>
+    <script src="strikes.js?v=20261207bttf"></script>
     <script src="troc-etoiles.js?v=20261206"></script>
     <style>
         .soutien { margin-top: 4px; }
@@ -146,6 +146,13 @@
         .ma-note > summary { cursor: pointer; font-weight: 600; width: fit-content; }
         .ma-note > summary .note { padding: 1px 8px; border-radius: 6px; margin-left: 4px; }
         .ma-note .grille { margin-top: 8px; }
+        .ma-note li { display: list-item; background: none; border: 0; border-radius: 0; padding: 0; margin: 2px 0; }
+        .ma-note ul.err-q li.retenir { color: #b3261e; }
+        .ma-note .grille { width: 100%; }
+        .ma-note .copie-pages a { display: block; cursor: zoom-in; }
+        .copie-loupe { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.85); overflow: auto; cursor: zoom-out; }
+        .copie-loupe img { display: block; width: 1600px; max-width: none; margin: 0 auto; background: #fff; }
+        @media (max-width: 1600px) { .copie-loupe img { width: 160%; } }
         .ma-note .copie-pages img { display: block; width: 100%; max-width: 1100px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
         .ma-note .grille td:nth-child(n+2), .ma-note .grille th:nth-child(n+2) { text-align: center; white-space: nowrap; }
         .ma-note .grille tr.ex th { text-align: left; background: var(--bleu-doux); }
@@ -1091,7 +1098,7 @@
                         if (q.lu) tq.appendChild(el('div', 'lu-q', 'Ta réponse : ' + q.lu));   // réponse lue sur la copie (automatismes)
                         if (q.typeErr) tq.appendChild(el('div', 'typerr-q', 'Erreur : ' + q.typeErr));   // type d'erreur repéré
                         if (q.err && q.err.length) {   // erreurs relevées sur cette question, là où les points sont perdus
-                            var ue = el('ul', 'err-q'); q.err.forEach(function (x) { ue.appendChild(el('li', null, x)); }); tq.appendChild(ue);
+                            var ue = el('ul', 'err-q'); q.err.forEach(function (x) { ue.appendChild(el('li', /^À retenir/.test(x) ? 'retenir' : null, x)); }); tq.appendChild(ue);
                         }
                         r.appendChild(tq);
                         var c = el('td', q.v == null ? '' : classeNote(q.v / q.max), (q.abs ? 'absent(e)' : q.v == null ? '—' : fmtN(q.v)) + (q.nf ? ' (non fait)' : ''));
@@ -1154,11 +1161,18 @@
                     bc.disabled = true; ec.textContent = 'Chargement…';
                     Interactif.rpc('ma_copie_annotee', { p_jeton: s.jeton, p_evaluation: n.evaluation }).then(function (l) {
                         (l || []).forEach(function (src, i) {
-                            var a = el('a'); a.href = src; a.target = '_blank'; a.rel = 'noopener';
+                            var a = el('a'); a.href = '#'; a.setAttribute('role', 'button');
+                            a.onclick = function (e) {   // agrandir dans la page (un onglet ne peut pas ouvrir une image data:)
+                                e.preventDefault();
+                                var o = el('div', 'copie-loupe'), g = el('img'); g.src = src; g.alt = im.alt; o.appendChild(g);
+                                o.onclick = function () { o.remove(); };
+                                document.addEventListener('keydown', function f(k) { if (k.key === 'Escape') { o.remove(); document.removeEventListener('keydown', f); } });
+                                document.body.appendChild(o);
+                            };
                             var im = el('img'); im.src = src; im.alt = 'Copie annotée, page ' + (i + 1) + ' sur ' + l.length; im.loading = 'lazy';
                             a.appendChild(im); pages.appendChild(a);
                         });
-                        ec.textContent = l && l.length ? 'En rouge : les corrections ; surligné : les erreurs. Clique sur une page pour l\'agrandir.' : 'Copie pas encore disponible.';
+                        ec.textContent = l && l.length ? 'En rouge : les corrections ; surligné : les erreurs. Clique sur une page pour l\'agrandir, puis à nouveau pour revenir.' : 'Copie pas encore disponible.';
                         bc.textContent = 'Masquer la copie';
                     }, function (x) { ec.textContent = 'Copie indisponible : ' + x.message; }).then(function () { bc.disabled = false; });
                 };
