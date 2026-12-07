@@ -406,3 +406,242 @@ body.cg-clavier-ouvert .int-focus-etape, body.cg-clavier-ouvert #exercice.int-fo
     body.cg-clavier-cote.cg-clavier-ouvert.int-focus button.int-focus-quitter { right: calc(var(--cg-cote) + 10px); }
 }
 @media print { .int-plein-rond, button.int-focus-quitter { display: none !important; } }
+
+/* ==========================================================================
+   Mode BTTF « tableau de bord 1985 » (07/12/2026), espace prof ET espace élève :
+   étiquettes Dymo (ruban plastique, lettres blanches embossées, un peu de travers),
+   afficheurs à segments (heures, badges, codes) et vumètres à aiguille (Interactif.vumetre, moteur.js)
+   ========================================================================== */
+
+/* ---------- Vumètre : cadran crème rétroéclairé, zone rouge, aiguille ---------- */
+.vu-metre { display: none; }
+:root.futur .vu-metre { display: inline-block; flex: none; width: 124px; line-height: 0; vertical-align: middle; filter: drop-shadow(0 4px 7px rgba(0, 0, 0, 0.65)); }
+.vu-metre svg { display: block; width: 100%; height: auto; }
+.vu-boitier { fill: #121417; stroke: #000; }
+.vu-arc { fill: none; stroke: #1d1a14; stroke-width: 1.4; }
+.vu-arc.r { stroke: #c8201a; stroke-width: 4.5; }
+.vu-trait { stroke: #1d1a14; stroke-width: 1.1; }
+.vu-trait.r { stroke: #c8201a; }
+.vu-grad { font: 700 9px "Arial Narrow", "Helvetica Neue", Arial, sans-serif; fill: #1d1a14; text-anchor: middle; }
+.vu-grad.r { fill: #c8201a; }
+.vu-titre { font: 700 8.5px "Arial Narrow", "Helvetica Neue", Arial, sans-serif; letter-spacing: 2px; fill: #4a3612; text-anchor: middle; }
+.vu-aiguille { transform-origin: 75px 96px; transform: rotate(var(--a)); }
+.vu-aiguille line { stroke: #141414; stroke-width: 1.5; stroke-linecap: round; }
+.vu-pivot { fill: #121417; }
+@media (prefers-reduced-motion: no-preference) {
+    /* l'aiguille part de la butée, dépasse un peu, puis frémit comme sur une platine */
+    :root.futur .vu-aiguille { animation: vu-monte 1.6s cubic-bezier(.25, 1.6, .45, 1) both, vu-vibre 3.2s ease-in-out 1.6s infinite; }
+}
+@keyframes vu-monte { from { transform: rotate(-50deg); } to { transform: rotate(var(--a)); } }
+@keyframes vu-vibre {
+    0%, 100% { transform: rotate(var(--a)); }
+    20% { transform: rotate(calc(var(--a) + 2.2deg)); }
+    45% { transform: rotate(calc(var(--a) - 1.4deg)); }
+    70% { transform: rotate(calc(var(--a) + 0.8deg)); }
+}
+
+/* ---------- Étiquettes Dymo ---------- */
+:root.futur {
+    --dymo-noir: #151515; --dymo-rouge: #a81f19; --dymo-bleu: #1c4796; --dymo-vert: #1d6a3b;
+    --dymo-police: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+    --dymo-ruban: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, 0.32)),
+                  repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+    --dymo-ombre: 0 2px 3px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    --dymo-relief: 0 1px 0 rgba(0, 0, 0, 0.75), 0 -1px 0 rgba(255, 255, 255, 0.28);
+}
+:root.futur .interactif .ep-haut .ep-classes button,
+:root.futur .ep-tuile-nom,
+:root.futur .ep-jr-titre,
+:root.futur .ep-section-t,
+:root.futur .interactif .ep-haut button.secondaire,
+:root.futur .interactif .ep-ag-mini,
+:root.futur .ep-ag .ep-cl,
+:root.futur .interactif .onglets button:not(:has(.ico)),
+:root.futur .onglets .lib {
+    font-family: var(--dymo-police);
+    font-stretch: condensed;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: #f5f5f5;
+    background: var(--dymo-ruban), var(--dymo, var(--dymo-noir));
+    border: none;
+    border-radius: 2px;
+    box-shadow: var(--dymo-ombre);
+    text-shadow: var(--dymo-relief);
+}
+/* un peu de travers, comme collées à la main */
+:root.futur .interactif .ep-haut .ep-classes button:nth-child(3n+1),
+:root.futur .interactif .onglets button:nth-child(3n+1):not(:has(.ico)),
+:root.futur .onglets button:nth-child(3n+1) .lib { transform: rotate(-1.2deg); }
+:root.futur .interactif .ep-haut .ep-classes button:nth-child(3n+2),
+:root.futur .interactif .onglets button:nth-child(3n+2):not(:has(.ico)),
+:root.futur .onglets button:nth-child(3n+2) .lib { transform: rotate(0.9deg); }
+:root.futur .onglets button:nth-child(3n) .lib { transform: rotate(-0.4deg); }
+
+/* ---------- Espace prof : bandeau du haut ---------- */
+:root.futur .ep-haut {
+    border-radius: 8px;
+    background:
+        radial-gradient(circle at 12px 12px, #8a919b 0 2.5px, #2a2e34 3px, transparent 4px),
+        radial-gradient(circle at calc(100% - 12px) 12px, #8a919b 0 2.5px, #2a2e34 3px, transparent 4px),
+        radial-gradient(circle at 12px calc(100% - 12px), #8a919b 0 2.5px, #2a2e34 3px, transparent 4px),
+        radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), #8a919b 0 2.5px, #2a2e34 3px, transparent 4px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 4px),
+        linear-gradient(180deg, #2c3037, #191c21);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 10px 26px rgba(0, 0, 0, 0.6);
+    padding-left: 26px; padding-right: 26px;
+}
+:root.futur .ep-haut .ep-barre { border-bottom: 1px solid #000; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06); }
+:root.futur .ep-haut .ep-classes { gap: 8px; padding: 6px 4px; background: none; }
+:root.futur .interactif .ep-haut .ep-classes button { padding: 5px 12px 6px; font-size: 0.86rem; }
+:root.futur .interactif .ep-haut .ep-classes button:hover { --dymo: #2b2b2b; }
+:root.futur .interactif .ep-haut .ep-classes button[aria-pressed="true"] {
+    --dymo: var(--dymo-rouge); color: #fff;
+    box-shadow: var(--dymo-ombre), 0 0 14px rgba(255, 68, 51, 0.55);
+}
+:root.futur .interactif .ep-haut button.secondaire { padding: 6px 12px; font-size: 0.8rem; }
+:root.futur .interactif .ep-haut button.secondaire:hover { --dymo: var(--dymo-bleu); }
+/* « Aller à » : petit écran à cristaux verts */
+:root.futur .ep-haut .ep-aller label { background: #050806; border: 2px solid #000; border-radius: 4px; box-shadow: inset 0 0 12px rgba(51, 255, 119, 0.12), 0 1px 0 rgba(255, 255, 255, 0.07); color: #2fd166; }
+:root.futur .ep-haut #ep-cherche { color: #5dff95; font-family: var(--f-mono); text-shadow: 0 0 6px rgba(51, 255, 119, 0.6); }
+:root.futur .ep-haut #ep-cherche::placeholder { color: #1f8a45; }
+:root.futur .ep-haut .ep-touche { color: #2fd166; border-color: #1f5a33; }
+/* ---------- Rubriques : sélecteur rotatif d'ampli (PHONO / TUNER / AUX…), accueil-prof.js ---------- */
+.ep-selecteur { display: none; }
+:root.futur .ep-tuile-nom { display: inline-block; padding: 2px 8px 3px; font-size: 0.7rem; white-space: nowrap; }
+:root.futur .interactif .ep-tuile[aria-pressed="true"] { background: none; box-shadow: none; color: #fff; }
+:root.futur .interactif .ep-tuile[aria-pressed="true"] .ep-tuile-nom { --dymo: color-mix(in srgb, var(--rc) 62%, #000); box-shadow: var(--dymo-ombre), 0 0 12px color-mix(in srgb, var(--rc) 50%, transparent); }
+/* voyant de la rubrique : allumé à sa couleur quand elle est choisie */
+:root.futur .interactif .ep-tuile::before { content: ""; order: -1; width: 8px; height: 8px; border-radius: 50%; background: #2a1d14; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.8), 0 0 0 1px #000; }
+:root.futur .interactif .ep-tuile[aria-pressed="true"]::before { background: var(--rc); box-shadow: 0 0 9px var(--rc), 0 0 2px #fff inset, 0 0 0 1px #000; }
+:root.futur .interactif .ep-tuile .ep-badge { top: -6px; right: -18px; }
+@media (min-width: 640px) {
+    :root.futur .ep-haut .ep-dock { position: relative; display: block; height: 290px; padding: 0; }
+    :root.futur .ep-tuile-ico { display: none; }
+    :root.futur .interactif .ep-tuile {
+        position: absolute; left: calc(50% + var(--x)); top: calc(168px + var(--y)); transform: translate(-50%, -50%);
+        width: auto; gap: 6px; padding: 4px; border-radius: 6px;
+    }
+    :root.futur .interactif .ep-tuile:hover, :root.futur .interactif .ep-tuile:hover + .ep-tuile, :root.futur .interactif .ep-tuile:has(+ .ep-tuile:hover) { transform: translate(-50%, -50%); }
+    :root.futur .interactif .ep-tuile:hover .ep-tuile-nom { --dymo: #2b2b2b; }
+    :root.futur .interactif .ep-tuile[aria-pressed="true"]:hover .ep-tuile-nom { --dymo: color-mix(in srgb, var(--rc) 62%, #000); }
+    /* le bouton : alu brossé, bord moleté, repère blanc ; il tourne de l'ancienne rubrique (--a0) à la nouvelle (--a) */
+    :root.futur .ep-selecteur { display: block; position: absolute; left: 50%; top: 168px; width: 0; height: 0; }
+    :root.futur .ep-sel-crans i { position: absolute; left: -1px; top: -5px; width: 2px; height: 10px; background: #c9cfd6; border-radius: 1px; transform: rotate(var(--a)) translateY(-74px); box-shadow: 0 0 2px rgba(0, 0, 0, 0.8); }
+    :root.futur .ep-sel-bouton {
+        position: absolute; left: -56px; top: -56px; width: 112px; height: 112px; border-radius: 50%;
+        background:
+            radial-gradient(circle at 50% 50%, transparent 0 40px, rgba(0, 0, 0, 0.55) 41px, transparent 43px),
+            repeating-conic-gradient(from 0deg, #e9edf1 0 2deg, #6f7781 2deg 4deg),
+            #9aa3ad;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.75), 0 0 0 3px #0b0c0e, 0 0 0 5px #3a3f47;
+        transform: rotate(var(--a));
+    }
+    /* chapeau central : alu brossé en cercles concentriques, reflet en haut à gauche */
+    :root.futur .ep-sel-bouton::before {
+        content: ""; position: absolute; inset: 15px; border-radius: 50%;
+        background:
+            radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0) 45%),
+            repeating-radial-gradient(circle at 50% 50%, #c7cdd4 0 1px, #a9b1ba 1px 2px),
+            #b8c0c8;
+        box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35), inset 0 2px 2px rgba(255, 255, 255, 0.6);
+    }
+    :root.futur .ep-sel-repere { position: absolute; left: 53px; top: 18px; width: 6px; height: 24px; border-radius: 3px; background: #ff8a1a; box-shadow: 0 0 8px #ff8a1a, inset 0 0 0 1px rgba(0, 0, 0, 0.4); z-index: 1; }
+    :root.futur .ep-sel-nom { position: absolute; left: -80px; width: 160px; top: 82px; text-align: center; font: 700 0.62rem var(--dymo-police); letter-spacing: 0.3em; color: #9ba4b0; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8); }
+}
+@media (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+    :root.futur .ep-sel-bouton { animation: sel-tourne 0.55s cubic-bezier(.3, 1.45, .55, 1) both; }
+}
+@keyframes sel-tourne { from { transform: rotate(var(--a0)); } to { transform: rotate(var(--a)); } }
+/* compteurs : afficheur à segments rouge */
+:root.futur .ep-badge {
+    min-width: 24px; height: 20px; padding: 0 5px; border-radius: 3px;
+    background: #050505; border: 1px solid #3d434c; color: #ff4433;
+    font-family: "DSEG14", var(--f-mono); font-size: 0.66rem; font-weight: 400;
+    text-shadow: 0 0 5px #ff4433; box-shadow: 0 0 8px rgba(255, 68, 51, 0.4);
+}
+:root.futur .ep-haut .ep-badge { background: #050505; color: #ff4433; }
+
+/* ---------- Espace prof : sous-onglets, « À traiter », agenda ---------- */
+:root.futur .interactif .onglets button:not(:has(.ico)) { padding: 6px 14px 7px; font-size: 0.82rem; }
+:root.futur .interactif .onglets button:not(:has(.ico))[aria-selected="true"] { --dymo: color-mix(in srgb, var(--rc, var(--orange)) 62%, #000); box-shadow: var(--dymo-ombre), 0 0 12px color-mix(in srgb, var(--rc, var(--orange)) 45%, transparent); }
+:root.futur .ep-section-t { padding: 3px 9px 4px; font-size: 0.72rem; }
+:root.futur .interactif .ep-alerte { border-radius: 4px; border: 1px solid #000; background: linear-gradient(180deg, #2a2e35, #1b1e23); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset; }
+:root.futur .ep-point { box-shadow: 0 0 6px currentColor, 0 0 0 1px #000; }
+:root.futur .ep-ko { color: var(--ko); } :root.futur .ep-vert { color: var(--ok); } :root.futur .ep-att { color: #d9480f; } :root.futur .ep-or { color: #b08800; }
+/* jours : plaques d'inox vissées ; aujourd'hui rougeoie */
+:root.futur .ep-jr {
+    border: 1px solid #3d434c; border-radius: 6px; padding: 14px 22px;
+    background:
+        radial-gradient(circle at 9px 9px, #8a919b 0 2px, #2a2e34 2.5px, transparent 3.5px),
+        radial-gradient(circle at calc(100% - 9px) 9px, #8a919b 0 2px, #2a2e34 2.5px, transparent 3.5px),
+        radial-gradient(circle at 9px calc(100% - 9px), #8a919b 0 2px, #2a2e34 2.5px, transparent 3.5px),
+        radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #8a919b 0 2px, #2a2e34 2.5px, transparent 3.5px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 4px),
+        linear-gradient(180deg, #23272d, #181b1f);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 8px 22px rgba(0, 0, 0, 0.55);
+}
+:root.futur .ep-jr-auj { border-color: #ff8a1a; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 0 0 1px rgba(255, 138, 26, 0.35), 0 0 22px rgba(255, 110, 0, 0.25); }
+:root.futur .ep-jr h3 { gap: 12px; margin-bottom: 12px; }
+:root.futur .ep-jr-titre { flex: 0 1 auto; padding: 4px 11px 5px; font-size: 0.8rem; transform: rotate(-0.8deg); }
+:root.futur .ep-jr h3 .ep-jr-titre span { color: #cfd3d8; font-weight: 700; }
+:root.futur .ep-jr-auj .ep-jr-titre { --dymo: var(--dymo-rouge); }
+:root.futur .ep-jr h3 .vu-metre { margin-left: auto; }
+/* heures : afficheur à segments orange, comme la ligne « last time departed » */
+:root.futur .ep-ag-h {
+    width: 104px; box-sizing: border-box; padding: 3px 6px; border-radius: 3px; text-align: center;
+    background: #050505; border: 1px solid #000; box-shadow: inset 0 0 6px rgba(255, 179, 32, 0.12);
+    color: #ffb320; font-family: "DSEG14", var(--f-mono); font-size: 0.62rem; white-space: nowrap;
+    text-shadow: 0 0 5px rgba(255, 179, 32, 0.85);
+}
+:root.futur .ep-ag li { align-items: center; border-top-color: rgba(0, 0, 0, 0.55); box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.04); padding: 6px 0; }
+:root.futur .ep-ag-fini .ep-ag-h { color: #6b5320; text-shadow: none; }
+:root.futur .ep-ag .ep-cl { --dymo: var(--dymo-rouge); padding: 1px 6px 2px; font-size: 0.72rem; letter-spacing: 0.1em; }
+:root.futur .interactif .ep-ag-mini { padding: 2px 8px 3px; font-size: 0.66rem; opacity: 0.8; }
+:root.futur .interactif .ep-ag-mini:hover, :root.futur .interactif .ep-ag-mini:focus-visible { opacity: 1; --dymo: var(--dymo-rouge); color: #fff; }
+:root.futur .ep-ag-raye .ep-ag-mini { --dymo: var(--dymo-vert); }
+:root.futur .ep-raye-motif { color: #ffd23a; text-shadow: 0 0 6px rgba(255, 210, 58, 0.45); }
+/* « + » : bouton chromé */
+:root.futur .interactif .ep-ag-plus {
+    border: 1px solid #000; color: #111; font-weight: 800; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    background: radial-gradient(circle at 35% 30%, #ffffff, #c9cfd6 45%, #7c848e 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 2px #2a2e34;
+}
+:root.futur .interactif .ep-ag-plus:hover { background: radial-gradient(circle at 35% 30%, #fff, #ffd28a 45%, #c96a10 100%); }
+/* salle info : petit écran vert */
+:root.futur .ep-snt-salle { background: #050806; border: 1px solid #000; border-radius: 3px; color: #5dff95; font-family: var(--f-mono); text-shadow: 0 0 5px rgba(51, 255, 119, 0.6); }
+:root.futur .ep-snt input[type="checkbox"] { accent-color: #ff8a1a; }
+
+/* ---------- Espace élève : onglets, compte connecté, strikes ---------- */
+:root.futur .onglets { box-shadow: inset 0 -2px 0 #000; }
+:root.futur .onglets .ico {
+    background: linear-gradient(180deg, #2a2e35, #111317); border: 1px solid #000; color: #ffb320;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.07) inset, 0 3px 6px rgba(0, 0, 0, 0.5);
+}
+:root.futur .onglets .ico svg { filter: drop-shadow(0 0 4px currentColor); }
+:root.futur .onglets button[aria-selected="true"] .ico,
+:root.futur .onglets button[aria-selected="true"] .ico.or {
+    background: linear-gradient(180deg, #2a2e35, #111317); color: #ff4433;
+    box-shadow: 0 0 0 2px #000, 0 0 16px rgba(255, 68, 51, 0.55);
+}
+:root.futur .onglets .lib { display: inline-block; padding: 2px 7px 3px; font-size: 0.66rem; }
+:root.futur .interactif .onglets button[aria-selected="true"] { color: #fff; }
+:root.futur .onglets button[aria-selected="true"] .lib { --dymo: var(--dymo-rouge); }
+/* voyant sous l'onglet ouvert */
+:root.futur .onglets button::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #2a1d14; margin-top: 1px; }
+:root.futur .onglets button[aria-selected="true"]::after { background: #ff4433; box-shadow: 0 0 8px #ff4433; }
+/* identifiant connecté : afficheur vert « present time » */
+:root.futur .connecte strong {
+    display: inline-block; padding: 2px 8px; border-radius: 3px; background: #050505; border: 1px solid #000;
+    color: #33ff77; font-family: "DSEG14", var(--f-mono); font-weight: 400; font-size: 0.8rem; letter-spacing: 0.04em;
+    text-shadow: 0 0 6px #33ff77;
+}
+/* strikes : plaque vissée, vumètre à droite */
+:root.futur .strikes-eleve {
+    display: flow-root; border: 1px solid #3d434c; border-left: 4px solid #3d434c; border-radius: 6px;
+    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 4px), linear-gradient(180deg, #23272d, #181b1f);
+}
+:root.futur .strikes-eleve.alerte { border-left-color: #ff4433; }
+:root.futur .strikes-eleve .vu-metre { float: right; margin: 0 0 8px 16px; width: 136px; }
+:root.futur .strikes-eleve h2 { font-family: var(--f-titre); letter-spacing: 0.04em; }

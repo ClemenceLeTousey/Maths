@@ -607,7 +607,8 @@ document.addEventListener('click', function (e) {
     /* Mode BTTF en travaux (05/12/2026) : pour les élèves, le mode ne s'active pas ; le bouton affiche seulement
        un convecteur qui clignote et « Style ou mode en travaux » (clic ou Échap pour fermer).
        La version complète n'est jouée que dans le navigateur de la professeure : connexion à l'espace prof
-       (ou ?bttf=1 ; ?bttf=0 pour voir comme les élèves). Fin des travaux : faire renvoyer true à bttfComplet(). */
+       (ou ?bttf=1 ; ?bttf=0 pour voir comme les élèves). Fin des travaux : faire renvoyer true à bttfComplet().
+       07/12/2026 : le style élève (Dymo, vumètre des strikes) est prêt dans interactif.css, mais le mode RESTE en travaux pour les élèves. */
     function bttfComplet() {
         try {
             var q = location.search.match(/[?&]bttf=([01])/);

@@ -191,15 +191,27 @@ var AccueilProf = (function () {
             return '<button type="button" data-c="' + esc(c) + '" aria-pressed="' + (c === classe) + '">' + esc(c) + '</button>';
         }).join('');
     }
+    var angleSelecteur = null;   // dernier angle du sélecteur rotatif (mode BTTF), pour l'animer d'une rubrique à l'autre
     function peindreTuiles(tous) {
         var nl = messages().filter(function (m) { return m.lu_prof === false; }).length;
         var ech = (echanges || []).filter(function (x) { return x.statut === 'demande'; }).length;
         var n = tous.reduce(function (t, x) { return t + x.items.length; }, 0);
         var badges = { jour: n, msg: nl, auto: ech };
-        $('ep-tuiles').innerHTML = TUILES.map(function (t) {
-            return '<button type="button" class="ep-tuile" data-t="' + t.id + '" aria-pressed="' + (t.id === groupe) + '" title="' + esc(t.desc) + '" style="--rc:' + couleur(t.id) + '">' +
+        // mode BTTF : sélecteur rotatif d'ampli (PHONO / TUNER / AUX…) ; les rubriques sont en arc autour du bouton,
+        // qui tourne vers celle qui est ouverte (positions --x/--y, angles --a0 → --a ; ignorés hors mode futur)
+        // étiquettes réparties sur une ellipse (225 × 118 px) ; le repère du bouton vise vraiment chaque étiquette
+        var nT = TUILES.length, pos = function (i) { var r = (-120 + 240 * i / Math.max(1, nT - 1)) * Math.PI / 180; return [Math.round(225 * Math.sin(r)), Math.round(-118 * Math.cos(r))]; };
+        var angle = function (i) { var p = pos(i); return Math.round(Math.atan2(p[0], -p[1]) * 180 / Math.PI); };
+        var iAct = TUILES.map(function (t) { return t.id; }).indexOf(groupe), aAct = iAct < 0 ? 0 : angle(iAct);
+        var bouton = '<span class="ep-selecteur" aria-hidden="true" style="--a0:' + (angleSelecteur == null ? aAct : angleSelecteur) + 'deg;--a:' + aAct + 'deg">' +
+            '<span class="ep-sel-crans">' + TUILES.map(function (t, i) { return '<i style="--a:' + angle(i) + 'deg"></i>'; }).join('') + '</span>' +
+            '<span class="ep-sel-bouton"><span class="ep-sel-repere"></span></span><span class="ep-sel-nom">INPUT SELECTOR</span></span>';
+        angleSelecteur = aAct;
+        $('ep-tuiles').innerHTML = bouton + TUILES.map(function (t, i) {
+            var x = pos(i)[0], y = pos(i)[1];
+            return '<button type="button" class="ep-tuile" data-t="' + t.id + '" aria-pressed="' + (t.id === groupe) + '" title="' + esc(t.desc) + '" style="--rc:' + couleur(t.id) + ';--x:' + x + 'px;--y:' + y + 'px">' +
                 (badges[t.id] ? '<span class="ep-badge" aria-label="' + badges[t.id] + ' à voir">' + badges[t.id] + '</span>' : '') +
-                '<span class="ep-tuile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + t.ico + '"/></svg></span>' + esc(t.nom) + '</button>';
+                '<span class="ep-tuile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + t.ico + '"/></svg></span><span class="ep-tuile-nom">' + esc(t.nom) + '</span></button>';
         }).join('');
     }
     // rubrique où mène une ligne « À traiter » (sa couleur et son nom)
@@ -509,8 +521,15 @@ var AccueilProf = (function () {
               '<button type="submit">Ajouter</button><button type="button" class="secondaire" data-annuler="1">Annuler</button></form>'
             : '';
         var jourLong = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        // mode BTTF : vumètre de la journée (8h → 18h), visible seulement en mode futur
+        var vu = '';
+        if (estAuj && window.Interactif && Interactif.vumetre) {
+            var mtn = new Date(), fr = (mtn.getHours() + mtn.getMinutes() / 60 - 8) / 10;
+            vu = Interactif.vumetre(fr, { titre: 'JOURNÉE', graduations: ['8', '10', '12', '14', '16', '18'], rouge: 0.8,
+                aria: 'Journée avancée à ' + Math.round(Math.max(0, Math.min(1, fr)) * 100) + ' %' });
+        }
         return '<section class="ep-jr' + (estAuj ? ' ep-jr-auj' : '') + '"><h3><span class="ep-jr-titre">' + esc(titre) + ' <span>· ' +
-            esc(d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + sem + '</span></span>' +
+            esc(d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + sem + '</span></span>' + vu +
             '<button type="button" class="ep-ag-plus" data-ajout="' + iso + '" title="Ajouter un RDV ou une chose à faire" aria-label="Ajouter un RDV ou une chose à faire le ' + esc(jourLong) + '">+</button></h3>' + corps + form + '</section>';
     }
     function brancherAgenda(z) {

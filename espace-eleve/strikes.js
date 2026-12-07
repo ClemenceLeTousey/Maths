@@ -278,7 +278,12 @@ var Strikes = (function () {
         Interactif.rpc('mes_strikes', { p_jeton: s.jeton }).then(function (l) {
             l = l || [];
             var o = l.filter(function (x) { return !x.solde_le; }), seuil = c.seuil, colle = o.length >= seuil;
-            var html = '<h2>⚡ Strikes ' + pions(o.length, seuil) + ' <span>' + o.length + ' / ' + seuil + '</span></h2>';
+            // mode BTTF : vumètre des strikes (zone rouge = la colle), visible seulement en mode futur
+            var grads = [];
+            for (var g = 0; g <= seuil; g++) grads.push(g);
+            var html = (Interactif.vumetre ? Interactif.vumetre(o.length / seuil, { titre: 'STRIKES', graduations: grads, rouge: (seuil - 1) / seuil,
+                aria: o.length + ' strike' + (o.length > 1 ? 's' : '') + ' sur ' + seuil }) : '') +
+                '<h2>⚡ Strikes ' + pions(o.length, seuil) + ' <span>' + o.length + ' / ' + seuil + '</span></h2>';
             if (colle) html += '<p><b>🔒 Tu as ' + o.length + ' strikes : tu auras une colle.</b> Ta professeure te dira quand.</p>';
             else if (!o.length) html += '<p>Aucun strike en cours. Continue comme ça !</p>';
             if (o.length) html += '<ul>' + o.map(function (x) {

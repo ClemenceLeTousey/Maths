@@ -1354,6 +1354,37 @@
 
     function gw(x) { return x.toFixed(2).replace('.', ','); }
 
+    /* Vumètre rétro (mode BTTF, 07/12/2026) : cadran crème rétroéclairé, zone rouge, aiguille qui oscille.
+       frac entre 0 et 1 ; o.titre (sous l'aiguille), o.graduations (textes répartis sur l'arc), o.rouge (début de la zone rouge, 0-1).
+       Renvoie le HTML ; le cadran n'est affiché qu'en mode futur (interactif.css, .vu-metre). */
+    function vumetre(frac, o) {
+        o = o || {};
+        frac = Math.max(0, Math.min(1, Number(frac) || 0));
+        var cx = 75, cy = 96, R = 66, A = 50, rouge = o.rouge == null ? 0.75 : o.rouge;
+        var pt = function (f, r) { var a = (-A + 2 * A * f) * Math.PI / 180; return [cx + r * Math.sin(a), cy - r * Math.cos(a)]; };
+        var arc = function (f1, f2, r) { var p = pt(f1, r), q = pt(f2, r); return 'M' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ' A' + r + ',' + r + ' 0 0 1 ' + q[0].toFixed(1) + ',' + q[1].toFixed(1); };
+        var gr = o.graduations || [], h = '';
+        for (var i = 0; i <= 20; i++) {
+            var f = i / 20, grand = i % 5 === 0, a = pt(f, R), b = pt(f, R + (grand ? 8 : 4));
+            h += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" class="vu-trait' + (f > rouge ? ' r' : '') + '"/>';
+        }
+        gr.forEach(function (t, k) {
+            var f = gr.length > 1 ? k / (gr.length - 1) : 0.5, p = pt(f, R + 15);
+            h += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 3).toFixed(1) + '" class="vu-grad' + (f > rouge ? ' r' : '') + '">' + String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>';
+        });
+        var angle = (-A + 2 * A * frac).toFixed(1);
+        return '<span class="vu-metre" role="img" aria-label="' + (o.aria || '') + '"><svg viewBox="0 0 150 84" aria-hidden="true">' +
+            '<defs><radialGradient id="vu-lueur" cx="50%" cy="85%" r="80%"><stop offset="0" stop-color="#fff6cf"/><stop offset="0.6" stop-color="#f6d77e"/><stop offset="1" stop-color="#c99a3a"/></radialGradient>' +
+            '<clipPath id="vu-cadre"><rect x="3" y="3" width="144" height="78" rx="5"/></clipPath></defs>' +
+            '<rect x="0.5" y="0.5" width="149" height="83" rx="7" class="vu-boitier"/>' +
+            '<g clip-path="url(#vu-cadre)"><rect x="3" y="3" width="144" height="78" fill="url(#vu-lueur)"/>' +
+            '<path d="' + arc(0, rouge, R) + '" class="vu-arc"/><path d="' + arc(rouge, 1, R) + '" class="vu-arc r"/>' + h +
+            '<text x="75" y="58" class="vu-titre">' + String(o.titre || 'VU').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>' +
+            '<g class="vu-aiguille" style="--a:' + angle + 'deg"><line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (cy - R - 6) + '"/></g>' +
+            '<ellipse cx="' + cx + '" cy="' + (cy - 4) + '" rx="22" ry="12" class="vu-pivot"/>' +
+            '<rect x="3" y="3" width="144" height="26" fill="#fff" opacity="0.13"/></g></svg></span>';
+    }
+
     function convecteur(nb) {
         var bloc = el('div', 'convecteur');
         bloc.setAttribute('aria-hidden', 'true');
@@ -1716,6 +1747,6 @@
     window.Interactif = {
         scriptFige: scriptFige,
         rpc: rpc, session: session, connecter: connecter, deconnecter: deconnecter,
-        bandeau: bandeau, exercice: exercice, pleinEcranCartes: pleinEcranCartes, alea: alea, poly: poly, par: par, maths: maths, mixte: mixte, niveauClasse: niveauClasse, visible: visible, publie: publie, ouvertureSerie: ouvertureSerie, classeSession: classeSession, codeAccesTP: codeAccesTP, tpFerme: tpFerme, tpNoteFigee: tpNoteFigee, noteTP: noteTP, accesTemporaire: accesTemporaire, ouvrirTemporaire: ouvrirTemporaire, reprendreTemporaire: reprendreTemporaire, minuteurAcces: minuteurAcces, couleurs: couleurs, bilanCouleurs: bilanCouleurs, pastilles: pastilles
+        bandeau: bandeau, exercice: exercice, pleinEcranCartes: pleinEcranCartes, alea: alea, poly: poly, par: par, maths: maths, mixte: mixte, niveauClasse: niveauClasse, visible: visible, publie: publie, ouvertureSerie: ouvertureSerie, classeSession: classeSession, codeAccesTP: codeAccesTP, tpFerme: tpFerme, tpNoteFigee: tpNoteFigee, noteTP: noteTP, accesTemporaire: accesTemporaire, ouvrirTemporaire: ouvrirTemporaire, reprendreTemporaire: reprendreTemporaire, minuteurAcces: minuteurAcces, couleurs: couleurs, bilanCouleurs: bilanCouleurs, pastilles: pastilles, vumetre: vumetre
     };
 })();
