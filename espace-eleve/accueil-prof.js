@@ -405,7 +405,18 @@ var AccueilProf = (function () {
     /* Les ajouts sont des lignes de agenda_prof ; le début du texte dit leur sorte (pas de colonne en plus) :
        « §faire|… » chose à faire, « §fait|… » faite (cochée), « §snt|9h|B12 » cours de SNT en salle info (salle notée),
        sinon un RDV / une note. Cocher ou modifier = ajouter la nouvelle ligne puis supprimer l'ancienne. */
-    function sorte(x) { var m = /^§(faire|fait|snt)\|/.exec(x.texte); return m ? m[1] : 'rdv'; }
+    function sorte(x) { var m = /^§(faire|fait|snt|raye)\|/.exec(x.texte); return m ? m[1] : 'rdv'; }
+    // cours rayés : bouton « Rayer » de l'agenda (« §raye|10h|motif » dans agenda_prof) ou liste ci-dessous.
+    // Le site est public : pas de noms de personnes dans cette liste (les mettre avec le bouton « Rayer », rangé dans la base).
+    var COURS_RAYES = [
+        { jour: '2026-12-08', debut: '10h', classe: '2B', motif: 'Vie affective · salle B10' }
+    ];
+    function rayeDe(iso, c) {
+        var x = perso.filter(function (y) { return y.jour === iso && y.texte.indexOf('§raye|' + c.debut + '|') === 0; })[0];
+        if (x) return { motif: x.texte.split('|').slice(2).join('|'), id: x.id };
+        var f = COURS_RAYES.filter(function (y) { return y.jour === iso && y.debut === c.debut && (!y.classe || y.classe === c.classe); })[0];
+        return f ? { motif: f.motif, id: null } : null;
+    }
     function texteDe(x) { return sorte(x) === 'rdv' ? x.texte : x.texte.replace(/^§[a-z]+\|/, ''); }
     function sntDe(iso, debut) { return perso.filter(function (x) { return x.jour === iso && x.texte.indexOf('§snt|' + debut + '|') === 0; })[0] || null; }
     function remplacerPerso(x, texte) { ajouterPerso(x.jour, x.heure || '', texte); supprimerPerso(String(x.id)); }
@@ -449,7 +460,7 @@ var AccueilProf = (function () {
     function carteJour(d, titre, estAuj) {
         var iso = isoJ(d), ev = agendaDu(d), jour = (d.getDay() + 6) % 7, cl = classes();
         var maintenant = new Date(), hNow = maintenant.getHours() + maintenant.getMinutes() / 60;
-        perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
+        perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt' && sorte(x) !== 'raye') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
         ev.sort(function (a, b) { return a.t - b.t; });
         var sem = jour <= 4 && !enVacances(d) ? ' · semaine ' + typeSemaine(d) : '';
         var corps = ev.length ? '<ol class="ep-ag">' + ev.map(function (e) {
@@ -465,13 +476,18 @@ var AccueilProf = (function () {
                 var c = e.c, dedans = '<span class="ep-cl">' + esc(c.classe) + '</span> ' + esc(c.matiere) + ' <span class="ep-detail">· ' + esc(c.salle) + '</span>';
                 // SNT : case « Salle info » ; cochée, un champ pour noter la salle
                 var snt = '';
+                var ry = rayeDe(iso, c);
+                if (ry) return '<li class="ep-ag-cours ep-ag-raye"><span class="ep-ag-h">' + c.debut + ' – ' + c.fin + '</span>' +
+                    '<span class="ep-ag-b"><s>' + dedans + '</s></span><span class="ep-raye-motif">' + esc(ry.motif || 'Cours rayé') + '</span>' +
+                    (ry.id != null ? '<button type="button" class="ep-ag-mini" data-retablir="' + esc(ry.id) + '">Rétablir</button>' : '') + '</li>';
+                var rayer = '<button type="button" class="ep-ag-mini" data-rayer="' + esc(iso + '|' + c.debut) + '" title="Rayer ce cours (sortie, intervention…)" aria-label="Rayer le cours de ' + esc(c.debut) + ' (' + esc(c.classe) + ')">Rayer</button>';
                 if (/SNT/.test(c.matiere)) {
                     var sx = sntDe(iso, c.debut), cle = iso + '|' + c.debut, salle = sx ? sx.texte.split('|')[2] || '' : '';
                     snt = '<span class="ep-snt"><label><input type="checkbox" data-snt="' + esc(cle) + '"' + (sx ? ' checked' : '') + '> Salle info</label>' +
                         (sx ? '<input type="text" class="ep-snt-salle" data-snt-salle="' + esc(cle) + '" value="' + esc(salle) + '" maxlength="40" placeholder="Quelle salle ?" aria-label="Salle info du cours de SNT de ' + esc(c.debut) + '">' : '') + '</span>';
                 }
                 return '<li class="ep-ag-cours' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + c.debut + ' – ' + c.fin + '</span>' +
-                    (cl.indexOf(c.classe) >= 0 ? '<button type="button" class="ep-ag-b" data-c="' + esc(c.classe) + '">' + dedans + '</button>' : '<span class="ep-ag-b">' + dedans + '</span>') + snt + '</li>';
+                    (cl.indexOf(c.classe) >= 0 ? '<button type="button" class="ep-ag-b" data-c="' + esc(c.classe) + '">' + dedans + '</button>' : '<span class="ep-ag-b">' + dedans + '</span>') + snt + rayer + '</li>';
             }
             if (e.type === 'soutien') {
                 var parClasse = {};
@@ -504,6 +520,12 @@ var AccueilProf = (function () {
             var t = ev.target, b;
             if ((b = t.closest('[data-ajout]'))) { formJour = formJour === b.dataset.ajout ? null : b.dataset.ajout; formHeure = formTexte = ''; peindreAgendas(); var i = document.querySelector('.ep-ag-form input[name="texte"]'); if (i) i.focus(); return; }
             if (t.closest('[data-annuler]')) { formJour = null; peindreAgendas(); return; }
+            if ((b = t.closest('[data-rayer]'))) {
+                var m = prompt('Pourquoi ce cours n\'a pas lieu ? (facultatif : intervention, salle, intervenant·e…)', '');
+                if (m !== null) { var k = b.dataset.rayer.split('|'); ajouterPerso(k[0], '', '§raye|' + k[1] + '|' + m.trim().slice(0, 250)); }
+                return;
+            }
+            if ((b = t.closest('[data-retablir]'))) { supprimerPerso(b.dataset.retablir); return; }
             if ((b = t.closest('[data-suppr]'))) { if (confirm('Supprimer cet ajout de l\'agenda ?')) supprimerPerso(b.dataset.suppr); return; }
             if ((b = t.closest('[data-sem]'))) { semaineDecal = b.dataset.sem === '0' ? 0 : semaineDecal + +b.dataset.sem; peindreAgendas(); return; }
             if ((b = t.closest('button[data-c]'))) agir(b.dataset.c, b.dataset.o ? { onglet: b.dataset.o } : {});
