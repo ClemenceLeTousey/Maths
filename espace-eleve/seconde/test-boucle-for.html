@@ -14,7 +14,7 @@
     <script src="../moteur.js?v=20261205e"></script>
     <script src="../anti-triche.js?v=20261205d"></script>
     <style>
-        /* Test « La boucle for » : 5 questions (QCU + réponses courtes), une seule validation, quiz surveillé */
+        /* Test « La boucle for » : 10 questions (QCU + réponses courtes), une seule validation, quiz surveillé */
         .tf { --ok: #1b8a3a; --faux: #c41e3a; max-width: 46em; }
         :root[data-theme="dark"] .tf { --ok: #5fd38a; --faux: #ff7b8f; }
         .tf-consigne { border-left: 5px solid var(--c-seconde); padding: 0.4em 0.8em; background: color-mix(in srgb, var(--c-seconde) 7%, transparent); border-radius: 6px; margin-bottom: 1em; }
@@ -75,9 +75,9 @@
     <script>
     (function () {
         'use strict';
-        /* Test « La boucle for » (retour sur le TP3, avant l'Execubot) : 5 questions, 3 QCU et 2 réponses courtes,
+        /* Test « La boucle for » (retour sur le TP3, avant l'Execubot) : 10 questions, 5 QCU et 5 réponses courtes (dont 3 avec if / elif),
            dans l'esprit de l'exercice 4 du contrat et du DS3 (valeurs de range, lignes décalées ou non, accumulateur,
-           print dans ou après la boucle). Non noté : le score est suivi dans Suivi TP (barème nonNote, quiz: [1], quizSur: 5).
+           print dans ou après la boucle). Non noté : le score est suivi dans Suivi TP (barème nonNote, quiz: [1], quizSur: 10).
            - Code d'accès (codeAcces dans config.js) ; quiz surveillé (anti-triche.js, antiTriche: true).
            - Une seule validation ; correction affichée ensuite. État gardé sur l'appareil (clé « test-for:CODE »).
            - Enregistré dans resultats : score 1 / total 1 (une « étape »), détails [{ t, q, qmax, s, r }].
@@ -91,6 +91,12 @@
             { type: 'courte', texte: 'Quelles valeurs prend <code>i</code> dans <code>for i in range(2, 7):</code> ?',
               aide: 'Écris les valeurs dans l’ordre, séparées par des virgules.', liste: [2, 3, 4, 5, 6],
               expl: '<code>range(2, 7)</code> commence à 2 et s’arrête juste avant 7 : 2, 3, 4, 5, 6.' },
+            { type: 'courte', texte: 'Combien de fois ce script affiche-t-il <code>Bonjour</code> ?', code: 'for i in range(1, 6):\n    print("Bonjour")',
+              aide: 'Écris un nombre.', nombre: 5,
+              expl: '<code>i</code> prend les valeurs 1, 2, 3, 4, 5 (sans le 6) : la boucle fait 5 tours, donc <code>Bonjour</code> s’affiche 5 fois.' },
+            { type: 'courte', texte: 'Qu’affiche ce script ?', code: 'for i in range(3):\n    print(i)',
+              aide: 'Écris les nombres affichés dans l’ordre, séparés par des virgules.', liste: [0, 1, 2],
+              expl: 'À chaque tour, <code>print(i)</code> affiche la valeur du compteur : 0, puis 1, puis 2 (sans le 3).' },
             { type: 'qcu', texte: 'Combien de lignes ce script affiche-t-il ?', code: 'for k in range(5):\n    print("Oui")\nprint("Fin")',
               choix: ['1', '5', '6', '10'], bonne: 2,
               expl: '<code>print("Oui")</code> est décalée : elle est répétée 5 fois. <code>print("Fin")</code> n’est pas décalée : elle est exécutée une seule fois, après la boucle. Total : 5 + 1 = 6 lignes.' },
@@ -101,7 +107,19 @@
             { type: 'qcu', texte: 'Qu’affiche ce script ?', code: 'x = 10\nfor i in range(3):\n    x = x + 5\n    print(x)',
               choix: ['25', '10, puis 15, puis 20', '15, puis 20, puis 25', '15'], bonne: 2,
               suivi: [['', 'avant', 'tour 1', 'tour 2', 'tour 3'], ['i', '—', 0, 1, 2], ['x', 10, 15, 20, 25], ['affichage', '', 15, 20, 25]],
-              expl: 'Cette fois, <code>print(x)</code> est <b>décalé</b> : il est dans la boucle et affiche <code>x</code> à chaque tour, <b>après</b> l’ajout de 5 : 15, puis 20, puis 25.' }
+              expl: 'Cette fois, <code>print(x)</code> est <b>décalé</b> : il est dans la boucle et affiche <code>x</code> à chaque tour, <b>après</b> l’ajout de 5 : 15, puis 20, puis 25.' },
+            { type: 'qcu', texte: 'Qu’affiche ce script ?', code: 'for i in range(4):\n    if i == 0:\n        print("A")\n    elif i == 2:\n        print("B")\n    else:\n        print("C")',
+              choix: ['A, B, C', 'A, C, B, C', 'A, B, C, C', 'C, A, C, B'], bonne: 1,
+              suivi: [['', 'tour 1', 'tour 2', 'tour 3', 'tour 4'], ['i', 0, 1, 2, 3], ['affichage', 'A', 'C', 'B', 'C']],
+              expl: 'La boucle fait 4 tours (<code>i</code> vaut 0, 1, 2, 3) et, à chaque tour, <b>une seule</b> des trois branches est exécutée : <code>A</code> si <code>i</code> vaut 0, <code>B</code> si <code>i</code> vaut 2, sinon <code>C</code>.' },
+            { type: 'courte', texte: 'Combien de fois ce script affiche-t-il <code>moyen</code> ?', code: 'for n in range(3, 7):\n    if n < 4:\n        print("petit")\n    elif n < 6:\n        print("moyen")\n    else:\n        print("grand")',
+              aide: 'Écris un nombre.', nombre: 2,
+              suivi: [['', 'tour 1', 'tour 2', 'tour 3', 'tour 4'], ['n', 3, 4, 5, 6], ['affichage', 'petit', 'moyen', 'moyen', 'grand']],
+              expl: '<code>n</code> prend les valeurs 3, 4, 5, 6. Pour 3, <code>n < 4</code> est vrai : <code>petit</code>. Pour 4 et 5, le <code>if</code> est faux mais le <code>elif</code> est vrai : <code>moyen</code>. Pour 6, les deux tests sont faux : <code>grand</code>. Donc 2 fois <code>moyen</code>.' },
+            { type: 'qcu', texte: 'Qu’affiche ce script ?', code: 's = 0\nfor i in range(5):\n    if i > 2:\n        s = s + 10\nprint(s)',
+              choix: ['10', '20', '30', '50'], bonne: 1,
+              suivi: [['', 'avant', 'tour 1', 'tour 2', 'tour 3', 'tour 4', 'tour 5'], ['i', '—', 0, 1, 2, 3, 4], ['i > 2 ?', '', 'non', 'non', 'non', 'oui', 'oui'], ['s', 0, 0, 0, 0, 10, 20]],
+              expl: '<code>i</code> prend les valeurs 0, 1, 2, 3, 4. On ajoute 10 seulement quand <code>i > 2</code>, c’est-à-dire pour 3 et 4 : 2 fois. Donc <code>s</code> vaut 20, affiché une seule fois après la boucle.' }
         ];
         var NQ = Q.length;
         var EXECUBOT = [1, 5, 7, 12, 9];   // niveaux de la copie Execubot, dans l'ordre joué
@@ -166,7 +184,7 @@
         sauver();
 
         var consigne = el('div', 'tf-consigne',
-            '<p><b>5 questions</b> sur la boucle <code>for</code> du TP3. Réponds <b>sans exécuter</b> les scripts : tu peux faire un tableau de suivi sur une feuille de brouillon.</p>' +
+            '<p><b>10 questions</b> sur la boucle <code>for</code> du TP3, parfois avec <code>if</code> / <code>elif</code> (TP2). Réponds <b>sans exécuter</b> les scripts : tu peux faire un tableau de suivi sur une feuille de brouillon.</p>' +
             '<p>Pour les questions à cocher, une seule réponse est juste. Pour les autres, écris ta réponse dans la case.</p>' +
             '<p>Tu n’as droit qu’à <b>une seule validation</b>, tout en bas. La correction s’affiche ensuite.</p>');
         racine.appendChild(consigne);
@@ -263,7 +281,7 @@
             resultat.innerHTML = '';
             var box = el('div', 'tf-resultat');
             box.innerHTML = '<p><span class="tf-score">' + sc + ' / ' + NQ + '</span> &nbsp;' +
-                (sc === NQ ? 'Parfait : la boucle <code>for</code> n’a plus de secret pour toi.' : sc >= 4 ? 'Bien : relis la correction des questions manquées.' : 'Relis la fiche « L’essentiel du TP3 » et la correction de chaque question.') + '</p>' +
+                (sc === NQ ? 'Parfait : la boucle <code>for</code> n’a plus de secret pour toi.' : sc >= 7 ? 'Bien : relis la correction des questions manquées.' : 'Relis la fiche « L’essentiel du TP3 » et la correction de chaque question.') + '</p>' +
                 '<p class="tf-aide" data-etat></p>';
             resultat.appendChild(box);
             /* À la suite : Execubot (copie « boucles for », seconde/execubot/), 5 niveaux courts sur les mêmes notions
@@ -292,7 +310,7 @@
 
         function envoyer() {
             if (PROF || !s || !s.jeton || etat.envoye) { etatEnvoi(); return; }
-            var d = { t: 'Test · 5 questions', q: score(), qmax: NQ,
+            var d = { t: 'Test · 10 questions', q: score(), qmax: NQ,
                 r: Q.map(function (q, i) { return 'Q' + (i + 1) + ' ' + (juste(q, i) ? '✓' : '✗') + ' ' + (reponseEleve(q, i) || '(vide)'); }).join('\n') };
             if (window.AntiTriche && AntiTriche.sorties(ID)) d.s = AntiTriche.sorties(ID);
             etatEnvoi('Enregistrement…');
