@@ -789,6 +789,7 @@
                     <label>Classe <select id="tp-classe"></select></label>
                     <label>TP <select id="tp-choix"></select></label>
                     <label>Élève <select id="tp-eleve"></select></label>
+                    <button type="button" id="tp-voir" class="secondaire" title="Ouvre le TP choisi dans un nouvel onglet, avec le choix mode professeure / mode élève (rien n’est enregistré)">👁 Visualiser le TP</button>
                     <button type="button" id="tp-csv" class="secondaire">Exporter les notes (CSV)</button>
                 </div>
                 <div class="tableau-defile"><table class="res" id="tp-tableau"></table></div>
@@ -902,6 +903,14 @@
                 else if (liste.length) $tp.value = liste[liste.length - 1].id;   // par défaut : le TP le plus récent du catalogue
             }
             remplirTP();
+            /* « Visualiser le TP » : la page du TP en aperçu professeure (moteur.js, APERCU) : choix mode professeure /
+               mode élève, sans code d'accès ni quiz surveillé, rien n'est enregistré */
+            document.getElementById('tp-voir').onclick = function () {
+                var ex = TPS.find(function (x) { return x.id === $tp.value; });
+                if (!ex || !ex.url) return;
+                try { localStorage.setItem('tp-apercu-prof', String(Date.now())); } catch (x) {}
+                window.open(ex.url.split('#')[0] + (ex.url.indexOf('?') >= 0 ? '&' : '?') + 'apercu-prof=1', '_blank');
+            };
 
             // meilleure tentative (plus d'étapes, puis la plus récente) et note — même calcul que Interactif.noteTP (moteur.js, note affichée à l'élève) : modifier les deux
             function resultat(code, id) {

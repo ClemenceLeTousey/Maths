@@ -551,7 +551,7 @@ def _console(ligne, n):
             if (finTemp > 0) { ouvert = true; Interactif.minuteurAcces(finTemp, FICHE); }
             // compte PROF-2NDE en « mode élève » : le code est demandé, comme à un élève
             var modeEleve = false; try { modeEleve = localStorage.getItem('tp-mode') === 'eleve'; } catch (x) {}
-            if (!ouvert && !(ses && String(ses.code || '').toUpperCase() === 'PROF-2NDE' && !modeEleve) && !(ses && ['JIMMY', 'COLYBES'].indexOf(String(ses.code || '').toUpperCase()) >= 0)) {   // JIMMY, COLYBES : jamais de code d'accès
+            if (!ouvert && !(ses && ses.apercu) && !(ses && String(ses.code || '').toUpperCase() === 'PROF-2NDE' && !modeEleve) && !(ses && ['JIMMY', 'COLYBES'].indexOf(String(ses.code || '').toUpperCase()) >= 0)) {   // JIMMY, COLYBES : jamais de code d'accès
                 document.getElementById('barre-etapes').hidden = true;
                 document.getElementById('py-etat').hidden = true;
                 var zv = document.getElementById('etapes');

@@ -268,7 +268,7 @@
             var modeEleve = false; try { modeEleve = localStorage.getItem('tp-mode') === 'eleve'; } catch (x) {}
             var estProf = !!ses && PROFS.indexOf(String(ses.code || '').toUpperCase()) >= 0;
             var deblocable = !!(FICHE.fermeLe && FICHE.codeAccesTemporaire && finTemp === 0 && Interactif.tpFerme(FICHE, ses));   // fermée : code de déblocage (une fois)
-            if (!ouvert && !(estProf && !modeEleve)) {
+            if (!ouvert && !(ses && ses.apercu) && !(estProf && !modeEleve)) {
                 document.getElementById('barre-etapes').hidden = true;
                 var zv = document.getElementById('etapes');
                 zv.innerHTML = '<section class="etape courante"><div class="etape-tete"><span class="etape-num">🔒</span><h2>Activité verrouillée</h2></div>' +

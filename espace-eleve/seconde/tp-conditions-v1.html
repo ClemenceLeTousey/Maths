@@ -439,7 +439,7 @@ def _console(ligne, n):
         if (FICHE && FICHE.codeAcces && !/[?&]vue-eleve=/.test(location.search)) {
             var ses = Interactif.session(), ouvert = false;
             try { ouvert = localStorage.getItem('tp-acces:' + ID) === FICHE.codeAcces; } catch (x) {}
-            if (!ouvert && !(ses && String(ses.code || '').toUpperCase() === 'TEST-01')) {
+            if (!ouvert && !(ses && ses.apercu) && !(ses && String(ses.code || '').toUpperCase() === 'TEST-01')) {
                 document.getElementById('barre-etapes').hidden = true;
                 document.getElementById('py-etat').hidden = true;
                 var zv = document.getElementById('etapes');

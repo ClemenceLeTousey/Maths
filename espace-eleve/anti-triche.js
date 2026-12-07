@@ -58,7 +58,7 @@
         var g = { terminer: function () {}, confirmer: function (m) { return confirm(m); }, detacher: function () {} };
         if (!o.actif || (!window.INTERACTIF_CODE_DEBLOCAGE && !o.enLigne)) return g;
         // comptes JIMMY et COLYBES : pas de quiz surveillé (ni plein écran ni blocage)
-        try { var ses = window.Interactif && Interactif.session(); if (ses && ['JIMMY', 'COLYBES'].indexOf(String(ses.code || '').toUpperCase()) >= 0) return g; } catch (x) {}
+        try { var ses = window.Interactif && Interactif.session(); if (ses && (ses.apercu || ['JIMMY', 'COLYBES'].indexOf(String(ses.code || '').toUpperCase()) >= 0)) return g; } catch (x) {}   // aperçu professeure (Suivi TP) : pas surveillé non plus
 
         var id = o.id, fq = o.formulaire, carte = o.carte, nom = o.nom || 'quiz';
         g.actif = true;

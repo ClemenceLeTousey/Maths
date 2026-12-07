@@ -13,8 +13,28 @@
         try { if (v == null) localStorage.removeItem(cle); else localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {}
     }
 
+    /* ---------- Aperçu professeure (bouton « Visualiser le TP » de l'onglet Suivi TP, prof.html) ----------
+       La page d'un TP ouverte avec ?apercu-prof=1 se comporte comme pour le compte PROF-2NDE : choix mode
+       professeure / mode élève, pas de code d'accès, pas de quiz surveillé ; RIEN n'est envoyé à la base
+       (session fictive, appels avec jeton refusés). Gardé pour l'onglet (sessionStorage) pour suivre la case
+       « Version hybride » ; exige un clic dans l'espace professeure depuis moins de 12 h (localStorage). */
+    var APERCU = (function () {
+        try {
+            if (!/\/(seconde|premiere)\/(tp-|activite-|dl1-)[^\/]*\.html$/.test(location.pathname) || /[?&]vue-eleve=/.test(location.search)) return false;
+            if (/[?&]apercu-prof=1/.test(location.search)) sessionStorage.setItem('tp-apercu-prof', '1');
+            var t = +localStorage.getItem('tp-apercu-prof') || 0;
+            return sessionStorage.getItem('tp-apercu-prof') === '1' && Date.now() - t < 12 * 3600e3;
+        } catch (e) { return false; }
+    })();
+    function quitterApercu() {
+        APERCU = false;
+        try { sessionStorage.removeItem('tp-apercu-prof'); } catch (e) {}
+        location.href = location.pathname;
+    }
+
     /* ---------- Appels à la base ---------- */
     function rpc(fonction, args) {
+        if (APERCU && args && 'p_jeton' in args) return Promise.reject(new Error('aperçu professeure : rien n’est enregistré en ligne'));
         var entetes = { 'Content-Type': 'application/json', apikey: CFG.cle };
         if (!/^sb_/.test(CFG.cle)) entetes.Authorization = 'Bearer ' + CFG.cle; // ancienne clé « anon »
         return fetch(CFG.url + '/rest/v1/rpc/' + fonction, {
@@ -28,7 +48,10 @@
         }, function () { throw new Error('Pas de connexion internet ?'); });
     }
 
-    function session() { return lireLocal(CLE_SESSION); }
+    function session() {
+        if (APERCU) return { code: 'PROF-2NDE', nom: 'Aperçu professeure', apercu: true, jeton: null };
+        return lireLocal(CLE_SESSION);
+    }
     // connexion / déconnexion : la cloche (site.js) s'installe ou se retire sans recharger la page
     function signalerSession() { try { window.dispatchEvent(new Event('interactif-session')); } catch (e) {} }
 
@@ -42,6 +65,7 @@
     }
 
     function deconnecter() {
+        if (APERCU) { quitterApercu(); return; }
         var s = session();
         ecrireLocal(CLE_SESSION, null);
         signalerSession();
@@ -81,6 +105,7 @@
 
     /* Résultats non envoyés (réseau coupé) : gardés et renvoyés plus tard */
     function envoyerAttente() {
+        if (APERCU) return Promise.resolve();
         var s = session(), file = lireLocal(CLE_ATTENTE) || [];
         if (!s || !file.length) return Promise.resolve();
         var r = file[0];
@@ -105,6 +130,7 @@
     function enregistrer(r) {
         var s = session();
         if (!s) return Promise.reject(new Error('non connecté'));
+        if (APERCU) return Promise.reject(new Error('aperçu professeure : rien n’est enregistré en ligne'));
         r.code = s.code;
         ecrireLocal(CLE_ATTENTE, (lireLocal(CLE_ATTENTE) || []).concat([r]));
         return envoyerAttente();
@@ -247,6 +273,16 @@
 
     function bandeau(cible, auChangement) {
         cible.innerHTML = '';
+        if (APERCU) {
+            var pa = el('p', 'connecte');
+            pa.appendChild(document.createTextNode('👩‍🏫 '));
+            pa.appendChild(el('strong', null, 'Aperçu professeure'));
+            pa.appendChild(document.createTextNode(' : rien n’est enregistré · '));
+            var bq = el('button', 'lien', 'Quitter l’aperçu');
+            bq.type = 'button'; bq.onclick = quitterApercu;
+            pa.appendChild(bq); cible.appendChild(pa);
+            return;
+        }
         var s = session();
         var avecMenu = menuCompte(cible, auChangement);
         if (s && avecMenu) return;
