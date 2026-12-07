@@ -24,6 +24,67 @@ window.LOGIQUE = (function () {
     };
     var IMP = '$\\Longrightarrow$', REC = '$\\Longleftarrow$', EQU = '$\\Longleftrightarrow$';
 
+    /* ---------- Figures (SVG) ----------
+       fig({ pts: {A: [x, y]…}  (un nom commençant par _ n'est pas écrit),
+             segs: ['AB'…] (ou ['_1', '_2']), tirets: [segments en pointillés],
+             cotes: [['AB', '3']…], droit: 'BAC' ou ['BAC', …] (angle droit au sommet du milieu),
+             egaux: [['AB', 'CD'], ['BC', 'AD']] (1 trait, puis 2 traits… : longueurs égales),
+             points: 'MN' (petites croix), lab: {K: [dx, dy]} (place du nom), h: hauteur, alt }) */
+    function fig(d) {
+        var P = d.pts, noms = Object.keys(P), vus = noms.filter(function (k) { return k[0] !== '_'; }), gx = 0, gy = 0, svg = [];
+        vus.forEach(function (k) { gx += P[k][0] / vus.length; gy += P[k][1] / vus.length; });
+        function loin(x, y, r) { var dx = x - gx, dy = y - gy, n = Math.hypot(dx, dy) || 1; return [x + r * dx / n, y + r * dy / n]; }
+        function bouts(sg) { return typeof sg === 'string' ? [P[sg[0]], P[sg[1]]] : [P[sg[0]], P[sg[1]]]; }
+        function ligne(sg, tir) { var e = bouts(sg), a = e[0], b = e[1]; svg.push('<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '"' + (tir ? ' stroke-dasharray="6 5" stroke-width="1.5"' : '') + '/>'); }
+        (d.segs || []).forEach(function (sg) { ligne(sg, false); });
+        (d.tirets || []).forEach(function (sg) { ligne(sg, true); });
+        [].concat(d.droit || []).forEach(function (dr) {
+            var O = P[dr[1]], U = P[dr[0]], V = P[dr[2]], t = 12;
+            function u(Q) { var dx = Q[0] - O[0], dy = Q[1] - O[1], n = Math.hypot(dx, dy); return [t * dx / n, t * dy / n]; }
+            var a = u(U), b = u(V);
+            svg.push('<polyline fill="none" stroke-width="1.5" points="' + (O[0] + a[0]) + ',' + (O[1] + a[1]) + ' ' + (O[0] + a[0] + b[0]) + ',' + (O[1] + a[1] + b[1]) + ' ' + (O[0] + b[0]) + ',' + (O[1] + b[1]) + '"/>');
+        });
+        (d.egaux || []).forEach(function (groupe, g) {
+            groupe.forEach(function (sg) {
+                var e = bouts(sg), a = e[0], b = e[1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n = Math.hypot(b[0] - a[0], b[1] - a[1]);
+                var ux = (b[0] - a[0]) / n, uy = (b[1] - a[1]) / n;
+                for (var i = 0; i <= g; i++) {
+                    var c = (i - g / 2) * 5, x = m[0] + c * ux, y = m[1] + c * uy;
+                    svg.push('<line stroke-width="1.5" x1="' + (x - 6 * uy).toFixed(1) + '" y1="' + (y + 6 * ux).toFixed(1) + '" x2="' + (x + 6 * uy).toFixed(1) + '" y2="' + (y - 6 * ux).toFixed(1) + '"/>');
+                }
+            });
+        });
+        (d.points || '').split('').forEach(function (k) { var q = P[k]; svg.push('<path d="M' + (q[0] - 4) + ' ' + (q[1] - 4) + 'l8 8m0 -8l-8 8"/>'); });
+        vus.forEach(function (k) {
+            var q = d.lab && d.lab[k] ? [P[k][0] + d.lab[k][0], P[k][1] + d.lab[k][1]] : loin(P[k][0], P[k][1], 15);
+            svg.push('<text class="nom" x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '">' + k + '</text>');
+        });
+        (d.cotes || []).forEach(function (c) {
+            var a = P[c[0][0]], b = P[c[0][1]], q = loin((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0);
+            var m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], nx = -(b[1] - a[1]), ny = b[0] - a[0], n = Math.hypot(nx, ny);
+            if (nx * (m[0] - gx) + ny * (m[1] - gy) < 0) { nx = -nx; ny = -ny; }
+            var r = 14 + 10 * Math.abs(nx / n);   // un texte est plus large que haut
+            svg.push('<text class="cote" x="' + (m[0] + r * nx / n).toFixed(1) + '" y="' + (m[1] + r * ny / n).toFixed(1) + '">' + c[1] + '</text>');
+        });
+        return '<svg viewBox="0 0 320 ' + (d.h || 200) + '" role="img" aria-label="' + d.alt + '"><g stroke="currentColor" stroke-width="2" stroke-linecap="round">' + svg.filter(function (x) { return x.indexOf('<text') < 0; }).join('') + '</g><g fill="currentColor" text-anchor="middle" dominant-baseline="central">' + svg.filter(function (x) { return x.indexOf('<text') === 0; }).join('') + '</g></svg>';
+    }
+    // configuration de Thalès « triangle » : M sur [AB], N sur [AC], rapports k et l
+    function figThales(k, l, alt) {
+        var A = [150, 25], B = [40, 185], C = [290, 170];
+        function sur(Q, r) { return [+(A[0] + r * (Q[0] - A[0])).toFixed(1), +(A[1] + r * (Q[1] - A[1])).toFixed(1)]; }
+        return fig({ pts: { A: A, B: B, C: C, M: sur(B, k), N: sur(C, l) }, segs: ['AB', 'AC', 'BC', 'MN'], points: 'MN', alt: alt });
+    }
+    // figures du niveau « Le milieu » et « Quadrilatères » (montrées avec la correction : elles donneraient la réponse)
+    var SOUS = { A: [0, 18], B: [0, 18], K: [0, -18], I: [0, 18] };
+    var F_MILIEU = fig({ h: 110, pts: { A: [40, 55], K: [160, 55], B: [280, 55] }, segs: ['AB'], egaux: [['AK', 'KB']], points: 'K', lab: SOUS, alt: 'K milieu du segment AB : KA = KB' });
+    var F_MEDIATRICE = fig({ pts: { A: [50, 150], I: [160, 150], B: [270, 150], K: [160, 45], _1: [160, 195], _2: [160, 15] }, segs: ['AB', 'KA', 'KB'], tirets: [['_1', '_2']], egaux: [['KA', 'KB'], ['AI', 'IB']], droit: 'BIK', points: 'KI', lab: { A: [-14, 0], B: [14, 0], I: [-12, 16], K: [16, -10] }, alt: 'K sur la médiatrice de AB, au-dessus du segment : KA = KB mais K n’est pas le milieu I' });
+    var F_SUR_SEGMENT = fig({ h: 110, pts: { A: [40, 55], K: [105, 55], B: [280, 55] }, segs: ['AB'], points: 'K', lab: SOUS, alt: 'K sur le segment AB, mais pas au milieu' });
+    var F_DETOUR = fig({ pts: { A: [40, 150], B: [280, 150], K: [125, 45] }, segs: ['AB'], tirets: ['KA', 'KB'], points: 'K', alt: 'K hors du segment AB : le trajet A, K, B est plus long que AB' });
+    var CARRE = { pts: { A: [100, 170], B: [220, 170], C: [220, 50], D: [100, 50] }, segs: ['AB', 'BC', 'CD', 'DA'] };
+    function plus(base, x) { var o = {}; [base, x].forEach(function (s) { for (var k in s) o[k] = s[k]; }); return fig(o); }
+    var LOSANGE = { pts: { A: [60, 100], B: [160, 170], C: [260, 100], D: [160, 30] }, segs: ['AB', 'BC', 'CD', 'DA'], egaux: [['AB', 'BC', 'CD', 'DA']] };
+
+
     // même contexte pour plusieurs questions
     function avec(contexte, liste) { return liste.map(function (q) { q.contexte = contexte; return q; }); }
 
@@ -499,43 +560,56 @@ window.LOGIQUE = (function () {
                     id: 'm4-milieu', titre: 'Le milieu',
                     intro: '$A$ et $B$ sont deux points distincts, $K$ est un point du plan.',
                     questions: [
-                        { q: 'Si $K$ est le milieu de $[AB]$, alors $KA=KB$.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est la définition du milieu.' },
-                        { q: 'Si $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: 'Tout point de la **médiatrice** de $[AB]$ vérifie $KA=KB$, mais un seul est le milieu.' },
-                        { q: 'Si $K$ est le milieu de $[AB]$, alors $KA+KB=AB$.', rep: 'VF', bonne: 'Vrai', expl: 'Le milieu est sur le segment $[AB]$.' },
-                        { q: 'Si $KA+KB=AB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: '$KA+KB=AB$ signifie seulement que $K\\in[AB]$ : $K$ peut être n\'importe où sur le segment.' },
-                        { q: 'Si $K\\in[AB]$, alors $KA+KB=AB$.', rep: 'VF', bonne: 'Vrai', expl: 'Sur le segment, les deux longueurs s\'ajoutent.' },
-                        { q: 'Si $KA+KB=AB$, alors $K\\in[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Hors du segment, on fait un détour : $KA+KB>AB$ (inégalité triangulaire).' },
-                        { q: 'Si $K\\in[AB]$ **et** $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Il faut les **deux** conditions : sur le segment, et à égale distance.' }
+                        { q: 'Si $K$ est le milieu de $[AB]$, alors $KA=KB$.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est la définition du milieu.', figureExpl: F_MILIEU },
+                        { q: 'Si $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: 'Tout point de la **médiatrice** de $[AB]$ vérifie $KA=KB$, mais un seul est le milieu.', figureExpl: F_MEDIATRICE },
+                        { q: 'Si $K$ est le milieu de $[AB]$, alors $KA+KB=AB$.', rep: 'VF', bonne: 'Vrai', expl: 'Le milieu est sur le segment $[AB]$.', figureExpl: F_MILIEU },
+                        { q: 'Si $KA+KB=AB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: '$KA+KB=AB$ signifie seulement que $K\\in[AB]$ : $K$ peut être n\'importe où sur le segment.', figureExpl: F_SUR_SEGMENT },
+                        { q: 'Si $K\\in[AB]$, alors $KA+KB=AB$.', rep: 'VF', bonne: 'Vrai', expl: 'Sur le segment, les deux longueurs s\'ajoutent.', figureExpl: F_SUR_SEGMENT },
+                        { q: 'Si $KA+KB=AB$, alors $K\\in[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Hors du segment, on fait un détour : $KA+KB>AB$ (inégalité triangulaire).', figureExpl: F_DETOUR },
+                        { q: 'Si $K\\in[AB]$ **et** $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Il faut les **deux** conditions : sur le segment, et à égale distance.', figureExpl: F_MILIEU }
                     ]
                 },
                 {
                     id: 'm4-quadrilateres', titre: 'Quadrilatères',
                     questions: [
-                        { q: 'Tout carré est un rectangle.', rep: 'VF', bonne: 'Vrai', expl: 'Un carré a quatre angles droits.' },
-                        { q: 'Tout rectangle est un carré.', rep: 'VF', bonne: 'Faux', expl: 'Un rectangle de $2$ cm sur $5$ cm n\'est pas un carré.' },
-                        { q: 'Tout losange est un parallélogramme.', rep: 'VF', bonne: 'Vrai', expl: 'Ses côtés opposés sont parallèles.' },
-                        { q: 'Un parallélogramme qui a un angle droit est un rectangle.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est une caractérisation du rectangle.' },
-                        { q: 'Un quadrilatère dont les diagonales sont perpendiculaires est un losange.', rep: 'VF', bonne: 'Faux', expl: 'Un cerf-volant a des diagonales perpendiculaires sans être un losange. Il faut que ce soit **d\'abord un parallélogramme**.' },
-                        { q: 'Un parallélogramme dont les diagonales sont perpendiculaires est un losange.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est une caractérisation du losange.' },
+                        { q: 'Tout carré est un rectangle.', rep: 'VF', bonne: 'Vrai', expl: 'Un carré a quatre angles droits.',
+                          figureExpl: plus(CARRE, { droit: ['DAB', 'ABC', 'BCD', 'CDA'], egaux: [['AB', 'BC', 'CD', 'DA']], alt: 'Carré ABCD : quatre angles droits et quatre côtés égaux' }) },
+                        { q: 'Tout rectangle est un carré.', rep: 'VF', bonne: 'Faux', expl: 'Un rectangle de $2$ cm sur $5$ cm n\'est pas un carré.',
+                          figureExpl: fig({ pts: { A: [25, 150], B: [255, 150], C: [255, 58], D: [25, 58] }, segs: ['AB', 'BC', 'CD', 'DA'], droit: ['DAB', 'ABC', 'BCD', 'CDA'], cotes: [['AB', '5 cm'], ['BC', '2 cm']], alt: 'Rectangle ABCD de 5 cm sur 2 cm : ce n’est pas un carré' }) },
+                        { q: 'Tout losange est un parallélogramme.', rep: 'VF', bonne: 'Vrai', expl: 'Ses côtés opposés sont parallèles.',
+                          figureExpl: plus(LOSANGE, { alt: 'Losange ABCD : quatre côtés égaux, côtés opposés parallèles' }) },
+                        { q: 'Un parallélogramme qui a un angle droit est un rectangle.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est une caractérisation du rectangle.',
+                          figureExpl: fig({ pts: { A: [50, 160], B: [270, 160], C: [270, 50], D: [50, 50] }, segs: ['AB', 'BC', 'CD', 'DA'], droit: 'DAB', egaux: [['AB', 'CD'], ['BC', 'DA']], alt: 'Parallélogramme ABCD avec un angle droit en A : c’est un rectangle' }) },
+                        { q: 'Un quadrilatère dont les diagonales sont perpendiculaires est un losange.', rep: 'VF', bonne: 'Faux', expl: 'Un cerf-volant a des diagonales perpendiculaires sans être un losange. Il faut que ce soit **d\'abord un parallélogramme**.',
+                          figureExpl: fig({ pts: { A: [160, 26], B: [250, 80], C: [160, 172], D: [70, 80], O: [160, 80] }, segs: ['AB', 'BC', 'CD', 'DA'], tirets: ['AC', 'BD'], droit: 'BOA', egaux: [['AB', 'AD'], ['CB', 'CD']], lab: { O: [12, 14] }, alt: 'Cerf-volant ABCD : diagonales perpendiculaires, mais ce n’est pas un losange' }) },
+                        { q: 'Un parallélogramme dont les diagonales sont perpendiculaires est un losange.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est une caractérisation du losange.',
+                          figureExpl: plus(LOSANGE, { pts: { A: [60, 100], B: [160, 170], C: [260, 100], D: [160, 30], O: [160, 100] }, tirets: ['AC', 'BD'], droit: 'COD', lab: { O: [12, 14] }, alt: 'Losange ABCD et ses diagonales perpendiculaires en O' }) },
                         { q: 'Pour que $ABCD$ soit un losange, être un parallélogramme est une condition…', rep: ['nécessaire', 'suffisante', 'nécessaire et suffisante'], bonne: 'nécessaire',
-                          expl: 'Tout losange est un parallélogramme, mais un parallélogramme n\'est pas forcément un losange.' }
+                          expl: 'Tout losange est un parallélogramme, mais un parallélogramme n\'est pas forcément un losange.',
+                          figureExpl: fig({ pts: { A: [40, 160], B: [220, 160], C: [285, 50], D: [105, 50] }, segs: ['AB', 'BC', 'CD', 'DA'], egaux: [['AB', 'CD'], ['BC', 'DA']], alt: 'Parallélogramme ABCD qui n’est pas un losange' }) }
                     ]
                 },
                 {
                     id: 'm4-theoreme', titre: 'Quel théorème ?',
                     questions: [
                         { q: '$ABC$ est rectangle en $A$, $AB=3$ et $AC=4$. On veut calculer $BC$.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Théorème de Pythagore',
+                          figure: fig({ pts: { A: [70, 170], B: [70, 50], C: [230, 170] }, segs: ['AB', 'AC', 'BC'], droit: 'BAC', cotes: [['AB', '3'], ['AC', '4'], ['BC', '?']], alt: 'Triangle ABC rectangle en A, AB = 3, AC = 4, BC inconnu' }),
                           expl: 'On **sait** que le triangle est rectangle et on cherche une longueur.' },
-                        { q: 'On connaît les trois longueurs d\'un triangle et on trouve que le carré du plus grand côté est égal à la somme des carrés des deux autres.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Réciproque de Pythagore',
+                        { q: 'On connaît les trois longueurs du triangle $EFG$ et on trouve que le carré du plus grand côté est égal à la somme des carrés des deux autres.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Réciproque de Pythagore',
+                          figure: fig({ pts: { E: [138, 40], F: [48, 160], G: [298, 160] }, segs: ['EF', 'EG', 'FG'], cotes: [['EF', '6'], ['EG', '8'], ['FG', '10']], alt: 'Triangle EFG avec EF = 6, EG = 8, FG = 10, sans codage d’angle droit' }),
                           expl: 'On **conclut** que le triangle est rectangle.' },
-                        { q: 'On connaît les trois longueurs d\'un triangle et on trouve que le carré du plus grand côté n\'est **pas** égal à la somme des carrés des deux autres.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Contraposée de Pythagore',
+                        { q: 'On connaît les trois longueurs du triangle $RST$ et on trouve que le carré du plus grand côté n\'est **pas** égal à la somme des carrés des deux autres.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Contraposée de Pythagore',
+                          figure: fig({ pts: { R: [127, 63], S: [48, 160], T: [273, 160] }, segs: ['RS', 'RT', 'ST'], cotes: [['RS', '5'], ['RT', '7'], ['ST', '9']], alt: 'Triangle RST avec RS = 5, RT = 7, ST = 9' }),
                           expl: 'On conclut que le triangle **n\'est pas** rectangle.' },
                         { q: 'On sait que $(MN)$ et $(BC)$ sont parallèles et on veut calculer $AM$.', rep: ['Théorème de Thalès', 'Réciproque de Thalès', 'Contraposée de Thalès'], bonne: 'Théorème de Thalès',
+                          figure: figThales(0.4, 0.4, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
                           expl: 'Les droites sont **connues** parallèles : on calcule une longueur.' },
                         { q: 'On a calculé $\\dfrac{AM}{AB}=\\dfrac{AN}{AC}$, les points sont dans le même ordre, et on veut montrer que $(MN)$ et $(BC)$ sont parallèles.', rep: ['Théorème de Thalès', 'Réciproque de Thalès', 'Contraposée de Thalès'], bonne: 'Réciproque de Thalès',
+                          figure: figThales(0.4, 0.4, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
                           expl: 'Les rapports égaux permettent de **conclure** au parallélisme.' },
                         { q: 'On a calculé $\\dfrac{AM}{AB}=0{,}34$ et $\\dfrac{AN}{AC}=0{,}35$.', rep: ['Théorème de Thalès', 'Réciproque de Thalès', 'Contraposée de Thalès'], bonne: 'Contraposée de Thalès',
-                          expl: 'Les rapports sont différents : les droites **ne sont pas** parallèles.' }
+                          figure: figThales(0.34, 0.35, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
+                          expl: 'Les rapports sont différents : les droites **ne sont pas** parallèles… même si, sur la figure, elles ont l\'air de l\'être !' }
                     ]
                 },
                 {
@@ -717,6 +791,7 @@ window.LOGIQUE = (function () {
         enTete();
         var boite = el('div', 'logique-question', zone);
         if (q.contexte) texte(el('div', 'logique-contexte', boite), q.contexte);
+        if (q.figure) el('div', 'logique-figure', boite).innerHTML = q.figure;
         texte(el('p', 'logique-enonce', boite), q.q);
         if (q.type === 'ordre') return questionOrdre(boite, q);
         var jeu = typeof q.rep === 'string' ? JEUX[q.rep] : melanger(q.rep);
@@ -778,6 +853,7 @@ window.LOGIQUE = (function () {
         r.setAttribute('role', 'status');
         el('strong', '', r).textContent = juste ? '✓ Bien vu ! ' : '✗ Pas tout à fait. ';
         if (q.expl) texte(r, q.expl);
+        if (q.figureExpl) el('div', 'logique-figure', r).innerHTML = q.figureExpl;
         var act = el('div', 'logique-actions', boite);
         var dernier = p.pos === p.questions.length - 1;
         var suite = bouton(act, '', dernier ? 'Voir mon résultat →' : 'Question suivante →', function () { if (dernier) fin(); else { p.pos++; question(); } });
