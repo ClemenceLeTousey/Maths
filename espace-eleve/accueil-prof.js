@@ -163,7 +163,11 @@ var AccueilProf = (function () {
         if (window.SOUTIEN) {
             var ins = inscriptions().filter(function (i) { return i.classe === c && !SOUTIEN.passee(i.seance); });
             if (ins.length) liste.push({ ton: 'vert', titre: ins.length + ' inscription' + (ins.length > 1 ? 's' : '') + ' au soutien',
-                detail: 'séances à venir', act: { onglet: 'soutien' } });
+                detail: 'séances à venir' + (function () {
+                    var pj = prochainJour();
+                    var n = ins.filter(function (i) { return String(i.seance).slice(0, 10) === pj.iso; }).length;
+                    return n ? ' (dont ' + n + (pj.demain ? ' demain' : ' lundi') + ')' : '';
+                })(), act: { onglet: 'soutien' } });
         }
         return liste;
     }
@@ -312,7 +316,43 @@ var AccueilProf = (function () {
             }
         };
     }
+    // prochain jour de cours après aujourd'hui (le vendredi et le week-end : lundi) ; demain = vrai si c'est le lendemain
+    function prochainJour() {
+        var d = new Date(), n = 0;
+        do { d.setDate(d.getDate() + 1); n++; } while (d.getDay() === 0 || d.getDay() === 6);
+        return { date: d, demain: n === 1,
+                 iso: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+    }
+    /* Affichage rapide : séances de soutien d'aujourd'hui et de demain (horaire, classe, inscrits) */
+    function peindreJours() {
+        var z = $('ep-tous-jours');
+        if (!z) return;
+        if (!window.SOUTIEN || !window.interactifInscriptions || window.interactifInscriptions() == null) { z.innerHTML = ''; return; }
+        var texte = {};
+        SOUTIEN.seances().forEach(function (sem) { sem.seances.forEach(function (se) { texte[se.id] = se.texte.split(' — ')[1] || se.id.slice(11); }); });
+        function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+        var pj = prochainJour();
+        var ins = inscriptions();
+        z.innerHTML = [[new Date(), 'Aujourd\'hui'], [pj.date, pj.demain ? 'Demain' : 'Lundi']].map(function (j, n) {
+            var jour = iso(j[0]), parSeance = {};
+            ins.forEach(function (i) { if (String(i.seance).slice(0, 10) === jour) (parSeance[i.seance] = parSeance[i.seance] || []).push(i); });
+            var ids = Object.keys(parSeance).sort(function (a, b) { return parseInt(a.slice(11), 10) - parseInt(b.slice(11), 10); });
+            var corps = ids.length ? ids.map(function (id) {
+                var parClasse = {};
+                parSeance[id].forEach(function (i) { (parClasse[i.classe] = parClasse[i.classe] || []).push(nomDe(i.code)); });
+                var cl = Object.keys(parClasse).sort(ordreClasses);
+                return '<button type="button" class="ep-jr-s" data-c="' + esc(cl[0]) + '"><b>Soutien ' + esc(texte[id] || id.slice(11)) + '</b> · ' +
+                    parSeance[id].length + ' élève' + (parSeance[id].length > 1 ? 's' : '') + '<br>' +
+                    cl.map(function (c) { return '<span class="ep-cl">' + esc(c) + '</span>' + esc(parClasse[c].sort(function (a, b) { return a.localeCompare(b, 'fr'); }).join(', ')); }).join('<br>') +
+                    '</button>';
+            }).join('') : '<p class="ep-jr-vide">Pas de soutien</p>';
+            return '<section class="ep-jr' + (n === 0 ? ' ep-jr-auj' : '') + '"><h3>' + j[1] + ' <span>· ' +
+                esc(j[0].toLocaleDateString('fr-FR', j[1] === 'Lundi' ? { day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' })) + '</span></h3>' + corps + '</section>';
+        }).join('');
+        z.onclick = function (ev) { var b = ev.target.closest('[data-c]'); if (b) agir(b.dataset.c, { onglet: 'soutien' }); };
+    }
     function peindreTous(tous) {
+        peindreJours();
         var lignes = [];
         tous.forEach(function (g) { g.items.forEach(function (a, k) { lignes.push({ c: g.c, a: a, k: k }); }); });
         $('ep-tous-liste').innerHTML = lignes.length ? lignes.map(function (l, i) {
