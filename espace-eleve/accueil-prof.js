@@ -323,33 +323,114 @@ var AccueilProf = (function () {
         return { date: d, demain: n === 1,
                  iso: d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
     }
-    /* Affichage rapide : séances de soutien d'aujourd'hui et de demain (horaire, classe, inscrits) */
+    /* ---------- Agenda du jour (« À traiter dans toutes les classes ») ----------
+       Cours de la professeure : emploi du temps annuel Pronote 2026-2027.
+       jour : 0 = lundi … 4 = vendredi ; semaine : 'A' ou 'B' si une semaine sur deux.
+       Pour ajouter une classe (1TC, TST2S…) : une ligne de plus. */
+    var EDT = [
+        { jour: 0, debut: '8h', fin: '9h', classe: '2F', matiere: 'Maths', salle: 'A 203' },
+        { jour: 0, debut: '9h', fin: '10h', classe: '2H', matiere: 'Maths', salle: 'A 203' },
+        { jour: 0, debut: '13h', fin: '14h', classe: 'TST2S', matiere: 'Maths', salle: 'A 203' },
+        { jour: 1, debut: '9h', fin: '10h', classe: '2H', matiere: 'SNT', salle: 'A 108', semaine: 'A' },
+        { jour: 1, debut: '10h', fin: '11h', classe: '2B', matiere: 'SNT', salle: 'A 108', semaine: 'A' },
+        { jour: 1, debut: '11h', fin: '12h', classe: '2F', matiere: 'Maths', salle: 'A 108' },
+        { jour: 1, debut: '14h', fin: '15h', classe: '2H', matiere: 'Maths', salle: 'A 203' },
+        { jour: 1, debut: '15h', fin: '16h', classe: '2B', matiere: 'Maths', salle: 'A 203' },
+        { jour: 2, debut: '8h', fin: '9h', classe: '2B', matiere: 'Maths', salle: 'A 203' },
+        { jour: 2, debut: '9h', fin: '10h', classe: 'TST2S', matiere: 'Maths', salle: 'A 203' },
+        { jour: 2, debut: '10h', fin: '11h', classe: '2F', matiere: 'Maths', salle: 'A 109' },
+        { jour: 2, debut: '11h', fin: '12h', classe: '2F', matiere: 'SNT', salle: 'A 205', semaine: 'A' },
+        { jour: 3, debut: '14h', fin: '15h', classe: 'TST2S', matiere: 'Maths', salle: 'A 203' },
+        { jour: 3, debut: '15h', fin: '16h', classe: '2H', matiere: 'Maths', salle: 'A 203' },
+        { jour: 3, debut: '16h', fin: '17h', classe: '2B', matiere: 'Maths', salle: 'A 203' },
+        { jour: 3, debut: '17h', fin: '18h', classe: '2F', matiere: 'Maths', salle: 'A 203' },
+        { jour: 4, debut: '13h30', fin: '14h30', classe: '1TC', matiere: 'Maths spécifiques', salle: 'A 203' },
+        { jour: 4, debut: '15h', fin: '16h', classe: '2B', matiere: 'Maths', salle: 'A 203' },
+        { jour: 4, debut: '16h', fin: '17h', classe: '2H', matiere: 'Maths', salle: 'A 203' }
+    ];
+    // Type de semaine : lundi de référence en semaine A, puis alternance ; les semaines de vacances ne comptent pas.
+    var SEMAINE_A_REF = '2026-11-09';
+    var VACANCES = [['2026-12-19', '2027-01-03'], ['2027-02-20', '2027-03-07']];   // zone B (Normandie) ; ajouter le printemps pour garder l'alternance juste
+    function isoJ(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    function enVacances(d) { var i = isoJ(d); return VACANCES.some(function (v) { return i >= v[0] && i <= v[1]; }); }
+    function typeSemaine(d) {
+        var l = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
+        var t = SEMAINE_A_REF.split('-').map(Number), ref = new Date(t[0], t[1] - 1, t[2]), n = 0, x = new Date(ref), sens = l >= ref ? 1 : -1;
+        while (isoJ(x) !== isoJ(l)) {
+            x.setDate(x.getDate() + 7 * sens);
+            var mer = new Date(x); mer.setDate(mer.getDate() + 2);
+            if (!enVacances(mer)) n++;
+            if (n > 60) break;
+        }
+        return n % 2 === 0 ? 'A' : 'B';
+    }
+    function heureNum(h) { var m = /^(\d+)h(\d*)/.exec(h); return m ? +m[1] + (+m[2] || 0) / 60 : 0; }
+    // prochain jour de cours après aujourd'hui (le vendredi et le week-end : lundi) ; demain = vrai si c'est le lendemain
+    function prochainJour() {
+        var d = new Date(), n = 0;
+        do { d.setDate(d.getDate() + 1); n++; } while (d.getDay() === 0 || d.getDay() === 6);
+        return { date: d, demain: n === 1, iso: isoJ(d) };
+    }
+    function agendaDu(d) {
+        var jour = (d.getDay() + 6) % 7, iso = isoJ(d), ev = [];
+        if (jour > 4 || enVacances(d)) return ev;
+        var sem = typeSemaine(d), cl = classes();
+        EDT.forEach(function (c) {
+            if (c.jour !== jour || (c.semaine && c.semaine !== sem)) return;
+            ev.push({ t: heureNum(c.debut), type: 'cours', c: c });
+        });
+        if (window.SOUTIEN && window.interactifInscriptions && window.interactifInscriptions() != null) {
+            var ins = inscriptions();
+            SOUTIEN.seances().forEach(function (s) { s.seances.forEach(function (se) {
+                if (se.id.slice(0, 10) !== iso) return;
+                ev.push({ t: parseInt(se.id.slice(11), 10), type: 'soutien', se: se, qui: ins.filter(function (i) { return i.seance === se.id; }) });
+            }); });
+        }
+        if (window.Strikes) cl.forEach(function (c) {
+            Strikes.series(c).forEach(function (s) {
+                if (s.limite && isoJ(s.limite) === iso) ev.push({ t: 23.99, type: 'limite', classe: c, s: s });
+            });
+        });
+        return ev.sort(function (a, b) { return a.t - b.t; });
+    }
     function peindreJours() {
         var z = $('ep-tous-jours');
         if (!z) return;
-        if (!window.SOUTIEN || !window.interactifInscriptions || window.interactifInscriptions() == null) { z.innerHTML = ''; return; }
-        var texte = {};
-        SOUTIEN.seances().forEach(function (sem) { sem.seances.forEach(function (se) { texte[se.id] = se.texte.split(' — ')[1] || se.id.slice(11); }); });
-        function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-        var pj = prochainJour();
-        var ins = inscriptions();
-        z.innerHTML = [[new Date(), 'Aujourd\'hui'], [pj.date, pj.demain ? 'Demain' : 'Lundi']].map(function (j, n) {
-            var jour = iso(j[0]), parSeance = {};
-            ins.forEach(function (i) { if (String(i.seance).slice(0, 10) === jour) (parSeance[i.seance] = parSeance[i.seance] || []).push(i); });
-            var ids = Object.keys(parSeance).sort(function (a, b) { return parseInt(a.slice(11), 10) - parseInt(b.slice(11), 10); });
-            var corps = ids.length ? ids.map(function (id) {
-                var parClasse = {};
-                parSeance[id].forEach(function (i) { (parClasse[i.classe] = parClasse[i.classe] || []).push(nomDe(i.code)); });
-                var cl = Object.keys(parClasse).sort(ordreClasses);
-                return '<button type="button" class="ep-jr-s" data-c="' + esc(cl[0]) + '"><b>Soutien ' + esc(texte[id] || id.slice(11)) + '</b> · ' +
-                    parSeance[id].length + ' élève' + (parSeance[id].length > 1 ? 's' : '') + '<br>' +
-                    cl.map(function (c) { return '<span class="ep-cl">' + esc(c) + '</span>' + esc(parClasse[c].sort(function (a, b) { return a.localeCompare(b, 'fr'); }).join(', ')); }).join('<br>') +
-                    '</button>';
-            }).join('') : '<p class="ep-jr-vide">Pas de soutien</p>';
-            return '<section class="ep-jr' + (n === 0 ? ' ep-jr-auj' : '') + '"><h3>' + j[1] + ' <span>· ' +
-                esc(j[0].toLocaleDateString('fr-FR', j[1] === 'Lundi' ? { day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' })) + '</span></h3>' + corps + '</section>';
+        var pj = prochainJour(), maintenant = new Date(), hNow = maintenant.getHours() + maintenant.getMinutes() / 60;
+        var jours = [[new Date(), 'Aujourd\'hui', true], [pj.date, pj.demain ? 'Demain' : 'Lundi', false]];
+        z.innerHTML = jours.map(function (j) {
+            var d = j[0], ev = agendaDu(d), jour = (d.getDay() + 6) % 7, cl = classes();
+            var date = d.toLocaleDateString('fr-FR', j[1] === 'Lundi' ? { day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' });
+            var sem = jour <= 4 && !enVacances(d) ? ' · semaine ' + typeSemaine(d) : '';
+            var corps = ev.length ? '<ol class="ep-ag">' + ev.map(function (e) {
+                var fini = j[2] && e.type !== 'limite' && e.t + 1 <= hNow;
+                if (e.type === 'cours') {
+                    var c = e.c;
+                    var dedans = '<span class="ep-cl">' + esc(c.classe) + '</span> ' + esc(c.matiere) + ' <span class="ep-detail">· ' + esc(c.salle) + '</span>';
+                    return '<li class="ep-ag-cours' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + c.debut + ' – ' + c.fin + '</span>' +
+                        (cl.indexOf(c.classe) >= 0 ? '<button type="button" class="ep-ag-b" data-c="' + esc(c.classe) + '">' + dedans + '</button>' : '<span class="ep-ag-b">' + dedans + '</span>') + '</li>';
+                }
+                if (e.type === 'soutien') {
+                    var parClasse = {};
+                    e.qui.forEach(function (i) { (parClasse[i.classe] = parClasse[i.classe] || []).push(nomDe(i.code)); });
+                    var n = e.qui.length, h = e.se.texte.split(' — ')[1] || '';
+                    return '<li class="ep-ag-soutien' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + esc(h) + '</span>' +
+                        '<details' + (n ? '' : ' class="ep-ag-vide"') + '><summary><span class="ep-point ep-vert"></span> Soutien · <b>' + n + ' inscrit' + (n > 1 ? 's' : '') + '</b></summary>' +
+                        (n ? Object.keys(parClasse).sort(ordreClasses).map(function (c) {
+                            return '<p><span class="ep-cl">' + esc(c) + '</span> ' + esc(parClasse[c].sort(function (a, b) { return a.localeCompare(b, 'fr'); }).join(', ')) + '</p>';
+                        }).join('') : '<p class="ep-detail">Personne pour l\'instant.</p>') +
+                        '<p><button type="button" class="ep-ag-lien" data-c="' + esc(Object.keys(parClasse).sort(ordreClasses)[0] || classe) + '" data-o="soutien">Modifier les inscrits →</button></p></details></li>';
+                }
+                return '<li class="ep-ag-limite"><span class="ep-ag-h">23h59</span><button type="button" class="ep-ag-b" data-c="' + esc(e.classe) + '" data-o="strikes">' +
+                    '<span class="ep-cl">' + esc(e.classe) + '</span> Fin de la ' + esc(e.s.nom) + ' <span class="ep-detail">· date limite (strikes)</span></button></li>';
+            }).join('') + '</ol>' : '<p class="ep-jr-vide">' + (jour > 4 ? 'Week-end' : enVacances(d) ? 'Vacances' : 'Rien de prévu') + '</p>';
+            return '<section class="ep-jr' + (j[2] ? ' ep-jr-auj' : '') + '"><h3>' + j[1] + ' <span>· ' + esc(date) + sem + '</span></h3>' + corps + '</section>';
         }).join('');
-        z.onclick = function (ev) { var b = ev.target.closest('[data-c]'); if (b) agir(b.dataset.c, { onglet: 'soutien' }); };
+        z.onclick = function (ev) {
+            var b = ev.target.closest('button[data-c]');
+            if (!b) return;
+            agir(b.dataset.c, b.dataset.o ? { onglet: b.dataset.o } : {});
+        };
     }
     function peindreTous(tous) {
         peindreJours();

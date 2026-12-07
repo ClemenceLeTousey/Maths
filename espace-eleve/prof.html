@@ -17,7 +17,7 @@
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
     <script src="moteur.js?v=20261205e"></script>
-    <script src="soutien.js"></script>
+    <script src="soutien.js?v=20261207"></script>
     <script src="plan-travail.js"></script>
     <script src="suivi-eval.js?v=20261118"></script>
     <script src="notifications-prof.js"></script>
@@ -29,7 +29,7 @@
     <script src="troc-etoiles.js?v=20261206"></script>
     <script src="logique.js?v=20261206d"></script>
     <script src="suivi-logique.js?v=20261206d"></script>
-    <script src="accueil-prof.js?v=20261207a"></script>
+    <script src="accueil-prof.js?v=20261207c"></script>
     <script src="groupes.js?v=20261126"></script>
     <script src="cours-gc.js?v=20261206e"></script>
     <script src="cours-prof.js?v=20261204d"></script>
@@ -298,9 +298,20 @@
         .ep-jr h3 { margin: 0 0 8px; font-size: 1rem; }
         .ep-jr h3 span { color: var(--muted); font-weight: 500; }
         .ep-jr-vide { margin: 0; color: var(--muted); }
-        .interactif .ep-jr-s { display: block; width: 100%; text-align: left; padding: 6px 8px; margin: 0 -8px; border: none; border-radius: 8px; background: none; color: var(--text); font-size: 0.95rem; }
-        .interactif .ep-jr-s:hover { background: var(--bleu-doux); }
-        .ep-jr-s .ep-cl { display: inline-block; min-width: 0; padding: 1px 7px; margin-right: 6px; font-size: 0.85rem; }
+        .ep-ag { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+        .ep-ag li { display: flex; align-items: baseline; gap: 10px; padding: 4px 0; border-top: 1px solid var(--line); }
+        .ep-ag li:first-child { border-top: none; }
+        .ep-ag-h { flex: none; width: 92px; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.9rem; }
+        .interactif .ep-ag-b, .interactif .ep-ag-lien { padding: 2px 6px; margin: 0 -6px; border: none; border-radius: 8px; background: none; color: var(--text); font-size: 0.95rem; text-align: left; font-weight: 500; }
+        .interactif .ep-ag-b:hover, .interactif .ep-ag-lien:hover { background: var(--bleu-doux); }
+        .interactif .ep-ag-lien { color: var(--c-seconde); font-weight: 600; font-size: 0.88rem; }
+        .ep-ag .ep-cl { display: inline-block; min-width: 0; padding: 1px 7px; font-size: 0.85rem; }
+        .ep-ag details { flex: 1; }
+        .ep-ag summary { cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .ep-ag details p { margin: 4px 0 0 16px; font-size: 0.92rem; }
+        .ep-ag-vide summary { color: var(--muted); }
+        .ep-ag-limite .ep-ag-b { color: #d9480f; }
+        .ep-ag-fini { opacity: .45; }
         .ep-tuiles-zone { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
         .ep-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
         .interactif .ep-tuile { position: relative; display: flex; flex-direction: column; gap: 5px; text-align: left; min-height: 84px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }

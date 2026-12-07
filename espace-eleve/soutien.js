@@ -1,4 +1,4 @@
-/* Créneaux de soutien (Seconde), de la Toussaint à Noël.
+/* Créneaux de soutien (Seconde), de la Toussaint aux vacances d'hiver (zone B : 20 février – 8 mars 2027).
    Les disponibilités sont tirées des emplois du temps Pronote (29/09/2026) : un créneau n'est
    proposé que si l'élève n'a pas cours et qu'il lui reste une autre heure pour manger.
    Seuls les codes pseudonymes figurent ici, jamais les noms. */
@@ -17,7 +17,10 @@ window.SOUTIEN = (function () {
     // Semaines de cours (lundi) et leur type, vacances exclues.
     var SEMAINES = [
         ['2026-11-02', 'B'], ['2026-11-09', 'A'], ['2026-11-16', 'B'], ['2026-11-23', 'A'],
-        ['2026-11-30', 'B'], ['2026-12-07', 'A'], ['2026-12-14', 'B']
+        ['2026-11-30', 'B'], ['2026-12-07', 'A'], ['2026-12-14', 'B'],
+        // après Noël (19 décembre – 4 janvier) jusqu'aux vacances d'hiver
+        ['2027-01-04', 'A'], ['2027-01-11', 'B'], ['2027-01-18', 'A'], ['2027-01-25', 'B'],
+        ['2027-02-01', 'A'], ['2027-02-08', 'B'], ['2027-02-15', 'A']
     ];
 
     // Jours fériés (aucun créneau ce jour-là)
