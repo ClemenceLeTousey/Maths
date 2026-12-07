@@ -29,7 +29,7 @@
     <script src="troc-etoiles.js?v=20261206"></script>
     <script src="logique.js?v=20261206d"></script>
     <script src="suivi-logique.js?v=20261206d"></script>
-    <script src="accueil-prof.js?v=20261207c"></script>
+    <script src="accueil-prof.js?v=20261207d"></script>
     <script src="groupes.js?v=20261126"></script>
     <script src="cours-gc.js?v=20261206e"></script>
     <script src="cours-prof.js?v=20261204d"></script>
@@ -312,6 +312,21 @@
         .ep-ag-vide summary { color: var(--muted); }
         .ep-ag-limite .ep-ag-b { color: #d9480f; }
         .ep-ag-fini { opacity: .45; }
+        .ep-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+        .ep-ico circle { fill: currentColor; stroke: none; }
+        .ep-perso { background: #7048e8; }
+        .ep-ag-t { flex: 1; }
+        .interactif .ep-ag-x { flex: none; padding: 0 8px; border: none; background: none; color: var(--muted); font-size: 1.1rem; line-height: 1; }
+        .interactif .ep-ag-x:hover { color: var(--ko); }
+        .interactif .ep-ag-plus { margin-top: 8px; padding: 3px 10px; border: 1px dashed var(--line); border-radius: 8px; background: none; color: var(--c-seconde); font-weight: 600; font-size: 0.88rem; }
+        .interactif .ep-ag-plus:hover { border-color: var(--c-seconde); background: var(--bleu-doux); }
+        .ep-ag-form { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .ep-ag-form input { font: inherit; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+        .ep-ag-form input[name="texte"] { flex: 1 1 160px; min-width: 0; }
+        .ep-ag-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .ep-ag-nav b { margin-left: 6px; }
+        .ep-ag-alerte { color: #b45309; }
+        .ep-semaine { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
         .ep-tuiles-zone { margin-top: 30px; padding-top: 16px; border-top: 1px solid var(--line); }
         .ep-tuiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; margin-top: 10px; }
         .interactif .ep-tuile { position: relative; display: flex; flex-direction: column; gap: 5px; text-align: left; min-height: 84px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
@@ -353,6 +368,7 @@
             <div class="ep-barre">
                 <div class="ep-classes" id="ep-classes" role="group" aria-label="Classe"></div>
                 <button type="button" class="ep-tous" id="ep-tous" aria-pressed="false">À traiter · toutes les classes <span class="ep-badge" id="ep-tous-n" hidden></span></button>
+                <button type="button" class="ep-tous" id="ep-agenda" aria-pressed="false"><svg class="ep-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8" cy="14.5" r="1.2"/><circle cx="12" cy="14.5" r="1.2"/><circle cx="16" cy="14.5" r="1.2"/><circle cx="8" cy="18" r="1.2"/></svg>Agenda</button>
                 <span class="ep-esp"></span>
                 <input type="search" id="ep-cherche" list="ep-eleves" placeholder="🔍 Élève (nom ou code)" aria-label="Chercher un élève">
                 <datalist id="ep-eleves"></datalist>
@@ -406,6 +422,12 @@
                     </div>
                     <aside class="ep-fiche" id="ep-fiche" aria-live="polite"></aside>
                 </div>
+            </div>
+
+            <!-- Agenda de la semaine (accueil-prof.js) -->
+            <div id="panneau-agenda" hidden>
+                <h2>Agenda</h2>
+                <div id="ep-agenda-semaine"></div>
             </div>
 
             <!-- À traiter dans toutes les classes -->
@@ -1575,7 +1597,7 @@
            #messages, #suivi-eval, #plan… dans l'adresse ouvrent toujours l'onglet correspondant. */
         var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglets [role="tab"]'));
         function ouvrirOnglet(nom, focus) {
-            if (nom !== 'tous' && !onglets.some(function (o) { return o.dataset.onglet === nom; })) nom = 'accueil';
+            if (nom !== 'tous' && nom !== 'agenda' && !onglets.some(function (o) { return o.dataset.onglet === nom; })) nom = 'accueil';
             var groupe = AccueilProf.groupeDe(nom);
             document.querySelector('.onglets').hidden = !groupe;
             onglets.forEach(function (o) {

@@ -393,45 +393,133 @@ var AccueilProf = (function () {
         });
         return ev.sort(function (a, b) { return a.t - b.t; });
     }
-    function peindreJours() {
-        var z = $('ep-tous-jours');
-        if (!z) return;
-        var pj = prochainJour(), maintenant = new Date(), hNow = maintenant.getHours() + maintenant.getMinutes() / 60;
-        var jours = [[new Date(), 'Aujourd\'hui', true], [pj.date, pj.demain ? 'Demain' : 'Lundi', false]];
-        z.innerHTML = jours.map(function (j) {
-            var d = j[0], ev = agendaDu(d), jour = (d.getDay() + 6) % 7, cl = classes();
-            var date = d.toLocaleDateString('fr-FR', j[1] === 'Lundi' ? { day: 'numeric', month: 'long' } : { weekday: 'long', day: 'numeric', month: 'long' });
-            var sem = jour <= 4 && !enVacances(d) ? ' · semaine ' + typeSemaine(d) : '';
-            var corps = ev.length ? '<ol class="ep-ag">' + ev.map(function (e) {
-                var fini = j[2] && e.type !== 'limite' && e.t + 1 <= hNow;
-                if (e.type === 'cours') {
-                    var c = e.c;
-                    var dedans = '<span class="ep-cl">' + esc(c.classe) + '</span> ' + esc(c.matiere) + ' <span class="ep-detail">· ' + esc(c.salle) + '</span>';
-                    return '<li class="ep-ag-cours' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + c.debut + ' – ' + c.fin + '</span>' +
-                        (cl.indexOf(c.classe) >= 0 ? '<button type="button" class="ep-ag-b" data-c="' + esc(c.classe) + '">' + dedans + '</button>' : '<span class="ep-ag-b">' + dedans + '</span>') + '</li>';
-                }
-                if (e.type === 'soutien') {
-                    var parClasse = {};
-                    e.qui.forEach(function (i) { (parClasse[i.classe] = parClasse[i.classe] || []).push(nomDe(i.code)); });
-                    var n = e.qui.length, h = e.se.texte.split(' — ')[1] || '';
-                    return '<li class="ep-ag-soutien' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + esc(h) + '</span>' +
-                        '<details' + (n ? '' : ' class="ep-ag-vide"') + '><summary><span class="ep-point ep-vert"></span> Soutien · <b>' + n + ' inscrit' + (n > 1 ? 's' : '') + '</b></summary>' +
-                        (n ? Object.keys(parClasse).sort(ordreClasses).map(function (c) {
-                            return '<p><span class="ep-cl">' + esc(c) + '</span> ' + esc(parClasse[c].sort(function (a, b) { return a.localeCompare(b, 'fr'); }).join(', ')) + '</p>';
-                        }).join('') : '<p class="ep-detail">Personne pour l\'instant.</p>') +
-                        '<p><button type="button" class="ep-ag-lien" data-c="' + esc(Object.keys(parClasse).sort(ordreClasses)[0] || classe) + '" data-o="soutien">Modifier les inscrits →</button></p></details></li>';
-                }
-                return '<li class="ep-ag-limite"><span class="ep-ag-h">23h59</span><button type="button" class="ep-ag-b" data-c="' + esc(e.classe) + '" data-o="strikes">' +
-                    '<span class="ep-cl">' + esc(e.classe) + '</span> Fin de la ' + esc(e.s.nom) + ' <span class="ep-detail">· date limite (strikes)</span></button></li>';
-            }).join('') + '</ol>' : '<p class="ep-jr-vide">' + (jour > 4 ? 'Week-end' : enVacances(d) ? 'Vacances' : 'Rien de prévu') + '</p>';
-            return '<section class="ep-jr' + (j[2] ? ' ep-jr-auj' : '') + '"><h3>' + j[1] + ' <span>· ' + esc(date) + sem + '</span></h3>' + corps + '</section>';
-        }).join('');
+    /* ---------- Ajouts perso dans l'agenda (table agenda_prof ; sur cet ordinateur tant que le script SQL n'est pas lancé) ---------- */
+    var CLE_AGENDA = 'prof-agenda-local';
+    var perso = [], persoLocal = false, persoErreur = '', formJour = null, formHeure = '', formTexte = '', semaineDecal = 0;
+    function lireLocal() { try { return JSON.parse(localStorage.getItem(CLE_AGENDA) || '[]'); } catch (e) { return []; } }
+    function ecrireLocal(l) { try { localStorage.setItem(CLE_AGENDA, JSON.stringify(l)); } catch (e) {} }
+    function chargerAgenda() {
+        var m = mdp();
+        if (!m) return;
+        Interactif.rpc('prof_agenda', { p_mdp: m }).then(function (l) {
+            perso = l || []; persoLocal = false; persoErreur = '';
+            // ajouts faits sur cet ordinateur avant le script SQL : envoyés une fois, puis oubliés
+            var loc = lireLocal();
+            if (loc.length) Promise.all(loc.map(function (x) {
+                return Interactif.rpc('prof_agenda_ajouter', { p_mdp: m, p_jour: x.jour, p_heure: x.heure || '', p_texte: x.texte });
+            })).then(function () { ecrireLocal([]); chargerAgenda(); });
+            peindreAgendas();
+        }, function (x) {
+            persoLocal = /prof_agenda/.test(x.message);
+            persoErreur = persoLocal ? 'Ajouts enregistrés sur cet ordinateur seulement : lancer « 2026-12-07 agenda-prof.sql » dans Supabase pour les retrouver partout.' : 'Agenda indisponible (' + x.message + ').';
+            perso = persoLocal ? lireLocal() : [];
+            peindreAgendas();
+        });
+    }
+    function ajouterPerso(jour, heure, texte) {
+        if (persoLocal) {
+            var l = lireLocal(); l.push({ id: 'l' + Date.now(), jour: jour, heure: heure, texte: texte }); ecrireLocal(l);
+            perso = l; peindreAgendas(); return;
+        }
+        Interactif.rpc('prof_agenda_ajouter', { p_mdp: mdp(), p_jour: jour, p_heure: heure, p_texte: texte }).then(function (id) {
+            perso.push({ id: id, jour: jour, heure: heure, texte: texte }); peindreAgendas();
+        }, function (x) { persoErreur = 'Non enregistré : ' + x.message; peindreAgendas(); });
+    }
+    function supprimerPerso(id) {
+        if (persoLocal) { perso = lireLocal().filter(function (x) { return String(x.id) !== id; }); ecrireLocal(perso); peindreAgendas(); return; }
+        Interactif.rpc('prof_agenda_supprimer', { p_mdp: mdp(), p_id: +id }).then(function () {
+            perso = perso.filter(function (x) { return String(x.id) !== id; }); peindreAgendas();
+        }, function (x) { persoErreur = 'Non supprimé : ' + x.message; peindreAgendas(); });
+    }
+
+    /* Une carte « jour » : cours, soutien, fin de série et ajouts perso, dans l'ordre des heures */
+    function carteJour(d, titre, estAuj) {
+        var iso = isoJ(d), ev = agendaDu(d), jour = (d.getDay() + 6) % 7, cl = classes();
+        var maintenant = new Date(), hNow = maintenant.getHours() + maintenant.getMinutes() / 60;
+        perso.forEach(function (x) { if (x.jour === iso) ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
+        ev.sort(function (a, b) { return a.t - b.t; });
+        var sem = jour <= 4 && !enVacances(d) ? ' · semaine ' + typeSemaine(d) : '';
+        var corps = ev.length ? '<ol class="ep-ag">' + ev.map(function (e) {
+            var fini = estAuj && e.type !== 'limite' && e.t >= 0 && e.t + 1 <= hNow;
+            if (e.type === 'perso') {
+                return '<li class="ep-ag-perso"><span class="ep-ag-h">' + (e.x.heure ? esc(e.x.heure.replace(':', 'h')) : 'Journée') + '</span>' +
+                    '<span class="ep-ag-t"><span class="ep-point ep-perso"></span> ' + esc(e.x.texte) + '</span>' +
+                    '<button type="button" class="ep-ag-x" data-suppr="' + esc(e.x.id) + '" title="Supprimer" aria-label="Supprimer « ' + esc(e.x.texte) + ' »">×</button></li>';
+            }
+            if (e.type === 'cours') {
+                var c = e.c, dedans = '<span class="ep-cl">' + esc(c.classe) + '</span> ' + esc(c.matiere) + ' <span class="ep-detail">· ' + esc(c.salle) + '</span>';
+                return '<li class="ep-ag-cours' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + c.debut + ' – ' + c.fin + '</span>' +
+                    (cl.indexOf(c.classe) >= 0 ? '<button type="button" class="ep-ag-b" data-c="' + esc(c.classe) + '">' + dedans + '</button>' : '<span class="ep-ag-b">' + dedans + '</span>') + '</li>';
+            }
+            if (e.type === 'soutien') {
+                var parClasse = {};
+                e.qui.forEach(function (i) { (parClasse[i.classe] = parClasse[i.classe] || []).push(nomDe(i.code)); });
+                var n = e.qui.length, h = e.se.texte.split(' — ')[1] || '';
+                return '<li class="ep-ag-soutien' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + esc(h) + '</span>' +
+                    '<details' + (n ? '' : ' class="ep-ag-vide"') + '><summary><span class="ep-point ep-vert"></span> Soutien · <b>' + n + ' inscrit' + (n > 1 ? 's' : '') + '</b></summary>' +
+                    (n ? Object.keys(parClasse).sort(ordreClasses).map(function (c) {
+                        return '<p><span class="ep-cl">' + esc(c) + '</span> ' + esc(parClasse[c].sort(function (a, b) { return a.localeCompare(b, 'fr'); }).join(', ')) + '</p>';
+                    }).join('') : '<p class="ep-detail">Personne pour l\'instant.</p>') +
+                    '<p><button type="button" class="ep-ag-lien" data-c="' + esc(Object.keys(parClasse).sort(ordreClasses)[0] || classe) + '" data-o="soutien">Modifier les inscrits →</button></p></details></li>';
+            }
+            return '<li class="ep-ag-limite"><span class="ep-ag-h">23h59</span><button type="button" class="ep-ag-b" data-c="' + esc(e.classe) + '" data-o="strikes">' +
+                '<span class="ep-cl">' + esc(e.classe) + '</span> Fin de la ' + esc(e.s.nom) + ' <span class="ep-detail">· date limite (strikes)</span></button></li>';
+        }).join('') + '</ol>' : '<p class="ep-jr-vide">' + (jour > 4 ? 'Week-end' : enVacances(d) ? 'Vacances' : 'Rien de prévu') + '</p>';
+        var form = formJour === iso
+            ? '<form class="ep-ag-form" data-jour="' + iso + '"><input type="time" name="heure" aria-label="Heure (facultatif)" value="' + esc(formHeure) + '">' +
+              '<input type="text" name="texte" maxlength="300" placeholder="Réunion, copies à rendre…" aria-label="À ajouter le ' + esc(iso) + '" value="' + esc(formTexte) + '" required>' +
+              '<button type="submit">Ajouter</button><button type="button" class="secondaire" data-annuler="1">Annuler</button></form>'
+            : '<button type="button" class="ep-ag-plus" data-ajout="' + iso + '">+ Ajouter</button>';
+        return '<section class="ep-jr' + (estAuj ? ' ep-jr-auj' : '') + '"><h3>' + esc(titre) + ' <span>· ' +
+            esc(d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + sem + '</span></h3>' + corps + form + '</section>';
+    }
+    function brancherAgenda(z) {
         z.onclick = function (ev) {
-            var b = ev.target.closest('button[data-c]');
-            if (!b) return;
-            agir(b.dataset.c, b.dataset.o ? { onglet: b.dataset.o } : {});
+            var t = ev.target, b;
+            if ((b = t.closest('[data-ajout]'))) { formJour = b.dataset.ajout; formHeure = formTexte = ''; peindreAgendas(); var i = document.querySelector('.ep-ag-form input[name="texte"]'); if (i) i.focus(); return; }
+            if (t.closest('[data-annuler]')) { formJour = null; peindreAgendas(); return; }
+            if ((b = t.closest('[data-suppr]'))) { if (confirm('Supprimer cet ajout de l\'agenda ?')) supprimerPerso(b.dataset.suppr); return; }
+            if ((b = t.closest('[data-sem]'))) { semaineDecal = b.dataset.sem === '0' ? 0 : semaineDecal + +b.dataset.sem; peindreAgendas(); return; }
+            if ((b = t.closest('button[data-c]'))) agir(b.dataset.c, b.dataset.o ? { onglet: b.dataset.o } : {});
+        };
+        z.oninput = function (ev) {
+            if (ev.target.name === 'heure') formHeure = ev.target.value;
+            if (ev.target.name === 'texte') formTexte = ev.target.value;
+        };
+        z.onsubmit = function (ev) {
+            ev.preventDefault();
+            var f = ev.target, texte = f.texte.value.trim();
+            if (!texte) return;
+            formJour = null; formHeure = formTexte = '';
+            ajouterPerso(f.dataset.jour, f.heure.value, texte);
         };
     }
+    // ne pas repeindre pendant la saisie (les données arrivent par vagues)
+    function enSaisie(z) { return z && z.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName); }
+    function peindreJours() {
+        var z = $('ep-tous-jours');
+        if (!z || enSaisie(z)) return;
+        var pj = prochainJour();
+        z.innerHTML = carteJour(new Date(), 'Aujourd\'hui', true) + carteJour(pj.date, pj.demain ? 'Demain' : 'Lundi', false);
+        brancherAgenda(z);
+    }
+    function peindreSemaine() {
+        var z = $('ep-agenda-semaine');
+        if (!z || enSaisie(z)) return;
+        var auj = new Date(), l = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - ((auj.getDay() + 6) % 7) + 7 * semaineDecal);
+        if (semaineDecal === 0 && auj.getDay() % 6 === 0) l.setDate(l.getDate() + 7);   // le week-end : semaine qui vient
+        var ven = new Date(l); ven.setDate(ven.getDate() + 4);
+        var noms = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'], cartes = '';
+        for (var k = 0; k < 5; k++) { var d = new Date(l); d.setDate(d.getDate() + k); cartes += carteJour(d, noms[k], isoJ(d) === isoJ(auj)); }
+        z.innerHTML = '<div class="ep-ag-nav"><button type="button" class="secondaire" data-sem="-1" aria-label="Semaine précédente">◀</button>' +
+            '<button type="button" class="secondaire" data-sem="0">Cette semaine</button>' +
+            '<button type="button" class="secondaire" data-sem="1" aria-label="Semaine suivante">▶</button>' +
+            '<b>Semaine du ' + esc(l.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + ' au ' + esc(ven.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })) + '</b></div>' +
+            (persoErreur ? '<p class="aide ep-ag-alerte">' + esc(persoErreur) + '</p>' : '') +
+            '<div class="ep-jours-rapide ep-semaine">' + cartes + '</div>';
+        brancherAgenda(z);
+    }
+    function peindreAgendas() { if (vue === 'tous') peindreJours(); if (vue === 'agenda') peindreSemaine(); }
     function peindreTous(tous) {
         peindreJours();
         var lignes = [];
@@ -456,6 +544,7 @@ var AccueilProf = (function () {
         }
         if (vue === 'accueil') peindreAccueil((tous.filter(function (g) { return g.c === classe; })[0] || { items: [] }).items);
         if (vue === 'tous') peindreTous(tous);
+        if (vue === 'agenda') peindreSemaine();
     }
 
     /* ---------- Actions ---------- */
@@ -512,10 +601,12 @@ var AccueilProf = (function () {
 
     /* ---------- Vue (appelée par l'ouverture d'un onglet dans prof.html) ---------- */
     function changerVue(v) {
-        vue = v === 'tous' ? 'tous' : groupeDe(v) ? 'outil' : 'accueil';
+        vue = v === 'tous' || v === 'agenda' ? v : groupeDe(v) ? 'outil' : 'accueil';
         groupe = groupeDe(v);
         $('panneau-accueil').hidden = vue !== 'accueil';
         $('panneau-tous').hidden = vue !== 'tous';
+        $('panneau-agenda').hidden = vue !== 'agenda';
+        if ($('ep-agenda')) $('ep-agenda').setAttribute('aria-pressed', vue === 'agenda');
         if (groupe) synchroDifferee();
         peindre();
     }
@@ -538,6 +629,7 @@ var AccueilProf = (function () {
         Interactif.rpc('prof_echanges', { p_mdp: m }).then(function (l) { echanges = l || []; peindre(); }, function () { echanges = null; });
         Interactif.rpc('prof_etoiles', { p_mdp: m }).then(function (l) { etoilesNotes = l || []; peindre(); }, function () { etoilesNotes = null; });
         Interactif.rpc('prof_notes_eleves', { p_mdp: m }).then(function (l) { notesEleves = l || []; peindre(); }, function () { notesEleves = null; });
+        chargerAgenda();
         Interactif.rpc('prof_notes_perso', { p_mdp: m }).then(function (l) {
             notesPerso = {}; (l || []).forEach(function (x) { notesPerso[x.code] = x; }); erreurNotesPerso = ''; peindre();
         }, function (x) {
@@ -551,6 +643,7 @@ var AccueilProf = (function () {
             lance = true;
             $('ep-classes').onclick = function (ev) { var b = ev.target.closest('[data-c]'); if (b) { choisirClasse(b.dataset.c); if (vue === 'outil') synchroDifferee(); } };
             $('ep-tous').onclick = function () { ouvrir('tous'); };
+            $('ep-agenda').onclick = function () { ouvrir('agenda'); };
             $('ep-retour').onclick = function () { ouvrir('accueil'); };
             $('ep-tuiles').onclick = function (ev) { var b = ev.target.closest('[data-t]'); if (b) ouvrir(tuile(b.dataset.t).onglets[0]); };
             $('ep-filtres').onclick = function (ev) { var b = ev.target.closest('[data-f]'); if (b) { filtre = b.dataset.f; peindre(); } };
