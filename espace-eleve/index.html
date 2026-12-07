@@ -1063,7 +1063,7 @@
                 d.ex.forEach(function (e) {
                     var pts = 0, max = 0;
                     e.qs.forEach(function (q) { if (!q.bonus) max += q.max; pts += q.v || 0; });
-                    var tr = el('tr', 'ex'), th = el('th', null, (e.bonus ? 'Bonus' : 'Exercice ' + e.n) + (e.comp ? ' · ' + e.comp : ''));
+                    var tr = el('tr', 'ex'), th = el('th', null, (e.bonus ? 'Bonus' : e.titre || 'Exercice ' + e.n) + (e.comp ? ' · ' + e.comp : ''));
                     tr.appendChild(th); tr.appendChild(el('th', null, fmtN(pts))); tr.appendChild(el('th', null, e.bonus ? '' : fmtN(max)));
                     t.appendChild(tr);
                     e.qs.forEach(function (q) {

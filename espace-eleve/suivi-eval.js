@@ -85,6 +85,15 @@
                 'Q8★★': 'Soit g(x) = 3x² − 4x − 2. Calculer g(−2).', 'Q8★★★': 'Soit h(x) = x² + 3. Déterminer les antécédents de 52 par h.',
                 'Q9★★': 'Ranger dans l\'ordre croissant : −1,3 ; −5/4 ; −12 × 10⁻¹ ; −1,28', 'Q9★★★': 'Ranger dans l\'ordre croissant : 4/7 ; 0,57 ; 0,58 ; 3/5'
             } },
+        // Activité de groupe CM (CSV préparé par Claude : exporter_csv_2H.py) ; « titre » remplace « Exercice n » chez l'élève
+        'Activité CM': { evaluation: 'Activité de groupe · Coefficient multiplicateur', sur: 10, ex: [
+            { n: 1, titre: 'Partie A · La TVA : une hausse de 20 %', qs: [['1. TVA et prix TTC (20 € HT)', 0.5], ['2. Tableau', 0.5], ['3. Proportionnalité, coefficient', 0.25], ['4. Schéma × 1,2 et sweat à 36 €', 0.5], ['5. D\'où vient 1,2 ?', 0.5]] },
+            { n: 2, titre: 'Partie B · Une baisse de 30 %', qs: [['1. Remise et prix soldé (20 €)', 0.25], ['2. Tableau', 0.5], ['3. Proportionnalité, coefficient 0,7', 0.25], ['4. D\'où vient 0,7 ?', 0.25], ['5. Tom (× 0,3)', 0.5]] },
+            { n: 3, titre: 'Partie C · D\'une évolution à un coefficient multiplicateur', qs: [['1. Tableau évolution → CM', 0.75], ['2. Tableau CM → évolution', 0.75], ['3. Hausse ou baisse selon le CM', 0.25], ['4. Lina (+ 100 % = × 100)', 0.25]] },
+            { n: 4, titre: 'Partie D · Retrouver le CM à partir de deux valeurs', qs: [['1. Variation absolue et taux t', 0.25], ['2. Quotient v₂ / v₁', 0.25], ['3. Lien entre CM et t', 0.5], ['4. iPhone 16 : 969 € → 869 €', 0.5]] },
+            { n: 5, titre: 'Partie E · Défi : retrouver le prix de départ', qs: [['1. Sam a-t-il raison ?', 0.25], ['2. Prix HT du casque', 0.25]] },
+            { n: 6, titre: 'Bilan et fiche', qs: [['Bilan complété', 1], ['Fiche complète, soignée, noms et classe', 1]] }
+        ] },
         // DS 2 : pas de compétence affichée ; « retraits » = colonnes du CSV retirées de la note (montrées à l'élève)
         'DS2 sujets A-B': { evaluation: 'DS 2', sur: 20,
             retraits: [['Retrait calcul', 'Erreurs de calcul (plus de 4 sur le devoir)'], ['Titres', 'Titres des exercices ni soulignés ni surlignés'],
@@ -318,7 +327,7 @@
                            '<td>' + valeurs.length + '</td><td>' + (nf || '') + '</td></tr>';
                 });
                 var rEx = maxEx ? ptsEx / maxEx : null;
-                h += '<tr class="se-ex"><th colspan="2">Exercice ' + e.n + (e.comp ? ' · ' + esc(e.comp) : '') + '</th><th colspan="3">' + (rEx == null ? '' : pct(rEx)) + '</th></tr>' + lignes.join('');
+                h += '<tr class="se-ex"><th colspan="2">' + (e.titre ? esc(e.titre) : 'Exercice ' + e.n) + (e.comp ? ' · ' + esc(e.comp) : '') + '</th><th colspan="3">' + (rEx == null ? '' : pct(rEx)) + '</th></tr>' + lignes.join('');
             });
             h += '</table></div>';
             // erreurs les plus fréquentes (grilles qui les exportent)
@@ -410,7 +419,7 @@
                 if (avecCom) { var err = c.erreurs.filter(function (x) { return x.q === cle; }).map(function (x) { return x.texte; }); if (err.length) r.err = err; }
                 return r;
             });
-            det.ex.push({ n: e.n, comp: e.comp || '', bonus: qs.every(function (q) { return q.bonus; }), qs: qs });
+            det.ex.push({ n: e.n, comp: e.comp || '', titre: e.titre || '', bonus: qs.every(function (q) { return q.bonus; }), qs: qs });
         });
         (g.objs || []).forEach(function (o) { if (c.objs[o[0]]) det.objs.push({ c: o[0], t: o[1], niv: c.objs[o[0]] }); });
         if (c.retraits && c.retraits.length) det.retraits = c.retraits;
