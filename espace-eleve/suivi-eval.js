@@ -8,7 +8,7 @@
     // Barème de chaque grille (repris de sa constante EXOS) : les colonnes « n.k » du CSV suivent cet ordre.
     // Question : [intitulé, points, bonus]
     var GRILLES = {
-        'DS1': { evaluation: 'DS 1', sur: 20, sujets: 'Sujets A-B', ex: [
+        'DS1': { evaluation: 'DS 1', sur: 20, trim: 1, coef: 4, sujets: 'Sujets A-B', ex: [
             { n: 1, comp: 'Calculer', qs: [['A (somme de fractions)', 1], ['B (produit puis différence)', 1], ['C (produit de puissances)', 0.5], ['D (puissances)', 1],
                 ['E (racine d\'un produit)', 0.5], ['F (racine d\'une somme)', 0.5], ['Forme a√b', 1], ['Disque dur', 0.5], ['Écriture scientifique', 0.5, true], ['Cycliste', 1]] },
             { n: 2, comp: 'Calculer', qs: [['G(x)', 0.25], ['H(x)', 0.5], ['I(x) développer et réduire', 0.75], ['J(x) factoriser', 0.5]] },
@@ -19,7 +19,7 @@
             { n: 6, comp: 'Programmer', qs: [['Tableau des variables', 0.5], ['Case cochée', 0.5], ['Fonction taxi', 1]] },
             { n: 7, comp: 'Représenter', qs: [['Point A\'', 0.5], ['u⃗ + v⃗ d\'origine C', 0.5], ['w⃗ − v⃗', 0.5], ['Point M', 0.5]] }
         ] },
-        'DS1 sujets C-D': { evaluation: 'DS 1', sur: 20, sujets: 'Sujets C-D', ex: [
+        'DS1 sujets C-D': { evaluation: 'DS 1', sur: 20, trim: 1, coef: 4, sujets: 'Sujets C-D', ex: [
             { n: 1, comp: 'Calculer', qs: [['A (somme de fractions)', 1], ['B (produit puis différence)', 1], ['C (produit de puissances)', 0.5], ['D (puissances)', 1],
                 ['E (racine d\'un produit)', 0.5], ['F (racine d\'une somme)', 0.5], ['Forme a√b', 1], ['Ferme solaire', 0.5], ['Écriture scientifique', 0.5, true], ['Potager', 1]] },
             { n: 2, comp: 'Calculer', qs: [['G(x)', 0.25], ['H(x)', 0.5], ['I(x) développer et réduire', 0.75], ['J(x) factoriser', 0.5]] },
@@ -30,7 +30,7 @@
             { n: 6, comp: 'Programmer', qs: [['Tableau des variables', 0.5], ['Case cochée', 0.5], ['Fonction cinema', 1]] },
             { n: 7, comp: 'Représenter', qs: [['Point A\'', 0.5], ['u⃗ + v⃗ d\'origine C', 0.5], ['w⃗ − v⃗', 0.5], ['Point M', 0.5]] }
         ] },
-        'Interro 3': { evaluation: 'Interro 3', sur: 10,
+        'Interro 3': { evaluation: 'Interro 3', sur: 10, trim: 1, coef: 2,
             objs: [['Équations', 'Résoudre une équation du premier degré.'], ['Obj. 4', 'Somme de deux vecteurs et relation de Chasles.'],
                    ['Obj. 5', 'Produit d\'un vecteur par un nombre réel et colinéarité.']], ex: [
             { n: 1, comp: 'Calculer', qs: [['Équation ax + b = c', 1], ['Équation avec x des deux côtés', 2]] },
@@ -38,7 +38,7 @@
                 ['a. colinéaire, même sens', 0.5], ['b. colinéaire, sens opposé', 0.5]] },
             { n: 3, comp: 'Représenter', qs: [['a. AC⃗ en fonction de AB⃗', 0.75], ['b. BE⃗ en fonction de CA⃗', 0.75], ['a. Placer C', 0.75], ['b. Image de I par la translation', 0.75]] }
         ] },
-        'Interro 4': { evaluation: 'Interro 4', sur: 10,
+        'Interro 4': { evaluation: 'Interro 4', sur: 10, trim: 1, coef: 2,
             objs: [['Obj. 4', 'Reconnaître et utiliser une identité remarquable pour développer.'], ['Obj. 5', 'Factoriser avec une identité remarquable.']], ex: [
             { n: 1, comp: 'Communiquer', qs: [['Les trois identités remarquables', 1.5]] },
             { n: 2, comp: 'Calculer', qs: [['QCM : forme développée (ligne 1)', 0.5], ['QCM : forme développée (ligne 2)', 0.5], ['QCM : forme factorisée (ligne 3)', 0.5],
@@ -48,7 +48,7 @@
             { n: 'bonus', comp: 'Calculer', qs: [['Développer F', 0.5, true], ['Développer G', 0.5, true], ['Factoriser H', 0.5, true], ['Factoriser I', 0.5, true]] }
         ] },
         // Interro 5 : version du 25/11/2026 (la version initiale du 29/10 exporte « Interro 5 version initiale - notes … », non reconnu ici).
-        'Interro 5': { evaluation: 'Interro 5', sur: 10,
+        'Interro 5': { evaluation: 'Interro 5', sur: 10, trim: 2, coef: 2,
             objs: [['Obj. 8', 'Résoudre une inéquation du premier degré.'], ['Inég.', 'Utiliser les règles sur les inégalités pour encadrer une expression.'],
                    ['Obj. 1', 'Calculer une proportion et l\'exprimer sous différentes formes.'],
                    ['Obj. 2', 'Calculer une partie connaissant le tout, ou le tout connaissant une partie.'], ['Obj. 3', 'Calculer une proportion de proportion.']], ex: [
@@ -61,7 +61,7 @@
         // Évaluations d'automatismes (CSV préparés par Claude à partir des copies scannées).
         // Niveau 1 noté sur 9 ; niveaux 2 et 3 hors note : colonnes « Étoiles » (bleue = 2, rouge = 3) et « Étoiles détail ».
         // Question : [intitulé, points, bonus, énoncé (montré à l'élève), figure (chemin depuis espace-eleve/)]
-        'Auto S8': { evaluation: 'Automatismes S8', sur: 9, ex: [
+        'Auto S8': { evaluation: 'Automatismes S8', sur: 9, trim: 2, coef: 1, ex: [
             { n: 1, comp: 'Automatismes · niveau 1', qs: [
                 ['Q1 Identités remarquables (QCM)', 1, false, 'Le développement de (x − 3)² est :\nA. x² − 9    B. x² + 6x + 9    C. x² − 6x + 9    D. x² − 6x − 9'],
                 ['Q2 Puissances', 1, false, 'Écrire sous la forme d\'une seule puissance de 4 : 4³ / 4⁻²'],
@@ -86,7 +86,7 @@
                 'Q9★★': 'Ranger dans l\'ordre croissant : −1,3 ; −5/4 ; −12 × 10⁻¹ ; −1,28', 'Q9★★★': 'Ranger dans l\'ordre croissant : 4/7 ; 0,57 ; 0,58 ; 3/5'
             } },
         // Activité de groupe CM (CSV préparé par Claude : exporter_csv_2H.py) ; « titre » remplace « Exercice n » chez l'élève
-        'Activité CM': { evaluation: 'Activité de groupe · Coefficient multiplicateur', sur: 10, ex: [
+        'Activité CM': { evaluation: 'Activité de groupe · Coefficient multiplicateur', sur: 10, trim: 2, coef: 1, ex: [
             { n: 1, titre: 'Partie A · La TVA : une hausse de 20 %', qs: [['1. TVA et prix TTC (20 € HT)', 0.5], ['2. Tableau', 0.5], ['3. Proportionnalité, coefficient', 0.25], ['4. Schéma × 1,2 et sweat à 36 €', 0.5], ['5. D\'où vient 1,2 ?', 0.5]] },
             { n: 2, titre: 'Partie B · Une baisse de 30 %', qs: [['1. Remise et prix soldé (20 €)', 0.25], ['2. Tableau', 0.5], ['3. Proportionnalité, coefficient 0,7', 0.25], ['4. D\'où vient 0,7 ?', 0.25], ['5. Tom (× 0,3)', 0.5]] },
             { n: 3, titre: 'Partie C · D\'une évolution à un coefficient multiplicateur', qs: [['1. Tableau évolution → CM', 0.75], ['2. Tableau CM → évolution', 0.75], ['3. Hausse ou baisse selon le CM', 0.25], ['4. Lina (+ 100 % = × 100)', 0.25]] },
@@ -95,7 +95,7 @@
             { n: 6, titre: 'Bilan et fiche', qs: [['Bilan complété', 1], ['Fiche complète, soignée, noms et classe', 1]] }
         ] },
         // DS 2 : pas de compétence affichée ; « retraits » = colonnes du CSV retirées de la note (montrées à l'élève)
-        'DS2 sujets A-B': { evaluation: 'DS 2', sur: 20,
+        'DS2 sujets A-B': { evaluation: 'DS 2', sur: 20, trim: 1, coef: 4,
             retraits: [['Retrait calcul', 'Erreurs de calcul (plus de 4 sur le devoir)'], ['Titres', 'Titres des exercices ni soulignés ni surlignés'],
                        ['Propreté', 'Propreté de la copie'], ['Copie double', 'Pas de copie double']], ex: [
             { n: 1, qs: [['1. (a) Les trois identités remarquables', 0.5], ['1. (b) A : (a + b)²', 0.5], ['1. (b) B : (a − b)²', 0.5], ['1. (b) C : (a + b)(a − b)', 0.5],
@@ -111,6 +111,11 @@
                 ['Démonstration par Chasles', 0.5, true]] }
         ] }
     };
+    // trim : trimestre de l'évaluation (onglets T1/T2/T3) ; coef : coefficient (comme dans Pronote) pour la moyenne /20
+    var TRIM_COURANT = 2;   // onglet ouvert par défaut
+    var trimVu = TRIM_COURANT;
+    function trimDe(ev) { for (var g in GRILLES) if (GRILLES[g].evaluation === ev) return GRILLES[g].trim || TRIM_COURANT; return TRIM_COURANT; }
+    function coefDe(ev) { for (var g in GRILLES) if (GRILLES[g].evaluation === ev) return GRILLES[g].coef || 1; return 1; }
     var EVALUATIONS = [];   // dans l'ordre des grilles ci-dessus
     Object.keys(GRILLES).forEach(function (g) { if (EVALUATIONS.indexOf(GRILLES[g].evaluation) < 0) EVALUATIONS.push(GRILLES[g].evaluation); });
 
@@ -263,8 +268,14 @@
             zone.innerHTML = '<p class="aide">Aucune grille chargée. Dans chaque grille de notation, choisissez la classe puis « Exporter » en CSV, et chargez ici les fichiers obtenus (ex. <code>DS1 - notes 2B.csv</code>, <code>Interro 3 - notes 2F.csv</code>).</p>';
             return;
         }
-        var d = donneesClasse(sel.value), evs = EVALUATIONS.filter(function (e) { return d[e]; });
-        zone.innerHTML = tableauBilan(d, evs) + evs.map(function (e, i) { return detailEvaluation(e, d[e], i === 0); }).join('') + zonePublication(evs);
+        var d = donneesClasse(sel.value), toutes = EVALUATIONS.filter(function (e) { return d[e]; });
+        var evs = toutes.filter(function (e) { return trimDe(e) === trimVu; });
+        var barre = '<div class="se-trims" role="tablist">' + [1, 2, 3].map(function (t) {
+            var nb = toutes.filter(function (e) { return trimDe(e) === t; }).length;
+            return '<button type="button" role="tab" data-trim="' + t + '" aria-selected="' + (t === trimVu) + '"' + (t === trimVu ? ' class="actif"' : ' class="secondaire"') + '>Trimestre ' + t + (nb ? ' (' + nb + ')' : '') + '</button>';
+        }).join(' ') + '</div>';
+        if (!evs.length) { zone.innerHTML = barre + '<p class="aide">Aucune grille chargée pour le trimestre ' + trimVu + '.</p>'; $('se-eleve').innerHTML = ''; return; }
+        zone.innerHTML = barre + tableauBilan(d, evs) + evs.map(function (e, i) { return detailEvaluation(e, d[e], i === 0); }).join('') + zonePublication(evs);
         $('se-eleve').innerHTML = '';
         etatPublication();
     }
@@ -275,7 +286,8 @@
         var noms = [];
         evs.forEach(function (e) { Object.keys(d[e].eleves).forEach(function (nm) { if (nm && noms.indexOf(nm) < 0) noms.push(nm); }); });
         noms.sort(parNom);
-        var h = '<h3>Bilan de la classe</h3><p class="aide">Cliquer sur une note pour voir la copie de l\'élève. Moyenne ramenée sur 20.</p>' +
+        var h = '<h3>Bilan de la classe · trimestre ' + trimVu + '</h3><p class="aide">Cliquer sur une note pour voir la copie de l\'élève. Moyenne ramenée sur 20, avec les coefficients : ' +
+                evs.map(function (e) { return esc(e) + ' × ' + coefDe(e); }).join(', ') + '.</p>' +
                 '<div class="tableau-defile"><table class="res se-table"><tr><th>Élève</th>' +
                 evs.map(function (e) { return '<th>' + esc(e) + ' <span class="n-tent">/' + surDe(e) + '</span></th>'; }).join('') + '<th>Moyenne /20</th></tr>';
         noms.forEach(function (nm) {
@@ -283,10 +295,10 @@
             h += '<tr><td>' + esc(nm) + '</td>' + evs.map(function (e) {
                 var c = d[e].eleves[nm];
                 if (!c || c.total == null) return '<td class="n-tent" title="Pas de note">—</td>';
-                var r = c.total / surDe(e); ratios.push(r);
+                var r = c.total / surDe(e); ratios.push({ r: r, k: coefDe(e) });
                 return '<td class="cliquable ' + niveau(r) + '" data-ev="' + esc(e) + '" data-nom="' + esc(nm) + '" title="' + esc(c.sujet ? 'Sujet ' + c.sujet : '') + '">' + fmt(c.total) + '</td>';
             }).join('');
-            var m = ratios.length ? ratios.reduce(function (s, r) { return s + r; }, 0) / ratios.length : null;
+            var m = ratios.length ? ratios.reduce(function (s, x) { return s + x.r * x.k; }, 0) / ratios.reduce(function (s, x) { return s + x.k; }, 0) : null;
             h += m == null ? '<td>—</td>' : '<td class="' + niveau(m) + '"><b>' + fmt(Math.round(m * 200) / 10) + '</b></td>';
             h += '</tr>';
         });
@@ -686,6 +698,8 @@
             };
             $('se-bilan').addEventListener('change', function (e) { if (e.target.id === 'se-copies' && e.target.files[0]) { envoyerCopies(e.target.files[0]); e.target.value = ''; } });
             $('se-bilan').onclick = function (e) {
+                var bt = e.target.closest('button[data-trim]');
+                if (bt) { trimVu = Number(bt.dataset.trim); afficher(); return; }
                 var b = e.target.closest('button[data-publier], button[data-retirer]');
                 if (b) { if (b.dataset.publier) publier(b.dataset.publier); else retirer(b.dataset.retirer); return; }
                 var td = e.target.closest('td[data-ev][data-nom]');

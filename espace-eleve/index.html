@@ -163,6 +163,9 @@
         .ma-note ul.err-q { margin: 4px 0 0; padding-left: 18px; text-align: left; font-size: 0.85rem; color: var(--muted); }
         .ma-note .legende { margin: 6px 0 0; }
         /* Mon trimestre (moyennes Pronote publiées par la professeure) */
+        .trims-evals { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+        .trims-evals button { padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+        .trims-evals button[aria-selected="true"] { background: var(--text); color: var(--surface); font-weight: 600; }
         .mon-trimestre .tuiles { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 12px; }
         .mon-trimestre .tuile { flex: 1 1 200px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
         .mon-trimestre .tuile .t { font-size: 0.9rem; color: var(--muted); }
@@ -438,6 +441,12 @@
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-evaluations" aria-labelledby="onglet-evaluations" hidden>
+        <div class="trims-evals" role="tablist" aria-label="Trimestre">
+            <button type="button" role="tab" data-trim="1">Trimestre 1</button>
+            <button type="button" role="tab" data-trim="2">Trimestre 2</button>
+            <button type="button" role="tab" data-trim="3">Trimestre 3</button>
+        </div>
+        <p class="aide" id="trim-vide" hidden>Pas encore d'évaluation pour ce trimestre.</p>
         <section class="soutien">
             <h2>Évaluations déjà faites</h2>
             <p class="aide">Les sujets et leurs corrigés, pour revoir tes erreurs et préparer les prochains devoirs.<span class="aide-notes" hidden> Quand ta copie est corrigée, « Ma note » apparaît sous l'évaluation : clique dessus pour voir ta grille (tes points à chaque question).</span></p>
@@ -445,22 +454,22 @@
             <details class="groupe-evals" id="groupe-interros">
                 <summary>Interrogations <span class="nb"></span></summary>
                 <ul class="evals">
-                    <li data-eval="Interro 1"><div class="eval-titre">Interrogation 1<span>Calculs numériques</span></div>
+                    <li data-eval="Interro 1" data-trim="1"><div class="eval-titre">Interrogation 1<span>Calculs numériques</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef1-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef1-corrige.html">Corrigé</a></div></li>
-                    <li data-eval="Interro 2"><div class="eval-titre">Interrogation 2<span>Racines carrées et vecteurs</span></div>
+                    <li data-eval="Interro 2" data-trim="1"><div class="eval-titre">Interrogation 2<span>Racines carrées et vecteurs</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef2-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef2-corrige.html">Corrigé</a></div></li>
-                    <li data-eval="Interro 3"><div class="eval-titre">Interrogation 3<span>Équations et vecteurs</span></div>
+                    <li data-eval="Interro 3" data-trim="1"><div class="eval-titre">Interrogation 3<span>Équations et vecteurs</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef3-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef3-corrige.html">Corrigé</a></div></li>
-                    <li data-eval="Interro 4"><div class="eval-titre">Interrogation 4<span>Identités remarquables</span></div>
+                    <li data-eval="Interro 4" data-trim="1"><div class="eval-titre">Interrogation 4<span>Identités remarquables</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef4-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef4-corrige.html">Corrigé</a></div></li>
-                    <li data-eval="Interro 5"><div class="eval-titre">Interrogation 5<span>Inégalités et proportions · sujets A et B</span></div>
+                    <li data-eval="Interro 5" data-trim="2"><div class="eval-titre">Interrogation 5<span>Inégalités et proportions · sujets A et B</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef5-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef5-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
                 </ul>
             </details>
             <details class="groupe-evals" id="groupe-activites">
                 <summary>Activités de groupe <span class="nb"></span></summary>
                 <ul class="evals">
-                    <li data-eval="Activité de groupe · Coefficient multiplicateur"><div class="eval-titre">Activité de groupe<span>Découverte du coefficient multiplicateur</span></div>
+                    <li data-eval="Activité de groupe · Coefficient multiplicateur" data-trim="2"><div class="eval-titre">Activité de groupe<span>Découverte du coefficient multiplicateur</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/activite-cm-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/activite-cm-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
                 </ul>
             </details>
@@ -478,9 +487,9 @@
             <details class="groupe-evals" id="groupe-ds">
                 <summary>Devoirs surveillés <span class="nb"></span></summary>
                 <ul class="evals">
-                    <li data-eval="DS 1"><div class="eval-titre">Devoir surveillé 1<span>Le contrat (sujet d'entraînement, son corrigé par le QR code), puis les sujets A et B</span></div>
+                    <li data-eval="DS 1" data-trim="1"><div class="eval-titre">Devoir surveillé 1<span>Le contrat (sujet d'entraînement, son corrigé par le QR code), puis les sujets A et B</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds1-contrat.pdf" target="_blank" rel="noopener">Contrat</a><a class="bouton" href="seconde/evaluations/ds1-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ds1-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
-                    <li data-eval="DS 2"><div class="eval-titre">Devoir surveillé 2<span>Le contrat (sujet d'entraînement, son corrigé par le QR code), puis les sujets A et B</span></div>
+                    <li data-eval="DS 2" data-trim="1"><div class="eval-titre">Devoir surveillé 2<span>Le contrat (sujet d'entraînement, son corrigé par le QR code), puis les sujets A et B</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds2-contrat.pdf" target="_blank" rel="noopener">Contrat</a><a class="bouton" href="seconde/evaluations/ds2-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ds2-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
                 </ul>
             </details>
@@ -1212,7 +1221,7 @@
         // Moyennes du trimestre (export Pronote publié depuis Suivi Eval, évaluation « Trimestre n ») : en haut de l'onglet Évaluations.
         function blocTrimestre(n) {
             var d = n.detail || {}, t = d.trimestre || Number((/\d+/.exec(n.evaluation) || [1])[0]);
-            var sec = el('section', 'soutien mon-trimestre'); sec.id = 'mon-trimestre-' + t;
+            var sec = el('section', 'soutien mon-trimestre'); sec.id = 'mon-trimestre-' + t; sec.dataset.trim = t;
             sec.appendChild(el('h2', null, 'Mon ' + (t === 1 ? '1er' : t + 'e') + ' trimestre'));
             var tuiles = el('div', 'tuiles');
             function tuile(titre, v, note) {
@@ -1264,17 +1273,37 @@
         // menus dépliables de l'onglet Évaluations : nombre d'éléments entre parenthèses, message si vide
         function compterGroupes() {
             document.querySelectorAll('.groupe-evals').forEach(function (g) {
-                var nb = g.querySelectorAll('.evals:not(.evals-en-ligne) > li, .evals-en-ligne:not([hidden]) > li').length, vide = g.querySelector('.groupe-vide');
+                var nb = g.querySelectorAll('.evals:not(.evals-en-ligne) > li:not([hidden]), .evals-en-ligne:not([hidden]) > li').length, vide = g.querySelector('.groupe-vide');
+                g.hidden = !nb && g.id !== 'groupe-autos';
                 g.querySelector('summary .nb').textContent = nb ? '(' + nb + ')' : '';
                 if (vide) vide.hidden = nb > 0;
             });
         }
 
+        /* ---------- Onglets par trimestre (évaluations, notes, moyennes) ---------- */
+        var TRIM_COURANT = 2;   // onglet ouvert par défaut
+        var TRIM_EVALS = { 'Automatismes S8': 2 };   // évaluations sans ligne fixe (data-trim) : trimestre, sinon TRIM_COURANT
+        var trimVu = TRIM_COURANT;
+        function trimNote(n) { return TRIM_EVALS[n.evaluation] || TRIM_COURANT; }
+        function filtrerTrim() {
+            var p = document.getElementById('panneau-evaluations');
+            p.querySelectorAll('.trims-evals button').forEach(function (b) { b.setAttribute('aria-selected', String(Number(b.dataset.trim) === trimVu)); });
+            p.querySelectorAll('li[data-trim], section[data-trim]').forEach(function (x) { x.hidden = Number(x.dataset.trim) !== trimVu; });
+            var autres = document.getElementById('autres-notes');
+            if (autres) autres.hidden = !autres.querySelector('li:not([hidden])');
+            compterGroupes();
+            var rien = !p.querySelector('.groupe-evals:not([hidden]) li:not([hidden]), section.mon-trimestre:not([hidden]), #autres-notes:not([hidden])');
+            document.getElementById('trim-vide').hidden = !rien;
+        }
+        document.querySelectorAll('#panneau-evaluations .trims-evals button').forEach(function (b) {
+            b.onclick = function () { trimVu = Number(b.dataset.trim); filtrerTrim(); };
+        });
+
         function mesNotes(s) {
             document.querySelectorAll('#panneau-evaluations .ma-note, #autres-notes, #mes-etoiles, #troc-etoiles, #groupe-autos .evals:not(.evals-en-ligne) li, #panneau-evaluations .mon-trimestre, #mes-appreciations > *').forEach(function (x) { x.remove(); });
             document.getElementById('appreciations-vide').hidden = false;
             document.querySelectorAll('.aide-notes').forEach(function (x) { x.hidden = true; });
-            compterGroupes();
+            filtrerTrim();
             etoilesNotes = [];
             if (!s) return;
             Interactif.rpc('mes_notes', { p_jeton: s.jeton }).then(function (liste) {
@@ -1330,7 +1359,7 @@
                     var li = Array.prototype.filter.call(document.querySelectorAll('#panneau-evaluations li[data-eval]'), function (x) { return x.dataset.eval === n.evaluation; })[0];
                     if (li) li.appendChild(blocNote(n));
                     else if (/^Automatismes/.test(n.evaluation)) {   // évaluations d'automatismes : leur propre menu dépliable
-                        var la = el('li'); la.appendChild(el('div', 'eval-titre', n.evaluation)); la.appendChild(blocNote(n));
+                        var la = el('li'); la.dataset.trim = trimNote(n); la.appendChild(el('div', 'eval-titre', n.evaluation)); la.appendChild(blocNote(n));
                         document.querySelector('#groupe-autos .evals:not(.evals-en-ligne)').appendChild(la);
                     }
                     else autres.push(n);
@@ -1340,10 +1369,11 @@
                     var sec = el('section', 'soutien'); sec.id = 'autres-notes';
                     sec.appendChild(el('h2', null, 'Mes autres notes'));
                     var ul = el('ul', 'evals');
-                    autres.forEach(function (n) { var li = el('li'); li.appendChild(el('div', 'eval-titre', n.evaluation)); li.appendChild(blocNote(n)); ul.appendChild(li); });
+                    autres.forEach(function (n) { var li = el('li'); li.dataset.trim = trimNote(n); li.appendChild(el('div', 'eval-titre', n.evaluation)); li.appendChild(blocNote(n)); ul.appendChild(li); });
                     sec.appendChild(ul);
                     var faites = document.querySelector('#panneau-evaluations section'); faites.parentNode.insertBefore(sec, faites.nextSibling);
                 }
+                filtrerTrim();
             }, function () { /* pas encore de notes en ligne (script maj-notes.sql non lancé) : rien à afficher */ });
         }
 
