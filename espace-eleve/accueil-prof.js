@@ -408,9 +408,7 @@ var AccueilProf = (function () {
     function sorte(x) { var m = /^§(faire|fait|snt|raye)\|/.exec(x.texte); return m ? m[1] : 'rdv'; }
     // cours rayés : bouton « Rayer » de l'agenda (« §raye|10h|motif » dans agenda_prof) ou liste ci-dessous.
     // Le site est public : pas de noms de personnes dans cette liste (les mettre avec le bouton « Rayer », rangé dans la base).
-    var COURS_RAYES = [
-        { jour: '2026-12-08', debut: '10h', classe: '2B', motif: 'Vie affective · salle B10' }
-    ];
+    var COURS_RAYES = [];   // ex. { jour: '2026-12-08', debut: '10h', classe: '2B', motif: '…' }
     function rayeDe(iso, c) {
         var x = perso.filter(function (y) { return y.jour === iso && y.texte.indexOf('§raye|' + c.debut + '|') === 0; })[0];
         if (x) return { motif: x.texte.split('|').slice(2).join('|'), id: x.id };
@@ -629,9 +627,10 @@ var AccueilProf = (function () {
         synchroClasse();
         if (!silencieux) { if (vue === 'tous' || vue === 'agenda') ouvrir('accueil'); else peindre(); }
     }
-    // la classe choisie en haut est reportée dans les menus « Classe » des outils
+    // la classe choisie en haut est reportée dans les menus « Classe » des outils (et l'inverse : voir demarrer)
+    var MENUS_CLASSE = ['classe', 'tp-classe', 'soutien-classe', 'rm-classe', 'se-classe', 'el-classe', 'sk-classe', 'te-classe', 'lg-classe', 'nt-classe'];
     function synchroClasse() {
-        ['classe', 'tp-classe', 'soutien-classe', 'rm-classe', 'se-classe', 'el-classe', 'sk-classe', 'te-classe'].forEach(function (id) {
+        MENUS_CLASSE.forEach(function (id) {
             var s = $(id);
             if (!s || s.value === classe || !Array.prototype.some.call(s.options, function (o) { return o.value === classe; })) return;
             s.value = classe;
@@ -769,6 +768,14 @@ var AccueilProf = (function () {
             lance = true;
             $('ep-classes').onclick = function (ev) { var b = ev.target.closest('[data-c]'); if (b) { choisirClasse(b.dataset.c); if (vue === 'outil') synchroDifferee(); } };
             $('ep-tuiles').onclick = function (ev) { var b = ev.target.closest('[data-t]'); if (b) ouvrir(tuile(b.dataset.t).onglets[0]); };
+            // un menu « Classe » changé dans un outil : la classe du haut suit
+            $('vue').addEventListener('change', function (ev) {
+                var t = ev.target;
+                if (MENUS_CLASSE.indexOf(t.id) < 0 || t.value === classe || classes().indexOf(t.value) < 0) return;
+                classe = t.value; sel = null;
+                try { localStorage.setItem(CLE_CLASSE, classe); } catch (e) {}
+                peindreBarre([]);
+            });
             $('ep-filtres').onclick = function (ev) { var b = ev.target.closest('[data-f]'); if (b) { filtre = b.dataset.f; peindre(); } };
             $('ep-cartes').onclick = function (ev) {
                 var b = ev.target.closest('[data-code]');
