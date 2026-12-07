@@ -129,7 +129,7 @@
     /* ---------- Lecture des CSV des grilles ---------- */
     // « DS1 sujets C-D - notes 2H.csv », éventuellement renommé « … (1).csv » par le navigateur
     function reconnaitre(nom) {
-        var m = /^(.+?) - notes (\S+?)(?: \(\d+\))?\.csv$/i.exec(nom.trim());
+        var m = /^(.+?) - notes (\S+?)(?: \(\d+\))?\.csv$/i.exec(nom.normalize('NFC').trim());
         if (!m || !GRILLES[m[1]]) return null;
         return { grille: m[1], classe: m[2].toUpperCase() };
     }
