@@ -1,0 +1,154 @@
+<!-- Copyright (C) 2025, Célia Piquet <cepiquet@proton.me> -->
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Execubot</title>
+    <link rel="icon" type="image/png" href="img/robot.png">
+</head>
+<body>
+
+<div class="container main-content">
+    <form id="settingsForm" class="needs-validation" novalidate>
+        <div class="row g-3 align-items-center">
+            <div class="col-7">
+                <label for="nbLevels" class="col-form-label" data-i18n="settings.levelsPerGame">Nombre de niveaux par partie</label>
+            </div>
+            <div class="col-5">
+                <input type="number" id="nbLevels" class="form-control" aria-describedby="nbLevelsHelpInline" min="1"
+                       required>
+                <div class="invalid-feedback" data-i18n="settings.enterNumberGreaterThan1">
+                    Veuillez entrer un nombre supérieur à 1.
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 align-items-center">
+            <div class="col-auto">
+                <label for="community" class="col-form-label" data-i18n="settings.includeCommunityLevels">Inclure les niveaux communautaires</label>
+            </div>
+            <div class="col-1">
+                <input class="form-check-input" type="checkbox" role="switch" id="community">
+            </div>
+        </div>
+        <span id="nbLevelsHelpInline" class="form-text text-muted text-end">
+            <span id="officialsLevels">0</span> <span data-i18n="settings.officialLevels">niveaux officiels</span> + <span id="communityLevels">0</span> <span data-i18n="settings.communityLevels">communautaires disponibles</span>
+        </span>
+
+        <div class="row g-3 align-items-center mt-1">
+            <div class="col-7">
+                <label for="inputPseudo" class="col-form-label" data-i18n="settings.pseudo">Pseudo</label>
+            </div>
+            <div class="col-5">
+                <input type="text" id="inputPseudo" class="form-control" aria-describedby="pseudoHelpInline"
+                       minlength="1" maxlength="8" required>
+                <div class="invalid-feedback" data-i18n="settings.pseudoValidation">
+                    Le pseudo doit contenir entre 1 et 10 caractères.
+                </div>
+            </div>
+        </div>
+        <span id="pseudoHelpInline" class="form-text" data-i18n="settings.maxCharacters">
+            10 caractères maximum
+        </span>
+
+        <div class="row g-3 align-items-center mt-1">
+            <div class="col-7">
+                <label for="progSelect" class="col-form-label" data-i18n="settings.programmingLanguage">Langage de programmation</label>
+            </div>
+            <div class="col-5">
+                <select class="form-select" aria-label="Default select example" id="progSelect" required disabled>
+                    <option class="language-option" value="py">Python</option>
+                    <option class="language-option text-muted" value="js" disabled hidden data-i18n="settings.javascriptNotAvailable">Javascript (non disponible)
+                    </option>
+                    <option class="language-option text-muted" value="block" disabled hidden data-i18n="settings.blocksNotAvailable">Blocs (non disponible)
+                    </option>
+                </select>
+                <div class="invalid-feedback" data-i18n="settings.selectLanguage2">
+                    Veuillez sélectionner un langage.
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-center mt-1">
+            <div class="col-7">
+                <label for="langSelect" class="col-form-label" data-i18n="settings.language">Langue</label>
+            </div>
+            <div class="col-5">
+                <select class="form-select" aria-label="Language select" id="langSelect" required>
+                    <option value="en">🇬🇧 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="it">🇮🇹 Italiano</option>
+                    <option value="nl">🇳🇱 Nederlands</option>
+                    <option value="nb">🇳🇴 Norsk Bokmål</option>
+                    <option value="vi">🇻🇳 Tiếng Việt</option>
+                </select>
+                <div class="invalid-feedback" data-i18n="settings.selectLanguage">
+                    Veuillez sélectionner un langage.
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row g-3 align-items-center mt-1">
+            <div class="col-auto">
+                <label class="col-form-label" for="tutoSwitch" data-i18n="settings.showTutorial">Afficher le tutoriel</label>
+            </div>
+            <div class="col-1">
+                <input class="form-check-input" type="checkbox" role="switch" id="tutoSwitch">
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-center mt-1">
+            <div class="col-auto">
+                <label class="col-form-label" for="codeTiming" data-i18n="settings.showTimer">Afficher le chronomètre</label>
+            </div>
+            <div class="col-1">
+                <input class="form-check-input" type="checkbox" role="switch" id="codeTiming">
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-center mt-1">
+            <div class="col-auto">
+                <label class="col-form-label" for="codeTracking" data-i18n="settings.showCodeTracking">Afficher le suivi de code</label>
+                <span class="badge bg-secondary ms-2"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      data-i18n-tooltip="settings.codeTrackingHelp"
+                      style="cursor: pointer; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7em;">i</span>
+
+            </div>
+            <div class="col-1">
+                <input class="form-check-input" type="checkbox" role="switch" id="codeTracking">
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-center mt-1">
+            <div class="col-auto">
+                <label class="col-form-label" for="accessibility" data-i18n="settings.accessibility">Accessibilité visuelle</label>
+            </div>
+            <div class="col-1">
+                <input class="form-check-input" type="checkbox" role="switch" id="accessibility">
+            </div>
+        </div>
+
+        <div class="row g-3 align-items-center mt-3 mb-2">
+            <div class="col-6">
+                <button type="button" class="btn btn-warning px-4 mt-3" id="reinitBtn">
+                    <span data-i18n="settings.reset">Réinitialiser</span> <i class="bi bi-arrow-clockwise"></i>
+                </button>
+            </div>
+            <div class="col-6">
+                <button type="button" class="btn btn-success px-4 mt-3" id="saveBtn">
+                    <span data-i18n="settings.save">Sauvegarder</span> <i class="bi bi-check-lg"></i>
+                </button>
+            </div>
+        </div>
+        <div role="alert" id="alert" hidden>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

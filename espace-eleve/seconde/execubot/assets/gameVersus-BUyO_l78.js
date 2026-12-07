@@ -1,0 +1,1 @@
+import{S as o}from"./i18n-global-BoyjHi1b.js";import"./main-C0xFpXZH.js";import"./GameManager-xwmVekxW.js";import"./index-pv2BIZjS.js";const t=o.getUserNeedTuto(),e=document.getElementById("tutorialOverlay");t&&e?e.hidden=!1:!t&&e&&e.remove();

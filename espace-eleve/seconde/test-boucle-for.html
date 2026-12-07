@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test · La boucle for</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../img/favicon-32.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="../interactif.css?v=20261205j4">
+    <script src="../../site.js"></script>
+    <script src="../config.js?v=20261207f"></script>
+    <script src="../moteur.js?v=20261205e"></script>
+    <script src="../anti-triche.js?v=20261205d"></script>
+    <style>
+        /* Test « La boucle for » : 5 questions (QCU + réponses courtes), une seule validation, quiz surveillé */
+        .tf { --ok: #1b8a3a; --faux: #c41e3a; max-width: 46em; }
+        :root[data-theme="dark"] .tf { --ok: #5fd38a; --faux: #ff7b8f; }
+        .tf-consigne { border-left: 5px solid var(--c-seconde); padding: 0.4em 0.8em; background: color-mix(in srgb, var(--c-seconde) 7%, transparent); border-radius: 6px; margin-bottom: 1em; }
+        .tf-q { border: 2px solid var(--line); border-left: 8px solid var(--c-seconde); border-radius: 12px; padding: 0.5em 0.9em 0.8em; margin: 0 0 1em; background: var(--surface); }
+        .tf-q h3 { margin: 0.2em 0 0.4em; font-size: 1.05em; display: flex; gap: 0.6em; align-items: baseline; }
+        .tf-q h3 .tf-type { font-size: 0.75em; font-weight: 400; color: var(--muted); }
+        .tf-q p { margin: 0.3em 0; }
+        .tf pre.tf-code { font-family: var(--f-mono, ui-monospace, Menlo, monospace); font-variant-ligatures: none; font-size: 1.05em; line-height: 1.45;
+            background: color-mix(in srgb, var(--text) 6%, transparent); border-radius: 8px; padding: 0.5em 0.9em; margin: 0.4em 0 0.6em; width: fit-content; min-width: 14em; white-space: pre; }
+        .tf code { font-family: var(--f-mono, ui-monospace, Menlo, monospace); font-variant-ligatures: none; }
+        .tf-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 0.5em; }
+        .tf-options label { display: flex; align-items: center; gap: 0.6em; border: 2px solid var(--line); border-radius: 10px; padding: 0.35em 0.7em; min-height: 2.4em; cursor: pointer; }
+        .tf-options label:has(input:checked) { border-color: var(--c-seconde); background: color-mix(in srgb, var(--c-seconde) 10%, var(--surface)); }
+        .tf-options label.tf-bonne { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset; }
+        .tf-options label.tf-fausse { border-color: var(--faux); background: color-mix(in srgb, var(--faux) 8%, var(--surface)); }
+        .tf-courte { display: flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+        .tf-courte input { font: inherit; font-family: var(--f-mono, ui-monospace, Menlo, monospace); padding: 0.3em 0.6em; width: 13em; border: 2px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); }
+        .tf-courte input:focus { border-color: var(--c-seconde); outline: none; }
+        .tf-aide { font-size: 0.85em; color: var(--muted); }
+        .tf-correction { margin-top: 0.6em; padding: 0.4em 0.7em; border-radius: 8px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+        .tf-correction .tf-verdict { font-weight: 700; }
+        .tf-correction.ok .tf-verdict { color: var(--ok); }
+        .tf-correction.faux .tf-verdict { color: var(--faux); }
+        .tf-suivi { border-collapse: collapse; margin: 0.4em 0; font-size: 0.95em; }
+        .tf-suivi th, .tf-suivi td { border: 1px solid var(--line); padding: 0.15em 0.6em; text-align: center; }
+        .tf-suivi th:first-child { text-align: left; }
+        .tf-resultat { border: 2px solid var(--c-seconde); border-radius: 10px; padding: 0.6em 1em; margin: 0 0 1em; }
+        .tf-resultat .tf-score { font-size: 1.8em; font-weight: 700; }
+        .tf-mode { display: flex; flex-wrap: wrap; gap: 1em; align-items: center; border: 1px dashed var(--line); border-radius: 8px; padding: 0.4em 0.8em; margin-bottom: 1em; font-size: 0.9em; }
+        .tf form > button[type="submit"] { margin-top: 0.4em; }
+        .tf-execubot { border-top: 1px solid var(--line); margin-top: 0.8em; padding-top: 0.4em; }
+        .tf-execubot h3 { margin: 0.3em 0; font-size: 1.05em; }
+    </style>
+</head>
+<body class="cours-page">
+    <nav class="navbar">
+        <div class="logo"><span class="logo-ligne"><button type="button" data-effet="ecrire" title="Réécrire le titre"></button><button type="button" data-effet="matrix" title="Mode Matrix"></button><button type="button" data-effet="futur" title="Mode BTTF (Back to the Future)"></button><button type="button" data-effet="halloween" title="Mode Halloween"></button></span><a href="../../index.html">Année 2026-2027 - Lycée Lebrun</a></div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Accueil</a></li>
+            <li><a href="../index.html#tp">Espace élève</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1 id="titre">Test · La boucle for</h1>
+        <p>Retour sur le TP3</p>
+    </header>
+
+    <main class="interactif">
+        <div id="bandeau"></div>
+        <div class="tf" id="tf"></div>
+    </main>
+
+    <footer>
+        <style>.lic-court{display:none}@media (max-width:600px){.lic-long{display:none}.lic-court{display:inline}}</style><p><span class="lic-long">Hébergé avec GitHub Pages. </span>&copy; 2026 Clémence Le Tousey<br><span class="lic-long">Documents sous licence </span><span class="lic-court">Licence </span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a><span class="lic-long"> : réutilisation libre en citant l'autrice et la source, sans usage commercial, et en partageant dans les mêmes conditions.</span></p>
+    </footer>
+
+    <script>
+    (function () {
+        'use strict';
+        /* Test « La boucle for » (retour sur le TP3, avant l'Execubot) : 5 questions, 3 QCU et 2 réponses courtes,
+           dans l'esprit de l'exercice 4 du contrat et du DS3 (valeurs de range, lignes décalées ou non, accumulateur,
+           print dans ou après la boucle). Non noté : le score est suivi dans Suivi TP (barème nonNote, quiz: [1], quizSur: 5).
+           - Code d'accès (codeAcces dans config.js) ; quiz surveillé (anti-triche.js, antiTriche: true).
+           - Une seule validation ; correction affichée ensuite. État gardé sur l'appareil (clé « test-for:CODE »).
+           - Enregistré dans resultats : score 1 / total 1 (une « étape »), détails [{ t, q, qmax, s, r }].
+           - Compte PROF-2NDE : mode professeure (sans code, sans surveillance, rien d'enregistré, « Recommencer »)
+             ou mode élève (comme un élève) ; même choix que dans les TP (localStorage « tp-mode »). */
+        var ID = 'seconde/test-boucle-for';
+        var Q = [
+            { type: 'qcu', texte: 'Quelles valeurs prend <code>i</code> dans <code>for i in range(4):</code> ?',
+              choix: ['0, 1, 2, 3', '1, 2, 3, 4', '0, 1, 2, 3, 4', '4 seulement'], bonne: 0,
+              expl: '<code>range(4)</code> commence à 0 et s’arrête <b>juste avant</b> 4 : 0, 1, 2, 3. Cela fait bien 4 valeurs.' },
+            { type: 'courte', texte: 'Quelles valeurs prend <code>i</code> dans <code>for i in range(2, 7):</code> ?',
+              aide: 'Écris les valeurs dans l’ordre, séparées par des virgules.', liste: [2, 3, 4, 5, 6],
+              expl: '<code>range(2, 7)</code> commence à 2 et s’arrête juste avant 7 : 2, 3, 4, 5, 6.' },
+            { type: 'qcu', texte: 'Combien de lignes ce script affiche-t-il ?', code: 'for k in range(5):\n    print("Oui")\nprint("Fin")',
+              choix: ['1', '5', '6', '10'], bonne: 2,
+              expl: '<code>print("Oui")</code> est décalée : elle est répétée 5 fois. <code>print("Fin")</code> n’est pas décalée : elle est exécutée une seule fois, après la boucle. Total : 5 + 1 = 6 lignes.' },
+            { type: 'courte', texte: 'Qu’affiche ce script ?', code: 's = 0\nfor i in range(3):\n    s = s + 4\nprint(s)',
+              aide: 'Écris le ou les nombres affichés, séparés par des virgules.', liste: [12],
+              suivi: [['', 'avant', 'tour 1', 'tour 2', 'tour 3'], ['i', '—', 0, 1, 2], ['s', 0, 4, 8, 12]],
+              expl: 'La boucle fait 3 tours et ajoute 4 à <code>s</code> à chaque tour : 3 × 4 = 12. Le <code>print</code> n’est pas décalé : il est <b>après</b> la boucle et affiche un seul nombre, 12.' },
+            { type: 'qcu', texte: 'Qu’affiche ce script ?', code: 'x = 10\nfor i in range(3):\n    x = x + 5\n    print(x)',
+              choix: ['25', '10, puis 15, puis 20', '15, puis 20, puis 25', '15'], bonne: 2,
+              suivi: [['', 'avant', 'tour 1', 'tour 2', 'tour 3'], ['i', '—', 0, 1, 2], ['x', 10, 15, 20, 25], ['affichage', '', 15, 20, 25]],
+              expl: 'Cette fois, <code>print(x)</code> est <b>décalé</b> : il est dans la boucle et affiche <code>x</code> à chaque tour, <b>après</b> l’ajout de 5 : 15, puis 20, puis 25.' }
+        ];
+        var NQ = Q.length;
+        var EXECUBOT = [1, 5, 7, 12, 9];   // niveaux de la copie Execubot, dans l'ordre joué
+
+        function el(tag, classe, html) { var e = document.createElement(tag); if (classe) e.className = classe; if (html != null) e.innerHTML = html; return e; }
+        function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+        function lire(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
+        function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+
+        var s = Interactif.session();
+        var code = s ? String(s.code || '').toUpperCase() : 'ANONYME';
+        var FICHE = (window.INTERACTIF_CATALOGUE || []).filter(function (x) { return x.id === ID; })[0] || {};
+        var compteProf = !!s && ['PROF-2NDE', 'COLYBES'].indexOf(code) >= 0;
+        function modeProf() { if (!compteProf) return false; try { return localStorage.getItem('tp-mode') !== 'eleve'; } catch (e) { return true; } }
+        var PROF = modeProf();
+
+        Interactif.bandeau(document.getElementById('bandeau'), function () { location.reload(); });
+        var racine = document.getElementById('tf');
+
+        /* Sélecteur mode professeure / mode élève (comptes professeure) */
+        if (compteProf) {
+            var bm = el('div', 'tf-mode');
+            bm.appendChild(el('span', null, '<b>Compte professeure :</b>'));
+            [['prof', 'Mode professeure (sans code ni surveillance, rien d’enregistré)'], ['eleve', 'Mode élève']].forEach(function (m) {
+                var l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'tf-mode'; r.checked = (m[0] === 'prof') === PROF;
+                r.onchange = function () { try { localStorage.setItem('tp-mode', m[0]); } catch (x) {} location.reload(); };
+                l.appendChild(r); l.appendChild(document.createTextNode(' ' + m[1])); bm.appendChild(l);
+            });
+            racine.appendChild(bm);
+        }
+
+        /* ---------- Code d'accès ---------- */
+        if (FICHE.codeAcces && !PROF && !(s && s.apercu) && ['JIMMY', 'COLYBES'].indexOf(code) < 0) {
+            var ouvert = false;
+            try { ouvert = localStorage.getItem('tp-acces:' + ID) === FICHE.codeAcces; } catch (x) {}
+            if (!ouvert) {
+                var verrou = el('section', 'tf-q');
+                verrou.innerHTML = '<h3>🔒 Test verrouillé</h3><p>Ce test s’ouvre avec le <b>code d’accès</b> donné en classe.</p>' +
+                    '<form class="tf-courte"><label>Code d’accès <input autocomplete="off" spellcheck="false" autocapitalize="off"></label> <button type="submit">Ouvrir le test</button></form><p class="retour"></p>';
+                racine.appendChild(verrou);
+                var fv = verrou.querySelector('form');
+                fv.onsubmit = function (ev) {
+                    ev.preventDefault();
+                    var t = fv.querySelector('input').value.trim();
+                    crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) {
+                        var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+                        var r = verrou.querySelector('.retour');
+                        if (h !== FICHE.codeAcces) { r.className = 'retour ko'; r.textContent = '✗ Code incorrect : les majuscules et le tiret comptent.'; return; }
+                        try { localStorage.setItem('tp-acces:' + ID, h); } catch (x) {}
+                        location.reload();
+                    });
+                };
+                return;
+            }
+        }
+
+        var CLE = 'test-for:' + code + (PROF ? ':prof' : '');
+        var etat = lire(CLE) || {};
+        etat.r = etat.r || {};
+        if (!etat.debut) etat.debut = Date.now();
+        function sauver() { ecrire(CLE, etat); }
+        sauver();
+
+        var consigne = el('div', 'tf-consigne',
+            '<p><b>5 questions</b> sur la boucle <code>for</code> du TP3. Réponds <b>sans exécuter</b> les scripts : tu peux faire un tableau de suivi sur une feuille de brouillon.</p>' +
+            '<p>Pour les questions à cocher, une seule réponse est juste. Pour les autres, écris ta réponse dans la case.</p>' +
+            '<p>Tu n’as droit qu’à <b>une seule validation</b>, tout en bas. La correction s’affiche ensuite.</p>');
+        racine.appendChild(consigne);
+        var resultat = el('div'); racine.appendChild(resultat);
+
+        var carte = el('section', 'tf-carte');
+        var fq = el('form');
+        carte.appendChild(fq);
+        racine.appendChild(carte);
+
+        /* ---------- Les questions ---------- */
+        var zones = [];
+        Q.forEach(function (q, i) {
+            var b = el('div', 'tf-q');
+            b.appendChild(el('h3', null, 'Question ' + (i + 1) + ' <span class="tf-type">' + (q.type === 'qcu' ? 'une seule bonne réponse' : 'réponse à écrire') + '</span>'));
+            b.appendChild(el('p', null, q.texte));
+            if (q.code) b.appendChild(el('pre', 'tf-code', esc(q.code)));
+            var z = { bloc: b };
+            if (q.type === 'qcu') {
+                var opts = el('div', 'tf-options'); z.labels = [];
+                q.choix.forEach(function (c, j) {
+                    var l = el('label'), r = el('input'); r.type = 'radio'; r.name = 'tf-q' + i; r.value = j;
+                    r.checked = etat.r[i] === j;
+                    r.onchange = function () { etat.r[i] = j; sauver(); };
+                    l.appendChild(r); l.appendChild(el('span', null, esc(c)));
+                    opts.appendChild(l); z.labels.push(l);
+                });
+                b.appendChild(opts);
+            } else {
+                var lc = el('div', 'tf-courte'), inp = el('input');
+                inp.type = 'text'; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocapitalize', 'off');
+                inp.setAttribute('aria-label', 'Réponse à la question ' + (i + 1));
+                inp.value = etat.r[i] || '';
+                inp.oninput = function () { etat.r[i] = inp.value; sauver(); };
+                inp.onkeydown = function (ev) { if (ev.key === 'Enter') ev.preventDefault(); };   // Entrée ne valide pas le test
+                lc.appendChild(inp); lc.appendChild(el('span', 'tf-aide', q.aide));
+                b.appendChild(lc); z.input = inp;
+            }
+            z.corr = el('div', 'tf-correction'); z.corr.hidden = true; b.appendChild(z.corr);
+            fq.appendChild(b); zones.push(z);
+        });
+        var bVal = el('button', null, 'Valider mes réponses'); bVal.type = 'submit';
+        fq.appendChild(bVal);
+
+        /* ---------- Correction ---------- */
+        // nombres écrits par l'élève (virgules, points-virgules, espaces, « et », « puis »…) ; null si autre chose qu'une suite d'entiers
+        function nombres(t) {
+            t = String(t || '').trim();
+            if (!t) return null;
+            var reste = t.replace(/-?\d+/g, ' ').replace(/[,;\/\s]+|\bet\b|\bpuis\b/gi, ' ').trim();
+            if (reste) return null;
+            return (t.match(/-?\d+/g) || []).map(Number);
+        }
+        function juste(q, i) {
+            var v = etat.r[i];
+            if (q.type === 'qcu') return v === q.bonne;
+            var n = nombres(v);
+            if (!n) return false;
+            var att = q.liste || [q.nombre];
+            return n.length === att.length && n.every(function (x, k) { return x === att[k]; });
+        }
+        function bonneReponse(q) { return q.type === 'qcu' ? q.choix[q.bonne] : (q.liste || [q.nombre]).join(', '); }
+        function reponseEleve(q, i) {
+            var v = etat.r[i];
+            if (q.type === 'qcu') return v == null ? '' : q.choix[v];
+            return String(v || '').trim();
+        }
+        function tableauSuivi(t) {
+            return '<table class="tf-suivi">' + t.map(function (ligne, k) {
+                return '<tr>' + ligne.map(function (c, j) {
+                    var tag = k === 0 || j === 0 ? 'th' : 'td';
+                    return '<' + tag + '>' + (j === 0 && k > 0 && c !== 'affichage' ? '<code>' + esc(c) + '</code>' : esc(c)) + '</' + tag + '>';
+                }).join('') + '</tr>';
+            }).join('') + '</table>';
+        }
+        function score() { return Q.filter(function (q, i) { return juste(q, i); }).length; }
+
+        function corriger() {
+            var sc = score();
+            Q.forEach(function (q, i) {
+                var z = zones[i], ok = juste(q, i), vide = reponseEleve(q, i) === '';
+                if (z.labels) z.labels.forEach(function (l, j) {
+                    l.querySelector('input').disabled = true;
+                    if (j === q.bonne) l.classList.add('tf-bonne'); else if (j === etat.r[i]) l.classList.add('tf-fausse');
+                });
+                if (z.input) z.input.disabled = true;
+                z.corr.className = 'tf-correction ' + (ok ? 'ok' : 'faux');
+                z.corr.innerHTML = '<p><span class="tf-verdict">' + (ok ? '✓ Bonne réponse.' : vide ? '✗ Pas de réponse.' : '✗ Ce n’est pas la bonne réponse.') + '</span>' +
+                    (ok ? '' : ' La bonne réponse est <b>' + esc(bonneReponse(q)) + '</b>.') + '</p>' +
+                    (q.suivi ? tableauSuivi(q.suivi) : '') + '<p>' + q.expl + '</p>';
+                z.corr.hidden = false;
+            });
+            bVal.remove();
+            resultat.innerHTML = '';
+            var box = el('div', 'tf-resultat');
+            box.innerHTML = '<p><span class="tf-score">' + sc + ' / ' + NQ + '</span> &nbsp;' +
+                (sc === NQ ? 'Parfait : la boucle <code>for</code> n’a plus de secret pour toi.' : sc >= 4 ? 'Bien : relis la correction des questions manquées.' : 'Relis la fiche « L’essentiel du TP3 » et la correction de chaque question.') + '</p>' +
+                '<p class="tf-aide" data-etat></p>';
+            resultat.appendChild(box);
+            /* À la suite : Execubot (copie « boucles for », seconde/execubot/), 5 niveaux courts sur les mêmes notions
+               (1 : range(4) · 5 : ligne après la boucle · 7 : deux lignes décalées · 12 : range(2, 5) · 9 : avant, pendant, après) */
+            var exe = el('div', 'tf-execubot');
+            exe.innerHTML = '<h3>🤖 Et maintenant : Execubot</h3>' +
+                '<p>Relis d’abord la correction ci-dessous. Ensuite, <b>5 niveaux</b> (5 minutes environ) : lis le script, puis fais faire au robot <b>les mêmes déplacements</b> que le programme, case par case.</p>';
+            var go = el('a', 'bouton', '▶ Lancer Execubot (5 niveaux)');
+            go.href = 'execubot/game.html?levels=' + EXECUBOT.join('+');
+            exe.appendChild(go);
+            box.appendChild(exe);
+            if (PROF) {
+                var raz = el('button', 'secondaire', 'Recommencer (mode professeure)'); raz.type = 'button';
+                raz.onclick = function () { localStorage.removeItem(CLE); location.reload(); };
+                box.appendChild(raz);
+            }
+            etatEnvoi();
+        }
+
+        function etatEnvoi(t) {
+            var txt = t || (PROF ? 'Mode professeure : rien n’est enregistré.'
+                : etat.envoye ? '✓ Résultat enregistré : ta professeure le verra.'
+                : !s || !s.jeton ? 'Résultat non enregistré : connecte-toi en haut de la page, puis recharge-la.' : 'Enregistrement…');
+            document.querySelectorAll('[data-etat]').forEach(function (p) { p.textContent = txt; });
+        }
+
+        function envoyer() {
+            if (PROF || !s || !s.jeton || etat.envoye) { etatEnvoi(); return; }
+            var d = { t: 'Test · 5 questions', q: score(), qmax: NQ,
+                r: Q.map(function (q, i) { return 'Q' + (i + 1) + ' ' + (juste(q, i) ? '✓' : '✗') + ' ' + (reponseEleve(q, i) || '(vide)'); }).join('\n') };
+            if (window.AntiTriche && AntiTriche.sorties(ID)) d.s = AntiTriche.sorties(ID);
+            etatEnvoi('Enregistrement…');
+            Interactif.rpc('enregistrer', { p_jeton: s.jeton, p_exercice: ID, p_score: 1, p_total: 1, p_details: [d],
+                p_duree: Math.round(((etat.fin || Date.now()) - etat.debut) / 1000) }).then(function () {
+                etat.envoye = true; sauver(); etatEnvoi();
+            }, function (x) {
+                etatEnvoi('Pas encore enregistré (' + x.message + '). Tes réponses sont gardées sur cet appareil : recharge la page plus tard pour réessayer.');
+            });
+        }
+
+        if (etat.valide) { corriger(); envoyer(); return; }
+
+        var garde = (window.AntiTriche && FICHE.antiTriche)
+            ? AntiTriche.proteger({ id: ID, carte: carte, formulaire: fq, actif: !PROF && !(s && s.apercu) })
+            : { confirmer: function (m) { return confirm(m); }, terminer: function () {} };
+
+        fq.onsubmit = function (ev) {
+            ev.preventDefault();
+            var manquent = Q.map(function (q, i) { return reponseEleve(q, i) === '' ? i + 1 : 0; }).filter(Boolean);
+            var m = (manquent.length ? 'Tu n’as pas répondu ' + (manquent.length === 1 ? 'à la question ' : 'aux questions ') + manquent.join(', ') + '.\n\n' : '') +
+                'Valider définitivement tes réponses ?';
+            if (!garde.confirmer(m)) return;
+            garde.terminer();
+            etat.valide = true; etat.fin = Date.now(); etat.envoye = false; sauver();
+            corriger(); envoyer();
+            resultat.scrollIntoView({ block: 'start' });
+        };
+    })();
+    </script>
+</body>
+</html>

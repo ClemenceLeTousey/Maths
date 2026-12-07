@@ -1,0 +1,180 @@
+/* Copyright (C) 2025, Célia Piquet <cepiquet@proton.me> */
+@keyframes updown-big {
+    0% {
+        transform: translateY(-50%);
+    }
+    50% {
+        transform: translateY(50%);
+    }
+    100% {
+        transform: translateY(-50%);
+    }
+}
+
+#home-img {
+    animation: updown-big 1.5s ease infinite;
+    width: 72px;
+    height: 72px;
+}
+
+.homeText {
+    padding-top: 50px;
+}
+
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    flex: 1;
+}
+
+#typeNumber {
+    max-width: 60px;
+}
+
+footer img {
+    width: 30px;
+    height: 30px;
+}
+
+.settings-btn {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1040;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.notification-badge {
+    position: fixed;
+    top: 20px;
+    right: 80px;
+    z-index: 1040;
+    background: #64dab7;
+    color: #2c3e50;
+    padding: 12px 20px;
+    border-radius: 50px;
+    box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
+    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.notification-badge::before {
+    content: "✓";
+    background: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+@keyframes bounceIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    50% { transform: scale(1.05); }
+    70% { transform: scale(0.9); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.form-check-input {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+
+code {
+    font-size: large;
+}
+
+p {
+    font-size: large;
+}
+
+.footer-responsive {
+    margin-top: auto;
+}
+
+#gplC {
+    text-decoration: none;
+}
+
+.checkbox-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    min-width: fit-content;
+}
+
+.checkbox-container > p {
+    margin: 0;
+    line-height: 1.2;
+}
+
+.footer-item {
+    margin-bottom: 3px;
+    margin-top: 3px;
+}
+
+.btn-primary {
+    background-color: #64dab7 !important;
+    border-color: rgba(110, 255, 239, 0.2) !important;
+    color: #2e3439 !important;
+}
+
+.btn-primary:hover {
+    background-color: rgba(110, 255, 239, 0.2) !important;
+    border-color: rgba(110, 255, 239, 0.2) !important;
+    color: white !important;
+}
+
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: #64dab7 !important;
+    border-color: rgba(110, 255, 239, 0.2) !important;
+    color: #2e3439 !important;
+}
+
+.form-check-input:checked {
+    background-color: #64dab7;
+    border-color: #64dab7;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") !important;
+}
+
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.25rem rgba(110, 255, 239, 0.2) !important;
+}
+/* Version « boucles for » : boutons des étapes */
+.etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .75rem; margin-top: 1rem; }
+.etape-btn { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: .75rem 1rem; }
+.etape-num { font-weight: 700; font-size: 1.1rem; }
+.etape-titre { font-size: .95rem; }
+.etape-nb { font-size: .8rem; opacity: .7; }

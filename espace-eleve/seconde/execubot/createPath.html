@@ -1,0 +1,200 @@
+<!-- Copyright (C) 2025, Célia Piquet <cepiquet@proton.me> -->
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Execubot</title>
+
+    <link rel="icon" type="image/png" href="img/robot.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="css/createPath.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/arduino-light.min.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"
+            defer="defer"></script>
+  <script type="module" crossorigin src="./assets/createPath-BPXShj0O.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/i18n-global-BoyjHi1b.js">
+  <link rel="modulepreload" crossorigin href="./assets/index-pv2BIZjS.js">
+</head>
+<body>
+<button class="burger-menu" id="burgerBtn" aria-label="sidebar button">
+    <i class="bi bi-list fs-4"></i>
+</button>
+<div class="overlay" id="overlay"></div>
+
+<main class="d-flex flex-nowrap">
+    <div class="d-flex flex-column flex-shrink-0 p-3 text-bg-dark sidebar-fixed" id="sidebar">
+        <hr>
+        <ul class="nav flex-column">
+            <li><span data-i18n="createPath.levelsSelected"></span><strong>
+                <span id="nbSelected">0</span></strong>
+            </li>
+            <li><span data-i18n="createPath.levelsAvailable"></span><strong>
+                <span id="nbLevels">0</span></strong>
+            </li>
+        </ul>
+        <hr>
+        <ul class="nav flex-column">
+            <li data-i18n="createPath.tags">Tags :</li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="instrChoice" name="instr" checked>
+                <label class="form-check-label" for="instrChoice"><code data-i18n="createPath.simpleInstructions"></code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="ifChoice" name="if" checked>
+                <label class="form-check-label" for="ifChoice"><code>if</code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="elifChoice" name="elif" checked>
+                <label class="form-check-label" for="elifChoice"><code>if/elif</code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="elseChoice" name="else" checked>
+                <label class="form-check-label" for="elseChoice"><code>if/else</code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="forChoice" name="for" checked>
+                <label class="form-check-label" for="forChoice"><code>for</code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="whileChoice" name="while" checked>
+                <label class="form-check-label" for="whileChoice"><code>while</code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="functionChoice" name="def" checked>
+                <label class="form-check-label" for="functionChoice"><code data-i18n="createPath.functions"></code></label>
+            </li>
+        </ul>
+        <hr>
+        <ul class="nav flex-column">
+            <li data-i18n="createPath.booleanOperators"></li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="orChoice" name="or" checked>
+                <label class="form-check-label" for="orChoice"><code>or</code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="andChoice" name="and" checked>
+                <label class="form-check-label" for="andChoice"><code>and</code></label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input filters" id="notChoice" name="not" checked>
+                <label class="form-check-label" for="notChoice"><code>not</code></label>
+            </li>
+        </ul>
+        <hr>
+        <ul class="nav flex-column">
+            <li data-i18n="createPath.levels"></li>
+            <li>
+                <input type="checkbox" class="form-check-input" id="builtin" name="builtin" checked>
+                <label class="form-check-label" for="builtin"><code data-i18n="createPath.official">Officiels</code>
+                    <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='currentColor'
+                         class='bi bi-star-fill' viewBox='0 0 16 16'>
+                        <path d='M3.612 15.443c-.386.198-.824-.149-.746-.592l.83-4.73L.173 6.765c-.329-.314-.158-.888.283-.95l4.898-.696L7.538.792c.197-.39.73-.39.927 0l2.184 4.327 4.898.696c.441.062.612.636.282.95l-3.522 3.356.83 4.73c.078.443-.36.79-.746.592L8 13.187l-4.389 2.256z'/>
+                    </svg>
+                </label>
+            </li>
+            <li>
+                <input type="checkbox" class="form-check-input" id="community" name="community" checked>
+                <label class="form-check-label" for="community"><code data-i18n="createPath.community"></code>
+                    <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='currentColor'
+                         class='bi bi-stars' viewBox='0 0 16 16'>
+                        <path d='M7.657 6.247c.11-.33.576-.33.686 0l.645 1.937a2.89 2.89 0 0 0 1.829 1.828l1.936.645c.33.11.33.576 0 .686l-1.937.645a2.89 2.89 0 0 0-1.828 1.829l-.645 1.936a.361.361 0 0 1-.686 0l-.645-1.937a2.89 2.89 0 0 0-1.828-1.828l-1.937-.645a.361.361 0 0 1 0-.686l1.937-.645a2.89 2.89 0 0 0 1.828-1.828zM3.794 1.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387A1.73 1.73 0 0 0 4.593 5.69l-.387 1.162a.217.217 0 0 1-.412 0L3.407 5.69A1.73 1.73 0 0 0 2.31 4.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387A1.73 1.73 0 0 0 3.407 2.31zM10.863.099a.145.145 0 0 1 .274 0l.258.774c.115.346.386.617.732.732l.774.258a.145.145 0 0 1 0 .274l-.774.258a1.16 1.16 0 0 0-.732.732l-.258.774a.145.145 0 0 1-.274 0l-.258-.774a1.16 1.16 0 0 0-.732-.732L9.1 2.137a.145.145 0 0 1 0-.274l.774-.258c.346-.115.617-.386.732-.732z'/>
+                    </svg>
+                </label>
+            </li>
+        </ul>
+        <hr>
+        <ul class="nav flex-column">
+            <li data-i18n="createPath.urlParameters"></li>
+            <li>
+                <input class="form-check-input" type="checkbox" value="" id="codeTracker">
+                <label class="form-check-label" for="codeTracker">
+                    <code data-i18n="createPath.visualHelp"></code>
+                </label>
+            </li>
+            <li>
+                <input class="form-check-input" type="checkbox" value="" id="needChrono">
+                <label class="form-check-label" for="needChrono">
+                    <code data-i18n="createPath.timer"></code>
+                </label>
+            </li>
+            <li>
+                <input class="form-check-input" type="checkbox" value="" id="needTuto">
+                <label class="form-check-label" for="needTuto">
+                    <code data-i18n="createPath.tutorial"></code>
+                </label>
+            </li>
+            <li>
+                <input class="form-check-input" type="checkbox" value="" id="tagsStr">
+                <label class="form-check-label" for="tagsStr">
+                    <code data-i18n="createPath.tagSelection"></code>
+                </label>
+                <span class="badge bg-secondary ms-2"
+                      data-bs-toggle="tooltip"
+                      data-bs-placement="top"
+                      data-i18n-tooltip="createPath.tagFilterTooltip"
+                      style="cursor: pointer; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.7em;">i</span>            </li>
+            <li>
+                <input class="form-check-input" type="checkbox" value="" id="nbLevelsMax">
+                <label class="form-check-label" for="nbLevelsMax">
+                    <code data-i18n="createPath.maxLevels"></code>
+                </label>
+
+                <input type="number" class="form-control" min="1" id="nbLevelsChoice" disabled value="30">
+                <label for="nbLevelsChoice" hidden></label>
+            </li>
+        </ul>
+        <div class="mt-auto">
+            <hr>
+            <ul class="nav flex-column">
+                <li>
+                    <a href="index.html" class="link-body-emphasis text-decoration-none d-flex align-items-center">
+                        <img class="me-2" src="img/robot.png" alt="home icon" width="50" id="robotImg">
+                        <span data-i18n="createPath.backToHome"></span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="main-content">
+        <div class="col-12 text-center">
+            <h1 id="title" data-i18n="createPath.pathCreation"></h1>
+        </div>
+        <div id="formLevelsChoice"></div>
+
+        <div class="row mt-4 mb-3">
+            <h2 data-i18n="createPath.generatedUrl"></h2>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-10">
+                <div id="generatedUrl" class="p-3 bg-light text-dark rounded position-relative">
+                </div>
+            </div>
+
+            <div class="col-md-2 d-grid">
+                <a class="btn btn-primary align-self-center" href="" id="urlBtn" target="_blank" data-i18n="createPath.test"></a>
+            </div>
+        </div>
+
+        <button id="scrollToBottom" aria-label="scroll button"
+                class="btn position-fixed shadow-lg d-flex align-items-center justify-content-center"
+                style="bottom: 20px; right: 20px; width: 56px; height: 56px; border-radius: 50%; background: #2dd4bf; border: none; z-index: 1030;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-arrow-down"
+                 viewBox="0 0 16 16">
+                <path fill-rule="evenodd"
+                      d="M8 1a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L7.5 13.293V1.5A.5.5 0 0 1 8 1"/>
+            </svg>
+        </button>
+    </div>
+</main>
+</body>
+</html>
