@@ -172,6 +172,7 @@
             else if (/^Noté sur$/i.test(h)) col.noteSur = i;
             else if (/^Erreurs/i.test(h)) col.erreurs = i;
             else if (/^Remarque$/i.test(h)) col.remarque = i;
+            else if (/^Copie$/i.test(h)) col.copie = i;   // copie annotée (table copies_annotees), ex. « 2H-G7 »
             else if (/^Étoiles$/i.test(h)) col.etoiles = i;
             else if (/^Étoiles détail$/i.test(h)) col.etoilesDet = i;
             else if (/^((?:\d+|bonus)\.\d+) lue$/i.test(h)) col['lu:' + /^(\S+)/.exec(h)[1]] = i;   // « 1.3 lue » : réponse lue sur la copie
@@ -180,7 +181,7 @@
         });
         return l.slice(1).map(function (r) {
             var c = { grille: grille, nom: (r[col.nom] || '').trim(), sujet: (r[col.sujet] || '').trim(), notes: {}, erreurs: [],
-                      remarque: col.remarque != null ? (r[col.remarque] || '').trim() : '', objs: {}, retraits: [],
+                      remarque: col.remarque != null ? (r[col.remarque] || '').trim() : '', copie: col.copie != null ? (r[col.copie] || '').trim() : '', objs: {}, retraits: [],
                       noteSur: col.noteSur != null ? nombre(r[col.noteSur]) : null,   // absent lors de certaines notions
                       etoiles: col.etoiles != null ? nombre(r[col.etoiles]) : null,
                       etoilesDet: col.etoilesDet != null ? (r[col.etoilesDet] || '').trim() : '',
@@ -375,6 +376,8 @@
         return '<h3>Publier aux élèves</h3><p class="aide">Chaque élève voit alors sa note et sa grille (points par question, niveau par objectif) dans l\'onglet Évaluations de son espace. ' +
             'Seuls son identifiant, sa note et sa grille sont envoyés, jamais son nom. Republier remplace la version précédente.</p>' +
             '<p><label><input type="checkbox" id="se-avec-com"> joindre mes commentaires (erreurs relevées, remarque)</label></p>' +
+            '<p class="aide">Copies annotées (fichier « … - copies 2H.json » préparé par Claude) : <input type="file" id="se-copies" accept=".json,application/json"> ' +
+            'chaque élève voit la copie de son groupe (colonne « Copie » du CSV) sous sa note.</p>' +
             '<div class="tableau-defile"><table class="res se-table se-pub"><tr><th>Évaluation</th><th>En ligne</th><th></th></tr>' +
             evs.map(function (e) {
                 return '<tr><td>' + esc(e) + '</td><td class="se-pub-etat" data-ev="' + esc(e) + '">…</td><td>' +
@@ -422,6 +425,7 @@
             det.ex.push({ n: e.n, comp: e.comp || '', titre: e.titre || '', bonus: qs.every(function (q) { return q.bonus; }), qs: qs });
         });
         (g.objs || []).forEach(function (o) { if (c.objs[o[0]]) det.objs.push({ c: o[0], t: o[1], niv: c.objs[o[0]] }); });
+        if (c.copie) det.copie = c.copie;   // copie annotée du groupe, envoyée par « Copies annotées »
         if (c.retraits && c.retraits.length) det.retraits = c.retraits;
         if (c.noteSur) det.noteSur = c.noteSur;
         if (c.etoiles != null) { det.etoiles = c.etoiles; if (c.etoilesDet) det.etoilesDet = c.etoilesDet; }   // compteur d'étoiles (automatismes)
@@ -464,6 +468,25 @@
             msg.textContent = '✓ « ' + ev + ' » publiée pour ' + n + ' élève(s) de ' + classe + '.' + (sansCompte.length ? ' Non publiés (sans identifiant) : ' + sansCompte.join(', ') + '.' : '');
             etatPublication(true);
         }, function (x) { msg.textContent = 'Non publiée : ' + x.message; });
+    }
+
+    // Copies annotées : { evaluation, copies: [{ cle: '2H-G7', pages: ['data:image/jpeg;base64,…'] }] }, envoyées page par page
+    function envoyerCopies(f) {
+        var mdp = mdpProf(), msg = $('se-pub-msg');
+        if (!mdp) { msg.textContent = 'Reconnectez-vous à l\'espace professeure pour envoyer les copies.'; return; }
+        f.text().then(function (t) {
+            var j = JSON.parse(t), taches = [];
+            if (!j.evaluation || !j.copies) throw new Error('fichier de copies non reconnu');
+            if (!confirm('Envoyer ' + j.copies.length + ' copie(s) annotée(s) pour « ' + j.evaluation + ' » ?')) return;
+            j.copies.forEach(function (c) { c.pages.forEach(function (img, i) { taches.push({ cle: c.cle, page: i + 1, img: img }); }); });
+            var fait = 0;
+            return taches.reduce(function (p, x) {
+                return p.then(function () {
+                    msg.textContent = 'Envoi des copies… ' + x.cle + ', page ' + x.page + ' (' + (++fait) + '/' + taches.length + ')';
+                    return Interactif.rpc('prof_publier_copie', { p_mdp: mdp, p_evaluation: j.evaluation, p_cle: x.cle, p_page: x.page, p_image: x.img });
+                });
+            }, Promise.resolve()).then(function () { msg.textContent = '✓ ' + j.copies.length + ' copie(s) annotée(s) envoyée(s) (' + taches.length + ' pages). Publiez aussi les notes pour que les élèves les voient.'; });
+        }).catch(function (x) { msg.textContent = 'Copies non envoyées : ' + x.message; });
     }
 
     function retirer(ev) {
@@ -661,6 +684,7 @@
                 try { localStorage.removeItem(CLE); localStorage.removeItem(CLE_PRONOTE); } catch (e) {}
                 afficher(); afficherPronote();
             };
+            $('se-bilan').addEventListener('change', function (e) { if (e.target.id === 'se-copies' && e.target.files[0]) { envoyerCopies(e.target.files[0]); e.target.value = ''; } });
             $('se-bilan').onclick = function (e) {
                 var b = e.target.closest('button[data-publier], button[data-retirer]');
                 if (b) { if (b.dataset.publier) publier(b.dataset.publier); else retirer(b.dataset.retirer); return; }

@@ -146,6 +146,7 @@
         .ma-note > summary { cursor: pointer; font-weight: 600; width: fit-content; }
         .ma-note > summary .note { padding: 1px 8px; border-radius: 6px; margin-left: 4px; }
         .ma-note .grille { margin-top: 8px; }
+        .ma-note .copie-pages img { display: block; width: 100%; max-width: 1100px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; }
         .ma-note .grille td:nth-child(n+2), .ma-note .grille th:nth-child(n+2) { text-align: center; white-space: nowrap; }
         .ma-note .grille tr.ex th { text-align: left; background: var(--bleu-doux); }
         .ma-note .objs { margin: 8px 0 0; padding-left: 18px; }
@@ -454,6 +455,13 @@
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef4-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef4-corrige.html">Corrigé</a></div></li>
                     <li data-eval="Interro 5"><div class="eval-titre">Interrogation 5<span>Inégalités et proportions · sujets A et B</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef5-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef5-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
+                </ul>
+            </details>
+            <details class="groupe-evals" id="groupe-activites">
+                <summary>Activités de groupe <span class="nb"></span></summary>
+                <ul class="evals">
+                    <li data-eval="Activité de groupe · Coefficient multiplicateur"><div class="eval-titre">Activité de groupe<span>Découverte du coefficient multiplicateur</span></div>
+                        <div class="eval-liens"><a class="bouton" href="seconde/evaluations/activite-cm-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/activite-cm-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
                 </ul>
             </details>
             <details class="groupe-evals" id="groupe-autos">
@@ -1124,6 +1132,27 @@
                     var ue = el('ul', 'objs'); d.com.erreurs.forEach(function (x) { ue.appendChild(el('li', null, x)); }); zone.appendChild(ue);
                 }
                 if (d.com.remarque) zone.appendChild(el('p', 'com', 'Remarque : ' + d.com.remarque));
+            }
+            if (d.copie) {   // copie du groupe, scannée et annotée (table copies_annotees, lue page par page à la demande)
+                var pc = el('p', 'copie-annotee'), bc = el('button', 'bouton', 'Voir notre copie annotée'), ec = el('span', 'aide'), pages = el('div', 'copie-pages');
+                bc.type = 'button'; ec.setAttribute('aria-live', 'polite');
+                pc.appendChild(bc); pc.appendChild(document.createTextNode(' ')); pc.appendChild(ec);
+                zone.appendChild(pc); zone.appendChild(pages);
+                bc.onclick = function () {
+                    if (pages.childNodes.length) { pages.hidden = !pages.hidden; bc.textContent = pages.hidden ? 'Voir notre copie annotée' : 'Masquer la copie'; return; }
+                    var s = Interactif.session();
+                    if (!s) return;
+                    bc.disabled = true; ec.textContent = 'Chargement…';
+                    Interactif.rpc('ma_copie_annotee', { p_jeton: s.jeton, p_evaluation: n.evaluation }).then(function (l) {
+                        (l || []).forEach(function (src, i) {
+                            var a = el('a'); a.href = src; a.target = '_blank'; a.rel = 'noopener';
+                            var im = el('img'); im.src = src; im.alt = 'Copie annotée, page ' + (i + 1) + ' sur ' + l.length; im.loading = 'lazy';
+                            a.appendChild(im); pages.appendChild(a);
+                        });
+                        ec.textContent = l && l.length ? 'En rouge : les corrections ; surligné : les erreurs. Clique sur une page pour l\'agrandir.' : 'Copie pas encore disponible.';
+                        bc.textContent = 'Masquer la copie';
+                    }, function (x) { ec.textContent = 'Copie indisponible : ' + x.message; }).then(function () { bc.disabled = false; });
+                };
             }
             bloc.appendChild(zone);
             return bloc;
