@@ -1,30 +1,41 @@
 /* ==========================================================================
-   Espace professeure : accueil par classe (refonte du 06/12/2026, maquette « C + A »).
-   - Barre du haut : classe choisie une fois pour tous les outils, « À traiter · toutes les classes »,
-     recherche d'un élève.
-   - Accueil d'une classe : « À traiter » en pastilles, cartes des élèves (série en cours, strikes,
-     étoiles, messages) avec filtres, fiche de l'élève à droite.
-   - Tuiles « Outils » : chaque tuile regroupe des onglets existants (sous-onglets), inchangés.
+   Espace professeure (refonte du 06/12/2026, puis « A + recherche » le 07/12/2026).
+   - Barre du haut : classe choisie une fois pour toutes les rubriques, « Aller à » (outil, classe, élève ; ⌘K).
+   - Barre de tuiles à loupe (comme l'espace élève) : 8 rubriques, une couleur chacune (--r-<id> dans prof.html),
+     toujours visible ; les sous-onglets de la rubrique ouverte s'affichent dessous, à sa couleur.
+   - Aujourd'hui (#tous, ouverture par défaut) : agenda du jour + À traiter dans toutes les classes ; Semaine (#agenda).
+   - Mes classes (#accueil) : « À traiter » en pastilles, cartes des élèves avec filtres, fiche de l'élève à droite.
    Données : interactifDonnees / interactifNoms / interactifMessages / interactifInscriptions /
    interactifPasses (prof.html), Strikes.series / Strikes.etatSerie (strikes.js),
    RPC prof_strikes, prof_echanges, prof_etoiles (comme les onglets Strikes et Étoiles).
-   Pour ajouter un outil : un onglet dans prof.html + son nom dans une tuile de TUILES.
+   Pour ajouter un outil : un onglet dans prof.html + son nom dans une rubrique de TUILES (jamais une tuile de plus sans raison).
    ========================================================================== */
 var AccueilProf = (function () {
     var $ = function (id) { return document.getElementById(id); };
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
     function dateCourte(d) { return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
 
+    // Rubriques de la barre de tuiles : une couleur chacune (--r-<id> dans prof.html), ouverture sur le premier onglet.
+    // « accueil » = cartes élèves de la classe choisie ; « tous » = Aujourd'hui ; « agenda » = Semaine.
     var TUILES = [
-        { id: 'auto', nom: 'Automatismes', desc: 'Séries QF · Strikes · Étoiles · Logique', onglets: ['suivi', 'strikes', 'troc', 'logique'] },
-        { id: 'eval', nom: 'Évaluations', desc: 'Notes et grilles · Remédiation', onglets: ['suivi-eval', 'remediation'] },
-        { id: 'tp', nom: 'TP', desc: 'Suivi des TP et des quiz', onglets: ['suivi-tp'] },
-        { id: 'logique', nom: 'Logique', desc: 'Jeu de logique : étoiles par niveau', onglets: ['logique'] },
-        { id: 'classe', nom: 'En classe', desc: 'En ligne · Groupes · Soutien', onglets: ['en-ligne', 'groupes', 'soutien'] },
-        { id: 'comm', nom: 'Communiquer', desc: 'Messages · Notifications · Sondages', onglets: ['messages', 'notifs', 'sondage'] },
-        { id: 'prep', nom: 'Préparer', desc: 'Plan de travail · Cours · Conversion · Diapos', onglets: ['plan', 'cours', 'conversion', 'diapos'] },
-        { id: 'ponct', nom: 'Ponctuel', desc: 'Réunion parents-profs · Comptes', onglets: ['reunion-pp', 'comptes'], discret: true }
+        { id: 'jour', nom: 'Aujourd\'hui', desc: 'Agenda du jour · À traiter dans toutes les classes · Semaine', onglets: ['tous', 'agenda'],
+          ico: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z' },
+        { id: 'classes', nom: 'Mes classes', desc: 'Cartes élèves, filtres, fiche élève, Mes notes', onglets: ['accueil'],
+          ico: 'M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5' },
+        { id: 'auto', nom: 'Automatismes', desc: 'Séries QF · Strikes · Étoiles · Logique', onglets: ['suivi', 'strikes', 'troc', 'logique'],
+          ico: 'M13 3L5 14h6l-1 7l8-11h-6z' },
+        { id: 'eval', nom: 'Évaluations', desc: 'Notes et grilles · Remédiation · Suivi des TP', onglets: ['suivi-eval', 'remediation', 'suivi-tp'],
+          ico: 'M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2l4-4' },
+        { id: 'cours', nom: 'En classe', desc: 'En ligne · Groupes · Diapos des corrections · Soutien', onglets: ['en-ligne', 'groupes', 'diapos', 'soutien'],
+          ico: 'M3 5h18v11H3zM8 20h8M12 16v4' },
+        { id: 'msg', nom: 'Messages', desc: 'Messages · Notifications · Sondages', onglets: ['messages', 'notifs', 'sondage'],
+          ico: 'M4 5h16v11H9l-5 4z' },
+        { id: 'prep', nom: 'Préparer', desc: 'Plan de travail · Cours · Conversion en interactif', onglets: ['plan', 'cours', 'conversion'],
+          ico: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' },
+        { id: 'reg', nom: 'Réglages', desc: 'Comptes des élèves (noms) · Réunion parents-profs', onglets: ['comptes', 'reunion-pp'],
+          ico: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1' }
     ];
+    function couleur(id) { return 'var(--r-' + id + ')'; }
     var FILTRES = [
         ['tous', 'Tous'], ['surveiller', 'À surveiller'], ['retard', 'Série pas faite'],
         ['strikes', 'Strikes en cours'], ['messages', 'Messages non lus']
@@ -32,7 +43,7 @@ var AccueilProf = (function () {
     var CLASSES_EN_TETE = ['2B', '2F', '2H'];
     var CLE_CLASSE = 'prof-accueil-classe';
 
-    var classe = '', filtre = 'tous', sel = null, vue = 'accueil', groupe = null;
+    var classe = '', filtre = 'tous', sel = null, vue = 'tous', groupe = 'jour';
     var strikes = null, echanges = null, etoilesNotes = null, lance = false;
     // notes publiées élève par élève et « Mes notes » (2026-12-06 maj-accueil-prof.sql) ; null = script pas lancé
     var notesEleves = null, notesPerso = null, erreurNotesPerso = '';
@@ -177,30 +188,25 @@ var AccueilProf = (function () {
         var cl = classes();
         if (cl.length && cl.indexOf(classe) < 0) classe = cl[0];
         $('ep-classes').innerHTML = cl.map(function (c) {
-            return '<button type="button" data-c="' + esc(c) + '" aria-pressed="' + (c === classe && vue !== 'tous') + '">' + esc(c) + '</button>';
-        }).join('');
-        var n = tous.reduce(function (t, x) { return t + x.items.length; }, 0);
-        $('ep-tous-n').textContent = n || '';
-        $('ep-tous-n').hidden = !n;
-        $('ep-tous').setAttribute('aria-pressed', vue === 'tous');
-        var n2 = noms();
-        $('ep-eleves').innerHTML = donnees().eleves.map(function (e) {
-            return '<option value="' + esc((n2[e.code] ? n2[e.code] + ' ' : '') + '(' + e.code + ')') + '">' + esc(e.classe) + '</option>';
+            return '<button type="button" data-c="' + esc(c) + '" aria-pressed="' + (c === classe) + '">' + esc(c) + '</button>';
         }).join('');
     }
-    function peindreTuiles() {
+    function peindreTuiles(tous) {
         var nl = messages().filter(function (m) { return m.lu_prof === false; }).length;
         var ech = (echanges || []).filter(function (x) { return x.statut === 'demande'; }).length;
-        var badges = { comm: nl, auto: ech };
+        var n = tous.reduce(function (t, x) { return t + x.items.length; }, 0);
+        var badges = { jour: n, msg: nl, auto: ech };
         $('ep-tuiles').innerHTML = TUILES.map(function (t) {
-            return '<button type="button" class="ep-tuile' + (t.discret ? ' ep-discret' : '') + '" data-t="' + t.id + '" aria-pressed="' + (t.id === groupe) + '">' +
-                (badges[t.id] ? '<span class="ep-badge">' + badges[t.id] + '</span>' : '') +
-                '<b>' + esc(t.nom) + '</b><span>' + esc(t.desc) + '</span></button>';
+            return '<button type="button" class="ep-tuile" data-t="' + t.id + '" aria-pressed="' + (t.id === groupe) + '" title="' + esc(t.desc) + '" style="--rc:' + couleur(t.id) + '">' +
+                (badges[t.id] ? '<span class="ep-badge" aria-label="' + badges[t.id] + ' à voir">' + badges[t.id] + '</span>' : '') +
+                '<span class="ep-tuile-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + t.ico + '"/></svg></span>' + esc(t.nom) + '</button>';
         }).join('');
     }
+    // rubrique où mène une ligne « À traiter » (sa couleur et son nom)
+    function groupeAct(act) { return act.onglet ? groupeDe(act.onglet) : 'classes'; }
     function pastilles(items) {
         return items.map(function (a, k) {
-            return '<button type="button" class="ep-alerte" data-k="' + k + '"><span class="ep-point ep-' + a.ton + '"></span><span><b>' + esc(a.titre) + '</b>' +
+            return '<button type="button" class="ep-alerte" data-k="' + k + '" style="--rc:' + couleur(groupeAct(a.act)) + '"><span class="ep-point ep-' + a.ton + '"></span><span><b>' + esc(a.titre) + '</b>' +
                 (a.detail ? ' <span class="ep-detail">· ' + esc(a.detail) + '</span>' : '') + '</span></button>';
         }).join('');
     }
@@ -395,7 +401,14 @@ var AccueilProf = (function () {
     }
     /* ---------- Ajouts perso dans l'agenda (table agenda_prof ; sur cet ordinateur tant que le script SQL n'est pas lancé) ---------- */
     var CLE_AGENDA = 'prof-agenda-local';
-    var perso = [], persoLocal = false, persoErreur = '', formJour = null, formHeure = '', formTexte = '', semaineDecal = 0;
+    var perso = [], persoLocal = false, persoErreur = '', formJour = null, formHeure = '', formTexte = '', formType = 'rdv', semaineDecal = 0;
+    /* Les ajouts sont des lignes de agenda_prof ; le début du texte dit leur sorte (pas de colonne en plus) :
+       « §faire|… » chose à faire, « §fait|… » faite (cochée), « §snt|9h|B12 » cours de SNT en salle info (salle notée),
+       sinon un RDV / une note. Cocher ou modifier = ajouter la nouvelle ligne puis supprimer l'ancienne. */
+    function sorte(x) { var m = /^§(faire|fait|snt)\|/.exec(x.texte); return m ? m[1] : 'rdv'; }
+    function texteDe(x) { return sorte(x) === 'rdv' ? x.texte : x.texte.replace(/^§[a-z]+\|/, ''); }
+    function sntDe(iso, debut) { return perso.filter(function (x) { return x.jour === iso && x.texte.indexOf('§snt|' + debut + '|') === 0; })[0] || null; }
+    function remplacerPerso(x, texte) { ajouterPerso(x.jour, x.heure || '', texte); supprimerPerso(String(x.id)); }
     function lireLocal() { try { return JSON.parse(localStorage.getItem(CLE_AGENDA) || '[]'); } catch (e) { return []; } }
     function ecrireLocal(l) { try { localStorage.setItem(CLE_AGENDA, JSON.stringify(l)); } catch (e) {} }
     function chargerAgenda() {
@@ -436,20 +449,29 @@ var AccueilProf = (function () {
     function carteJour(d, titre, estAuj) {
         var iso = isoJ(d), ev = agendaDu(d), jour = (d.getDay() + 6) % 7, cl = classes();
         var maintenant = new Date(), hNow = maintenant.getHours() + maintenant.getMinutes() / 60;
-        perso.forEach(function (x) { if (x.jour === iso) ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
+        perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
         ev.sort(function (a, b) { return a.t - b.t; });
         var sem = jour <= 4 && !enVacances(d) ? ' · semaine ' + typeSemaine(d) : '';
         var corps = ev.length ? '<ol class="ep-ag">' + ev.map(function (e) {
             var fini = estAuj && e.type !== 'limite' && e.t >= 0 && e.t + 1 <= hNow;
             if (e.type === 'perso') {
-                return '<li class="ep-ag-perso"><span class="ep-ag-h">' + (e.x.heure ? esc(e.x.heure.replace(':', 'h')) : 'Journée') + '</span>' +
-                    '<span class="ep-ag-t"><span class="ep-point ep-perso"></span> ' + esc(e.x.texte) + '</span>' +
-                    '<button type="button" class="ep-ag-x" data-suppr="' + esc(e.x.id) + '" title="Supprimer" aria-label="Supprimer « ' + esc(e.x.texte) + ' »">×</button></li>';
+                var so = sorte(e.x), tx = texteDe(e.x);
+                var quoi = so === 'rdv' ? '<span class="ep-ag-t"><span class="ep-point ep-perso"></span> ' + esc(tx) + '</span>'
+                    : '<label class="ep-ag-t ep-ag-faire' + (so === 'fait' ? ' ep-ag-fait' : '') + '"><input type="checkbox" data-faire="' + esc(e.x.id) + '"' + (so === 'fait' ? ' checked' : '') + '> ' + esc(tx) + '</label>';
+                return '<li class="ep-ag-perso"><span class="ep-ag-h">' + (e.x.heure ? esc(e.x.heure.replace(':', 'h')) : (so === 'rdv' ? 'Journée' : 'À faire')) + '</span>' + quoi +
+                    '<button type="button" class="ep-ag-x" data-suppr="' + esc(e.x.id) + '" title="Supprimer" aria-label="Supprimer « ' + esc(tx) + ' »">×</button></li>';
             }
             if (e.type === 'cours') {
                 var c = e.c, dedans = '<span class="ep-cl">' + esc(c.classe) + '</span> ' + esc(c.matiere) + ' <span class="ep-detail">· ' + esc(c.salle) + '</span>';
+                // SNT : case « Salle info » ; cochée, un champ pour noter la salle
+                var snt = '';
+                if (/SNT/.test(c.matiere)) {
+                    var sx = sntDe(iso, c.debut), cle = iso + '|' + c.debut, salle = sx ? sx.texte.split('|')[2] || '' : '';
+                    snt = '<span class="ep-snt"><label><input type="checkbox" data-snt="' + esc(cle) + '"' + (sx ? ' checked' : '') + '> Salle info</label>' +
+                        (sx ? '<input type="text" class="ep-snt-salle" data-snt-salle="' + esc(cle) + '" value="' + esc(salle) + '" maxlength="40" placeholder="Quelle salle ?" aria-label="Salle info du cours de SNT de ' + esc(c.debut) + '">' : '') + '</span>';
+                }
                 return '<li class="ep-ag-cours' + (fini ? ' ep-ag-fini' : '') + '"><span class="ep-ag-h">' + c.debut + ' – ' + c.fin + '</span>' +
-                    (cl.indexOf(c.classe) >= 0 ? '<button type="button" class="ep-ag-b" data-c="' + esc(c.classe) + '">' + dedans + '</button>' : '<span class="ep-ag-b">' + dedans + '</span>') + '</li>';
+                    (cl.indexOf(c.classe) >= 0 ? '<button type="button" class="ep-ag-b" data-c="' + esc(c.classe) + '">' + dedans + '</button>' : '<span class="ep-ag-b">' + dedans + '</span>') + snt + '</li>';
             }
             if (e.type === 'soutien') {
                 var parClasse = {};
@@ -466,17 +488,21 @@ var AccueilProf = (function () {
                 '<span class="ep-cl">' + esc(e.classe) + '</span> Fin de la ' + esc(e.s.nom) + ' <span class="ep-detail">· date limite (strikes)</span></button></li>';
         }).join('') + '</ol>' : '<p class="ep-jr-vide">' + (jour > 4 ? 'Week-end' : enVacances(d) ? 'Vacances' : 'Rien de prévu') + '</p>';
         var form = formJour === iso
-            ? '<form class="ep-ag-form" data-jour="' + iso + '"><input type="time" name="heure" aria-label="Heure (facultatif)" value="' + esc(formHeure) + '">' +
-              '<input type="text" name="texte" maxlength="300" placeholder="Réunion, copies à rendre…" aria-label="À ajouter le ' + esc(iso) + '" value="' + esc(formTexte) + '" required>' +
+            ? '<form class="ep-ag-form" data-jour="' + iso + '">' +
+              '<select name="type" aria-label="Sorte d\'ajout"><option value="rdv"' + (formType === 'rdv' ? ' selected' : '') + '>RDV</option><option value="faire"' + (formType === 'faire' ? ' selected' : '') + '>À faire</option></select>' +
+              '<input type="time" name="heure" aria-label="Heure (facultatif)" value="' + esc(formHeure) + '">' +
+              '<input type="text" name="texte" maxlength="290" placeholder="' + (formType === 'faire' ? 'Copies à rendre, photocopies…' : 'Réunion, parent d\'élève…') + '" aria-label="À ajouter le ' + esc(iso) + '" value="' + esc(formTexte) + '" required>' +
               '<button type="submit">Ajouter</button><button type="button" class="secondaire" data-annuler="1">Annuler</button></form>'
-            : '<button type="button" class="ep-ag-plus" data-ajout="' + iso + '">+ Ajouter</button>';
-        return '<section class="ep-jr' + (estAuj ? ' ep-jr-auj' : '') + '"><h3>' + esc(titre) + ' <span>· ' +
-            esc(d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + sem + '</span></h3>' + corps + form + '</section>';
+            : '';
+        var jourLong = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+        return '<section class="ep-jr' + (estAuj ? ' ep-jr-auj' : '') + '"><h3><span class="ep-jr-titre">' + esc(titre) + ' <span>· ' +
+            esc(d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })) + sem + '</span></span>' +
+            '<button type="button" class="ep-ag-plus" data-ajout="' + iso + '" title="Ajouter un RDV ou une chose à faire" aria-label="Ajouter un RDV ou une chose à faire le ' + esc(jourLong) + '">+</button></h3>' + corps + form + '</section>';
     }
     function brancherAgenda(z) {
         z.onclick = function (ev) {
             var t = ev.target, b;
-            if ((b = t.closest('[data-ajout]'))) { formJour = b.dataset.ajout; formHeure = formTexte = ''; peindreAgendas(); var i = document.querySelector('.ep-ag-form input[name="texte"]'); if (i) i.focus(); return; }
+            if ((b = t.closest('[data-ajout]'))) { formJour = formJour === b.dataset.ajout ? null : b.dataset.ajout; formHeure = formTexte = ''; peindreAgendas(); var i = document.querySelector('.ep-ag-form input[name="texte"]'); if (i) i.focus(); return; }
             if (t.closest('[data-annuler]')) { formJour = null; peindreAgendas(); return; }
             if ((b = t.closest('[data-suppr]'))) { if (confirm('Supprimer cet ajout de l\'agenda ?')) supprimerPerso(b.dataset.suppr); return; }
             if ((b = t.closest('[data-sem]'))) { semaineDecal = b.dataset.sem === '0' ? 0 : semaineDecal + +b.dataset.sem; peindreAgendas(); return; }
@@ -486,16 +512,36 @@ var AccueilProf = (function () {
             if (ev.target.name === 'heure') formHeure = ev.target.value;
             if (ev.target.name === 'texte') formTexte = ev.target.value;
         };
+        z.onchange = function (ev) {
+            var t = ev.target, k, x;
+            if (t.name === 'type') { formType = t.value; var f = t.form; if (f) f.texte.placeholder = formType === 'faire' ? 'Copies à rendre, photocopies…' : 'Réunion, parent d\'élève…'; return; }
+            if (t.dataset.faire) {
+                x = perso.filter(function (y) { return String(y.id) === t.dataset.faire; })[0];
+                if (x) remplacerPerso(x, (t.checked ? '§fait|' : '§faire|') + texteDe(x));
+                return;
+            }
+            if (t.dataset.snt) {
+                k = t.dataset.snt.split('|'); x = sntDe(k[0], k[1]);
+                if (t.checked && !x) ajouterPerso(k[0], '', '§snt|' + k[1] + '|');
+                if (!t.checked && x) supprimerPerso(String(x.id));
+                return;
+            }
+            if (t.dataset.sntSalle) {
+                k = t.dataset.sntSalle.split('|'); x = sntDe(k[0], k[1]);
+                var v = t.value.trim().replace(/\|/g, '/');
+                if (x && x.texte !== '§snt|' + k[1] + '|' + v) { t.blur(); remplacerPerso(x, '§snt|' + k[1] + '|' + v); }
+            }
+        };
         z.onsubmit = function (ev) {
             ev.preventDefault();
             var f = ev.target, texte = f.texte.value.trim();
             if (!texte) return;
             formJour = null; formHeure = formTexte = '';
-            ajouterPerso(f.dataset.jour, f.heure.value, texte);
+            ajouterPerso(f.dataset.jour, f.heure.value, (f.elements.type.value === 'faire' ? '§faire|' : '') + texte);
         };
     }
     // ne pas repeindre pendant la saisie (les données arrivent par vagues)
-    function enSaisie(z) { return z && z.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName); }
+    function enSaisie(z) { var a = document.activeElement; return z && z.contains(a) && (/SELECT/.test(a.tagName) || (/INPUT/.test(a.tagName) && a.type !== 'checkbox')); }
     function peindreJours() {
         var z = $('ep-tous-jours');
         if (!z || enSaisie(z)) return;
@@ -525,9 +571,10 @@ var AccueilProf = (function () {
         var lignes = [];
         tous.forEach(function (g) { g.items.forEach(function (a, k) { lignes.push({ c: g.c, a: a, k: k }); }); });
         $('ep-tous-liste').innerHTML = lignes.length ? lignes.map(function (l, i) {
-            return '<button type="button" class="ep-ligne" data-i="' + i + '"><span class="ep-cl">' + esc(l.c) + '</span><span class="ep-point ep-' + l.a.ton + '"></span>' +
+            var g = groupeAct(l.a.act);
+            return '<button type="button" class="ep-ligne" data-i="' + i + '" style="--rc:' + couleur(g) + '"><span class="ep-cl">' + esc(l.c) + '</span><span class="ep-point ep-' + l.a.ton + '"></span>' +
                 '<span class="ep-ligne-t"><b>' + esc(l.a.titre) + '</b>' + (l.a.detail ? ' <span class="ep-detail">· ' + esc(l.a.detail) + '</span>' : '') + '</span>' +
-                '<span class="ep-ouvrir">Ouvrir dans la classe →</span></button>';
+                '<span class="ep-ouvrir">' + esc(tuile(g).nom) + ' →</span></button>';
         }).join('') : '<p class="ep-rien">Rien à traiter dans aucune classe ✓</p>';
         $('ep-tous-liste').onclick = function (ev) { var b = ev.target.closest('[data-i]'); if (b) { var l = lignes[+b.dataset.i]; agir(l.c, l.a.act); } };
     }
@@ -536,12 +583,9 @@ var AccueilProf = (function () {
         if (!donnees() || !$('ep-classes')) return;
         var tous = classes().map(function (c) { return { c: c, items: aTraiter(c) }; });
         peindreBarre(tous);
-        peindreTuiles();
-        $('ep-outil-tete').hidden = !groupe;
-        if (groupe) {
-            $('ep-retour').textContent = '← Classe ' + classe;
-            $('ep-outil-titre').textContent = tuile(groupe).nom;
-        }
+        peindreTuiles(tous);
+        var o = document.querySelector('.onglets');
+        if (o && groupe) o.style.setProperty('--rc', couleur(groupe));
         if (vue === 'accueil') peindreAccueil((tous.filter(function (g) { return g.c === classe; })[0] || { items: [] }).items);
         if (vue === 'tous') peindreTous(tous);
         if (vue === 'agenda') peindreSemaine();
@@ -561,7 +605,7 @@ var AccueilProf = (function () {
         classe = c;
         try { localStorage.setItem(CLE_CLASSE, c); } catch (e) {}
         synchroClasse();
-        if (!silencieux) { if (vue === 'tous') ouvrir('accueil'); else peindre(); }
+        if (!silencieux) { if (vue === 'tous' || vue === 'agenda') ouvrir('accueil'); else peindre(); }
     }
     // la classe choisie en haut est reportée dans les menus « Classe » des outils
     function synchroClasse() {
@@ -601,14 +645,74 @@ var AccueilProf = (function () {
 
     /* ---------- Vue (appelée par l'ouverture d'un onglet dans prof.html) ---------- */
     function changerVue(v) {
-        vue = v === 'tous' || v === 'agenda' ? v : groupeDe(v) ? 'outil' : 'accueil';
-        groupe = groupeDe(v);
+        vue = v === 'tous' || v === 'agenda' || v === 'accueil' ? v : groupeDe(v) ? 'outil' : 'accueil';
+        groupe = groupeDe(v) || 'classes';
         $('panneau-accueil').hidden = vue !== 'accueil';
         $('panneau-tous').hidden = vue !== 'tous';
         $('panneau-agenda').hidden = vue !== 'agenda';
-        if ($('ep-agenda')) $('ep-agenda').setAttribute('aria-pressed', vue === 'agenda');
-        if (groupe) synchroDifferee();
+        if (vue === 'outil') synchroDifferee();
         peindre();
+    }
+
+    /* ---------- « Aller à » : un outil (« strikes 2F »), une classe, un·e élève (nom ou code) ----------
+       Les mots sont cherchés sans accents ; un nom de classe dans la recherche choisit aussi la classe. */
+    var resultats = [], actif = 0;
+    function sansAccent(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function nomOnglet(o) { if (o === 'accueil') return 'Cartes élèves'; var b = $('onglet-' + o); return b ? b.textContent.trim() : o; }
+    function chercher(q) {
+        var mots = sansAccent(q).split(/\s+/).filter(Boolean), cl = classes(), res = [];
+        if (!mots.length) return res;
+        var c = cl.filter(function (x) { return mots.indexOf(sansAccent(x)) >= 0; })[0] || null;
+        var reste = mots.filter(function (m) { return !c || m !== sansAccent(c); });
+        var tout = function (texte) { var t = sansAccent(texte); return reste.every(function (m) { return t.indexOf(m) >= 0; }); };
+        if (c && !reste.length) res.push({ t: 'Classe ' + c, r: 'classes', c: c, o: 'accueil' });
+        if (reste.length) TUILES.forEach(function (t) {
+            t.onglets.forEach(function (o) {
+                var n = nomOnglet(o);
+                if (tout(n + ' ' + t.nom)) res.push({ t: n + (c ? ' · ' + c : ''), r: t.id, c: c, o: o });
+            });
+        });
+        if (reste.length) {
+            var n = noms();
+            donnees().eleves.filter(function (e) { return (!c || e.classe === c) && tout((n[e.code] || '') + ' ' + e.code); })
+                .slice(0, 6).forEach(function (e) { res.push({ t: (n[e.code] ? n[e.code] + ' · ' : '') + e.code + ' (' + e.classe + ')', r: 'classes', c: e.classe, eleve: e.code }); });
+        }
+        return res.slice(0, 9);
+    }
+    function peindreResultats() {
+        var z = $('ep-res'), i = $('ep-cherche'), q = i.value.trim();
+        z.hidden = !q;
+        i.setAttribute('aria-expanded', String(!!q));
+        z.innerHTML = resultats.length ? resultats.map(function (r, k) {
+            return '<li><button type="button" role="option" data-k="' + k + '" aria-selected="' + (k === actif) + '" style="--rc:' + couleur(r.r) + '" tabindex="-1">' +
+                '<span class="ep-res-point"></span><span class="ep-res-t">' + esc(r.t) + '</span><span class="ep-res-r">' + esc(tuile(r.r).nom) + '</span></button></li>';
+        }).join('') : '<li class="ep-res-vide">Rien trouvé : essayer « notes », « groupes 2B », un nom ou un code.</li>';
+    }
+    function allerA(r) {
+        var i = $('ep-cherche');
+        i.value = ''; resultats = []; peindreResultats(); i.blur();
+        if (r.eleve) { choisirClasse(r.c, true); filtre = 'tous'; sel = r.eleve; ouvrir('accueil'); return; }
+        if (r.c) choisirClasse(r.c, true);
+        ouvrir(r.o);
+    }
+    function brancherRecherche() {
+        var i = $('ep-cherche'), z = $('ep-res');
+        if (!/Mac|iPhone|iPad/.test(navigator.platform || '')) $('ep-touche').textContent = 'Ctrl K';
+        i.oninput = function () { resultats = chercher(i.value); actif = 0; peindreResultats(); };
+        i.onkeydown = function (e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (resultats.length) { actif = (actif + (e.key === 'ArrowDown' ? 1 : -1) + resultats.length) % resultats.length; peindreResultats(); }
+            } else if (e.key === 'Enter') { e.preventDefault(); if (resultats[actif]) allerA(resultats[actif]); }
+            else if (e.key === 'Escape') { i.value = ''; resultats = []; peindreResultats(); }
+        };
+        i.onblur = function () { setTimeout(function () { if (document.activeElement !== i) { z.hidden = true; i.setAttribute('aria-expanded', 'false'); } }, 150); };
+        i.onfocus = function () { if (i.value.trim()) peindreResultats(); };
+        // mousedown : avant que le champ perde le focus
+        z.onmousedown = function (e) { var b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); allerA(resultats[+b.dataset.k]); } };
+        document.addEventListener('keydown', function (e) {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k' && !$('vue').hidden) { e.preventDefault(); i.focus(); i.select(); }
+        });
     }
 
     function enregistrerPerso(code, texte) {
@@ -642,9 +746,6 @@ var AccueilProf = (function () {
         if (!lance) {
             lance = true;
             $('ep-classes').onclick = function (ev) { var b = ev.target.closest('[data-c]'); if (b) { choisirClasse(b.dataset.c); if (vue === 'outil') synchroDifferee(); } };
-            $('ep-tous').onclick = function () { ouvrir('tous'); };
-            $('ep-agenda').onclick = function () { ouvrir('agenda'); };
-            $('ep-retour').onclick = function () { ouvrir('accueil'); };
             $('ep-tuiles').onclick = function (ev) { var b = ev.target.closest('[data-t]'); if (b) ouvrir(tuile(b.dataset.t).onglets[0]); };
             $('ep-filtres').onclick = function (ev) { var b = ev.target.closest('[data-f]'); if (b) { filtre = b.dataset.f; peindre(); } };
             $('ep-cartes').onclick = function (ev) {
@@ -656,15 +757,7 @@ var AccueilProf = (function () {
             };
             $('ep-actualiser').onclick = function () { $('actualiser').click(); };
             $('ep-deconnexion').onclick = function () { $('deconnexion').click(); };
-            $('ep-cherche').onchange = function () {
-                var v = this.value.trim(), m = /\(([^()]+)\)\s*$/.exec(v), code = (m ? m[1] : v).toUpperCase();
-                var e = donnees().eleves.filter(function (x) { return x.code.toUpperCase() === code; })[0];
-                if (!e) return;
-                this.value = '';
-                choisirClasse(e.classe, true);
-                filtre = 'tous'; sel = e.code;
-                ouvrir('accueil');
-            };
+            brancherRecherche();
         }
         charger();
         peindre();
