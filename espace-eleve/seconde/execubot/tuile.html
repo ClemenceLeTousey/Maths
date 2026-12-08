@@ -1,0 +1,303 @@
+<!-- Copyright (C) 2025, Célia Piquet <cepiquet@proton.me> -->
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Execubot · niveau</title>
+    <link rel="icon" type="image/png" href="img/robot.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/game.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/arduino-light.min.css">
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"
+            defer="defer"></script>
+
+  <!-- ajout Lycée Lebrun : page de jeu de la tuile « Execubot » de l'espace élève (execubot-tuile.js).
+       Ouverte dans un cadre, un niveau à la fois (?levels=ID) : chaque erreur et la réussite sont envoyées à la page parente
+       (postMessage), qui compte le temps du jour et enregistre les résultats. Interface forcée en français : right() s'affiche droite(). -->
+  <script>
+  (function () {
+    try { localStorage.setItem('interfaceLanguage', 'fr'); } catch (x) {}
+    var FL = { Right: '→', Left: '←', Up: '↑', Down: '↓' }, err = [], debut = Date.now();
+    function dire(m) { m.execubot = true; try { if (parent !== window) parent.postMessage(m, '*'); } catch (x) {} }
+    window.__exeFermer = function (e) { if (parent !== window) { if (e) e.preventDefault(); dire({ type: 'fermer' }); } };
+    window.__exeErreur = function (id, k, joue, attendu) {
+      err.push('déplacement ' + (k + 1) + ' : ' + (FL[joue] || joue) + ' au lieu de ' + (FL[attendu] || attendu));
+      dire({ type: 'erreur', id: id });
+    };
+    window.__exeReussi = function (id) {
+      dire({ type: 'reussi', id: id, erreurs: err.length, detail: err.slice(0, 20), temps: Math.round((Date.now() - debut) / 1000) });
+      err = []; debut = Date.now();
+    };
+  })();
+  </script>
+  <script type="module" crossorigin src="./assets/game-CAcWYPrs.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/i18n-global-BoyjHi1b.js">
+  <link rel="modulepreload" crossorigin href="./assets/index-pv2BIZjS.js">
+  <link rel="modulepreload" crossorigin href="./assets/GameManager-xwmVekxW.js">
+  <link rel="modulepreload" crossorigin href="./assets/main-C0xFpXZH.js">
+</head>
+
+<body>
+<header class="pt-3 pb-2 d-flex flex-wrap justify-content-center justify-content-md-between align-items-center">
+    <div class="col-md-3 d-flex align-items-center">
+        <!-- ajout Lycée Lebrun : retour aux niveaux de la tuile Execubot -->
+        <a href="../../index.html#execubot" onclick="__exeFermer(event)" class="link-body-emphasis text-decoration-none d-flex align-items-center">
+            <img class="me-2" src="img/robot.png" alt="" width="50">
+            <span id="homeBtnSpan">← Retour aux niveaux</span>
+        </a>
+    </div>
+
+    <div class="justify-content-center col-6 col-md-auto text-center" id="time"></div>
+
+    <div class="col-3 align-items-center text-end p-1 ">
+        <strong><span id="levelDone"></span></strong> / <span id="totalLevels"></span>
+    </div>
+</header>
+
+<div class="modal fade" id="finalModal" tabindex="-1" aria-labelledby="finalModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="finalModalLabel" data-i18n="game.levelsCompleted">Niveaux terminés !</h2>
+            </div>
+            <div class="modal-body">
+                <p><span data-i18n="game.congratulations">Bravo</span><span id="pseudoPlace"></span><span data-i18n="game.allLevelsCompleted">, vous avez terminé tous les niveaux !</span></p>
+                <p class="small"><!-- ajout Lycée Lebrun --><a href="https://execubot.fr" target="_blank" rel="noopener">🎮 D’autres jeux et séries sur Execubot ↗</a></p>
+                <div id="score-info" hidden>
+                    <p class="fw-bold text-center" id="textBestScore"></p>
+                    <p><strong data-i18n="game.timeAchieved">Temps réalisé :</strong> <span id="finalTime"></span></p>
+                    <p><strong data-i18n="game.personalBest">Meilleur temps personnel :</strong> <span id="finalBestScore"></span></p>
+                    <small class="fst-italic" data-i18n="game.sameSequenceNote">Pour ce même enchaînement de niveaux.</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a class="btn btn-outline-primary" onclick="window.location.reload()">↻ Rejouer ce niveau</a>
+                <!-- ajout Lycée Lebrun : retour aux niveaux de la tuile -->
+                <a class="btn btn-primary" href="../../index.html#execubot" onclick="__exeFermer(event)">Retour aux niveaux</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="progressBar" class="progress-robotic mb-3" role="progressbar" aria-valuenow="0" aria-valuemin="0"
+     aria-valuemax="100">
+    <div id="progressSegments" class="segments-container"></div>
+</div>
+
+
+<div class="container">
+    <div class="row" id="levelTitleRow">
+        <h1 class="center d-inline-block">
+            <span class="level-label" data-i18n="game.level">Niveau</span>
+            <span id="title"></span>
+            <span id="levelId"></span>
+        </h1>
+    </div>
+    <div class="row align-items-top">
+        <div class="col-md-6" id="gridZoneCol1">
+            <div id="gridZone1">
+            </div>
+            <div id="authorZone">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <pre class="language-python" id="codeZone">
+            </pre>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex gap-3 justify-content-between" style="margin-top: auto;">
+    <div class="d-flex gap-3 p-3">
+        <div class="arrow-box" id="previousBtn" hidden>
+            <img src="img/previous.png" alt="previous icon">
+        </div>
+        <div class="arrow-box" id="nextBtn" hidden>
+            <img src="img/next.png" alt="next icon">
+        </div>
+    </div>
+
+    <button class="btn position-relative m-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#helpOffcanvas"
+            aria-controls="helpOffcanvas" id="helpBtn">
+        <img src="img/led.png" alt="led d'aide" id="ledBtn">
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill" id="nbTipsBadge">
+            0
+        </span>
+    </button>
+</div>
+
+
+<div class="offcanvas offcanvas-end" tabindex="-1" id="helpOffcanvas" aria-labelledby="helpOffcanvasLabel">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="helpOffcanvasLabel" data-i18n="game.helpAndLexicon">Aide & Lexique</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close" data-i18n-aria-label="game.close"></button>
+    </div>
+
+    <div class="offcanvas-body">
+        <div class="mb-4">
+            <h3 class="color-title" data-i18n="game.objective">Objectif</h3>
+            <p data-i18n="game.objectiveText">Déplace Execubot (le robot) avec les flèches du clavier en suivant les instructions affichées.
+                Exécute le code ligne par ligne, de haut en bas !</p>
+        </div>
+
+        <div class="mb-4 tips alert" id="instr-tips" hidden>
+            <img src="img/led.png" alt="led d'aide">
+            <h3 data-i18n="game.simpleInstructions">Instructions simples</h3>
+            <ul class="list-unstyled">
+                <li><code data-i18n="game.leftFunction">gauche()</code> → ⬅️ <span data-i18n="game.leftArrow">flèche gauche</span></li>
+                <li><code data-i18n="game.rightFunction">droite()</code> → ➡️ <span data-i18n="game.rightArrow">flèche droite</span></li>
+                <li><code data-i18n="game.upFunction">haut()</code> → ⬆️ <span data-i18n="game.upArrow">flèche haut</span></li>
+                <li><code data-i18n="game.downFunction">bas()</code> → ⬇️ <span data-i18n="game.downArrow">flèche bas</span></li>
+            </ul>
+        </div>
+
+        <div class="mb-4" id="conditions-tips" hidden>
+            <h3 class="color-title" data-i18n="game.conditions">Conditions</h3>
+            <p data-i18n="game.conditionsText">Les conditions permettent de réaliser certaines instructions <strong>seulement</strong> dans certains
+                cas.
+                Voici les mots clés utilisés en Python : </p>
+            <div class="mb-2 tips alert" id="if-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <strong><code>if</code></strong><span data-i18n="game.ifText"> : « Si » en français.
+                Dans ce jeu, on exécute les instructions du bloc if si Execubot est sur la case de la bonne couleur.</span>
+            </div>
+            <div class="mb-2 tips alert" id="elif-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <strong><code>elif</code></strong><span data-i18n="game.elifText"> : « Sinon, si » en français. On exécute les instructions de ce bloc
+                seulement si cette condition est respectée et que les précédentes ne le sont pas.</span>
+            </div>
+            <div class="mb-2 tips alert" id="else-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <strong><code>else</code></strong><span data-i18n="game.elseText"> : « Sinon » en français. Si les if et elif
+                précédents n'ont pas été utilisés, toutes les instructions du bloc else le seront.</span>
+            </div>
+
+            <div class="p-2 mt-2" data-i18n="game.blockIndentation">
+                On dit qu'une instruction fait partie d'un bloc si elle est décalée vers la droite par rapport au mot
+                clé de référence.
+            </div>
+        </div>
+
+        <div class="mb-4" id="loops-tips" hidden>
+            <h3 class="color-title" data-i18n="game.loops">Boucles</h3>
+            <p data-i18n="game.loopsText">Les boucles permettent de <strong>répéter</strong> des instructions. Voici les mots clés en Python :</p>
+            <div class="mb-2 tips alert" id="while-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <strong><code>while</code></strong><span data-i18n="game.whileText"> : « Tant que » en français. On exécute les instructions de ce bloc
+                <strong>tant que</strong> le robot est sur la case de la bonne couleur avant la suite d'instructions.</span>
+            </div>
+            <div class="mb-2 tips alert" id="for-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <code><strong>for</strong> _ in range(10)</code><span data-i18n="game.forText">: « Pour » en français. On exécute les instructions de
+                ce bloc le nombre de fois indiqué dans les parenthèses (ici 10 fois).</span>
+            </div>
+
+            <div class="p-2 mt-2" data-i18n="game.blockIndentation">
+                On dit qu'une instruction fait partie d'un bloc si elle est décalée vers la droite par rapport au mot
+                clé de référence.
+            </div>
+        </div>
+
+        <div class="mb-4" id="other-tips" hidden>
+            <h3 class="color-title" data-i18n="game.otherKeywords">Autres mots clés</h3>
+            <p data-i18n="game.otherKeywordsText">Les mots clés suivants peuvent se retrouver dans un if, un elif ou un while :</p>
+            <div class="mb-2 tips alert" id="or-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <code><strong>or</strong></code><span data-i18n="game.orText"> : « ou » en français.
+                Les instructions du bloc sont exécutées seulement si Execubot est sur une des cases qui entourent le or.</span>
+            </div>
+
+            <div class="mb-2 tips alert" id="and-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <code><strong>and</strong></code><span data-i18n="game.andText"> : « et » en français.
+                Les instructions du bloc sont exécutées seulement si Execubot est sur une case qui contient les
+                deux couleurs demandées.</span>
+            </div>
+
+            <div class="mb-2 tips alert" id="not-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <code><strong>not</strong></code><span data-i18n="game.notText"> : « non » en français.
+                Les instructions du bloc sont exécutées seulement si Execubot n'est pas sur la case de
+                la couleur demandée.</span>
+            </div>
+        </div>
+
+        <div class="mb-4" id="functions-tips" hidden>
+            <h3 class="color-title" data-i18n="game.functions">Fonctions</h3>
+
+            <div class="mb-2 tips alert" id="def-tips" hidden>
+                <img src="img/led.png" alt="led d'aide">
+                <code><strong>def</strong> jump()</code><span data-i18n="game.defText"> : crée une nouvelle action possible qui a pour nom
+                jump.
+                Cette action peut ensuite être utilisée plus tard dans le code et les instructions de son bloc seront
+                executées à chaque jump().</span>
+            </div>
+
+            <div class="p-2 mt-2" data-i18n="game.functionParameters">
+                Une fonction peut recevoir des paramètres (valeurs entre parenthèses) pour adapter son comportement
+                selon les besoins.
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="tutorial-overlay d-flex align-items-center justify-content-center" id="tutorialOverlay" hidden>
+    <div class="bg-dark rounded-4 p-4 p-md-5 text-center shadow-lg" style="max-width: 500px; width: 90%;">
+        <div id="phoneTuto" hidden>
+            <div class="phone-demo animate mx-auto mb-4">
+                <div class="hand"><img src="img/doigt-robot.png" alt="doigt robot"></div>
+                <div class="hand"><img src="img/doigt-robot.png" alt="doigt robot"></div>
+            </div>
+            <span class="badge bg-primary fs-6 mb-3" data-i18n="game.howToPlay">Comment jouer ?</span>
+            <p class="text-muted mb-4">
+                <strong class="text-success" data-i18n="game.mobileInstructions">Swipez vers la droite, la gauche, le haut ou le bas selon les
+                    instructions données par le code.</strong>
+            </p>
+        </div>
+        <div id="desktopTuto" hidden>
+            <img src="img/arrowsBtn.png" alt="icône flèches directionnelles">
+            <span class="badge bg-primary fs-6 mb-3" data-i18n="game.howToPlay">Comment jouer ?</span>
+            <p class="text-muted mb-4" data-i18n="game.desktopInstructions">
+                Utilisez les <strong class="text-success">flèches directionnelles</strong> du clavier selon les
+                instructions données par le code Python.
+            </p>
+        </div>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+            <button class="btn btn-primary btn-lg px-4 rounded-pill" id="closeTutoBtn" data-i18n="game.understood">
+                ✓ J'ai compris !
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="alertModal" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5" id="alertModalLabel" data-i18n="game.warning">Attention</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" data-i18n-aria-label="game.close"></button>
+            </div>
+            <div class="modal-body" id="alertModalBody">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="alertModalOk" data-i18n="game.ok">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ajout Lycée Lebrun : lien vers le site officiel d'Execubot (copie GPL réduite aux boucles for) -->
+<footer class="text-center small py-3 opacity-75"><a href="https://execubot.fr" target="_blank" rel="noopener">🎮 D’autres jeux et séries sur Execubot ↗</a></footer>
+</body>
+</html>

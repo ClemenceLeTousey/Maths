@@ -18,6 +18,7 @@
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
     <script src="logique.js?v=20261206d"></script>
+    <script src="execubot-tuile.js?v=20261208a"></script>
     <script src="cours-gc.js?v=20261206e"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
     <script src="sondage.js?v=20261118d"></script>
@@ -367,6 +368,46 @@
         .logique-grandes-etoiles { font-size: 3rem; letter-spacing: 8px; color: #fab005; }
         .logique-bilan h3 { margin: 6px 0; font-size: 1.5rem; }
         @media (prefers-reduced-motion: reduce) { .interactif button.logique-niveau { transition: none; } }
+        /* onglet Execubot (execubot-tuile.js) : rubriques if / else / elif / for / while, niveaux vert / bleu / rouge, jeu dans un cadre */
+        .exb-tete { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+        .exb-tete h2 { margin-bottom: 4px; }
+        .exb-score { margin: 0; font-weight: 700; color: var(--attention); }
+        .exb-temps { margin: 0; font-weight: 600; }
+        .exb-temps.fini { color: var(--ko); }
+        .exb-intro { max-width: 760px; line-height: 1.5; }
+        .exb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+        .exb-rubrique { margin: 18px 0 24px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); max-width: 860px; }
+        .exb-rubrique.ferme { opacity: .6; }
+        .exb-rubrique h3 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
+        .exb-icone { font-size: 1.4rem; }
+        .exb-mot { font-size: 1.15rem; font-weight: 700; }
+        .exb-sous { color: var(--muted); font-weight: 400; }
+        .exb-compte { margin-left: auto; font-size: .9rem; color: var(--muted); font-weight: 600; }
+        .exb-ligne { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; padding: 8px 10px; border-radius: 10px; border-left: 6px solid var(--exb); background: color-mix(in srgb, var(--exb) 8%, transparent); }
+        .exb-ligne.vert, .exb-titre.vert { --exb: #1f8f55; }
+        .exb-ligne.bleu, .exb-titre.bleu { --exb: #2f6fdf; }
+        .exb-ligne.rouge, .exb-titre.rouge { --exb: #c4202b; }
+        .exb-lib { display: flex; flex-direction: column; align-items: flex-start; width: 118px; flex: none; line-height: 1.25; }
+        .exb-lib strong { color: var(--exb); }
+        .exb-lib span { font-size: .85rem; color: var(--muted); }
+        .interactif button.exb-de { margin-top: 4px; padding: 2px 10px; min-height: 0; font-size: 1.1rem; background: var(--surface); color: var(--text); border: 1px solid var(--exb); border-radius: 8px; }
+        .exb-niveaux { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+        .interactif button.exb-niveau { width: 52px; height: 52px; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 10px; border: 2px solid var(--exb); background: var(--surface); color: var(--exb); font-weight: 700; }
+        .interactif button.exb-niveau.fait { background: var(--exb); color: #fff; }
+        .interactif button.exb-niveau:disabled { opacity: .45; cursor: not-allowed; }
+        .exb-num { font-size: 1.05rem; line-height: 1; }
+        .exb-et { font-size: .62rem; letter-spacing: 1px; line-height: 1; color: #fab005; }
+        .exb-rgpd, .exb-credit { max-width: 760px; }
+        .exb-fenetre { position: fixed; inset: 0; z-index: 3000; display: flex; flex-direction: column; background: #212529; }
+        .exb-fenetre[hidden] { display: none; }
+        .exb-barre { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+        .exb-titre { font-weight: 700; color: var(--exb, var(--text)); margin-right: auto; }
+        .exb-chrono { font-weight: 700; font-variant-numeric: tabular-nums; }
+        .exb-chrono.bientot { color: var(--ko); }
+        .exb-cadre { flex: 1; width: 100%; border: 0; background: #212529; }
+        .exb-message { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 92vw; padding: 10px 18px; border-radius: 12px; background: #1b8a3a; color: #fff; font-weight: 600; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+        .exb-message[hidden] { display: none; }
+        html.exb-ouvert { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -391,6 +432,7 @@
             <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien" data-niveau="seconde" hidden>Soutien</button>
             <button type="button" role="tab" id="onglet-cartes" aria-controls="panneau-cartes" data-onglet="cartes" data-niveau="seconde" hidden>Cartes</button>
             <button type="button" role="tab" id="onglet-logique" aria-controls="panneau-logique" data-onglet="logique" data-niveau="seconde" hidden>Logique</button>
+            <button type="button" role="tab" id="onglet-execubot" aria-controls="panneau-execubot" data-onglet="execubot" data-niveau="seconde" hidden>Execubot</button>
             <button type="button" role="tab" id="onglet-appreciations" aria-controls="panneau-appreciations" data-onglet="appreciations" data-niveau="terminale" hidden>Appréciations</button>
             <button type="button" role="tab" id="onglet-echange" aria-controls="panneau-echange" data-onglet="echange">Messages</button>
             <button type="button" role="tab" id="onglet-remediation" aria-controls="panneau-remediation" data-onglet="remediation" data-niveau="seconde" hidden>Remédiation</button>
@@ -582,6 +624,9 @@
 
         <div class="panneau" role="tabpanel" id="panneau-logique" aria-labelledby="onglet-logique" hidden>
             <section id="logique-zone"></section>
+        </div>
+        <div class="panneau" role="tabpanel" id="panneau-execubot" aria-labelledby="onglet-execubot" hidden>
+            <section id="execubot-zone"></section>
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-soutien" aria-labelledby="onglet-soutien" hidden>
@@ -1564,6 +1609,7 @@
             document.querySelectorAll('.panneau [data-niveau]').forEach(function (e) { e.hidden = !!niv && !pourNiveau(e); });
             var cartesOk = !!window.CARTES && CARTES.visible(s) && !document.getElementById('onglet-cartes').hidden;   // cartes mémoire accessibles (Secondes)
             if (!cartesOk || !CARTES.onglet(s)) document.getElementById('onglet-cartes').hidden = true;   // onglet Cartes : comptes professeure seulement (CARTES.ongletComptes) ; les élèves passent par Réviser
+            if (!window.EXECUBOT || !EXECUBOT.visible(s)) document.getElementById('onglet-execubot').hidden = true;   // Execubot : Secondes (data-niveau) et comptes de EXECUBOT.comptes (execubot-tuile.js)
             if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : Secondes (data-niveau) et comptes de LOGIQUE.comptes (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
             document.querySelectorAll('.cartes-chapitre-bouton').forEach(function (b) { b.hidden = !cartesOk; });   // boutons « Cartes mémoire » de Réviser : seule entrée des élèves vers les cartes
             if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
@@ -1580,6 +1626,7 @@
             if (window.CARTES) CARTES.eleve(cartesOk ? s : null);
             if (window.COURS_GC) COURS_GC.eleve(COURS_GC.visible(s) ? s : null);
             if (window.EXOS_GC) EXOS_GC.eleve(EXOS_GC.visible(s) ? s : null);
+            if (window.EXECUBOT) EXECUBOT.eleve(!document.getElementById('onglet-execubot').hidden ? s : null);   // niveaux Execubot par notion, 15 min par jour (execubot-tuile.js)
             if (window.LOGIQUE) LOGIQUE.eleve(!document.getElementById('onglet-logique').hidden ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)
@@ -1605,6 +1652,7 @@
             soutien: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M6.3 6.3l3.2 3.2M17.7 6.3l-3.2 3.2M6.3 17.7l3.2-3.2M17.7 17.7l-3.2-3.2"/>',
             cartes: '<rect x="3.5" y="7" width="12" height="14" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 20.5 5v12a1.5 1.5 0 0 1-1.5 1.5h-3.5"/>',
             logique: '<path d="M7 6h3.5a2 2 0 1 1 3.5 0H17v4.5a2 2 0 1 1 0 3.5V18h-4a2 2 0 1 0-3.5 0H7v-3.5a2 2 0 1 1 0-3.5V6z"/>',
+            execubot: '<rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 4.5V8M9.5 12.5h.01M14.5 12.5h.01M9.5 16h5M3 12v3M21 12v3"/><circle cx="12" cy="4" r="1"/>',
             appreciations: '<path d="M6 3.5h9l3.5 3.5v13.5H6zM9 11h6.5M9 14.5h6.5M9 18h4"/>',
             echange: '<path d="M4 5.5h16v10H10l-4.5 4v-4H4z"/>',
             remediation: '<path d="M5 21V4M5 4.5h12l-2.5 4 2.5 4H5"/>'

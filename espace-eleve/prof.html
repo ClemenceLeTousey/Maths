@@ -1406,7 +1406,7 @@
             var ids = INTERACTIF_CATALOGUE.filter(function (e) { return !e.archive && duNiveau(e) && !tpMasque(e) && (choix === '*' || serieDe(e) === choix); })
                                           .map(function (e) { return e.id; });
             // résultats d'exercices hors catalogue : seulement dans « Toutes les séries »
-            if (choix === '*') donnees.resultats.forEach(function (r) { if (ids.indexOf(r.exercice) < 0 && masques.indexOf(r.exercice) < 0 && !/#acces-temp$/.test(r.exercice) && !/^logique:/.test(r.exercice)) ids.push(r.exercice); });   // jeu de logique : onglet Logique
+            if (choix === '*') donnees.resultats.forEach(function (r) { if (ids.indexOf(r.exercice) < 0 && masques.indexOf(r.exercice) < 0 && !/#acces-temp$/.test(r.exercice) && !/^logique:/.test(r.exercice) && !/^execubot:/.test(r.exercice)) ids.push(r.exercice); });   // jeux Logique et Execubot : leurs onglets
             return ids;
         }
         function titre(id) {
