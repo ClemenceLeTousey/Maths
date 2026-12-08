@@ -382,6 +382,41 @@
         :root.futur .ep-tuile-ico svg { filter: drop-shadow(0 0 5px currentColor); }
         :root.futur .interactif .ep-tuile[aria-pressed="true"] { background: linear-gradient(180deg, #2a2e35, #1a1d22); }
         :root.futur .ep-badge { font-family: var(--f-titre); box-shadow: 0 0 10px var(--ko); }
+        /* ---------- Thème « voile rosé + pastilles néon » (choisi le 08/12/2026, maquette « Menu prof néon ») ----------
+           Mode clair ordinaire seulement : le bandeau anthracite ci-dessus reste pour le mode sombre ; BTTF, Matrix, Halloween, Noël gardent le leur.
+           Fond rose très pâle uni, menu sans plateau ; boutons = pastilles blanches à liseré et halo rose bagatelle ;
+           ce qui est choisi s'inverse : classe en anthracite, rubrique remplie de sa couleur (--rf), halo rose. */
+        .ep-tuile[data-t="jour"] { --rf: #c75a00; } .ep-tuile[data-t="classes"] { --rf: #0077b0; } .ep-tuile[data-t="auto"] { --rf: #9c7400; } .ep-tuile[data-t="eval"] { --rf: #00843f; }
+        .ep-tuile[data-t="cours"] { --rf: #6532d6; } .ep-tuile[data-t="msg"] { --rf: #b80f8a; } .ep-tuile[data-t="prep"] { --rf: #c42a20; } .ep-tuile[data-t="reg"] { --rf: #5e5a62; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) { --vr-fond: #f8f0f0; --vr-rose: #d7a1a8; --vr-encre: #2e2c30; --vr-trait: rgba(46,44,48,.12); --vr-halo: rgba(215,161,168,.55); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) body.ep-page { background: var(--vr-fond); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut { background: none; color: var(--vr-encre); border-radius: 0; padding: 4px 0 0; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-barre { border-bottom: 1px solid var(--vr-trait); padding-bottom: 14px; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-classes { background: none; padding: 0; gap: 10px; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut .ep-classes button,
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut button.secondaire,
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .onglets button { background: #fff; color: var(--vr-encre); border: 2px solid var(--vr-rose); border-radius: 999px; font-weight: 800; box-shadow: 0 0 8px var(--vr-halo); transition: box-shadow .2s, background .2s; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut .ep-classes button { padding: 6px 16px; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut button.secondaire { font-weight: 700; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut .ep-classes button:hover,
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut button.secondaire:hover,
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .onglets button:hover { border-color: var(--vr-rose); box-shadow: 0 0 14px var(--vr-rose), 0 0 32px var(--vr-halo); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut .ep-classes button[aria-pressed="true"],
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .onglets button[aria-selected="true"] { background: var(--vr-encre); color: #fff; border-color: #fff; box-shadow: 0 0 14px var(--vr-rose), 0 0 34px var(--vr-halo); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-aller label { background: #fff; border: 2px solid var(--vr-rose); border-radius: 999px; color: #76666b; box-shadow: 0 0 7px var(--vr-halo); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-aller label:focus-within { border-color: var(--vr-rose); box-shadow: 0 0 14px var(--vr-rose), 0 0 30px var(--vr-halo); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut #ep-cherche { color: var(--vr-encre); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut #ep-cherche::placeholder { color: #76666b; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-touche { color: #76666b; border-color: var(--vr-trait); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut .ep-tuile { color: var(--vr-encre); background: none; box-shadow: none; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .interactif .ep-haut .ep-tuile[aria-pressed="true"] { background: none; box-shadow: none; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-tuile-ico { background: #fff; color: var(--rf); border: 2px solid var(--vr-rose); border-radius: 15px; box-shadow: 0 0 8px var(--vr-halo); transition: box-shadow .2s, background .2s; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-tuile-ico svg { stroke-width: 2.1; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-tuile:hover .ep-tuile-ico { box-shadow: 0 0 14px var(--vr-rose), 0 0 30px var(--vr-halo); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-tuile[aria-pressed="true"] .ep-tuile-ico { background: var(--rf); color: #fff; border-color: #fff; box-shadow: 0 0 14px var(--vr-rose), 0 0 34px var(--vr-halo); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-tuile::after { content: ""; width: 6px; height: 6px; border-radius: 50%; }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-tuile[aria-pressed="true"]::after { background: var(--rf); box-shadow: 0 0 8px var(--vr-rose); }
+        :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut .ep-badge { background: var(--vr-encre); color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 10px var(--vr-rose); }
         /* « Aller à » : outils, classes, élèves */
         .ep-aller { position: relative; flex: 0 1 380px; min-width: 220px; }
         .ep-aller label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
