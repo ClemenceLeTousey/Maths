@@ -103,6 +103,24 @@
     window.addEventListener('hashchange', function () { signalerPresence(true); });
     setTimeout(function () { signalerPresence(true); }, 1500);
 
+    /* Fin de l'Execubot (seconde/execubot/, après le test « La boucle for ») : le jeu laisse sur l'appareil la clé
+       « execubot-fini » ({ code, niveaux, temps en ms }) ; la première page du site ouverte ensuite avec ce compte l'enregistre
+       sous « seconde/execubot-for », puis prévient la page (événement « execubot-enregistre », écouté par l'onglet Python). */
+    var execubotEnCours = false;
+    function envoyerExecubot() {
+        var s = session(), f = lireLocal('execubot-fini');
+        if (execubotEnCours || APERCU || !s || !s.jeton || !f || String(f.code || '').toUpperCase() !== String(s.code || '').toUpperCase()) return;
+        execubotEnCours = true;
+        rpc('enregistrer', { p_jeton: s.jeton, p_exercice: 'seconde/execubot-for', p_score: 1, p_total: 1,
+            p_details: [{ t: 'Execubot · 10 niveaux', r: 'Niveaux ' + String(f.niveaux || '').replace(/^_/, '').split('_').join(', ') }],
+            p_duree: Math.round((+f.temps || 0) / 1000) }).then(function () {
+            ecrireLocal('execubot-fini', null); execubotEnCours = false;
+            try { window.dispatchEvent(new Event('execubot-enregistre')); } catch (e) {}
+        }, function () { execubotEnCours = false; });
+    }
+    setTimeout(envoyerExecubot, 500);
+    window.addEventListener('interactif-session', envoyerExecubot);
+
     /* Résultats non envoyés (réseau coupé) : gardés et renvoyés plus tard */
     function envoyerAttente() {
         if (APERCU) return Promise.resolve();

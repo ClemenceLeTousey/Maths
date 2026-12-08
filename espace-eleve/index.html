@@ -13,7 +13,7 @@
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261207bttf"></script>
+    <script src="moteur.js?v=20261208execubot"></script>
     <script src="soutien.js?v=20261207"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
@@ -883,23 +883,15 @@
             });
         }
 
-        /* Execubot (seconde/execubot/, après le test « La boucle for ») : à la fin des 10 niveaux, le jeu laisse sur l'appareil
-           la clé « execubot-fini » ({ code, niveaux, temps en ms }) ; la page élève l'enregistre sous « seconde/execubot-for »
-           pour le compte qui a joué, puis débloque les autres TP. */
-        function execubotFini(resultats, parExercice, listeTP) {
-            var s = Interactif.session(), f;
-            if (!resultats || !s || !s.jeton || s.apercu) return;
-            try { f = JSON.parse(localStorage.getItem('execubot-fini')); } catch (e) { f = null; }
-            if (!f || String(f.code || '').toUpperCase() !== String(s.code || '').toUpperCase()) return;
-            if ((parExercice['seconde/execubot-for'] || []).length) { try { localStorage.removeItem('execubot-fini'); } catch (e) {} return; }
-            Interactif.rpc('enregistrer', { p_jeton: s.jeton, p_exercice: 'seconde/execubot-for', p_score: 1, p_total: 1,
-                p_details: [{ t: 'Execubot · 10 niveaux', r: 'Niveaux ' + String(f.niveaux || '').replace(/^_/, '').split('_').join(', ') }],
-                p_duree: Math.round((+f.temps || 0) / 1000) }).then(function () {
-                try { localStorage.removeItem('execubot-fini'); } catch (e) {}
-                parExercice['seconde/execubot-for'] = [{ exercice: 'seconde/execubot-for', score: 1, total: 1, fait_le: new Date().toISOString() }];
-                remplirTP(listeTP, parExercice);
-            }, function () {});
-        }
+        /* Execubot : la fin des 10 niveaux est enregistrée par moteur.js (envoyerExecubot) ; dès qu'elle l'est,
+           l'onglet Python se met à jour (les autres TP se débloquent) sans recharger la page. */
+        var dernierTP = null;
+        function execubotFini(resultats, parExercice, listeTP) { dernierTP = { p: parExercice, l: listeTP }; }
+        window.addEventListener('execubot-enregistre', function () {
+            if (!dernierTP) return;
+            dernierTP.p['seconde/execubot-for'] = [{ exercice: 'seconde/execubot-for', score: 1, total: 1, fait_le: new Date().toISOString() }];
+            remplirTP(dernierTP.l, dernierTP.p);
+        });
 
         function afficher(resultats) {
             derniersResultats = resultats;
