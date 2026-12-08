@@ -757,9 +757,9 @@
                 }
                 return td;
             }
-            /* Passage obligé : tant que le test « La boucle for » ET l'Execubot qui le suit ne sont pas faits, seul le test
-               est cliquable (bouton qui clignote) ; ensuite, chaque TP se rouvre normalement avec son code d'accès.
-               Execubot terminé = résultat « seconde/execubot-for » (envoyé depuis la page élève, voir execubotFini). */
+            /* Passage obligé : d'abord le test « La boucle for » (seul bouton cliquable, il clignote), puis la ligne Execubot
+               (« execubot » dans INTERACTIF_TP_ORDRE, elle clignote à son tour) ; une fois les deux faits, chaque TP se rouvre
+               normalement avec son code d'accès. Execubot terminé = résultat « seconde/execubot-for » (voir execubotFini). */
             var ID_TEST = 'seconde/test-boucle-for', ID_EXECUBOT = 'seconde/execubot-for';
             var testVisible = lignes.some(function (l) { return l.ex && l.ex.id === ID_TEST; });
             var testFait = apresReinit(ID_TEST, parExercice[ID_TEST]).length > 0, execubotFait = (parExercice[ID_EXECUBOT] || []).length > 0;
@@ -767,6 +767,25 @@
             lignes.forEach(function (l) {
                 var tr = document.createElement('tr');
                 var c1 = document.createElement('td'), titre = document.createElement('b');
+                var estExecubot = !!(l.fiche && l.fiche.execubot);
+                if (estExecubot && !testVisible) return;   // la ligne Execubot suit le test : sans test, pas de ligne
+                if (estExecubot && (prof || !bloque || testFait)) {
+                    var oe = l.fiche;
+                    nomTP(titre, oe.nom); c1.appendChild(titre);
+                    if (oe.texte) { c1.appendChild(document.createElement('br')); var ste = document.createElement('i'); ste.textContent = oe.texte; c1.appendChild(ste); }
+                    if (bloque) {
+                        var obe = document.createElement('span'); obe.className = 'tp-obligatoire';
+                        obe.textContent = '👉 À faire maintenant : les autres TP se débloquent ensuite.';
+                        c1.appendChild(obe); tr.className = 'tp-clignote';
+                    }
+                    tr.appendChild(c1);
+                    var e2 = document.createElement('td'); e2.textContent = execubotFait ? '✓ Terminé' : '—'; tr.appendChild(e2);
+                    tr.appendChild(celluleResume(oe));
+                    var e3 = document.createElement('td'), ae = document.createElement('a'); ae.className = 'bouton'; ae.href = oe.execubot;
+                    ae.textContent = execubotFait ? 'Rejouer' : 'Lancer Execubot'; e3.appendChild(ae); tr.appendChild(e3);
+                    t.appendChild(tr);
+                    return;
+                }
                 if (bloque && !(l.ex && l.ex.id === ID_TEST)) {
                     // ligne en attente : rien de cliquable
                     tr.className = 'tp-attend';
@@ -774,7 +793,7 @@
                     c1.appendChild(titre); tr.appendChild(c1);
                     var a1 = document.createElement('td'); a1.textContent = '—'; tr.appendChild(a1);
                     tr.appendChild(document.createElement('td'));
-                    var a3 = document.createElement('td'), ia = document.createElement('i'); ia.textContent = '🔒 Après le test et l’Execubot'; a3.appendChild(ia); tr.appendChild(a3);
+                    var a3 = document.createElement('td'), ia = document.createElement('i'); ia.textContent = estExecubot ? '🔒 Après le test' : '🔒 Après le test et l’Execubot'; a3.appendChild(ia); tr.appendChild(a3);
                     t.appendChild(tr);
                     return;
                 }
@@ -804,9 +823,9 @@
                 nomTP(titre, l.nom || ex.groupe.replace(/^TP Python · /, ''));
                 c1.appendChild(titre); c1.appendChild(document.createElement('br'));
                 var st2 = document.createElement('i'); st2.textContent = ex.titre.replace(/\s*\(\d+ étapes?\)\s*$/, ''); c1.appendChild(st2);   // nombre d'étapes : déjà dans la colonne Progression
-                if (bloque) {
+                if (bloque && !testFait) {
                     var ob = document.createElement('span'); ob.className = 'tp-obligatoire';
-                    ob.textContent = testFait ? '👉 Il te reste l’Execubot : clique sur « Continuer », puis « Lancer Execubot ».' : '👉 À faire en premier : les autres TP se débloquent ensuite.';
+                    ob.textContent = '👉 À faire en premier : ensuite l’Execubot, puis les autres TP se débloquent.';
                     c1.appendChild(ob);
                     tr.className = 'tp-clignote';
                 }

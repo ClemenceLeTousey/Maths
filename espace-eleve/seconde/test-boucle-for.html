@@ -133,6 +133,17 @@
             racine.appendChild(bm);
         }
 
+        var CLE = 'test-for:' + code + (PROF ? ':prof' : '');
+        // ?raz (compte de test ELEVE-2NDE seulement) : efface sur l'appareil le test, son code d'accès, sa surveillance et l'Execubot
+        // (côté serveur : remise-a-zero-ELEVE-2NDE-test-for.sql dans Coulisses)
+        if (code === 'ELEVE-2NDE' && /[?&]raz\b/.test(location.search)) {
+            try {
+                ['test-for:ELEVE-2NDE', 'tp-acces:' + ID, 'tp-quiz:' + ID, 'execubot-fini'].forEach(function (k) { localStorage.removeItem(k); });
+                Object.keys(localStorage).forEach(function (k) { if (/^_\d+(_\d+)*$/.test(k)) localStorage.removeItem(k); });   // meilleurs temps Execubot
+            } catch (x) {}
+            location.replace(location.pathname);
+            return;
+        }
         /* ---------- Code d'accès ---------- */
         if (FICHE.codeAcces && !PROF && !(s && s.apercu) && ['JIMMY', 'COLYBES'].indexOf(code) < 0) {
             var ouvert = false;
@@ -158,17 +169,6 @@
             }
         }
 
-        var CLE = 'test-for:' + code + (PROF ? ':prof' : '');
-        // ?raz (compte de test ELEVE-2NDE seulement) : efface sur l'appareil le test, son code d'accès, sa surveillance et l'Execubot
-        // (côté serveur : remise-a-zero-ELEVE-2NDE-test-for.sql dans Coulisses)
-        if (code === 'ELEVE-2NDE' && /[?&]raz\b/.test(location.search)) {
-            try {
-                ['test-for:ELEVE-2NDE', 'tp-acces:' + ID, 'tp-quiz:' + ID, 'execubot-fini'].forEach(function (k) { localStorage.removeItem(k); });
-                Object.keys(localStorage).forEach(function (k) { if (/^_\d+(_\d+)*$/.test(k)) localStorage.removeItem(k); });   // meilleurs temps Execubot
-            } catch (x) {}
-            location.replace(location.pathname);
-            return;
-        }
         var etat = lire(CLE) || {};
         etat.r = etat.r || {};
         if (!etat.debut) etat.debut = Date.now();
@@ -280,10 +280,10 @@
                (1 : range(4) · 5 : ligne après la boucle · 7 : deux lignes décalées · 12 : range(2, 5) · 9 : avant, pendant, après ·
                26 : if / else · 33 à 36 : if / elif, dont une condition sur i) */
             var exe = el('div', 'tf-execubot');
-            exe.innerHTML = '<h3>🤖 Et maintenant : Execubot</h3>' +
-                '<p>Relis d’abord la correction ci-dessous. Ensuite, <b>10 niveaux</b> (10 minutes environ ; les 5 derniers ajoutent des <code>if</code> / <code>elif</code>) : lis le script, puis fais faire au robot <b>les mêmes déplacements</b> que le programme, case par case. À la fin des 10 niveaux, reviens dans l’onglet <b>Python</b> de ton espace : les autres TP s’y débloquent.</p>';
-            var go = el('a', 'bouton', '▶ Lancer Execubot (10 niveaux)');
-            go.href = 'execubot/game.html?levels=' + EXECUBOT.join('+');
+            exe.innerHTML = '<h3>🤖 Prochaine étape : Execubot</h3>' +
+                '<p>Relis d’abord la correction ci-dessous. Ensuite, retourne dans l’onglet <b>Python</b> de ton espace : la ligne <b>Execubot</b> est maintenant ouverte (10 niveaux, 10 minutes environ). Une fois l’Execubot fini, les autres TP se débloquent.</p>';
+            var go = el('a', 'bouton', '↩ Retour à l’onglet Python');
+            go.href = '../index.html#tp';   // la ligne Execubot de l'onglet Python lance seconde/execubot/game.html?levels=… (niveaux : EXECUBOT ci-dessus, INTERACTIF_TP_ORDRE dans config.js)
             exe.appendChild(go);
             box.appendChild(exe);
             if (PROF) {
@@ -315,7 +315,17 @@
             });
         }
 
-        if (etat.valide) { corriger(); envoyer(); return; }
+        if (etat.valide) {
+            corriger(); envoyer();
+            /* Remise à zéro faite par la professeure (résultat effacé dans Supabase) : le test déjà envoyé n'est plus en ligne,
+               on efface aussi l'appareil et le test repart de zéro. */
+            if (etat.envoye && !PROF && s && s.jeton) Interactif.rpc('mes_resultats', { p_jeton: s.jeton }).then(function (l) {
+                if ((l || []).some(function (r) { return r.exercice === ID; })) return;
+                try { localStorage.removeItem(CLE); localStorage.removeItem('tp-quiz:' + ID); } catch (x) {}
+                location.reload();
+            }, function () {});
+            return;
+        }
 
         var garde = (window.AntiTriche && FICHE.antiTriche)
             ? AntiTriche.proteger({ id: ID, carte: carte, formulaire: fq, actif: !PROF && !(s && s.apercu) })
