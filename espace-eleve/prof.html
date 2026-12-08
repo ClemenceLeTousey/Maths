@@ -29,7 +29,8 @@
     <script src="troc-etoiles.js?v=20261206"></script>
     <script src="logique.js?v=20261206d"></script>
     <script src="suivi-logique.js?v=20261206d"></script>
-    <script src="accueil-prof.js?v=20261208evl"></script>
+    <script src="accueil-prof.js?v=20261208bn"></script>
+    <script src="bloc-notes.js?v=20261208"></script>
     <script src="groupes.js?v=20261126"></script>
     <script src="cours-gc.js?v=20261206e"></script>
     <script src="cours-prof.js?v=20261204d"></script>
@@ -342,7 +343,7 @@
         /* ---------- Rubriques : une couleur chacune (tuile, sous-onglets, lignes « À traiter » qui y mènent) ----------
            Vert / rouge restent réservés à fait / pas fait ; les classes gardent les couleurs du site. */
         /* palette « rose bagatelle + lin anthracite » (choisie le 07/12/2026) */
-        :root { --r-jour: #d49072; --r-classes: #93a6c2; --r-auto: #d1b06a; --r-eval: #8fb39b; --r-cours: #ad99c6; --r-msg: #d7a1a8; --r-prep: #7eabb3; --r-reg: #a7a2ab;
+        :root { --r-jour: #d49072; --r-classes: #93a6c2; --r-auto: #d1b06a; --r-eval: #8fb39b; --r-cours: #ad99c6; --r-msg: #d7a1a8; --r-prep: #7eabb3; --r-reg: #a7a2ab; --r-notes: #e0bc55;
                 --ep-anthracite: #48464b; --ep-rose: #d7a1a8; --ep-clair: #f6eeee; --ep-gris: #d6cbcd; }
         :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) body.ep-page { background: #f9f4f3; }
         @media (prefers-color-scheme: dark) and (hover: none) and (pointer: coarse) { body.ep-page { background: var(--bg) !important; } }
@@ -366,7 +367,7 @@
         :root.futur .ep-haut { background: linear-gradient(180deg, #2a2e35, #1a1d22); border: 2px solid #000; }
         :root.futur .ep-haut .ep-badge { background: var(--ko); color: #0a0b0d; }
         :root.futur .interactif .ep-haut .ep-classes button[aria-pressed="true"] { background: var(--orange); color: #0a0b0d; }
-        :root.futur { --r-jour: #ff8a1a; --r-classes: #4de1ff; --r-auto: #ffd43b; --r-eval: #33ff77; --r-cours: #b48cff; --r-msg: #ff4fd8; --r-prep: #ff4433; --r-reg: #9ba4b0; }
+        :root.futur { --r-jour: #ff8a1a; --r-classes: #4de1ff; --r-auto: #ffd43b; --r-eval: #33ff77; --r-cours: #b48cff; --r-msg: #ff4fd8; --r-prep: #ff4433; --r-reg: #9ba4b0; --r-notes: #fff06a; }
         .ep-dock { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 16px; padding: 14px 0 10px; border-bottom: 1px solid var(--line); }
         .interactif .ep-tuile { position: relative; width: 104px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: none; border-radius: 14px; background: transparent; color: var(--muted); font-size: 0.82rem; font-weight: 600; transition: transform .18s ease; transform-origin: 50% 100%; }
         .ep-tuile-ico { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 14px; background: color-mix(in srgb, var(--rc) 16%, var(--surface)); color: var(--rc); }
@@ -388,7 +389,7 @@
            Fond rose très pâle uni, menu sans plateau ; boutons = pastilles blanches à liseré et halo rose bagatelle ;
            ce qui est choisi s'inverse : classe en anthracite, rubrique remplie de sa couleur (--rf), halo rose. */
         .ep-tuile[data-t="jour"] { --rf: #c75a00; } .ep-tuile[data-t="classes"] { --rf: #0077b0; } .ep-tuile[data-t="auto"] { --rf: #9c7400; } .ep-tuile[data-t="eval"] { --rf: #00843f; }
-        .ep-tuile[data-t="cours"] { --rf: #6532d6; } .ep-tuile[data-t="msg"] { --rf: #b80f8a; } .ep-tuile[data-t="prep"] { --rf: #c42a20; } .ep-tuile[data-t="reg"] { --rf: #5e5a62; }
+        .ep-tuile[data-t="cours"] { --rf: #6532d6; } .ep-tuile[data-t="msg"] { --rf: #b80f8a; } .ep-tuile[data-t="prep"] { --rf: #c42a20; } .ep-tuile[data-t="reg"] { --rf: #5e5a62; } .ep-tuile[data-t="notes"] { --rf: #b58900; }
         :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) { --vr-fond: #f8f0f0; --vr-rose: #d7a1a8; --vr-encre: #2e2c30; --vr-trait: rgba(46,44,48,.12); --vr-halo: rgba(215,161,168,.55); }
         :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) body.ep-page { background: var(--vr-fond); }
         :root:not([data-theme="dark"]):not(.futur):not(.matrix):not(.halloween):not(.noel) .ep-haut { background: none; color: var(--vr-encre); border-radius: 0; padding: 4px 0 0; }
@@ -440,6 +441,70 @@
         .ep-perso { width: 100%; box-sizing: border-box; min-height: 80px; font: inherit; font-size: 0.95rem; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); resize: vertical; }
         .ep-perso-etat { margin: 2px 0 0; font-size: 0.8rem; }
         .cv-page { margin: 0; } .cv-page canvas { border: 1px solid var(--line); max-width: 100%; height: auto; }
+        /* ---------- Bloc-notes (bloc-notes.js), façon Notes du Mac : liste à gauche, note à droite ---------- */
+        .bn { --bn-j: var(--r-notes); display: grid; grid-template-columns: minmax(230px, 300px) 1fr; min-height: 68vh; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); color: var(--text); }
+        .bn-gauche { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 94%, var(--text)); }
+        .bn-gauche-haut { display: flex; align-items: center; gap: 6px; padding: 10px 10px 6px; }
+        .bn-cherche { flex: 1; display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px; background: color-mix(in srgb, var(--surface) 86%, var(--text)); color: var(--muted); }
+        .bn-cherche svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+        .bn-cherche input { flex: 1; min-width: 0; border: none; outline: none; background: none; font: inherit; font-size: .9rem; color: var(--text); }
+        .bn-liste { flex: 1; overflow-y: auto; padding: 0 8px 8px; max-height: 70vh; }
+        .bn-rub { margin: 12px 6px 4px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+        .interactif .bn button.bn-item { display: block; width: 100%; padding: 8px 12px; margin: 0; border: none; border-radius: 8px; background: none; color: var(--text); text-align: left; font-weight: 400; position: relative; }
+        .interactif .bn button.bn-item + button.bn-item::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--line); }
+        .interactif .bn button.bn-item[aria-selected="true"] { background: color-mix(in srgb, var(--bn-j) 48%, var(--surface)); }
+        .interactif .bn button.bn-item[aria-selected="true"]::before, .interactif .bn button.bn-item[aria-selected="true"] + button.bn-item::before { border-color: transparent; }
+        .bn-item-t { display: block; font-weight: 700; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bn-item-b { display: block; font-size: .83rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bn-item[aria-selected="true"] .bn-item-b { color: color-mix(in srgb, var(--text) 75%, transparent); }
+        .bn-item-d { color: var(--text); margin-right: 6px; }
+        .bn-pin { font-size: .75rem; margin-right: 4px; }
+        .bn-rien { padding: 16px 8px; color: var(--muted); font-size: .9rem; text-align: center; }
+        .bn-pied { margin: 0; padding: 6px 12px 10px; font-size: .78rem; color: var(--muted); text-align: center; }
+        .bn-erreur { margin: 0 10px 10px; padding: 8px 10px; border-radius: 8px; font-size: .8rem; background: color-mix(in srgb, var(--bn-j) 22%, var(--surface)); }
+        .bn-droite { display: flex; flex-direction: column; min-width: 0; }
+        .bn-outils { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+        .interactif .bn button.bn-ico { display: inline-grid; place-items: center; min-width: 32px; height: 30px; padding: 0 7px; border: none; border-radius: 7px; background: none; color: var(--muted); font-size: 1rem; }
+        .interactif .bn button.bn-ico:hover:not(:disabled) { background: color-mix(in srgb, var(--surface) 88%, var(--text)); color: var(--text); }
+        .interactif .bn button.bn-ico[aria-pressed="true"] { background: color-mix(in srgb, var(--bn-j) 40%, var(--surface)); color: var(--text); }
+        .interactif .bn button.bn-ico:disabled { opacity: .35; cursor: default; }
+        .bn-ico svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+        .bn-ico svg circle[r="1.3"] { fill: currentColor; stroke: none; }
+        .bn-ico b, .bn-ico i, .bn-ico u, .bn-ico s { font-family: Georgia, serif; font-size: 1.05rem; }
+        .bn-aa { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 6px 0 8px; border-radius: 7px; color: var(--muted); font-weight: 700; }
+        .bn-aa:hover { background: color-mix(in srgb, var(--surface) 88%, var(--text)); color: var(--text); }
+        .bn-aa select { border: none; background: none; font: inherit; font-size: .85rem; font-weight: 500; color: inherit; cursor: pointer; }
+        .bn-sep { width: 1px; height: 18px; margin: 0 6px; background: var(--line); }
+        .bn-esp { flex: 1; }
+        .interactif .bn button.bn-retour { display: none; color: var(--bn-j); font-weight: 700; filter: brightness(.75); }
+        .bn-date { margin: 14px 0 0; text-align: center; font-size: .8rem; color: var(--muted); }
+        .bn-editeur { flex: 1; padding: 10px 44px 40px; outline: none; font-size: 1.02rem; line-height: 1.5; overflow-y: auto; max-height: 64vh; overflow-wrap: anywhere; caret-color: var(--bn-j); }
+        .bn-editeur > div:first-child, .bn-editeur > p:first-child { font-size: 1.65rem; font-weight: 700; line-height: 1.25; margin-bottom: 6px; }
+        .bn-editeur h1 { font-size: 1.65rem; margin: .3em 0 .2em; } .bn-editeur h2 { font-size: 1.3rem; margin: .4em 0 .15em; } .bn-editeur h3 { font-size: 1.08rem; margin: .4em 0 .1em; }
+        .bn-editeur pre { font-family: ui-monospace, Menlo, monospace; font-size: .92rem; margin: .2em 0; white-space: pre-wrap; }
+        .bn-editeur ul, .bn-editeur ol { margin: .15em 0; padding-left: 1.6em; }
+        .bn-editeur ul.bn-check { list-style: none; padding-left: 1.9em; }
+        .bn-editeur ul.bn-check > li { position: relative; }
+        .bn-editeur ul.bn-check > li::before { content: ""; position: absolute; left: -1.75em; top: .2em; width: 1.05em; height: 1.05em; box-sizing: border-box; border: 1.6px solid color-mix(in srgb, var(--muted) 70%, transparent); border-radius: 50%; cursor: pointer; }
+        .bn-editeur ul.bn-check > li[data-fait="1"]::before { background: var(--bn-j); border-color: var(--bn-j); }
+        .bn-editeur ul.bn-check > li[data-fait="1"]::after { content: ""; position: absolute; left: calc(-1.75em + .34em); top: calc(.2em + .2em); width: .28em; height: .5em; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+        .bn-editeur ul.bn-check > li[data-fait="1"] { color: var(--muted); }
+        .bn-editeur a { color: inherit; text-decoration: underline; text-decoration-color: var(--bn-j); }
+        .bn-vide { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--muted); }
+        .bn-vide[hidden] { display: none; }
+        .bn-etat { margin: 0; padding: 4px 14px 8px; min-height: 1.2em; text-align: right; font-size: .75rem; color: var(--muted); }
+        .bn-etat.bn-ko { color: var(--ko); }
+        .bn.bn-plein { position: fixed; inset: 0; z-index: 9000; border-radius: 0; border: none; }
+        .bn.bn-plein .bn-liste { max-height: none; } .bn.bn-plein .bn-editeur { max-height: none; }
+        html.bn-plein-ouvert, html.bn-plein-ouvert body { overflow: hidden; }
+        :root.futur .bn { font-family: var(--f-texte, inherit); }
+        @media (max-width: 760px) {
+            .bn { grid-template-columns: 1fr; }
+            .bn.bn-ouverte .bn-gauche { display: none; }
+            .bn:not(.bn-ouverte) .bn-droite { display: none; }
+            .interactif .bn button.bn-retour { display: inline-grid; }
+            .bn-editeur { padding: 10px 18px 30px; }
+        }
     </style>
 </head>
 <body class="sans-bandeau ep-page">
@@ -504,6 +569,7 @@
                 <button type="button" role="tab" id="onglet-diapos" aria-controls="panneau-diapos" data-onglet="diapos">Diapo des corrections</button>
                 <button type="button" role="tab" id="onglet-reunion-pp" aria-controls="panneau-reunion-pp" data-onglet="reunion-pp">Réunion P-P</button>
                 <button type="button" role="tab" id="onglet-comptes" aria-controls="panneau-comptes" data-onglet="comptes">Comptes</button>
+                <button type="button" role="tab" id="onglet-notes" aria-controls="panneau-notes" data-onglet="notes">Bloc-notes</button>
             </div>
 
             <!-- Accueil d'une classe -->
@@ -531,6 +597,46 @@
             <div class="panneau" role="tabpanel" id="panneau-agenda" aria-labelledby="onglet-agenda" hidden>
                 <h2>Agenda</h2>
                 <div id="ep-agenda-semaine"></div>
+            </div>
+
+            <!-- Bloc-notes, façon Notes du Mac (bloc-notes.js ; table bloc_notes_prof) -->
+            <div class="panneau" role="tabpanel" id="panneau-notes" aria-labelledby="onglet-notes" hidden>
+                <div class="bn" id="bn">
+                    <aside class="bn-gauche" aria-label="Liste des notes">
+                        <div class="bn-gauche-haut">
+                            <label class="bn-cherche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4-4"/></svg>
+                                <input type="search" id="bn-cherche" placeholder="Rechercher" aria-label="Rechercher dans les notes" autocomplete="off"></label>
+                            <button type="button" id="bn-nouvelle" class="bn-ico" title="Nouvelle note (⌥⌘N)" aria-label="Nouvelle note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1l1-4z"/></svg></button>
+                        </div>
+                        <div class="bn-liste" id="bn-liste" role="listbox" aria-label="Notes"></div>
+                        <p class="bn-pied"><span id="bn-compte"></span></p>
+                        <p class="bn-erreur" id="bn-erreur" hidden></p>
+                    </aside>
+                    <section class="bn-droite" aria-label="Note">
+                        <div class="bn-outils" role="toolbar" aria-label="Mise en forme">
+                            <button type="button" id="bn-retour" class="bn-ico bn-retour" title="Retour à la liste">‹ Notes</button>
+                            <label class="bn-aa" title="Style du paragraphe"><span aria-hidden="true">Aa</span>
+                                <select id="bn-style" aria-label="Style du paragraphe"><option value="h1">Titre</option><option value="h2">En-tête</option><option value="h3">Sous-titre</option><option value="div">Corps</option><option value="pre">Monospace</option></select></label>
+                            <span class="bn-sep"></span>
+                            <button type="button" class="bn-ico" data-cmd="bold" title="Gras (⌘B)" aria-label="Gras"><b>B</b></button>
+                            <button type="button" class="bn-ico" data-cmd="italic" title="Italique (⌘I)" aria-label="Italique"><i>I</i></button>
+                            <button type="button" class="bn-ico" data-cmd="underline" title="Souligné (⌘U)" aria-label="Souligné"><u>U</u></button>
+                            <button type="button" class="bn-ico" data-cmd="strikeThrough" title="Barré" aria-label="Barré"><s>S</s></button>
+                            <span class="bn-sep"></span>
+                            <button type="button" class="bn-ico" id="bn-puces" data-cmd="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/></svg></button>
+                            <button type="button" class="bn-ico" id="bn-numeros" data-cmd="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 4.5h1.5v4M3.5 8.5h3M3.5 13a1.5 1.5 0 1 1 2.6 1L3.5 16.5h3"/></svg></button>
+                            <button type="button" class="bn-ico" id="bn-cases" title="Liste à cocher (⇧⌘L)" aria-label="Liste à cocher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.2l2.8 2.8L16.2 9.5"/></svg></button>
+                            <span class="bn-esp"></span>
+                            <button type="button" class="bn-ico" id="bn-epingler" title="Épingler la note" aria-label="Épingler la note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3l6 6l-3 1l-4 4l-.5 4.5L9 14l-5 7l7-5l-4.5-4.5L11 11l4-4z"/></svg></button>
+                            <button type="button" class="bn-ico" id="bn-supprimer" title="Supprimer la note" aria-label="Supprimer la note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button>
+                            <button type="button" class="bn-ico" id="bn-plein" title="Plein écran" aria-label="Plein écran" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+                        </div>
+                        <p class="bn-date" id="bn-date"></p>
+                        <div class="bn-editeur" id="bn-editeur" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texte de la note" hidden></div>
+                        <div class="bn-vide" id="bn-vide" hidden><p>Aucune note choisie.</p><button type="button" id="bn-vide-nouvelle">Nouvelle note</button></div>
+                        <p class="bn-etat" id="bn-etat" aria-live="polite"></p>
+                    </section>
+                </div>
             </div>
 
             <!-- À traiter dans toutes les classes -->
@@ -903,6 +1009,7 @@
                 if (!document.getElementById('panneau-logique').hidden) SuiviLogique.demarrer();
                 if (!document.getElementById('panneau-groupes').hidden) Groupes.demarrer();
                 if (!document.getElementById('panneau-cours').hidden) CoursProf.demarrer();
+                if (!document.getElementById('panneau-notes').hidden) BlocNotes.demarrer();
                 if (!document.getElementById('panneau-evals-ligne').hidden) afficherEvalsLigne();
                 var sel = document.getElementById('classe'), avant = sel.value;
                 var classes = Array.from(new Set(d.eleves.map(function (e) { return e.classe; }))).sort(ordreClasses);
@@ -1799,6 +1906,7 @@
             if (nom === 'conversion') ConversionInteractif.demarrer();
             if (nom === 'soutien' && window.afficherSoutien) afficherSoutien();
             if (nom === 'comptes' && window.afficherComptes) afficherComptes();
+            if (nom === 'notes' && !document.getElementById('vue').hidden) BlocNotes.demarrer(); else if (nom !== 'notes') BlocNotes.quitter();
         }
         window.ouvrirOngletProf = ouvrirOnglet;
         onglets.forEach(function (o) {

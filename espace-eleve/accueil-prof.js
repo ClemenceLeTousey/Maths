@@ -1,7 +1,7 @@
 /* ==========================================================================
    Espace professeure (refonte du 06/12/2026, puis « A + recherche » le 07/12/2026).
    - Barre du haut : classe choisie une fois pour toutes les rubriques, « Aller à » (outil, classe, élève ; ⌘K).
-   - Barre de tuiles à loupe (comme l'espace élève) : 8 rubriques, une couleur chacune (--r-<id> dans prof.html),
+   - Barre de tuiles à loupe (comme l'espace élève) : 9 rubriques (dont Bloc-notes, 08/12), une couleur chacune (--r-<id> dans prof.html),
      toujours visible ; les sous-onglets de la rubrique ouverte s'affichent dessous, à sa couleur.
    - Aujourd'hui (#tous, ouverture par défaut) : agenda du jour + À traiter dans toutes les classes ; Semaine (#agenda).
    - Mes classes (#accueil) : « À traiter » en pastilles, cartes des élèves avec filtres, fiche de l'élève à droite.
@@ -33,7 +33,10 @@ var AccueilProf = (function () {
         { id: 'prep', nom: 'Préparer', desc: 'Plan de travail · Cours · Conversion en interactif', onglets: ['plan', 'cours', 'conversion'],
           ico: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4' },
         { id: 'reg', nom: 'Réglages', desc: 'Comptes des élèves (noms) · Réunion parents-profs', onglets: ['comptes', 'reunion-pp'],
-          ico: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1' }
+          ico: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1' },
+        // demandée le 08/12/2026 : toujours à portée depuis la barre de tuiles (bloc-notes.js)
+        { id: 'notes', nom: 'Bloc-notes', desc: 'Notes libres, façon Notes du Mac (⌥⌘N nouvelle note)', onglets: ['notes'],
+          ico: 'M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM5 8h14M8.5 12h7M8.5 16h4.5' }
     ];
     function couleur(id) { return 'var(--r-' + id + ')'; }
     var FILTRES = [
