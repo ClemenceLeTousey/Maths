@@ -20,6 +20,29 @@
             integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"
             defer="defer"></script>
 
+  <!-- ajout Lycée Lebrun : suivi des élèves. À chaque niveau réussi, la progression (erreurs, temps, mauvais déplacements)
+       est gardée sur l'appareil (clé « execubot-fini ») ; la première page du site ouverte ensuite (moteur.js, envoyerExecubot)
+       l'enregistre sous « seconde/execubot-for » : onglet Suivi TP de l'espace professeure. -->
+  <script>
+  (function () {
+    var FL = { Right: '→', Left: '←', Up: '↑', Down: '↓' }, niveaux = [], courant = null, debut = Date.now();
+    function fl(a) { return FL[a] || String(a); }
+    function niveau(id) { if (!courant || courant.n !== id) courant = { n: id, e: 0, err: [] }; return courant; }
+    window.__exeErreur = function (id, k, joue, attendu) {
+      var c = niveau(id); c.e++;
+      c.err.push('déplacement ' + (k + 1) + ' : ' + fl(joue) + ' au lieu de ' + fl(attendu));
+    };
+    window.__exeReussi = function (id, faits, total) {
+      var c = niveau(id); c.t = Math.round((Date.now() - debut) / 1000); debut = Date.now();
+      niveaux.push(c); courant = null;
+      try {
+        var se = JSON.parse(localStorage.getItem('interactif-session') || 'null');
+        localStorage.setItem('execubot-fini', JSON.stringify({ code: se && se.code || null, faits: faits, total: total, fini: faits >= total,
+          niveaux: niveaux, quand: Date.now() }));
+      } catch (x) {}
+    };
+  })();
+  </script>
   <script type="module" crossorigin src="./assets/game-CAcWYPrs.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/i18n-global-BoyjHi1b.js">
   <link rel="modulepreload" crossorigin href="./assets/index-pv2BIZjS.js">
@@ -30,9 +53,10 @@
 <body>
 <header class="pt-3 pb-2 d-flex flex-wrap justify-content-center justify-content-md-between align-items-center">
     <div class="col-md-3 d-flex align-items-center">
-        <a href="index.html" class="link-body-emphasis text-decoration-none d-flex align-items-center">
-            <img class="me-2" src="img/robot.png" alt="home icon" width="50">
-            <span id="homeBtnSpan" data-i18n="game.backToHome">Retour à l'accueil</span>
+        <!-- ajout Lycée Lebrun : retour à l'onglet Python de l'espace élève (et non à l'accueil d'Execubot) -->
+        <a href="../../index.html#tp" class="link-body-emphasis text-decoration-none d-flex align-items-center">
+            <img class="me-2" src="img/robot.png" alt="" width="50">
+            <span id="homeBtnSpan">← Retour espace TP</span>
         </a>
     </div>
 
@@ -51,6 +75,7 @@
             </div>
             <div class="modal-body">
                 <p><span data-i18n="game.congratulations">Bravo</span><span id="pseudoPlace"></span><span data-i18n="game.allLevelsCompleted">, vous avez terminé tous les niveaux !</span></p>
+                <p class="small"><!-- ajout Lycée Lebrun --><a href="https://execubot.fr" target="_blank" rel="noopener">🎮 D’autres jeux et séries sur Execubot ↗</a></p>
                 <div id="score-info" hidden>
                     <p class="fw-bold text-center" id="textBestScore"></p>
                     <p><strong data-i18n="game.timeAchieved">Temps réalisé :</strong> <span id="finalTime"></span></p>
@@ -277,5 +302,7 @@
     </div>
 </div>
 
+<!-- ajout Lycée Lebrun : lien vers le site officiel d'Execubot (copie GPL réduite aux boucles for) -->
+<footer class="text-center small py-3 opacity-75"><a href="https://execubot.fr" target="_blank" rel="noopener">🎮 D’autres jeux et séries sur Execubot ↗</a></footer>
 </body>
 </html>

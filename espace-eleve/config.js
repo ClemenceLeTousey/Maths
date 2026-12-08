@@ -140,6 +140,8 @@ window.INTERACTIF_CATALOGUE = [
     // (ancien code FOR-418 : codeAcces: 'bfa138d71fbd2c314f967d6df6e2e62943bd8f0e704af6199d454578724acd8c')
     { niveau: 'seconde', id: 'seconde/test-boucle-for', groupe: 'TP Python · Les boucles', titre: '5 questions sur la boucle for', court: 'Test for', url: 'seconde/test-boucle-for.html', tp: true,
       antiTriche: false },   // pas de quiz surveillé : instantané de ce qu'ils savent faire, fiche « L'essentiel » autorisée
+    // Execubot boucle for (seconde/execubot/, après le test) : progression niveau par niveau (erreurs, temps, mauvais déplacements) envoyée par moteur.js
+    { niveau: 'seconde', id: 'seconde/execubot-for', groupe: 'TP Python · Les boucles', titre: 'Execubot (10 niveaux)', court: 'Execubot', url: 'seconde/execubot/game.html?levels=1+5+7+12+9+26+33+34+35+36', tp: true },
     // TP5 Pixels et TP6 Filtres : en préparation (PROF-2NDE seulement ; retirer « comptes » pour publier)
     { niveau: 'seconde', id: 'seconde/tp-pixels', groupe: 'TP Python · Créer une image pixel par pixel', titre: 'Pixels, couleurs, double boucle (9 étapes)', court: 'TP Pixels', url: 'seconde/tp-pixels.html', tp: true, vueProf: true, comptes: ['PROF-2NDE'],
       codeAcces: '0e9a00530e9b3e7bb719421ed987bc824b42e1415efed2b85a4cefabec7162bc', antiTriche: true },
@@ -351,7 +353,7 @@ window.INTERACTIF_TP_ORDRE = [
     { niveau: 'seconde', nom: 'TP3 · Les boucles en Python', id: 'seconde/tp-boucles-hybride', sinon: 'seconde/tp-boucles', texte: 'for, range, while', pdf: 'seconde/tp/tp3-sujet.pdf', corrige: 'seconde/tp/corrige-a-venir.html', resume: 'seconde/tp/tp3-essentiel.pdf' },
     { niveau: 'seconde', nom: 'Test · La boucle for', id: 'seconde/test-boucle-for', texte: 'Retour sur le TP3 : 5 questions', resume: 'seconde/tp/tp3-essentiel.pdf' },
     // Execubot : ligne à part, ouverte une fois le test fait ; fin des 10 niveaux enregistrée sous « seconde/execubot-for » (mêmes niveaux que EXECUBOT dans test-boucle-for.html)
-    { niveau: 'seconde', nom: 'Execubot · La boucle for', execubot: 'seconde/execubot/game.html?levels=1+5+7+12+9+26+33+34+35+36', texte: '10 niveaux : le robot fait ce que dit le script' },
+    { niveau: 'seconde', nom: 'Execubot · La boucle for', id: 'seconde/execubot-for', execubot: 'seconde/execubot/game.html?levels=1+5+7+12+9+26+33+34+35+36', texte: '10 niveaux : le robot fait ce que dit le script' },
     // TP4 : séance papier SNT (sans ordinateur), sujet seul en ligne (corrigé hors ligne)
     { niveau: 'seconde', nom: 'TP4 · La photographie numérique', texte: 'Capteur, définition, résolution, codage RVB', pdf: 'seconde/tp/tp4-sujet.pdf' },
     { niveau: 'seconde', nom: 'TP5 · Créer une image pixel par pixel', id: 'seconde/tp-pixels', sinon: 'seconde/tp-photo' },
@@ -387,7 +389,8 @@ window.INTERACTIF_BAREMES = {
     },
     'seconde/tp-premiers-pas': { nonNote: true },   // TP1 : rappels (Capytale déjà fait en classe), non noté
     'seconde/tp-boucles': { nonNote: true },   // TP3 : entraînement, non noté
-    'seconde/test-boucle-for': { nonNote: true, quiz: [1], quizSur: 5 },   // test boucle for : non noté, score sur 5 dans la colonne Quiz
+    'seconde/test-boucle-for': { nonNote: true, quiz: [1], quizSur: 5 },
+    'seconde/execubot-for': { nonNote: true },   // Execubot : non noté, erreurs par niveau dans le détail   // test boucle for : non noté, score sur 5 dans la colonne Quiz
     'seconde/tp-boucles-hybride': { nonNote: true },   // TP3 hybride : entraînement, non noté (comme le TP3)
     'premiere/activite-probas': { nonNote: true, bonus: [10, 11, 12, 13], quiz: [9], quizSur: 5 },   // 1TC : activité d'introduction, non notée ; quiz (étape 9) suivi à part ; « Pour aller plus loin » (étapes 10 à 13 : arbre, chemins, formule, défi) en bonus
     'seconde/tp-pixels': {

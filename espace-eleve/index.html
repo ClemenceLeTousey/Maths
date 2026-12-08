@@ -13,7 +13,7 @@
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261208execubot"></script>
+    <script src="moteur.js?v=20261208exe2"></script>
     <script src="soutien.js?v=20261207"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
@@ -762,15 +762,15 @@
                normalement avec son code d'accès. Execubot terminé = résultat « seconde/execubot-for » (voir execubotFini). */
             var ID_TEST = 'seconde/test-boucle-for', ID_EXECUBOT = 'seconde/execubot-for';
             var testVisible = lignes.some(function (l) { return l.ex && l.ex.id === ID_TEST; });
-            var testFait = apresReinit(ID_TEST, parExercice[ID_TEST]).length > 0, execubotFait = (parExercice[ID_EXECUBOT] || []).length > 0;
+            var testFait = apresReinit(ID_TEST, parExercice[ID_TEST]).length > 0, execubotFait = (parExercice[ID_EXECUBOT] || []).some(function (r) { return r.score >= r.total; });   // les 10 niveaux
             var bloque = !prof && !!s && testVisible && !(testFait && execubotFait);
             lignes.forEach(function (l) {
                 var tr = document.createElement('tr');
                 var c1 = document.createElement('td'), titre = document.createElement('b');
-                var estExecubot = !!(l.fiche && l.fiche.execubot);
+                var estExecubot = !!((l.fiche && l.fiche.execubot) || (l.o && l.o.execubot));
                 if (estExecubot && !testVisible) return;   // la ligne Execubot suit le test : sans test, pas de ligne
                 if (estExecubot && (prof || !bloque || testFait)) {
-                    var oe = l.fiche;
+                    var oe = l.fiche || l.o;
                     nomTP(titre, oe.nom); c1.appendChild(titre);
                     if (oe.texte) { c1.appendChild(document.createElement('br')); var ste = document.createElement('i'); ste.textContent = oe.texte; c1.appendChild(ste); }
                     if (bloque) {
@@ -779,7 +779,8 @@
                         c1.appendChild(obe); tr.className = 'tp-clignote';
                     }
                     tr.appendChild(c1);
-                    var e2 = document.createElement('td'); e2.textContent = execubotFait ? '✓ Terminé' : '—'; tr.appendChild(e2);
+                    var lrE = parExercice[ID_EXECUBOT] || [], meilleurE = Math.max.apply(null, lrE.map(function (r) { return r.score; }).concat([0]));
+                    var e2 = document.createElement('td'); e2.textContent = execubotFait ? '✓ Terminé' : meilleurE ? meilleurE + ' / 10 niveaux' : '—'; tr.appendChild(e2);
                     tr.appendChild(celluleResume(oe));
                     var e3 = document.createElement('td'), ae = document.createElement('a'); ae.className = 'bouton'; ae.href = oe.execubot;
                     ae.textContent = execubotFait ? 'Rejouer' : 'Lancer Execubot'; e3.appendChild(ae); tr.appendChild(e3);
@@ -893,9 +894,10 @@
            l'onglet Python se met à jour (les autres TP se débloquent) sans recharger la page. */
         var dernierTP = null;
         function execubotFini(resultats, parExercice, listeTP) { dernierTP = { p: parExercice, l: listeTP }; }
-        window.addEventListener('execubot-enregistre', function () {
+        window.addEventListener('execubot-enregistre', function (ev) {
             if (!dernierTP) return;
-            dernierTP.p['seconde/execubot-for'] = [{ exercice: 'seconde/execubot-for', score: 1, total: 1, fait_le: new Date().toISOString() }];
+            var d = ev.detail || { score: 1, total: 1 };
+            (dernierTP.p['seconde/execubot-for'] = dernierTP.p['seconde/execubot-for'] || []).push({ exercice: 'seconde/execubot-for', score: d.score, total: d.total, fait_le: new Date().toISOString() });
             remplirTP(dernierTP.l, dernierTP.p);
         });
 
