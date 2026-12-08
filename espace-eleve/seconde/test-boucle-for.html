@@ -41,12 +41,35 @@
         .tf-suivi { border-collapse: collapse; margin: 0.4em 0; font-size: 0.95em; }
         .tf-suivi th, .tf-suivi td { border: 1px solid var(--line); padding: 0.15em 0.6em; text-align: center; }
         .tf-suivi th:first-child { text-align: left; }
-        .tf-resultat { border: 2px solid var(--c-seconde); border-radius: 10px; padding: 0.6em 1em; margin: 0 0 1em; }
-        .tf-resultat .tf-score { font-size: 1.8em; font-weight: 700; }
+        /* Cadre de fin : score + pastilles, puis deux cartes (Execubot mis en avant, Refaire le test) */
+        .tf-resultat { border: 2px solid var(--line); border-radius: 16px; padding: 1em 1.1em 0.8em; margin: 0 0 1em; background: var(--surface); }
+        .tf-bilan { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4em 1em; }
+        .tf-resultat .tf-score { font-size: 2.2em; font-weight: 800; line-height: 1; }
+        .tf-pastilles { display: flex; gap: 6px; }
+        .tf-pastilles span { width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font-size: 0.8em; font-weight: 700; color: #fff; }
+        .tf-pastilles .ok { background: var(--ok); }
+        .tf-pastilles .ko { background: transparent; color: var(--faux); box-shadow: 0 0 0 2px var(--faux) inset; }
+        .tf-message { flex-basis: 100%; margin: 0.5em 0 0; font-size: 1.05em; }
+        .tf-choix { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0.8em; margin-top: 1em; }
+        .tf-choix.seul { grid-template-columns: 1fr; }
+        @media (max-width: 640px) { .tf-choix { grid-template-columns: 1fr; } }
+        .tf-carte-choix { border-radius: 14px; padding: 0.9em 1em 1em; display: flex; flex-direction: column; gap: 0.4em; }
+        .tf-carte-choix h3 { margin: 0; font-size: 1.2em; display: flex; align-items: center; gap: 0.4em; }
+        .tf-carte-choix p { margin: 0; }
+        .tf-carte-choix .tf-actions { margin-top: auto; padding-top: 0.5em; }
+        .tf-exe { color: #fff; background: linear-gradient(135deg, #2f6fdf, #6a3fd0); box-shadow: 0 6px 18px rgba(47, 111, 223, .35); }
+        .tf-exe .tf-etiquette { align-self: flex-start; font-size: 0.75em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; background: rgba(255, 255, 255, .22); border-radius: 999px; padding: 0.15em 0.7em; }
+        .tf-exe .tf-robot { font-size: 1.6em; }
+        .tf-exe .tf-infos { font-size: 0.9em; opacity: .9; }
+        .tf-exe a.tf-lancer { display: inline-block; background: #fff; color: #2f4fbf; font-weight: 700; font-size: 1.1em; text-decoration: none; border-radius: 999px; padding: 0.55em 1.4em; box-shadow: 0 2px 0 rgba(0, 0, 0, .15); transition: transform .15s; }
+        .tf-exe a.tf-lancer:hover, .tf-exe a.tf-lancer:focus-visible { transform: translateY(-2px); }
+        .tf-refaire { border: 2px dashed var(--line); background: color-mix(in srgb, var(--c-seconde) 4%, transparent); }
+        .tf-refaire button { font: inherit; font-weight: 600; cursor: pointer; background: var(--surface); color: var(--c-seconde); border: 2px solid var(--c-seconde); border-radius: 999px; padding: 0.45em 1.2em; }
+        .tf-refaire button:hover { background: color-mix(in srgb, var(--c-seconde) 10%, var(--surface)); }
+        .tf-resultat [data-etat] { margin: 0.8em 0 0; }
         .tf-mode { display: flex; flex-wrap: wrap; gap: 1em; align-items: center; border: 1px dashed var(--line); border-radius: 8px; padding: 0.4em 0.8em; margin-bottom: 1em; font-size: 0.9em; }
         .tf form > button[type="submit"] { margin-top: 0.4em; }
-        .tf-execubot { border-top: 1px solid var(--line); margin-top: 0.8em; padding-top: 0.4em; }
-        .tf-execubot h3 { margin: 0.3em 0; font-size: 1.05em; }
+        
     </style>
 </head>
 <body class="cours-page">
@@ -272,37 +295,45 @@
             bVal.remove();
             resultat.innerHTML = '';
             var box = el('div', 'tf-resultat');
-            box.innerHTML = '<p><span class="tf-score">' + sc + ' / ' + NQ + '</span> &nbsp;' +
-                (sc === NQ ? 'Parfait : la boucle <code>for</code> n’a plus de secret pour toi.' : sc >= 4 ? 'Bien : relis la correction des questions manquées.' : 'Relis la fiche « L’essentiel du TP3 » et la correction de chaque question.') + '</p>' +
-                '<p class="tf-aide" data-etat></p>';
+            var bilan = el('div', 'tf-bilan');
+            bilan.appendChild(el('span', 'tf-score', sc + ' / ' + NQ));
+            var past = el('div', 'tf-pastilles'); past.setAttribute('aria-hidden', 'true');
+            Q.forEach(function (q, i) { past.appendChild(el('span', juste(q, i) ? 'ok' : 'ko', juste(q, i) ? '✓' : String(i + 1))); });
+            bilan.appendChild(past);
+            bilan.appendChild(el('p', 'tf-message', sc === NQ ? '🎉 Parfait : la boucle <code>for</code> n’a plus de secret pour toi !'
+                : sc >= 4 ? 'Presque ! Regarde la correction de la question manquée, plus bas.'
+                : 'Pas encore ça : la correction de chaque question est plus bas.'));
+            box.appendChild(bilan);
             resultat.appendChild(box);
             /* À la suite : Execubot (copie « boucles for », seconde/execubot/), 10 niveaux courts
                (1 : range(4) · 5 : ligne après la boucle · 7 : deux lignes décalées · 12 : range(2, 5) · 9 : avant, pendant, après ·
-               26 : if / else · 33 à 36 : if / elif, dont une condition sur i) */
-            var exe = el('div', 'tf-execubot');
-            if (sc === NQ) {
-                // 5 / 5 : on passe directement à l'Execubot (sa fin est enregistrée au retour dans l'espace élève, onglet Python)
-                exe.innerHTML = '<h3>🤖 Prochaine étape : Execubot</h3>' +
-                    '<p><b>10 niveaux</b> (10 minutes environ ; les 5 derniers ajoutent des <code>if</code> / <code>elif</code>) : lis le script, puis fais faire au robot <b>les mêmes déplacements</b> que le programme, case par case. À la fin, reviens dans l’onglet <b>Python</b> de ton espace : les autres TP s’y débloquent.</p>';
-                var go = el('a', 'bouton', '▶ Passer à l’Execubot');
-                go.href = 'execubot/game.html?levels=' + EXECUBOT.join('+');
-                exe.appendChild(go);
-            } else {
-                // moins de 5 / 5 : relire la correction, puis refaire le test (nouvelle tentative, chaque essai est enregistré)
-                exe.innerHTML = '<h3>🔁 Refaire le test</h3>' +
-                    '<p>Relis la correction ci-dessous et la fiche <a href="tp/tp3-essentiel.pdf" target="_blank" rel="noopener">L’essentiel du TP3</a>, puis refais le test pour viser <b>5 / 5</b>.</p>';
-                var refaire = el('button', null, '🔁 Refaire le test'); refaire.type = 'button';
+               26 : if / else · 33 à 36 : if / elif, dont une condition sur i). Sa fin est enregistrée par moteur.js. */
+            var choix = el('div', 'tf-choix' + (sc === NQ ? ' seul' : ''));
+            var exe = el('div', 'tf-carte-choix tf-exe');
+            exe.appendChild(el('span', 'tf-etiquette', 'Étape suivante'));
+            exe.appendChild(el('h3', null, '<span class="tf-robot">🤖</span> Execubot'));
+            exe.appendChild(el('p', null, 'Lis le script, puis fais faire au robot <b>les mêmes déplacements</b>, case par case.'));
+            exe.appendChild(el('p', 'tf-infos', '10 niveaux · 10 minutes environ · les 5 derniers ajoutent des <code>if</code>'));
+            var act = el('div', 'tf-actions'), go = el('a', 'tf-lancer', '▶ Lancer l’Execubot');
+            go.href = 'execubot/game.html?levels=' + EXECUBOT.join('+');
+            act.appendChild(go); exe.appendChild(act);
+            choix.appendChild(exe);
+            if (sc < NQ) {
+                // moins de 5 / 5 : refaire le test (nouvelle tentative, chaque essai est enregistré)
+                var rf = el('div', 'tf-carte-choix tf-refaire');
+                rf.appendChild(el('h3', null, '🔁 Viser 5 / 5'));
+                rf.appendChild(el('p', null, 'Relis la correction et la fiche <a href="tp/tp3-essentiel.pdf" target="_blank" rel="noopener">L’essentiel du TP3</a>, puis refais le test.'));
+                var act2 = el('div', 'tf-actions'), refaire = el('button', null, 'Refaire le test'); refaire.type = 'button';
                 refaire.onclick = function () {
                     if (!PROF && s && s.jeton && !etat.envoye) { alert('Ton résultat n’est pas encore enregistré : attends quelques secondes, puis réessaie.'); return; }
                     try { localStorage.removeItem(CLE); } catch (x) {}
                     location.reload();
                 };
-                exe.appendChild(refaire);
-                var ou = el('p', 'tf-aide', 'Ou bien, tu peux passer directement à l’Execubot : ');
-                var goE = el('a', null, '▶ Passer à l’Execubot'); goE.href = 'execubot/game.html?levels=' + EXECUBOT.join('+');
-                ou.appendChild(goE); exe.appendChild(ou);
+                act2.appendChild(refaire); rf.appendChild(act2);
+                choix.appendChild(rf);
             }
-            box.appendChild(exe);
+            box.appendChild(choix);
+            box.appendChild(el('p', 'tf-aide', null)).setAttribute('data-etat', '');
             if (PROF) {
                 var raz = el('button', 'secondaire', 'Recommencer (mode professeure)'); raz.type = 'button';
                 raz.onclick = function () { localStorage.removeItem(CLE); location.reload(); };
