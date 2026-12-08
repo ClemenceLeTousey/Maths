@@ -159,6 +159,16 @@
         }
 
         var CLE = 'test-for:' + code + (PROF ? ':prof' : '');
+        // ?raz (compte de test ELEVE-2NDE seulement) : efface sur l'appareil le test, son code d'accès, sa surveillance et l'Execubot
+        // (côté serveur : remise-a-zero-ELEVE-2NDE-test-for.sql dans Coulisses)
+        if (code === 'ELEVE-2NDE' && /[?&]raz\b/.test(location.search)) {
+            try {
+                ['test-for:ELEVE-2NDE', 'tp-acces:' + ID, 'tp-quiz:' + ID, 'execubot-fini'].forEach(function (k) { localStorage.removeItem(k); });
+                Object.keys(localStorage).forEach(function (k) { if (/^_\d+(_\d+)*$/.test(k)) localStorage.removeItem(k); });   // meilleurs temps Execubot
+            } catch (x) {}
+            location.replace(location.pathname);
+            return;
+        }
         var etat = lire(CLE) || {};
         etat.r = etat.r || {};
         if (!etat.debut) etat.debut = Date.now();
