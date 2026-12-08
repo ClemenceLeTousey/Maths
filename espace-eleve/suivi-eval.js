@@ -85,6 +85,29 @@
                 'Q8★★': 'Soit g(x) = 3x² − 4x − 2. Calculer g(−2).', 'Q8★★★': 'Soit h(x) = x² + 3. Déterminer les antécédents de 52 par h.',
                 'Q9★★': 'Ranger dans l\'ordre croissant : −1,3 ; −5/4 ; −12 × 10⁻¹ ; −1,28', 'Q9★★★': 'Ranger dans l\'ordre croissant : 4/7 ; 0,57 ; 0,58 ; 3/5'
             } },
+        'Auto S11': { evaluation: 'Automatismes S11', sur: 9, trim: 2, coef: 1, ex: [
+            { n: 1, comp: 'Automatismes · niveau 1', qs: [
+                ['Q1 Probabilités (QCM)', 1, false, 'Une urne contient 4 boules rouges, 6 boules vertes et 10 boules bleues. On tire une boule au hasard. La probabilité de tirer une boule rouge est :\nA. 4    B. 1/4    C. 1/5    D. 4/5'],
+                ['Q2 Médiane', 1, false, 'Donner la médiane de la série : 15 ; 7 ; 11 ; 19 ; 8'],
+                ['Q3 Nombres premiers', 1, false, 'Le nombre 87 n\'est pas premier. Donner son plus petit diviseur autre que 1.'],
+                ['Q4 Milieu d\'un segment (QCM)', 1, false, 'Dans un repère, A(−2 ; 3) et B(4 ; 7). Le milieu M de [AB] a pour coordonnées :\nA. (2 ; 10)    B. (3 ; 2)    C. (5 ; 1)    D. (1 ; 5)'],
+                ['Q5 Inéquations', 1, false, 'Résoudre l\'inéquation : 4x − 3 > 9'],
+                ['Q6 Isoler une variable', 1, false, 'On sait que v = d/t. Exprimer t en fonction de d et v.'],
+                ['Q7 Proportion de proportion (QCM)', 1, false, '30 % des spectateurs d\'un concert sont des enfants. Parmi eux, 50 % ont moins de 8 ans. Quelle proportion des spectateurs cela représente-t-il ?\nA. 15 %    B. 80 %    C. 50 %    D. 20 %'],
+                ['Q8 Équations', 1, false, 'Pour quelle valeur du nombre k l\'équation 5(x + 2) + k = 5x − 1 a-t-elle une infinité de solutions ?'],
+                ['Q9 Équation produit nul', 1, false, 'Résoudre l\'équation : (x + 3)(x − 8) = 0']] }
+            ],
+            bonus: {
+                'Q1★★': 'Avec l\'urne de la question 1, quelle est la probabilité de ne pas tirer une boule bleue ?', 'Q1★★★': 'Avec l\'urne de la question 1, combien de boules rouges faut-il ajouter pour que la probabilité de tirer une rouge soit 1/2 ?',
+                'Q2★★': 'Calculer la moyenne de la série : 14 ; 9 ; 12 ; 16 ; 11 ; 10', 'Q2★★★': 'Donner la médiane de la série : 6 ; 14 ; 9 ; 2 ; 11 ; 4',
+                'Q3★★': 'Décomposer 1 200 en produit de facteurs premiers.', 'Q3★★★': 'Quel est le plus petit entier n ⩾ 1 tel que 12 × n soit le carré d\'un nombre entier ?',
+                'Q4★★': 'Dans un repère, A(5 ; −2) et B(−2 ; 3). Donner les coordonnées du milieu de [AB].', 'Q4★★★': 'Dans un repère, A(−1 ; 3) et M(2 ; 0), milieu de [AB]. Donner les coordonnées de B.',
+                'Q5★★': 'Quel est le plus grand nombre entier solution de −4x + 1 ⩾ 15 ?', 'Q5★★★': 'Quel est le plus petit nombre entier solution de 6x + 1 > 2x + 11 ?',
+                'Q6★★': 'On donne la relation 5x − 2y = 8. Exprimer y en fonction de x.', 'Q6★★★': 'Les nombres a, b et m vérifient m = (2a + b)/3. Exprimer b en fonction de m et a.',
+                'Q7★★': 'Un club compte 800 adhérents. Les 3/5 sont des filles et, parmi elles, 25 % font de la compétition. Combien de filles font de la compétition ?', 'Q7★★★': 'Dans un club, 70 % des adhérents sont des filles. 40 % des filles et 10 % des garçons font de la compétition. Quel pourcentage des adhérents font de la compétition ?',
+                'Q8★★': 'Pour quelle valeur du nombre c l\'équation (x − 3)² = x² − 6x + c a-t-elle une infinité de solutions ?', 'Q8★★★': 'Pour quelle valeur du nombre m l\'équation mx − 5 = −3x + 4 n\'a-t-elle aucune solution ?',
+                'Q9★★': 'Résoudre l\'équation : (4x + 1)(x − 2) = 0', 'Q9★★★': 'Résoudre l\'équation : x(x − 2) = 4x'
+            } },
         // Activité de groupe CM (CSV préparé par Claude : exporter_csv_2H.py) ; « titre » remplace « Exercice n » chez l'élève
         'Activité CM': { evaluation: 'Activité de groupe · Coefficient multiplicateur', sur: 10, trim: 2, coef: 1, ex: [
             { n: 1, titre: 'Partie A · La TVA : une hausse de 20 %', qs: [['1. TVA et prix TTC (20 € HT)', 0.5], ['2. Tableau', 0.5], ['3. Proportionnalité, coefficient', 0.25], ['4. Schéma × 1,2 et sweat à 36 €', 0.5], ['5. D\'où vient 1,2 ?', 0.5]] },
