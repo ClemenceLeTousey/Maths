@@ -833,6 +833,12 @@
                 var lr = apresReinit(ex.id, parExercice[ex.id]);
                 var res = lr.slice().sort(function (a, b) { return b.score - a.score; })[0];
                 var c2 = document.createElement('td'); c2.textContent = res ? res.score + ' / ' + res.total + ' étapes' : '—'; tr.appendChild(c2);
+                if (ex.id === ID_TEST && lr.length) {
+                    // test boucle for : meilleur score sur 5 (details[0].q / qmax) et nombre d'essais, plutôt que « 1 / 1 étapes »
+                    var meilleur = null;
+                    lr.forEach(function (r) { var d = (r.details || [])[0]; if (d && d.qmax && (!meilleur || d.q > meilleur.q)) meilleur = d; });
+                    if (meilleur) c2.textContent = meilleur.q + ' / ' + meilleur.qmax + (meilleur.q === meilleur.qmax ? ' ✓' : '') + (lr.length > 1 ? ' · ' + lr.length + ' essais' : '');
+                }
                 // TP terminé, rouvert en révision : la note est arrêtée et affichée ici
                 var figee = !prof && Interactif.tpNoteFigee(ex, Interactif.session());
                 if (figee) {
