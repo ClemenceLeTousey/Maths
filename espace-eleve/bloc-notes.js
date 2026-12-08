@@ -5,11 +5,15 @@
    gras, italique, souligné, barré ; listes à puces, numérotées, à cocher ; épingle ; plein écran).
    Enregistrement automatique (table bloc_notes_prof, script « 2026-12-08 bloc-notes-prof.sql ») ;
    tant que le script n'est pas lancé, les notes restent sur cet ordinateur puis partent dans la base.
+   Case ronde devant chaque note (ou bouton ✓ de la barre) : note « Terminée », rangée en bas (section repliable) ;
+   le nombre de notes actives (pas terminées) s'affiche sous la liste et en pastille sur la tuile.
    Raccourcis : ⌥⌘N nouvelle note · ⇧⌘L liste à cocher · ⌘B ⌘I ⌘U · Échap quitte le plein écran.
    ========================================================================== */
 var BlocNotes = (function () {
     var $ = function (id) { return document.getElementById(id); };
-    var CLE_LOCAL = 'prof-bloc-notes-local', CLE_SEL = 'prof-bloc-notes-sel';
+    var CLE_LOCAL = 'prof-bloc-notes-local', CLE_SEL = 'prof-bloc-notes-sel', CLE_FAITES = 'prof-bloc-notes-faites';
+    var voirFaites = false, dernierCompte = null;
+    try { voirFaites = localStorage.getItem(CLE_FAITES) === '1'; } catch (e) {}
     var notes = null, local = false, erreur = '', selK = null, recherche = '', lance = false, minuteur = null, essai = null, compteur = 0;
     var VIDE = '<div><br></div>';
 
@@ -57,6 +61,7 @@ var BlocNotes = (function () {
         return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' à ' + heure(d);
     }
     function rubrique(n) {
+        if (n.fait) return 'Terminées';
         if (n.epingle) return 'Épinglées';
         var j = joursDepuis(n.modifie_le), d = new Date(n.modifie_le);
         if (j <= 0) return 'Aujourd’hui';
@@ -67,18 +72,18 @@ var BlocNotes = (function () {
         return String(d.getFullYear());
     }
     function trier() {
-        notes.sort(function (a, b) { return (b.epingle - a.epingle) || (new Date(b.modifie_le) - new Date(a.modifie_le)); });
+        notes.sort(function (a, b) { return (a.fait - b.fait) || (b.epingle - a.epingle) || (new Date(b.modifie_le) - new Date(a.modifie_le)); });
     }
 
     /* ---------- Rangement : base (prof_bloc_notes) ou cet ordinateur ---------- */
     function lireLocal() { try { return JSON.parse(localStorage.getItem(CLE_LOCAL) || '[]'); } catch (e) { return []; } }
     function ecrireLocal(l) {
         try { localStorage.setItem(CLE_LOCAL, JSON.stringify(l.filter(function (n) { return !estVide(n); }).map(function (n) {
-            return { contenu: n.contenu, epingle: n.epingle, cree_le: n.cree_le, modifie_le: n.modifie_le };
+            return { contenu: n.contenu, epingle: n.epingle, fait: !!n.fait, cree_le: n.cree_le, modifie_le: n.modifie_le };
         }))); } catch (e) { etat('Non enregistré : mémoire du navigateur pleine.'); }
     }
     function versNote(x) {
-        return { k: x.id ? 'b' + x.id : nouvelleCle(), id: x.id || null, contenu: x.contenu || '', epingle: !!x.epingle,
+        return { k: x.id ? 'b' + x.id : nouvelleCle(), id: x.id || null, contenu: x.contenu || '', epingle: !!x.epingle, fait: !!x.fait,
             cree_le: x.cree_le || new Date().toISOString(), modifie_le: x.modifie_le || x.cree_le || new Date().toISOString() };
     }
     function enAttente() { return (notes || []).some(function (n) { return n.sale || n.enCours; }); }
@@ -94,7 +99,7 @@ var BlocNotes = (function () {
             var loc = lireLocal();
             if (loc.length) {
                 Promise.all(loc.map(function (x) {
-                    return Interactif.rpc('prof_bloc_note_enregistrer', { p_mdp: m, p_id: null, p_contenu: x.contenu, p_epingle: !!x.epingle });
+                    return Interactif.rpc('prof_bloc_note_enregistrer', { p_mdp: m, p_id: null, p_contenu: x.contenu, p_epingle: !!x.epingle, p_fait: !!x.fait });
                 })).then(function () { try { localStorage.removeItem(CLE_LOCAL); } catch (e) {} charger(); },
                     function (x) { erreur = 'Notes de cet ordinateur pas encore envoyées : ' + x.message; peindre(); });
             }
@@ -126,7 +131,7 @@ var BlocNotes = (function () {
         n.sale = false;
         etat('Enregistrement…');
         n.enCours = true;
-        Interactif.rpc('prof_bloc_note_enregistrer', { p_mdp: mdp(), p_id: n.id, p_contenu: n.contenu, p_epingle: n.epingle }).then(function (r) {
+        Interactif.rpc('prof_bloc_note_enregistrer', { p_mdp: mdp(), p_id: n.id, p_contenu: n.contenu, p_epingle: n.epingle, p_fait: !!n.fait }).then(function (r) {
             n.enCours = false;
             if (r && r.id) n.id = r.id;
             if (n.supprimee) { supprimerEnBase(n); return; }
@@ -134,7 +139,8 @@ var BlocNotes = (function () {
             if (!enAttente()) etat('Enregistré');
         }, function (x) {
             n.enCours = false; n.sale = true;
-            etat('Non enregistré (' + x.message + ') : nouvel essai dans 10 s…', true);
+            etat(/prof_bloc_note_enregistrer/.test(x.message) ? 'Non enregistré : relancer « 2026-12-08 bloc-notes-prof.sql » dans Supabase (case « Terminée »).'
+                : 'Non enregistré (' + x.message + ') : nouvel essai dans 10 s…', true);
             clearTimeout(essai); essai = setTimeout(enregistrerTout, 10000);
         });
     }
@@ -157,22 +163,43 @@ var BlocNotes = (function () {
         if (!mots.length) return notes;
         return notes.filter(function (n) { var t = sansAccent(lignes(n.contenu).join(' ')); return mots.every(function (m) { return t.indexOf(m) >= 0; }); });
     }
+    function actives() { return (notes || []).filter(function (n) { return !n.fait && !estVide(n); }).length; }
+    // pastille de la tuile (accueil-prof.js) : repeinte seulement quand le nombre change
+    function signalerCompte() {
+        var c = actives();
+        if (c === dernierCompte) return;
+        dernierCompte = c;
+        if (window.AccueilProf) AccueilProf.peindre();
+    }
+    var CASE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.2l2.8 2.8L16.2 9.5"/></svg>';
     function peindreListe() {
         var z = $('bn-liste');
         if (!notes) { z.innerHTML = '<p class="bn-rien">Chargement…</p>'; return; }
-        var l = filtrees(), html = '', rub = null;
+        var l = filtrees(), html = '', rub = null, cherche = !!recherche.trim();
+        var nbFaites = l.filter(function (n) { return n.fait; }).length;
         l.forEach(function (n) {
             var r = rubrique(n);
-            if (r !== rub) { if (rub !== null) html += '</div>'; rub = r; html += '<div class="bn-groupe" role="group" aria-label="' + esc(r) + '"><h3 class="bn-rub">' + esc(r) + '</h3>'; }
-            html += '<button type="button" class="bn-item" role="option" data-k="' + esc(n.k) + '" aria-selected="' + (n.k === selK) + '">' +
-                '<span class="bn-item-t">' + (n.epingle ? '<span class="bn-pin" aria-label="épinglée">📌</span>' : '') + esc(titreDe(n)) + '</span>' +
-                '<span class="bn-item-b"><span class="bn-item-d">' + esc(dateListe(n.modifie_le)) + '</span> ' + esc(apercuDe(n)) + '</span></button>';
+            if (r !== rub) {
+                if (rub !== null) html += '</div>';
+                rub = r;
+                html += '<div class="bn-groupe' + (r === 'Terminées' && !voirFaites && !cherche ? ' bn-replie' : '') + '" role="group" aria-label="' + esc(r) + '">' +
+                    (r === 'Terminées'
+                        ? '<h3 class="bn-rub"><button type="button" class="bn-rub-b" data-faites aria-expanded="' + (voirFaites || cherche) + '">Terminées (' + nbFaites + ') <span aria-hidden="true">›</span></button></h3>'
+                        : '<h3 class="bn-rub">' + esc(r) + '</h3>');
+            }
+            html += '<div class="bn-ligne' + (n.k === selK ? ' bn-sel' : '') + (n.fait ? ' bn-faite' : '') + '">' +
+                '<button type="button" class="bn-case" data-fait="' + esc(n.k) + '" aria-pressed="' + !!n.fait + '" title="' + (n.fait ? 'Remettre en cours' : 'Marquer comme terminée') + '" aria-label="' + (n.fait ? 'Remettre en cours' : 'Marquer comme terminée') + ' : ' + esc(titreDe(n)) + '">' + CASE + '</button>' +
+                '<button type="button" class="bn-item" role="option" data-k="' + esc(n.k) + '" aria-selected="' + (n.k === selK) + '">' +
+                '<span class="bn-item-t">' + (n.epingle && !n.fait ? '<span class="bn-pin" aria-label="épinglée">📌</span>' : '') + esc(titreDe(n)) + '</span>' +
+                '<span class="bn-item-b"><span class="bn-item-d">' + esc(dateListe(n.modifie_le)) + '</span> ' + esc(apercuDe(n)) + '</span></button></div>';
         });
         if (rub !== null) html += '</div>';
         z.innerHTML = html || '<p class="bn-rien">' + (recherche ? 'Aucun résultat.' : 'Aucune note.') + '</p>';
-        $('bn-compte').textContent = notes.length + ' note' + (notes.length > 1 ? 's' : '');
+        var a = actives(), f = notes.filter(function (n) { return n.fait; }).length;
+        $('bn-compte').innerHTML = '<b>' + a + '</b> note' + (a > 1 ? 's' : '') + ' active' + (a > 1 ? 's' : '') + (f ? ' · ' + f + ' terminée' + (f > 1 ? 's' : '') : '');
         $('bn-erreur').textContent = erreur;
         $('bn-erreur').hidden = !erreur;
+        signalerCompte();
     }
     // recharger = remplacer le contenu de l'éditeur (changement de note) ; sinon on ne touche pas au texte en cours de frappe
     function peindre(recharger) {
@@ -184,7 +211,10 @@ var BlocNotes = (function () {
         $('bn-date').textContent = n ? dateEntete(n.modifie_le) : '';
         $('bn-epingler').setAttribute('aria-pressed', !!(n && n.epingle));
         $('bn-epingler').title = n && n.epingle ? 'Désépingler la note' : 'Épingler la note';
-        ['bn-epingler', 'bn-supprimer'].forEach(function (id) { $(id).disabled = !n; });
+        $('bn-fait').setAttribute('aria-pressed', !!(n && n.fait));
+        $('bn-fait').title = n && n.fait ? 'Remettre la note en cours' : 'Marquer la note comme terminée';
+        $('bn-date').textContent = n ? (n.fait ? '✓ Terminée · ' : '') + dateEntete(n.modifie_le) : '';
+        ['bn-fait', 'bn-epingler', 'bn-supprimer'].forEach(function (id) { $(id).disabled = !n; });
         if (recharger) ed.innerHTML = n ? (propre(n.contenu) || VIDE) : '';
     }
 
@@ -208,7 +238,7 @@ var BlocNotes = (function () {
         var c = courante();
         if (c && estVide(c)) { $('bn').classList.add('bn-ouverte'); placerCurseur(true); return; }
         var maintenant = new Date().toISOString();
-        var n = { k: nouvelleCle(), id: null, contenu: VIDE, epingle: false, cree_le: maintenant, modifie_le: maintenant };
+        var n = { k: nouvelleCle(), id: null, contenu: VIDE, epingle: false, fait: false, cree_le: maintenant, modifie_le: maintenant };
         notes.unshift(n); trier();
         choisir(n.k, true);
     }
@@ -236,6 +266,13 @@ var BlocNotes = (function () {
         var n = courante(); if (!n) return;
         n.epingle = !n.epingle; n.sale = true;
         trier(); peindre(false); enregistrerTout();
+    }
+    function basculerFait(n) {
+        if (!n || estVide(n)) return;
+        n.fait = !n.fait; n.sale = true;
+        n.modifie_le = new Date().toISOString();
+        trier(); peindre(false); enregistrerTout();
+        etat(n.fait ? '✓ « ' + titreDe(n) + ' » terminée' : '« ' + titreDe(n) + ' » remise en cours');
     }
     function supprimer() {
         var n = courante(); if (!n) return;
@@ -304,7 +341,17 @@ var BlocNotes = (function () {
         $('bn-supprimer').onclick = supprimer;
         $('bn-plein').onclick = function () { pleinEcran(); };
         $('bn-retour').onclick = function () { quitterNoteVide(); $('bn').classList.remove('bn-ouverte'); peindre(false); };
-        $('bn-liste').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) choisir(b.dataset.k, false); };
+        $('bn-fait').onclick = function () { basculerFait(courante()); };
+        $('bn-liste').onclick = function (e) {
+            var c = e.target.closest('[data-fait]');
+            if (c) { basculerFait(notes.filter(function (n) { return n.k === c.dataset.fait; })[0]); return; }
+            if (e.target.closest('[data-faites]')) {
+                voirFaites = !voirFaites;
+                try { localStorage.setItem(CLE_FAITES, voirFaites ? '1' : '0'); } catch (x) {}
+                peindreListe(); return;
+            }
+            var b = e.target.closest('[data-k]'); if (b) choisir(b.dataset.k, false);
+        };
         $('bn-cherche').oninput = function () { recherche = this.value; peindreListe(); };
         $('bn-style').onchange = function () { commande('formatBlock', '<' + this.value + '>'); };
         Array.prototype.forEach.call(document.querySelectorAll('#bn [data-cmd]'), function (b) {
@@ -362,7 +409,9 @@ var BlocNotes = (function () {
         peindre(false);
     }
     // en quittant la tuile : envoi immédiat, note vide oubliée
+    // au chargement de l'espace prof : notes lues pour la pastille de la tuile
+    function precharger() { if (!notes && !enAttente()) charger(); }
     function quitter() { if (!lance) return; enregistrerTout(); quitterNoteVide(); pleinEcran(false); }
 
-    return { demarrer: demarrer, quitter: quitter };
+    return { demarrer: demarrer, quitter: quitter, precharger: precharger, actives: function () { return notes ? actives() : 0; } };
 })();

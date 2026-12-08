@@ -199,7 +199,7 @@ var AccueilProf = (function () {
         var nl = messages().filter(function (m) { return m.lu_prof === false; }).length;
         var ech = (echanges || []).filter(function (x) { return x.statut === 'demande'; }).length;
         var n = tous.reduce(function (t, x) { return t + x.items.length; }, 0);
-        var badges = { jour: n, msg: nl, auto: ech };
+        var badges = { jour: n, msg: nl, auto: ech, notes: window.BlocNotes ? BlocNotes.actives() : 0 };
         // mode BTTF : sélecteur rotatif d'ampli (PHONO / TUNER / AUX…) ; les rubriques sont en arc autour du bouton,
         // qui tourne vers celle qui est ouverte (positions --x/--y, angles --a0 → --a ; ignorés hors mode futur)
         // étiquettes réparties sur une ellipse (225 × 118 px) ; le repère du bouton vise vraiment chaque étiquette
@@ -777,6 +777,7 @@ var AccueilProf = (function () {
         Interactif.rpc('prof_etoiles', { p_mdp: m }).then(function (l) { etoilesNotes = l || []; peindre(); }, function () { etoilesNotes = null; });
         Interactif.rpc('prof_notes_eleves', { p_mdp: m }).then(function (l) { notesEleves = l || []; peindre(); }, function () { notesEleves = null; });
         chargerAgenda();
+        if (window.BlocNotes) BlocNotes.precharger();
         Interactif.rpc('prof_notes_perso', { p_mdp: m }).then(function (l) {
             notesPerso = {}; (l || []).forEach(function (x) { notesPerso[x.code] = x; }); erreurNotesPerso = ''; peindre();
         }, function (x) {
