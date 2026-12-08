@@ -394,7 +394,15 @@
             });
         });
         var objs = Object.keys(c.objs);
-        h += '</ol>' + (objs.length ? '<p><b>Objectifs :</b> ' + objs.map(function (k) { return esc(k) + ' ' + esc(c.objs[k]); }).join(' · ') + '</p>' : '') + (c.remarque ? '<p><b>Remarque :</b> ' + esc(c.remarque) + '</p>' : '') + '</div>';
+        h += '</ol>';
+        // automatismes : étoiles (hors note) et questions ★★ / ★★★ tentées, comme dans l'onglet Évaluations de l'élève
+        if (c.etoiles != null) h += '<p><b>Étoiles :</b> ' + fmt(c.etoiles) + ' ★' + (c.etoilesDet ? ' <span class="aide">(' + esc(c.etoilesDet) + ')</span>' : '') + '</p>';
+        if (c.bonusLus && c.bonusLus.length) h += '<p><b>Questions bonus :</b></p><ul>' + c.bonusLus.map(function (x) {
+            var m = /^(Q\d+\s*★+)\s*:\s*(.*)$/.exec(x), p = (m ? m[2] : x).split(' · Erreur : '), ok = /✓/.test(p[0]);
+            return '<li>' + (m ? '<b>' + esc(m[1].replace(/\s/g, '')) + '</b> ' : '') + '<span class="' + (ok ? 'ok' : /✗/.test(p[0]) ? 'ko' : '') + '">' + esc(p[0]) + '</span>' +
+                   (p[1] ? ' <span class="aide">· ' + esc(p[1]) + '</span>' : '') + '</li>';
+        }).join('') + '</ul>';
+        h += (objs.length ? '<p><b>Objectifs :</b> ' + objs.map(function (k) { return esc(k) + ' ' + esc(c.objs[k]); }).join(' · ') + '</p>' : '') + (c.remarque ? '<p><b>Remarque :</b> ' + esc(c.remarque) + '</p>' : '') + '</div>';
         $('se-eleve').innerHTML = h;
         $('se-eleve').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
