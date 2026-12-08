@@ -353,7 +353,7 @@ window.INTERACTIF_TP_ORDRE = [
     { niveau: 'seconde', nom: 'TP3 · Les boucles en Python', id: 'seconde/tp-boucles-hybride', sinon: 'seconde/tp-boucles', texte: 'for, range, while', pdf: 'seconde/tp/tp3-sujet.pdf', corrige: 'seconde/tp/corrige-a-venir.html', resume: 'seconde/tp/tp3-essentiel.pdf' },
     { niveau: 'seconde', nom: 'Test · La boucle for', id: 'seconde/test-boucle-for', texte: 'Retour sur le TP3 : 5 questions', resume: 'seconde/tp/tp3-essentiel.pdf' },
     // Execubot : ligne à part, ouverte une fois le test fait ; fin des 10 niveaux enregistrée sous « seconde/execubot-for » (mêmes niveaux que EXECUBOT dans test-boucle-for.html)
-    { niveau: 'seconde', nom: 'Execubot · La boucle for', id: 'seconde/execubot-for', execubot: 'seconde/execubot/game.html?levels=1+5+7+12+9+26+33+34+35+36', texte: '10 niveaux : le robot fait ce que dit le script' },
+    { niveau: 'seconde', nom: 'Execubot · La boucle for', id: 'seconde/execubot-for', execubot: 'seconde/execubot/game.html?levels=1+5+7+12+9+26+33+34+35+36', texte: '10 niveaux ou 5 minutes de jeu' },
     // TP4 : séance papier SNT (sans ordinateur), sujet seul en ligne (corrigé hors ligne)
     { niveau: 'seconde', nom: 'TP4 · La photographie numérique', texte: 'Capteur, définition, résolution, codage RVB', pdf: 'seconde/tp/tp4-sujet.pdf' },
     { niveau: 'seconde', nom: 'TP5 · Créer une image pixel par pixel', id: 'seconde/tp-pixels', sinon: 'seconde/tp-photo' },
