@@ -13,7 +13,7 @@
     <script src="../site.js"></script>
     <script src="../maths-texte.js"></script>
     <script src="config.js"></script>
-    <script src="moteur.js?v=20261208exe2"></script>
+    <script src="moteur.js?v=20261208exe5min"></script>
     <script src="soutien.js?v=20261207"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
@@ -762,7 +762,9 @@
                normalement avec son code d'accès. Execubot terminé = résultat « seconde/execubot-for » (voir execubotFini). */
             var ID_TEST = 'seconde/test-boucle-for', ID_EXECUBOT = 'seconde/execubot-for';
             var testVisible = lignes.some(function (l) { return l.ex && l.ex.id === ID_TEST; });
-            var testFait = apresReinit(ID_TEST, parExercice[ID_TEST]).length > 0, execubotFait = (parExercice[ID_EXECUBOT] || []).some(function (r) { return r.score >= r.total; });   // les 10 niveaux
+            var testFait = apresReinit(ID_TEST, parExercice[ID_TEST]).length > 0, execubotFait = (parExercice[ID_EXECUBOT] || []).some(function (r) {   // les 10 niveaux, ou 5 minutes de jeu
+                return r.score >= r.total || (r.details || []).some(function (d) { return d && d.j >= 300; });
+            });
             var bloque = !prof && !!s && testVisible && !(testFait && execubotFait);
             lignes.forEach(function (l) {
                 var tr = document.createElement('tr');
@@ -780,7 +782,7 @@
                     }
                     tr.appendChild(c1);
                     var lrE = parExercice[ID_EXECUBOT] || [], meilleurE = Math.max.apply(null, lrE.map(function (r) { return r.score; }).concat([0]));
-                    var e2 = document.createElement('td'); e2.textContent = execubotFait ? '✓ Terminé' : meilleurE ? meilleurE + ' / 10 niveaux' : '—'; tr.appendChild(e2);
+                    var e2 = document.createElement('td'); e2.textContent = execubotFait ? (meilleurE >= 10 ? '✓ Terminé' : '✓ ' + meilleurE + ' / 10 niveaux') : meilleurE ? meilleurE + ' / 10 niveaux' : '—'; tr.appendChild(e2);
                     tr.appendChild(celluleResume(oe));
                     var e3 = document.createElement('td'), ae = document.createElement('a'); ae.className = 'bouton'; ae.href = oe.execubot;
                     ae.textContent = execubotFait ? 'Rejouer' : 'Lancer Execubot'; e3.appendChild(ae); tr.appendChild(e3);
@@ -897,7 +899,7 @@
         window.addEventListener('execubot-enregistre', function (ev) {
             if (!dernierTP) return;
             var d = ev.detail || { score: 1, total: 1 };
-            (dernierTP.p['seconde/execubot-for'] = dernierTP.p['seconde/execubot-for'] || []).push({ exercice: 'seconde/execubot-for', score: d.score, total: d.total, fait_le: new Date().toISOString() });
+            (dernierTP.p['seconde/execubot-for'] = dernierTP.p['seconde/execubot-for'] || []).push({ exercice: 'seconde/execubot-for', score: d.score, total: d.total, details: d.details || [], fait_le: new Date().toISOString() });
             remplirTP(dernierTP.l, dernierTP.p);
         });
 

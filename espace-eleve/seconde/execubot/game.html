@@ -25,7 +25,28 @@
        l'enregistre sous « seconde/execubot-for » : onglet Suivi TP de l'espace professeure. -->
   <script>
   (function () {
-    var FL = { Right: '→', Left: '←', Up: '↑', Down: '↓' }, niveaux = [], courant = null, debut = Date.now();
+    // jeu = secondes passées sur la page visible ; à 5 min (300 s), les autres TP se débloquent (index.html) même sans les 10 niveaux
+    var FL = { Right: '→', Left: '←', Up: '↑', Down: '↓' }, niveaux = [], courant = null, debut = Date.now(), jeu = 0, faitsN = 0, totalN = 0;
+    function sauver() {
+      try {
+        var se = JSON.parse(localStorage.getItem('interactif-session') || 'null');
+        localStorage.setItem('execubot-fini', JSON.stringify({ code: se && se.code || null, faits: faitsN, total: totalN, fini: totalN > 0 && faitsN >= totalN,
+          niveaux: niveaux, jeu: jeu, quand: Date.now() }));
+      } catch (x) {}
+    }
+    setInterval(function () {
+      if (document.hidden) return;
+      jeu += 5;
+      if (!totalN) totalN = (new URLSearchParams(location.search).get('levels') || '').split(/[+ ]/).filter(Boolean).length;
+      if (jeu === 300 || (jeu > 300 && jeu % 60 === 0)) sauver();   // 5 min atteintes, puis chaque minute
+      if (jeu === 300) {
+        var b = document.createElement('div');
+        b.setAttribute('role', 'status');
+        b.style.cssText = 'position:fixed;left:50%;bottom:4.5em;transform:translateX(-50%);z-index:2000;background:#1b8a3a;color:#fff;padding:.7em 1.2em;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-align:center;max-width:92vw';
+        b.innerHTML = '✓ <b>5 minutes d’Execubot : les autres TP sont débloqués !</b><br>Tu peux continuer les niveaux, ou <a href="../../index.html#tp" style="color:#fff;text-decoration:underline">revenir à l’espace TP</a>.';
+        document.body.appendChild(b);
+      }
+    }, 5000);
     function fl(a) { return FL[a] || String(a); }
     function niveau(id) { if (!courant || courant.n !== id) courant = { n: id, e: 0, err: [] }; return courant; }
     window.__exeErreur = function (id, k, joue, attendu) {
@@ -34,12 +55,8 @@
     };
     window.__exeReussi = function (id, faits, total) {
       var c = niveau(id); c.t = Math.round((Date.now() - debut) / 1000); debut = Date.now();
-      niveaux.push(c); courant = null;
-      try {
-        var se = JSON.parse(localStorage.getItem('interactif-session') || 'null');
-        localStorage.setItem('execubot-fini', JSON.stringify({ code: se && se.code || null, faits: faits, total: total, fini: faits >= total,
-          niveaux: niveaux, quand: Date.now() }));
-      } catch (x) {}
+      niveaux.push(c); courant = null; faitsN = faits; totalN = total;
+      sauver();
     };
   })();
   </script>

@@ -118,11 +118,12 @@
             return { t: 'Niveau ' + (k + 1) + ' (n° ' + n.n + ')', e: n.e || 0,
                 r: (n.t != null ? n.t + ' s' : '') + (n.err && n.err.length ? '\n' + n.err.join('\n') : '') };
         }) : [{ t: 'Execubot · 10 niveaux', r: 'partie finie' }];
-        var duree = niv ? niv.reduce(function (a, n) { return a + (+n.t || 0); }, 0) : Math.round((+f.temps || 0) / 1000);
+        if (f.jeu) details.push({ t: 'Temps de jeu', j: +f.jeu, r: Math.floor(f.jeu / 60) + ' min ' + (f.jeu % 60) + ' s' + (f.jeu >= 300 ? ' (5 min atteintes : TP débloqués)' : '') });
+        var duree = f.jeu ? +f.jeu : niv ? niv.reduce(function (a, n) { return a + (+n.t || 0); }, 0) : Math.round((+f.temps || 0) / 1000);
         rpc('enregistrer', { p_jeton: s.jeton, p_exercice: 'seconde/execubot-for', p_score: score, p_total: total,
             p_details: details, p_duree: duree }).then(function () {
             ecrireLocal('execubot-fini', null); execubotEnCours = false;
-            try { window.dispatchEvent(new CustomEvent('execubot-enregistre', { detail: { score: score, total: total } })); } catch (e) {}
+            try { window.dispatchEvent(new CustomEvent('execubot-enregistre', { detail: { score: score, total: total, details: details } })); } catch (e) {}
         }, function () { execubotEnCours = false; });
     }
     setTimeout(envoyerExecubot, 500);
