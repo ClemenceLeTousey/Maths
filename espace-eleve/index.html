@@ -197,6 +197,12 @@
         #liste-tp button.tp-zero:disabled { opacity: .5; cursor: default; }
         #liste-tp .tp-msg { align-self: center; color: var(--muted); font-size: 0.85rem; }
         #liste-tp .tp-note { margin-top: 4px; font-size: 0.95rem; white-space: nowrap; }
+        /* passage obligé (test boucle for + Execubot) : seule ligne cliquable, son bouton clignote ; les autres TP attendent */
+        #liste-tp .tp-clignote td:last-child .bouton, #liste-tp .tp-clignote td:last-child button { animation: tp-clignote 1.1s ease-in-out infinite; }
+        @keyframes tp-clignote { 0%, 100% { box-shadow: 0 0 0 0 rgba(47, 111, 223, 0); } 50% { box-shadow: 0 0 0 5px rgba(47, 111, 223, .55); background: var(--bleu-doux); } }
+        @media (prefers-reduced-motion: reduce) { #liste-tp .tp-clignote td:last-child .bouton, #liste-tp .tp-clignote td:last-child button { animation: none; box-shadow: 0 0 0 3px rgba(47, 111, 223, .55); } }
+        #liste-tp tr.tp-attend { opacity: .55; }
+        #liste-tp .tp-obligatoire { display: block; margin-top: 4px; color: var(--c-seconde); font-weight: 600; font-style: normal; font-size: 0.9rem; }
         #liste-tp .tp-revision { display: inline-block; margin-left: 8px; color: var(--muted); font-size: 0.85rem; white-space: nowrap; vertical-align: middle; }
         .code-tp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
         .code-tp input { width: 9em; font-family: var(--f-mono); font-variant-ligatures: none; }
@@ -751,9 +757,27 @@
                 }
                 return td;
             }
+            /* Passage obligé : tant que le test « La boucle for » ET l'Execubot qui le suit ne sont pas faits, seul le test
+               est cliquable (bouton qui clignote) ; ensuite, chaque TP se rouvre normalement avec son code d'accès.
+               Execubot terminé = résultat « seconde/execubot-for » (envoyé depuis la page élève, voir execubotFini). */
+            var ID_TEST = 'seconde/test-boucle-for', ID_EXECUBOT = 'seconde/execubot-for';
+            var testVisible = lignes.some(function (l) { return l.ex && l.ex.id === ID_TEST; });
+            var testFait = apresReinit(ID_TEST, parExercice[ID_TEST]).length > 0, execubotFait = (parExercice[ID_EXECUBOT] || []).length > 0;
+            var bloque = !prof && !!s && testVisible && !(testFait && execubotFait);
             lignes.forEach(function (l) {
                 var tr = document.createElement('tr');
                 var c1 = document.createElement('td'), titre = document.createElement('b');
+                if (bloque && !(l.ex && l.ex.id === ID_TEST)) {
+                    // ligne en attente : rien de cliquable
+                    tr.className = 'tp-attend';
+                    nomTP(titre, (l.fiche && l.fiche.nom) || l.nom || l.ex.groupe.replace(/^TP Python · /, ''));
+                    c1.appendChild(titre); tr.appendChild(c1);
+                    var a1 = document.createElement('td'); a1.textContent = '—'; tr.appendChild(a1);
+                    tr.appendChild(document.createElement('td'));
+                    var a3 = document.createElement('td'), ia = document.createElement('i'); ia.textContent = '🔒 Après le test et l’Execubot'; a3.appendChild(ia); tr.appendChild(a3);
+                    t.appendChild(tr);
+                    return;
+                }
                 if (l.fiche) {
                     var o = l.fiche;
                     nomTP(titre, o.nom); c1.appendChild(titre);
@@ -780,6 +804,12 @@
                 nomTP(titre, l.nom || ex.groupe.replace(/^TP Python · /, ''));
                 c1.appendChild(titre); c1.appendChild(document.createElement('br'));
                 var st2 = document.createElement('i'); st2.textContent = ex.titre.replace(/\s*\(\d+ étapes?\)\s*$/, ''); c1.appendChild(st2);   // nombre d'étapes : déjà dans la colonne Progression
+                if (bloque) {
+                    var ob = document.createElement('span'); ob.className = 'tp-obligatoire';
+                    ob.textContent = testFait ? '👉 Il te reste l’Execubot : clique sur « Continuer », puis « Lancer Execubot ».' : '👉 À faire en premier : les autres TP se débloquent ensuite.';
+                    c1.appendChild(ob);
+                    tr.className = 'tp-clignote';
+                }
                 tr.appendChild(c1);
                 var lr = apresReinit(ex.id, parExercice[ex.id]);
                 var res = lr.slice().sort(function (a, b) { return b.score - a.score; })[0];
@@ -834,6 +864,24 @@
             });
         }
 
+        /* Execubot (seconde/execubot/, après le test « La boucle for ») : à la fin des 10 niveaux, le jeu laisse sur l'appareil
+           la clé « execubot-fini » ({ code, niveaux, temps en ms }) ; la page élève l'enregistre sous « seconde/execubot-for »
+           pour le compte qui a joué, puis débloque les autres TP. */
+        function execubotFini(resultats, parExercice, listeTP) {
+            var s = Interactif.session(), f;
+            if (!resultats || !s || !s.jeton || s.apercu) return;
+            try { f = JSON.parse(localStorage.getItem('execubot-fini')); } catch (e) { f = null; }
+            if (!f || String(f.code || '').toUpperCase() !== String(s.code || '').toUpperCase()) return;
+            if ((parExercice['seconde/execubot-for'] || []).length) { try { localStorage.removeItem('execubot-fini'); } catch (e) {} return; }
+            Interactif.rpc('enregistrer', { p_jeton: s.jeton, p_exercice: 'seconde/execubot-for', p_score: 1, p_total: 1,
+                p_details: [{ t: 'Execubot · 10 niveaux', r: 'Niveaux ' + String(f.niveaux || '').replace(/^_/, '').split('_').join(', ') }],
+                p_duree: Math.round((+f.temps || 0) / 1000) }).then(function () {
+                try { localStorage.removeItem('execubot-fini'); } catch (e) {}
+                parExercice['seconde/execubot-for'] = [{ exercice: 'seconde/execubot-for', score: 1, total: 1, fait_le: new Date().toISOString() }];
+                remplirTP(listeTP, parExercice);
+            }, function () {});
+        }
+
         function afficher(resultats) {
             derniersResultats = resultats;
             peindreEtoiles();   // étoiles du J4 facultatif (meilleur score)
@@ -846,6 +894,7 @@
             var listeTP = liste.filter(function (ex) { return ex.tp; });
             liste = liste.filter(function (ex) { return !ex.tp; });
             remplirTP(listeTP, parExercice);
+            execubotFini(resultats, parExercice, listeTP);
             // accès temporaire (code de déblocage) commencé ailleurs ou avant une déconnexion : repris sans retaper le code
             Promise.all(listeTP.filter(function (ex) { return ex.codeAccesTemporaire && Interactif.reprendreTemporaire && Interactif.tpFerme(ex, s); })
                 .map(function (ex) { return Interactif.reprendreTemporaire(ex, resultats); }))
