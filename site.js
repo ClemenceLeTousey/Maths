@@ -1986,7 +1986,7 @@ document.addEventListener('click', function (e) {
     var onglet = /\/cours\//.test(page) ? 'cours'
         : /\/exercices\//.test(page) ? 'exercices'
         : /\/evaluations\//.test(page) ? 'evaluations'
-        : /(\/tp\/|\/tp-|\/dl\d|\/activite-)/.test(page) ? 'tp'
+        : /(\/tp\/|\/tp-|\/dl\d|\/activite-|\/test-|\/execubot\/)/.test(page) ? 'tp'
         : /\/(serie\d|s\d+-)/.test(page) ? 'automatismes' : '';
     var css = document.createElement('style');
     css.textContent =
@@ -1995,19 +1995,35 @@ document.addEventListener('click', function (e) {
         '.retour-espace { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;' +
         ' border: 1px solid var(--line, #ccd); background: var(--surface, #fff); color: var(--text, #222); font-weight: 600; font-size: 0.95rem;' +
         ' text-decoration: none; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,.08); }' +
+        '.retours-espace { flex: 0 0 auto; display: inline-flex; gap: 8px; flex-wrap: wrap; }' +
         '.retour-espace:hover, .retour-espace:focus-visible { border-color: currentColor; text-decoration: none; }' +
-        '@media print { .retour-espace { display: none !important; } }';
+        '@media print { .retour-espace, .retours-espace { display: none !important; } }';
     (document.head || document.documentElement).appendChild(css);
     document.addEventListener('DOMContentLoaded', function () {
         var h1 = document.querySelector('header > h1');
         if (!h1 || !base || document.querySelector('.retour-espace')) return;
         var ligne = document.createElement('div'); ligne.className = 'titre-retour';
         var a = document.createElement('a'); a.className = 'retour-espace';
+        h1.parentNode.insertBefore(ligne, h1);
+        ligne.appendChild(h1);
+        // pages TP (TP, tests, Execubot…) : deux retours, « Espace TP » (onglet Python) et « Espace élève » (accueil)
+        if (onglet === 'tp') {
+            var boutons = document.createElement('div'); boutons.className = 'retours-espace';
+            var t = document.createElement('a'); t.className = 'retour-espace';
+            t.href = base + 'espace-eleve/#tp';
+            t.innerHTML = '<span aria-hidden="true">←</span> Espace TP';
+            t.title = 'Retour à la liste des TP';
+            a.href = base + 'espace-eleve/';
+            a.innerHTML = 'Espace élève';
+            a.title = 'Retour à l’accueil de l’espace élève';
+            boutons.appendChild(t); boutons.appendChild(a);
+            ligne.appendChild(boutons);
+            return;
+        }
         a.href = base + 'espace-eleve/' + (onglet ? '#' + onglet : '');
         a.innerHTML = '<span aria-hidden="true">←</span> Espace élève';
         a.title = 'Retour à l’espace élève';
-        h1.parentNode.insertBefore(ligne, h1);
-        ligne.appendChild(h1); ligne.appendChild(a);
+        ligne.appendChild(a);
     });
 })();
 
