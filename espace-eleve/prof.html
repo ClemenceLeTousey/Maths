@@ -9,7 +9,7 @@
     <link rel="manifest" href="../manifest.json">
     <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
     <link rel="stylesheet" href="../style.css">
-    <link rel="stylesheet" href="interactif.css?v=20261207sel">
+    <link rel="stylesheet" href="interactif.css?v=20261208noel">
     <link rel="stylesheet" href="cours-gc.css?v=20261206e">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -29,7 +29,7 @@
     <script src="troc-etoiles.js?v=20261206"></script>
     <script src="logique.js?v=20261206d"></script>
     <script src="suivi-logique.js?v=20261206d"></script>
-    <script src="accueil-prof.js?v=20261207w"></script>
+    <script src="accueil-prof.js?v=20261208evl"></script>
     <script src="groupes.js?v=20261126"></script>
     <script src="cours-gc.js?v=20261206e"></script>
     <script src="cours-prof.js?v=20261204d"></script>
@@ -45,6 +45,7 @@
         .tentative ol { margin: 0; padding-left: 1.4em; }
         .tentative li { margin: 2px 0; }
         .rep { font-family: var(--f-mono); }
+        .tentative .rep { display: inline; }   /* cours-gc.css masque .rep (réponses des cours à trous) : on la rétablit dans les copies et le détail des séries */
         .ok { color: var(--ok); } .ko { color: var(--ko); }
         .onglets { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 18px; }
         /* sous-onglets de la rubrique ouverte : pastilles à sa couleur (--rc, posée par accueil-prof.js) */
@@ -490,6 +491,7 @@
                 <button type="button" role="tab" id="onglet-suivi-eval" aria-controls="panneau-suivi-eval" data-onglet="suivi-eval">Notes et grilles</button>
                 <button type="button" role="tab" id="onglet-remediation" aria-controls="panneau-remediation" data-onglet="remediation">Remédiation</button>
                 <button type="button" role="tab" id="onglet-suivi-tp" aria-controls="panneau-suivi-tp" data-onglet="suivi-tp">Suivi TP</button>
+                <button type="button" role="tab" id="onglet-evals-ligne" aria-controls="panneau-evals-ligne" data-onglet="evals-ligne">Évals en ligne</button>
                 <button type="button" role="tab" id="onglet-en-ligne" aria-controls="panneau-en-ligne" data-onglet="en-ligne">En ligne</button>
                 <button type="button" role="tab" id="onglet-groupes" aria-controls="panneau-groupes" data-onglet="groupes">Groupes</button>
                 <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien">Soutien</button>
@@ -805,6 +807,11 @@
                 <div id="comptes-sans-nom"></div>
             </div>
 
+            <div class="panneau" role="tabpanel" id="panneau-evals-ligne" aria-labelledby="onglet-evals-ligne" hidden>
+                <h2>Évaluations d'automatismes en ligne</h2>
+                <p class="aide">Copies d'évaluation passées en ligne depuis l'espace élève (onglet Évaluations) : note du niveau 1 sur 9, étoiles, puis chaque réponse cochée et les brouillons écrits. Cliquer sur « Actualiser » (onglet Séries QF) pour les dernières copies.</p>
+                <div id="evals-ligne-zone"></div>
+            </div>
             <div class="panneau" role="tabpanel" id="panneau-remediation" aria-labelledby="onglet-remediation" hidden>
                 <h2>Suivi des remédiations en ligne</h2>
                 <p class="aide">Progression des élèves sur la page de remédiation, quand ils sont connectés à l'espace élève : nombre d'exercices réussis par thème (vert dès 40 %, vert foncé dès 80 % ; « vu » = thème ouvert sans exercice réussi), temps passé page affichée, dernière activité. Une page ouverte sans connexion n'est pas comptée. Nécessite le script maj-remediation.sql dans Supabase (sinon, enregistrement de secours toutes les 10 minutes). Cliquer sur « Actualiser » (onglet Suivi QF) pour les dernières données.</p>
@@ -896,6 +903,7 @@
                 if (!document.getElementById('panneau-logique').hidden) SuiviLogique.demarrer();
                 if (!document.getElementById('panneau-groupes').hidden) Groupes.demarrer();
                 if (!document.getElementById('panneau-cours').hidden) CoursProf.demarrer();
+                if (!document.getElementById('panneau-evals-ligne').hidden) afficherEvalsLigne();
                 var sel = document.getElementById('classe'), avant = sel.value;
                 var classes = Array.from(new Set(d.eleves.map(function (e) { return e.classe; }))).sort(ordreClasses);
                 sel.innerHTML = '';
@@ -1633,6 +1641,45 @@
             }).join('');
         }
 
+        /* ---------- Évaluations d'automatismes en ligne (seconde/serieN-evaluation.html) ----------
+           details = { niveau1: { Q1: { reponse, juste } }, niveau2, niveau3, etoiles: { bleues, rouges }, brouillons } */
+        function afficherEvalsLigne() {
+            var zone = document.getElementById('evals-ligne-zone');
+            zone.innerHTML = '';
+            var liste = donnees.resultats.filter(function (r) { return r.details && !Array.isArray(r.details) && r.details.niveau1; })
+                .sort(function (a, b) { return new Date(b.fait_le) - new Date(a.fait_le); });
+            if (!liste.length) { zone.appendChild(Object.assign(document.createElement('p'), { className: 'aide', textContent: 'Aucune copie en ligne pour l\'instant.' })); return; }
+            liste.forEach(function (r) {
+                var et = r.details.etoiles || {};
+                var bloc = document.createElement('div'); bloc.className = 'tentative';
+                var h = document.createElement('h3');
+                h.textContent = (noms[r.code] || r.code) + ' (' + r.code + ') · ' + titre(r.exercice) + ' · ' +
+                    new Date(r.fait_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' · niveau 1 : ' + r.score + '/' + r.total +
+                    ' · ★★ ' + (et.bleues || 0) + '/9 · ★★★ ' + (et.rouges || 0) + '/9 · ' + Math.round((r.duree_s || 0) / 60) + ' min';
+                bloc.appendChild(h);
+                var ol = document.createElement('ol');
+                [1, 2, 3].forEach(function (n) {
+                    var niv = r.details['niveau' + n] || {};
+                    Object.keys(niv).forEach(function (k) {
+                        var x = niv[k] || {}, li = document.createElement('li');
+                        li.appendChild(Object.assign(document.createElement('span'), { className: 'pastille n' + n, textContent: '★★★'.slice(0, n) }));
+                        li.appendChild(document.createTextNode(' ' + k));
+                        var rep = document.createElement('span'); rep.className = 'rep ' + (x.juste ? 'ok' : 'ko');
+                        var val = document.createElement('span');
+                        if (x.reponse == null) val.textContent = 'pas de réponse'; else Interactif.maths(val, String(x.reponse));
+                        rep.appendChild(document.createTextNode('  →  ')); rep.appendChild(val); rep.appendChild(document.createTextNode(x.juste ? ' ✓' : ' ✗'));
+                        li.appendChild(rep);
+                        var br = (r.details.brouillons || {})[k + '★★★'.slice(0, n)];
+                        if (br) li.appendChild(Object.assign(document.createElement('div'), { className: 'rep-aide', textContent: 'Brouillon : ' + br }));
+                        if ((r.details.brouillons || {})[k + '★★★'.slice(0, n) + ' (à la main)']) li.appendChild(Object.assign(document.createElement('div'), { className: 'rep-aide', textContent: 'Brouillon à la main (ardoise)' }));
+                        ol.appendChild(li);
+                    });
+                });
+                bloc.appendChild(ol);
+                zone.appendChild(bloc);
+            });
+        }
+
         function detail(code, id, liste) {
             var zone = document.getElementById('detail');
             zone.innerHTML = '';
@@ -1654,6 +1701,25 @@
                 t.appendChild(sup);
                 bloc.appendChild(t);
                 var ol = document.createElement('ol');
+                // évaluation en ligne (seconde/serie11-evaluation.html) : details = { niveau1: { Q1: { reponse, juste } }, niveau2, niveau3, etoiles, brouillons }
+                if (r.details && !Array.isArray(r.details) && r.details.niveau1) {
+                    [1, 2, 3].forEach(function (n) {
+                        var niv = r.details['niveau' + n] || {};
+                        Object.keys(niv).forEach(function (k) {
+                            var x = niv[k] || {}, li = document.createElement('li');
+                            li.appendChild(Object.assign(document.createElement('span'), { className: 'pastille n' + n, textContent: '★★★'.slice(0, n) }));
+                            li.appendChild(document.createTextNode(' ' + k));
+                            var rep = document.createElement('span'); rep.className = 'rep ' + (x.juste ? 'ok' : 'ko');
+                            rep.textContent = '  →  ' + (x.reponse == null ? 'pas de réponse' : x.reponse) + (x.juste ? ' ✓' : ' ✗');
+                            li.appendChild(rep);
+                            var br = (r.details.brouillons || {})[k + '★★★'.slice(0, n)];
+                            if (br) li.appendChild(Object.assign(document.createElement('div'), { className: 'rep-aide', textContent: 'Brouillon : ' + br }));
+                            ol.appendChild(li);
+                        });
+                    });
+                    bloc.appendChild(ol); zone.appendChild(bloc);
+                    return;
+                }
                 (r.details || []).forEach(function (d) {
                     if (!d) return;
                     var li = document.createElement('li');
@@ -1722,6 +1788,7 @@
             if (nom === 'messages') marquerMessagesLus();
             if (nom === 'en-ligne' && !document.getElementById('vue').hidden) EnLigne.demarrer();
             if (nom === 'remediation' && !document.getElementById('vue').hidden) SuiviRemed.demarrer();
+            if (nom === 'evals-ligne' && donnees) afficherEvalsLigne();
             if (nom === 'sondage' && !document.getElementById('vue').hidden) SONDAGE.demarrer();
             if (nom === 'reunion-pp' && !document.getElementById('vue').hidden) ReunionPP.demarrer();
             if (nom === 'strikes' && !document.getElementById('vue').hidden) Strikes.demarrer();

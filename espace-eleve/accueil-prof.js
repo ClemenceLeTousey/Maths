@@ -24,7 +24,7 @@ var AccueilProf = (function () {
           ico: 'M9 11a3 3 0 1 0 0-6a3 3 0 1 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.2 3 5' },
         { id: 'auto', nom: 'Automatismes', desc: 'Séries QF · Strikes · Étoiles · Logique', onglets: ['suivi', 'strikes', 'troc', 'logique'],
           ico: 'M13 3L5 14h6l-1 7l8-11h-6z' },
-        { id: 'eval', nom: 'Évaluations', desc: 'Notes et grilles · Remédiation · Suivi des TP', onglets: ['suivi-eval', 'remediation', 'suivi-tp'],
+        { id: 'eval', nom: 'Évaluations', desc: 'Notes et grilles · Remédiation · Suivi des TP · Évals en ligne', onglets: ['suivi-eval', 'remediation', 'suivi-tp', 'evals-ligne'],
           ico: 'M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2l4-4' },
         { id: 'cours', nom: 'En classe', desc: 'En ligne · Groupes · Diapos des corrections · Soutien', onglets: ['en-ligne', 'groupes', 'diapos', 'soutien'],
           ico: 'M3 5h18v11H3zM8 20h8M12 16v4' },
