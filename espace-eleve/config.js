@@ -129,13 +129,14 @@ window.INTERACTIF_CATALOGUE = [
       codeAcces: '2a04e66a8ad28d6c60b6cd57d4d4b45e894397c1baeb56b20bbe306c107ee99d' },   // empreinte SHA-256 du code d'accès (le code lui-même n'est pas dans le site)
     // TP1 Premiers pas (version interactive du TP Capytale) : en préparation (PROF-2NDE et 2H-TARTAGLIA seulement ; retirer « comptes » pour publier)
     { niveau: 'seconde', id: 'seconde/tp-premiers-pas', groupe: 'TP Python · Premiers pas : affectation et fonctions', titre: 'Variables, affectation, fonctions (20 étapes)', court: 'TP Premiers pas', url: 'seconde/tp-premiers-pas.html', tp: true, vueProf: true, comptes: ['PROF-2NDE', '2H-TARTAGLIA'], antiTriche: true },   // sans code d'accès
-    // TP3 Boucles : publié le 10/11/2026 (code d'accès)
+    // TP3 Boucles : publié le 10/11/2026 ; sans code d'accès ni quiz surveillé depuis le 09/12/2026
+    // (ancien code BOUCLE-327 : codeAcces: 'f6e6d5215e50d0a94a9c4b3278f315616612eca19e6ccf2e48e2576f9485f8d8', antiTriche: true)
     { niveau: 'seconde', id: 'seconde/tp-boucles', groupe: 'TP Python · Les boucles', titre: 'for, while, range (15 étapes, 3 quiz)', court: 'TP Boucles', url: 'seconde/tp-boucles.html', tp: true, vueProf: true,
-      codeAcces: 'f6e6d5215e50d0a94a9c4b3278f315616612eca19e6ccf2e48e2576f9485f8d8', antiTriche: true },
+      antiTriche: false },
     // TP3 hybride (PDF grands caractères à lire + questions en ligne, mêmes noms d'étapes A1…D3) : 2H-TARTAGLIA seulement dans la liste
-    // (PROF-2NDE y accède par la case « Version hybride » du TP3), même code d'accès que le TP3
+    // (PROF-2NDE y accède par la case « Version hybride » du TP3) ; comme le TP3 : sans code d'accès ni quiz surveillé depuis le 09/12/2026
     { niveau: 'seconde', id: 'seconde/tp-boucles-hybride', groupe: 'TP Python · Les boucles', titre: 'for, while, range · questions en ligne (15 étapes, 3 quiz)', court: 'TP Boucles hyb.', url: 'seconde/tp-boucles-hybride.html', tp: true, vueProf: true, comptes: ['2H-TARTAGLIA'],
-      codeAcces: 'f6e6d5215e50d0a94a9c4b3278f315616612eca19e6ccf2e48e2576f9485f8d8', antiTriche: true },   // mêmes codes que le TP3 habituel
+      antiTriche: false },
     // Test « La boucle for » : retour sur le TP3 avant l'Execubot (5 questions, non noté) ; sans code d'accès ni surveillance depuis le 08/12/2026
     // (ancien code FOR-418 : codeAcces: 'bfa138d71fbd2c314f967d6df6e2e62943bd8f0e704af6199d454578724acd8c')
     { niveau: 'seconde', id: 'seconde/test-boucle-for', groupe: 'TP Python · Les boucles', titre: '5 questions sur la boucle for', court: 'Test for', url: 'seconde/test-boucle-for.html', tp: true,
