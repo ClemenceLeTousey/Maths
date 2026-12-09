@@ -26,7 +26,7 @@ var AccueilProf = (function () {
           ico: 'M13 3L5 14h6l-1 7l8-11h-6z' },
         { id: 'eval', nom: 'Évaluations', desc: 'Notes et grilles · Remédiation · Suivi des TP · Évals en ligne', onglets: ['suivi-eval', 'remediation', 'suivi-tp', 'evals-ligne'],
           ico: 'M6 3h8l4 4v14H6zM14 3v4h4M9 14l2 2l4-4' },
-        { id: 'cours', nom: 'En classe', desc: 'En ligne · Groupes · Diapos des corrections · Soutien', onglets: ['en-ligne', 'groupes', 'diapos', 'soutien'],
+        { id: 'cours', nom: 'En classe', desc: 'En ligne · Participation · Groupes · Diapos des corrections · Soutien', onglets: ['en-ligne', 'participation', 'groupes', 'diapos', 'soutien'],
           ico: 'M3 5h18v11H3zM8 20h8M12 16v4' },
         { id: 'msg', nom: 'Messages', desc: 'Messages · Notifications · Sondages', onglets: ['messages', 'notifs', 'sondage'],
           ico: 'M4 5h16v11H9l-5 4z' },
@@ -392,6 +392,12 @@ var AccueilProf = (function () {
         do { d.setDate(d.getDate() + 1); n++; } while (d.getDay() === 0 || d.getDay() === 6);
         return { date: d, demain: n === 1, iso: isoJ(d) };
     }
+    // cours d'une classe un jour donné, d'après l'emploi du temps (onglet Participation)
+    function coursDe(c, d) {
+        if (enVacances(d)) return [];
+        var jour = (d.getDay() + 6) % 7, sem = typeSemaine(d);
+        return EDT.filter(function (x) { return x.classe === c && x.jour === jour && (!x.semaine || x.semaine === sem); });
+    }
     function agendaDu(d) {
         var jour = (d.getDay() + 6) % 7, iso = isoJ(d), ev = [];
         if (jour > 4 || enVacances(d)) return ev;
@@ -650,7 +656,7 @@ var AccueilProf = (function () {
         if (!silencieux) { if (vue === 'tous' || vue === 'agenda') ouvrir('accueil'); else peindre(); }
     }
     // la classe choisie en haut est reportée dans les menus « Classe » des outils (et l'inverse : voir demarrer)
-    var MENUS_CLASSE = ['classe', 'tp-classe', 'soutien-classe', 'rm-classe', 'se-classe', 'el-classe', 'sk-classe', 'te-classe', 'lg-classe', 'nt-classe'];
+    var MENUS_CLASSE = ['classe', 'tp-classe', 'soutien-classe', 'rm-classe', 'se-classe', 'el-classe', 'sk-classe', 'te-classe', 'lg-classe', 'nt-classe', 'pa-classe'];
     function synchroClasse() {
         MENUS_CLASSE.forEach(function (id) {
             var s = $(id);
@@ -816,5 +822,5 @@ var AccueilProf = (function () {
         synchroDifferee();
     }
 
-    return { demarrer: demarrer, peindre: peindre, changerVue: changerVue, groupeDe: groupeDe, titreOnglets: function () { return TUILES; } };
+    return { demarrer: demarrer, peindre: peindre, changerVue: changerVue, groupeDe: groupeDe, coursDe: coursDe, titreOnglets: function () { return TUILES; } };
 })();

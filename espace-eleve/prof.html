@@ -29,9 +29,10 @@
     <script src="troc-etoiles.js?v=20261206"></script>
     <script src="logique.js?v=20261206d"></script>
     <script src="suivi-logique.js?v=20261206d"></script>
-    <script src="accueil-prof.js?v=20261208bn2"></script>
+    <script src="accueil-prof.js?v=20261209pa"></script>
     <script src="bloc-notes.js?v=20261208fait"></script>
     <script src="groupes.js?v=20261126"></script>
+    <script src="participation.js?v=20261209"></script>
     <script src="cours-gc.js?v=20261206e"></script>
     <script src="cours-prof.js?v=20261204d"></script>
     <script src="conversion-interactif.js?v=20261204e"></script>
@@ -572,6 +573,7 @@
                 <button type="button" role="tab" id="onglet-suivi-tp" aria-controls="panneau-suivi-tp" data-onglet="suivi-tp">Suivi TP</button>
                 <button type="button" role="tab" id="onglet-evals-ligne" aria-controls="panneau-evals-ligne" data-onglet="evals-ligne">Évals en ligne</button>
                 <button type="button" role="tab" id="onglet-en-ligne" aria-controls="panneau-en-ligne" data-onglet="en-ligne">En ligne</button>
+                <button type="button" role="tab" id="onglet-participation" aria-controls="panneau-participation" data-onglet="participation">Participation</button>
                 <button type="button" role="tab" id="onglet-groupes" aria-controls="panneau-groupes" data-onglet="groupes">Groupes</button>
                 <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien">Soutien</button>
                 <button type="button" role="tab" id="onglet-messages" aria-controls="panneau-messages" data-onglet="messages">Messages</button>
@@ -803,6 +805,49 @@
                 <div id="conversion"></div>
             </div>
 
+            <!-- Smileys de participation, séance par séance (participation.js ; table participation) -->
+            <div class="panneau" role="tabpanel" id="panneau-participation" aria-labelledby="onglet-participation" hidden>
+                <h2>Participation</h2>
+                <p class="aide">Toucher un élève pour faire défiler les smileys. Appui long ou ✎ : commentaire. Tout s'enregistre automatiquement, et les élèves ne le voient pas.</p>
+                <p class="aide" id="pa-legende"></p>
+                <div class="outils">
+                    <span class="pa-vues" role="group" aria-label="Affichage">
+                        <button type="button" id="pa-v-saisie" aria-pressed="true">Saisie</button>
+                        <button type="button" id="pa-v-histo" aria-pressed="false">Historique</button>
+                    </span>
+                    <label>Classe <select id="pa-classe"></select></label>
+                    <button type="button" id="pa-actualiser" class="secondaire">Actualiser</button>
+                </div>
+                <p class="aide" id="pa-noms" hidden>Pour voir les noms : Réglages › Comptes (fichiers comptes-*.csv).</p>
+                <div id="pa-o-saisie">
+                    <div class="outils">
+                        <button type="button" id="pa-avant" class="secondaire" aria-label="Cours précédent" title="Cours précédent">◀</button>
+                        <label>Jour <input type="date" id="pa-jour"></label>
+                        <label>Séance <select id="pa-seance"></select></label>
+                        <button type="button" id="pa-apres" class="secondaire" aria-label="Cours suivant" title="Cours suivant">▶</button>
+                        <button type="button" id="pa-auj" class="secondaire">Aujourd'hui</button>
+                    </div>
+                    <p id="pa-date"></p>
+                    <p id="pa-bilan"></p>
+                </div>
+                <div id="pa-o-histo" class="outils" hidden>
+                    <label>Matière <select id="pa-matiere"></select></label>
+                    <label>Du <input type="date" id="pa-du"></label>
+                    <label>au <input type="date" id="pa-au"></label>
+                    <button type="button" id="pa-csv">Exporter (CSV)</button>
+                </div>
+                <p class="aide" id="pa-etat" aria-live="polite"></p>
+                <div id="pa-zone"></div>
+                <dialog id="pa-dialogue" aria-labelledby="pa-d-titre">
+                    <h3 id="pa-d-titre"></h3>
+                    <textarea id="pa-d-texte" rows="3" maxlength="500" aria-label="Commentaire"></textarea>
+                    <div class="pa-d-boutons">
+                        <button type="button" id="pa-d-annuler" class="secondaire">Annuler</button>
+                        <button type="button" id="pa-d-ok">Enregistrer</button>
+                    </div>
+                </dialog>
+            </div>
+
             <div class="panneau" role="tabpanel" id="panneau-groupes" aria-labelledby="onglet-groupes" hidden>
                 <h2>Groupes</h2>
                 <p class="aide">Pour déplacer un élève : le glisser sur un autre groupe, ou cliquer sur l'élève puis sur le groupe voulu (pratique sur tablette ; Échap pour annuler). Glisser sur « + Nouveau groupe » crée un groupe ; « Sans groupe » retire l'élève des groupes. Chaque déplacement est enregistré aussitôt. Seuls les codes élèves sont dans la base : les noms s'affichent après chargement des fichiers comptes-*.csv (onglet Comptes). Nécessite le script maj-groupes.sql dans Supabase.</p>
@@ -1023,6 +1068,7 @@
                 if (!document.getElementById('panneau-troc').hidden) TrocEtoiles.demarrer();
                 if (!document.getElementById('panneau-logique').hidden) SuiviLogique.demarrer();
                 if (!document.getElementById('panneau-groupes').hidden) Groupes.demarrer();
+                if (!document.getElementById('panneau-participation').hidden) Participation.demarrer();
                 if (!document.getElementById('panneau-cours').hidden) CoursProf.demarrer();
                 if (!document.getElementById('panneau-notes').hidden) BlocNotes.demarrer();
                 if (!document.getElementById('panneau-evals-ligne').hidden) afficherEvalsLigne();
@@ -1331,6 +1377,7 @@
             if (window.Strikes) Strikes.peindre();
             if (window.TrocEtoiles) TrocEtoiles.peindre();
             if (window.Groupes) Groupes.peindre();
+            if (window.Participation) Participation.peindre();
             if (inscriptions) afficherSoutien();
         }
         window.afficherComptes = afficherComptes;   // pour l'ouverture de l'onglet (autre script)
@@ -1917,6 +1964,7 @@
             if (nom === 'troc' && !document.getElementById('vue').hidden) TrocEtoiles.demarrer();
             if (nom === 'logique' && !document.getElementById('vue').hidden) SuiviLogique.demarrer();
             if (nom === 'groupes' && !document.getElementById('vue').hidden) Groupes.demarrer();
+            if (nom === 'participation' && !document.getElementById('vue').hidden) Participation.demarrer();
             if (nom === 'cours' && !document.getElementById('vue').hidden) CoursProf.demarrer();
             if (nom === 'conversion') ConversionInteractif.demarrer();
             if (nom === 'soutien' && window.afficherSoutien) afficherSoutien();
