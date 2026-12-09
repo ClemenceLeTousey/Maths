@@ -286,6 +286,11 @@ var Participation = (function () {
             '#pa-date { font-weight: 600; } #pa-date::first-letter { text-transform: uppercase; }' +
             '#pa-bilan { white-space: pre-wrap; margin: 0 0 10px; }' +
             '#pa-etat { min-height: 1.5em; }' +
+            '.pa-grille-dnl { margin: 0 0 14px; } .pa-grille-dnl summary { cursor: pointer; font-weight: 600; padding: 6px 0; }' +
+            '.pa-grille-dnl table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 680px; }' +
+            '.pa-grille-dnl th, .pa-grille-dnl td { border: 1px solid var(--line); padding: 8px 10px; text-align: center; vertical-align: top; white-space: normal; background: var(--surface); color: var(--text); }' +
+            '.pa-grille-dnl th { background: color-mix(in srgb, var(--r-cours) 18%, var(--surface)); } .pa-grille-dnl td p { margin: 0 0 8px; }' +
+            '.pa-g-ico { display: block; font-size: 1.9rem; line-height: 1.3; }' +
             '.pa-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }' +
             '.pa-carte { position: relative; display: flex; flex-direction: column; border: 1.5px solid color-mix(in srgb, var(--pc) 70%, var(--line)); border-radius: 12px; background: color-mix(in srgb, var(--pc) 12%, var(--surface)); }' +
             '.interactif .pa-eleve { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 34px 8px 10px; border: none; border-radius: 11px; background: none; color: var(--text); text-align: left; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }' +
