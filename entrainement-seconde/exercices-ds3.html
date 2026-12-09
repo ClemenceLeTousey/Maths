@@ -323,9 +323,11 @@ body { margin: 0; }
 details.meth summary { cursor: pointer; color: var(--calc); }
 @media (max-width: 760px) { .meth3 { grid-template-columns: 1fr; } }
 /* méli-mélo */
-.ciel { background: #14213D; color: #fff; border-radius: 14px; padding: 16px 18px; margin: 18px 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 8px 20px; align-items: center; }
+:root { --ciel-haut: #0A1A33; --ciel-bas: #1D3D66; --sur-ciel: #fff; --etoile: #FFF8E0; --caisse: #C4202B; --dore: #FFD45A; --ruban: #FFE8A3;
+  --cadeau1: #FF6FA3; --cadeau2: #2FB85A; --cadeau3: #3D9BF0; --cadeau4: #FF9A1F; --cadeau5: #B45AD0; }
+.ciel { background: linear-gradient(var(--ciel-haut), var(--ciel-bas)); color: var(--sur-ciel); border-radius: 14px; padding: 16px 18px; margin: 18px 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: 8px 20px; align-items: center; }
 .ciel h2 { font-size: 23px; }
-.ciel p { margin: 4px 0 0; color: #DCE6F5; }
+.ciel p { margin: 4px 0 0; color: var(--sur-ciel); }
 .ciel svg { display: block; width: 100%; height: auto; }
 @media (max-width: 640px) { .ciel { grid-template-columns: 1fr; } .ciel svg { max-width: 260px; margin: 0 auto; } }
 @media (prefers-reduced-motion: no-preference) { .cadeau.neuf { animation: tombe .6s ease-out; } @keyframes tombe { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } } }
@@ -345,6 +347,31 @@ details.meth summary { cursor: pointer; color: var(--calc); }
 [hidden] { display: none !important; }
 .item > .row:first-child { flex-wrap: nowrap; align-items: baseline; }
 .item > .row:first-child .q { flex: 1; }
+
+/* ---- Modes de la barre : barre.js inverse toute la page par un filtre ---- */
+/* sombre, futur, Halloween : on inverse une deuxième fois l'encadré du traîneau */
+html.barre-inverse .ciel, html.futur .ciel, html.halloween .ciel { filter: invert(1) hue-rotate(180deg); }
+/* Noël : nuit bleue étoilée, comme sur le reste du site. Les couleurs ci-dessous sont écrites AVANT le filtre
+   html.noel de barre.js (la couleur vue à l'écran est en commentaire) : si ce filtre change, les recalculer. */
+@media screen {
+html.noel.noel.noel {
+  --ciel-haut: #F5E6D5; /* 0A1A33 */ --ciel-bas: #E1C5AB; /* 1D3D66 */ --sur-ciel: #000; /* blanc */ --etoile: #00195E; /* crème */
+  --caisse: #04E8F4; /* rouge */ --dore: #0A54B9; --ruban: #00195E;
+  --cadeau1: #0F8F67; /* rose */ --cadeau2: #BF5ABC; /* vert */ --cadeau3: #BD6C3A; /* bleu */ --cadeau4: #0574FC; /* orange */ --cadeau5: #5AA246; /* violet */
+  --paper: #EEDDCA; --bg: #E6CFBB; /* 183352 */ --line: #C9AE99; /* 35557A */ --ink: #151705; /* EEF4FF */ --muted: #4C4442; /* B4C6DE */
+  --calc: #004CEF; /* doré */ --calc-soft: #E0C8B2; --sky: #6E3714; /* 8FD3FF */
+  --green: #A13B93; /* 4FD88A */ --star-green: #A13B93; --star-blue: #BD6C3A; /* 3D9BF0 */ --green-soft: #E9CCDA; --red: #0B8785; /* FF7A80 */ --red-soft: #C9E3D7; --amber: #0052FE; --amber-soft: #C6D4E7;
+  min-height: 100%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='900' fill='%2300195E'%3E%3Ccircle cx='789' cy='864' r='1.8' opacity='.5'/%3E%3Ccircle cx='452' cy='176' r='0.9' opacity='.5'/%3E%3Ccircle cx='192' cy='727' r='0.9' opacity='.9'/%3E%3Ccircle cx='585' cy='746' r='0.7' opacity='.7'/%3E%3Ccircle cx='962' cy='891' r='0.7' opacity='.5'/%3E%3Ccircle cx='1063' cy='177' r='1.4' opacity='.9'/%3E%3Ccircle cx='914' cy='703' r='1.1' opacity='.7'/%3E%3Ccircle cx='179' cy='708' r='1.1' opacity='.9'/%3E%3Ccircle cx='327' cy='702' r='1.1' opacity='.7'/%3E%3Ccircle cx='157' cy='560' r='1.1' opacity='.9'/%3E%3Ccircle cx='73' cy='223' r='1.1' opacity='.7'/%3E%3Ccircle cx='147' cy='323' r='0.7' opacity='.5'/%3E%3Ccircle cx='318' cy='843' r='1.4' opacity='.7'/%3E%3Ccircle cx='550' cy='580' r='1.1' opacity='.5'/%3E%3Ccircle cx='196' cy='595' r='1.4' opacity='.5'/%3E%3Ccircle cx='298' cy='337' r='1.4' opacity='.5'/%3E%3Ccircle cx='274' cy='492' r='1.8' opacity='.7'/%3E%3Ccircle cx='1047' cy='788' r='0.9' opacity='.9'/%3E%3Ccircle cx='501' cy='91' r='0.9' opacity='.7'/%3E%3Ccircle cx='646' cy='664' r='1.8' opacity='.9'/%3E%3Ccircle cx='476' cy='405' r='0.9' opacity='.7'/%3E%3Ccircle cx='831' cy='73' r='1.4' opacity='.7'/%3E%3Ccircle cx='672' cy='261' r='0.9' opacity='.9'/%3E%3Ccircle cx='1181' cy='850' r='1.4' opacity='.7'/%3E%3Ccircle cx='514' cy='385' r='0.7' opacity='.5'/%3E%3Ccircle cx='928' cy='724' r='1.1' opacity='.7'/%3E%3Ccircle cx='923' cy='810' r='0.7' opacity='.5'/%3E%3Ccircle cx='171' cy='340' r='1.4' opacity='.7'/%3E%3Ccircle cx='1108' cy='514' r='1.8' opacity='.9'/%3E%3Ccircle cx='843' cy='875' r='1.4' opacity='.5'/%3E%3Ccircle cx='581' cy='315' r='1.1' opacity='.7'/%3E%3Ccircle cx='303' cy='349' r='0.7' opacity='.9'/%3E%3Ccircle cx='40' cy='273' r='1.8' opacity='.5'/%3E%3Ccircle cx='863' cy='414' r='1.4' opacity='.7'/%3E%3Ccircle cx='552' cy='466' r='1.4' opacity='.9'/%3E%3Ccircle cx='765' cy='331' r='0.7' opacity='.7'/%3E%3Ccircle cx='44' cy='497' r='1.4' opacity='.5'/%3E%3Ccircle cx='350' cy='808' r='0.9' opacity='.5'/%3E%3Ccircle cx='1089' cy='673' r='1.8' opacity='.5'/%3E%3Ccircle cx='917' cy='141' r='0.9' opacity='.5'/%3E%3Ccircle cx='236' cy='849' r='0.7' opacity='.5'/%3E%3Ccircle cx='485' cy='29' r='1.8' opacity='.9'/%3E%3Ccircle cx='1006' cy='55' r='0.9' opacity='.7'/%3E%3Ccircle cx='637' cy='111' r='0.9' opacity='.5'/%3E%3Ccircle cx='293' cy='802' r='1.8' opacity='.5'/%3E%3Ccircle cx='1075' cy='513' r='1.8' opacity='.9'/%3E%3Ccircle cx='631' cy='265' r='1.4' opacity='.7'/%3E%3Ccircle cx='780' cy='425' r='0.9' opacity='.7'/%3E%3Ccircle cx='170' cy='200' r='1.8' opacity='.5'/%3E%3Ccircle cx='376' cy='139' r='1.4' opacity='.7'/%3E%3Ccircle cx='582' cy='874' r='0.9' opacity='.9'/%3E%3Ccircle cx='281' cy='260' r='0.7' opacity='.7'/%3E%3Ccircle cx='491' cy='281' r='1.4' opacity='.5'/%3E%3Ccircle cx='389' cy='224' r='1.4' opacity='.9'/%3E%3Ccircle cx='1159' cy='830' r='1.4' opacity='.9'/%3E%3Ccircle cx='703' cy='782' r='1.4' opacity='.9'/%3E%3Ccircle cx='323' cy='888' r='0.7' opacity='.5'/%3E%3Ccircle cx='350' cy='841' r='0.9' opacity='.9'/%3E%3Ccircle cx='468' cy='17' r='0.9' opacity='.7'/%3E%3Ccircle cx='634' cy='492' r='1.8' opacity='.9'/%3E%3Ccircle cx='1195' cy='249' r='1.1' opacity='.7'/%3E%3Ccircle cx='490' cy='304' r='1.4' opacity='.9'/%3E%3Ccircle cx='583' cy='35' r='0.9' opacity='.7'/%3E%3Ccircle cx='1169' cy='305' r='0.9' opacity='.7'/%3E%3Ccircle cx='472' cy='819' r='1.8' opacity='.7'/%3E%3Ccircle cx='686' cy='81' r='0.7' opacity='.7'/%3E%3Ccircle cx='914' cy='867' r='1.4' opacity='.7'/%3E%3Ccircle cx='923' cy='487' r='1.8' opacity='.7'/%3E%3Ccircle cx='492' cy='39' r='0.7' opacity='.5'/%3E%3Ccircle cx='1067' cy='36' r='1.1' opacity='.9'/%3E%3Ccircle cx='1113' cy='856' r='0.7' opacity='.9'/%3E%3Ccircle cx='741' cy='205' r='1.8' opacity='.5'/%3E%3Ccircle cx='736' cy='149' r='0.7' opacity='.9'/%3E%3Ccircle cx='1069' cy='223' r='1.8' opacity='.7'/%3E%3Ccircle cx='763' cy='165' r='1.1' opacity='.9'/%3E%3Ccircle cx='922' cy='299' r='0.9' opacity='.7'/%3E%3Ccircle cx='1191' cy='150' r='1.4' opacity='.9'/%3E%3Ccircle cx='38' cy='870' r='0.7' opacity='.5'/%3E%3Ccircle cx='995' cy='9' r='0.9' opacity='.9'/%3E%3Ccircle cx='999' cy='789' r='1.4' opacity='.5'/%3E%3Ccircle cx='1105' cy='751' r='0.9' opacity='.9'/%3E%3Ccircle cx='722' cy='103' r='1.8' opacity='.9'/%3E%3Ccircle cx='235' cy='356' r='0.9' opacity='.9'/%3E%3Ccircle cx='472' cy='597' r='0.9' opacity='.7'/%3E%3Ccircle cx='362' cy='620' r='1.4' opacity='.5'/%3E%3Ccircle cx='526' cy='491' r='1.4' opacity='.9'/%3E%3Ccircle cx='131' cy='484' r='1.8' opacity='.7'/%3E%3Ccircle cx='633' cy='208' r='1.4' opacity='.9'/%3E%3Ccircle cx='506' cy='668' r='0.9' opacity='.9'/%3E%3Ccircle cx='11' cy='292' r='0.9' opacity='.9'/%3E%3Ccircle cx='153' cy='521' r='1.8' opacity='.9'/%3E%3Ccircle cx='505' cy='758' r='1.4' opacity='.9'/%3E%3Ccircle cx='649' cy='594' r='0.9' opacity='.5'/%3E%3Ccircle cx='5' cy='383' r='1.8' opacity='.7'/%3E%3Ccircle cx='94' cy='135' r='0.9' opacity='.7'/%3E%3Ccircle cx='575' cy='437' r='0.9' opacity='.9'/%3E%3Ccircle cx='260' cy='241' r='1.4' opacity='.9'/%3E%3Ccircle cx='612' cy='798' r='0.9' opacity='.7'/%3E%3Ccircle cx='471' cy='228' r='1.1' opacity='.7'/%3E%3Ccircle cx='315' cy='520' r='1.8' opacity='.9'/%3E%3Ccircle cx='480' cy='741' r='1.8' opacity='.5'/%3E%3Ccircle cx='569' cy='119' r='0.7' opacity='.5'/%3E%3Ccircle cx='740' cy='746' r='1.8' opacity='.7'/%3E%3Ccircle cx='295' cy='541' r='0.7' opacity='.7'/%3E%3Ccircle cx='386' cy='425' r='1.8' opacity='.7'/%3E%3Ccircle cx='285' cy='845' r='1.1' opacity='.5'/%3E%3Ccircle cx='429' cy='871' r='0.7' opacity='.7'/%3E%3Ccircle cx='623' cy='155' r='1.8' opacity='.7'/%3E%3Ccircle cx='204' cy='874' r='0.9' opacity='.7'/%3E%3Ccircle cx='494' cy='868' r='0.9' opacity='.9'/%3E%3C/svg%3E"),
+    linear-gradient(var(--ciel-haut), var(--ciel-bas));
+}
+html.noel body { background: transparent; }
+html.noel .ciel { border: 1px solid var(--line); }
+html.noel .onglets button.noel { border-color: var(--red); color: var(--red); }
+html.noel .onglets button.noel:hover { background: var(--red-soft); }
+html.noel .onglets button.noel[aria-selected=true] { background: var(--caisse); border-color: var(--caisse); color: #000; }
+}
 </style>
 <script src="../barre.js"></script>
 
@@ -2758,10 +2785,10 @@ function extraire(e) {
   return { consigne, groups: [e.tirage === 'g' ? { q: g.q, items: g.items } : { q: g.q, items: [sans(pick(g.items))] }] };
 }
 function traineau(n, neuf) {
-  const C = ['#E03131', '#2F9E44', '#1C7ED6', '#F08C00', '#9C36B5'], P = [[84, 84], [112, 84], [140, 84], [168, 84], [98, 60], [126, 60], [154, 60], [112, 36], [140, 36], [126, 12]];
-  return `<svg viewBox="0 0 300 160" role="img" aria-label="Traîneau avec ${n} cadeau${n > 1 ? 'x' : ''}"><g fill="#fff" opacity=".8">${[[20, 22], [58, 50], [240, 24], [275, 70], [210, 46], [30, 96], [282, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>
-  ${P.slice(0, n).map(([x, y], i) => `<g class="cadeau${neuf && i === n - 1 ? ' neuf' : ''}"><rect x="${x}" y="${y}" width="26" height="23" rx="2" fill="${C[i % 5]}"/><path d="M${x + 13} ${y}v23M${x} ${y + 10}h26" stroke="#FFE8A3" stroke-width="3"/><path d="M${x + 13} ${y}q-8 -8 -9 -2q1 3 9 2q8 -8 9 -2q-1 3 -9 2" fill="none" stroke="#FFE8A3" stroke-width="2"/></g>`).join('')}
-  <path d="M62 78 Q50 72 54 62 Q62 54 70 64 Q74 92 92 102 H196 Q214 100 218 76 Q230 74 228 88 Q224 128 190 130 H98 Q66 126 62 78 Z" fill="#B3261E" stroke="#FFD45A" stroke-width="2.5"/><path d="M104 130v14M184 130v14M70 146 H222 Q246 144 242 126 Q236 116 230 126" fill="none" stroke="#FFD45A" stroke-width="5" stroke-linecap="round"/></svg>`;
+  const P = [[84, 84], [112, 84], [140, 84], [168, 84], [98, 60], [126, 60], [154, 60], [112, 36], [140, 36], [126, 12]];
+  return `<svg viewBox="0 0 300 160" role="img" aria-label="Traîneau avec ${n} cadeau${n > 1 ? 'x' : ''}"><g style="fill:var(--etoile)" opacity=".8">${[[20, 22], [58, 50], [240, 24], [275, 70], [210, 46], [30, 96], [282, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</g>
+  ${P.slice(0, n).map(([x, y], i) => `<g class="cadeau${neuf && i === n - 1 ? ' neuf' : ''}"><rect x="${x}" y="${y}" width="26" height="23" rx="2" style="fill:var(--cadeau${i % 5 + 1})"/><path d="M${x + 13} ${y}v23M${x} ${y + 10}h26" style="stroke:var(--ruban)" stroke-width="3"/><path d="M${x + 13} ${y}q-8 -8 -9 -2q1 3 9 2q8 -8 9 -2q-1 3 -9 2" fill="none" style="stroke:var(--ruban)" stroke-width="2"/></g>`).join('')}
+  <path d="M62 78 Q50 72 54 62 Q62 54 70 64 Q74 92 92 102 H196 Q214 100 218 76 Q230 74 228 88 Q224 128 190 130 H98 Q66 126 62 78 Z" style="fill:var(--caisse);stroke:var(--dore)" stroke-width="2.5"/><path d="M104 130v14M184 130v14M70 146 H222 Q246 144 242 126 Q236 116 230 126" fill="none" style="stroke:var(--dore)" stroke-width="5" stroke-linecap="round"/></svg>`;
 }
 function accueilMM() {
   const m = memo();
