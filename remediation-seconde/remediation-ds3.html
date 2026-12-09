@@ -1389,9 +1389,7 @@ THEMES.push({
    Pas de cours de Python : le lien « cours » renvoie à la correction du TP 3.
    ===================================================================== */
 function pyHL(line) {
-  return esc(line)
-    .replace(/\b(for|in|range|print|if|else)\b/g, '<span class="k">$1</span>')
-    .replace(/(&quot;[^&]*&quot;|"[^"]*")/g, '<span class="s">$1</span>');
+  return esc(line).replace(/("[^"]*")|\b(for|in|range|print|if|else)\b/g, (m, s) => `<span class="${s ? 's' : 'k'}">${m}</span>`);
 }
 const pyCode = (code, num = true) => `<pre class="code">${code.split('\n').map((l, i) => (num ? `<span class="n">${i + 1}</span>` : '') + pyHL(l)).join('\n')}</pre>`;
 const cd = s => `<code class="inl">${esc(s)}</code>`;
