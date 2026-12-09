@@ -1533,6 +1533,29 @@
             };
         }
 
+        /* ---------- Exceptionnel, mercredi 09/12/2026 seulement : 2F (et PROF-2NDE pour voir), fenêtre à l'arrivée dans l'onglet Python ----------
+           Une fois par chargement de la page. À retirer après le 09/12. */
+        var formulaireENTVu = false;
+        function fenetreFormulaireENT() {
+            var s = Interactif.session(), d = new Date();
+            var jour = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+            if (formulaireENTVu || !s || jour !== '2026-12-9' || document.getElementById('fenetre-ent')) return;
+            if (Interactif.classeSession(s) !== '2F' && String(s.code || '').toUpperCase() !== 'PROF-2NDE') return;
+            formulaireENTVu = true;
+            var fond = document.createElement('div');
+            fond.id = 'fenetre-ent'; fond.className = 'fenetre-fond';
+            fond.innerHTML = '<div class="fenetre" role="dialog" aria-modal="true" aria-labelledby="fenetre-ent-titre">' +
+                '<h2 id="fenetre-ent-titre">📝 Formulaire ENT Spécialité</h2>' +
+                '<p><button type="button" class="bouton">J\'ai compris</button></p></div>';
+            (document.querySelector('main.interactif') || document.body).appendChild(fond);
+            document.body.classList.add('fenetre-ouverte');
+            var b = fond.querySelector('button');
+            function fermer() { fond.remove(); document.body.classList.remove('fenetre-ouverte'); }
+            b.onclick = fermer;
+            fond.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); if (e.key === 'Tab') { e.preventDefault(); b.focus(); } });
+            b.focus();
+        }
+
         /* ---------- Notifications push (comptes de NOTIF_CONFIG.comptes pour l'instant) ---------- */
         function notifications(s) {
             var zone = document.getElementById('notif'), etat = document.getElementById('notif-etat');
@@ -1708,6 +1731,7 @@
                 if (actif && focus) o.focus();
             });
             if (nom === 'echange' && typeof marquerLus === 'function') marquerLus();
+            if (nom === 'tp') fenetreFormulaireENT();
             try { history.replaceState(null, '', nom === parDefaut || !visible(nom) ? location.pathname + location.search : '#' + nom); } catch (e) {}
         }
         onglets.forEach(function (o) {
