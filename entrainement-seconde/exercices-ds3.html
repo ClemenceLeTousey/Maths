@@ -2773,6 +2773,20 @@ function voirTheme(d) {
 const POOL = DOMS.flatMap(d => d.exos).concat(EN_PLUS), TITRE = Object.fromEntries(DOMS.map(d => [d.id, d.titre]));
 let tour = null, serie = 0;
 const memo = () => { try { return JSON.parse(localStorage.getItem(CLE_MM)) || {}; } catch (e) { return {}; } };
+const noter = o => { try { localStorage.setItem(CLE_MM, JSON.stringify(Object.assign(memo(), o))); } catch (e) {} };
+// Tour en cours, gardé sur l'appareil : exercices (rang dans POOL + générateur), résultats, et une graine par tour
+// pour retrouver les mêmes énoncés avec les mêmes valeurs.
+const garder = () => noter({ encours: { q: tour.liste.map(e => [POOL.indexOf(e), e.gen]), res: tour.res, compte: tour.compte, graine: tour.graine } });
+function enCours() {
+  const c = memo().encours;
+  if (!c || !Array.isArray(c.q) || !Array.isArray(c.res) || !c.res.length || !c.q.every(([k, g]) => POOL[k] && POOL[k].gen === g)) return null;
+  return { liste: c.q.map(([k]) => POOL[k]), compte: c.compte, graine: c.graine, i: c.res.length, res: c.res };
+}
+function avecGraine(g, f) {
+  const vrai = Math.random; let a = g >>> 0;
+  Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), a | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  try { return f(); } finally { Math.random = vrai; }
+}
 // dix exercices : au moins deux par thème, jamais deux fois le même, dans le désordre
 function tirage(rouges) {
   const ok = POOL.filter(e => rouges || e.stars < 3), pris = DOMS.flatMap(d => shuffle(ok.filter(e => e.dom === d.id)).slice(0, 2));
@@ -2792,26 +2806,31 @@ function traineau(n, neuf) {
   <path d="M62 78 Q50 72 54 62 Q62 54 70 64 Q74 92 92 102 H196 Q214 100 218 76 Q230 74 228 88 Q224 128 190 130 H98 Q66 126 62 78 Z" style="fill:var(--caisse);stroke:var(--dore)" stroke-width="2.5"/><path d="M104 130v14M184 130v14M70 146 H222 Q246 144 242 126 Q236 116 230 126" fill="none" style="stroke:var(--dore)" stroke-width="5" stroke-linecap="round"/></svg>`;
 }
 function accueilMM() {
-  const m = memo();
-  vue.innerHTML = `<div class="ciel"><div><h2>Méli-mélo dans le traîneau</h2><p>${UN_TOUR} questions au hasard, tous thèmes mélangés. À toi de reconnaître le bon outil.</p><p>Chaque question réussie du premier coup met un cadeau dans le traîneau.</p></div>${traineau(m.record || 0)}</div>
+  const m = memo(), c = enCours(), k = c ? c.res.filter(Boolean).length : 0;
+  vue.innerHTML = `<div class="ciel"><div><h2>Méli-mélo dans le traîneau</h2><p>${UN_TOUR} questions au hasard, tous thèmes mélangés. À toi de reconnaître le bon outil.</p><p>Chaque question réussie du premier coup met un cadeau dans le traîneau.</p></div>${traineau(c ? k : m.record || 0)}</div>
+    ${c ? `<div class="theme-dit">Tu as un tour en cours : ${c.i} question${c.i > 1 ? 's' : ''} sur ${c.liste.length} déjà faite${c.i > 1 ? 's' : ''}, ${k} cadeau${k > 1 ? 'x' : ''} dans le traîneau.</div>
+    <div class="suite"><button type="button" class="btn solid grand" id="reprendre">${c.i < c.liste.length ? 'Reprendre mon tour' : 'Voir le bilan'}</button></div>
+    <h3>Ou repartir de zéro</h3>` : ''}
     ${m.tours ? `<p>Ton record : ${m.record} cadeau${m.record > 1 ? 'x' : ''} sur ${UN_TOUR}. Tours terminés : ${m.tours}.</p>` : ''}
     <label class="reglage"><input type="checkbox" id="rouges"${m.rouges ? ' checked' : ''}> <span>Ajouter des questions ${etoiles(3)} pour aller plus loin</span></label>
-    <div class="suite"><button type="button" class="btn solid grand" id="partir">C’est parti</button></div>`;
-  $('#partir').addEventListener('click', () => { const r = $('#rouges').checked; try { localStorage.setItem(CLE_MM, JSON.stringify(Object.assign(memo(), { rouges: r }))); } catch (e) {} partir(tirage(r), true); });
+    <div class="suite"><button type="button" class="btn ${c ? 'ghost' : 'solid'} grand" id="partir">${c ? 'Commencer un nouveau tour' : 'C’est parti'}</button></div>`;
+  $('#partir').addEventListener('click', () => { const r = $('#rouges').checked; noter({ rouges: r }); partir(tirage(r), true); });
+  if (c) $('#reprendre').addEventListener('click', () => { tour = c; tour.i < tour.liste.length ? poser() : bilan(); });
 }
-function partir(liste, compte) { tour = { liste, compte, i: 0, res: [] }; poser(); }
+function partir(liste, compte) { tour = { liste, compte, i: 0, res: [], graine: Math.floor(Math.random() * 4294967296) }; garder(); poser(); }
 function poser() {
-  const t = tour, e = t.liste[t.i], x = extraire(e), pre = `mm${++serie}`, n = t.res.filter(Boolean).length, nb = x.groups.reduce((s, g) => s + g.items.length, 0), T = t.liste.length;
+  const t = tour, e = t.liste[t.i], pre = `mm${++serie}`, [x, enonce] = avecGraine(t.graine + t.i * 7919, () => { const y = extraire(e); return [y, corps(y, pre, true)]; }), n = t.res.filter(Boolean).length, nb = x.groups.reduce((s, g) => s + g.items.length, 0), T = t.liste.length;
   vue.innerHTML = `<div class="ciel"><div><h2 tabindex="-1">Question ${t.i + 1} sur ${T}</h2><p id="nbc">${n} cadeau${n > 1 ? 'x' : ''} dans le traîneau</p></div><div id="tr">${traineau(n)}</div></div>
     <div class="etape" aria-hidden="true">${t.liste.map((_, k) => `<i class="${k < t.i ? (t.res[k] ? 'oui' : 'non') : k === t.i ? 'ici' : ''}"></i>`).join('')}</div>
     <div class="suite">${etoiles(e.stars)}</div>
-    <div class="exo"><div class="exo-b">${corps(x, pre, true)}</div></div>
+    <div class="exo"><div class="exo-b">${enonce}</div></div>
     <p class="theme-dit" hidden></p>
-    <div class="suite"><button type="button" class="btn ghost grand" id="suivante">Passer cette question</button></div>`;
+    <div class="suite"><button type="button" class="btn ghost grand" id="suivante">Passer cette question</button></div>
+    <p class="hint">Tu peux sortir et revenir plus tard sur cet appareil : ton tour est gardé.</p>`;
   const ok = new Set(); let rate = false, fini = false;
   const bouton = $('#suivante'), dit = $('.theme-dit', vue);
   const clore = reussi => {
-    if (fini) return; fini = true; t.res[t.i] = reussi;
+    if (fini) return; fini = true; t.res[t.i] = reussi; garder();
     const k = t.res.filter(Boolean).length;
     if (reussi) { $('#tr').innerHTML = traineau(k, true); $('#nbc').textContent = `${k} cadeau${k > 1 ? 'x' : ''} dans le traîneau`; }
     const p = vue.querySelector('.etape .ici'); p.classList.add(reussi ? 'oui' : 'non');
@@ -2826,13 +2845,14 @@ function poser() {
     });
     $('[data-cor]', el).addEventListener('click', () => { if (!ok.has(el.dataset.id)) { rate = true; clore(false); } });
   });
-  bouton.addEventListener('click', () => { if (!fini) t.res[t.i] = false; t.i++; t.i < T ? poser() : bilan(); });
+  bouton.addEventListener('click', () => { if (!fini) { t.res[t.i] = false; garder(); } t.i++; t.i < T ? poser() : bilan(); });
   typeset(vue); haut();
 }
 function haut() { $('.ciel', vue).scrollIntoView({ block: 'start' }); const h = $('.ciel h2', vue); h.tabIndex = -1; h.focus({ preventScroll: true }); }
 function bilan() {
   const t = tour, n = t.res.filter(Boolean).length, T = t.liste.length, rates = t.liste.filter((e, i) => !t.res[i]);
-  if (t.compte) { const m = memo(); m.tours = (m.tours || 0) + 1; m.record = Math.max(m.record || 0, n); try { localStorage.setItem(CLE_MM, JSON.stringify(m)); } catch (e) {} }
+  const m = memo();
+  noter(Object.assign({ encours: null }, t.compte ? { tours: (m.tours || 0) + 1, record: Math.max(m.record || 0, n) } : {}));
   const L = DOMS.map(d => { const k = t.liste.map((e, i) => [e, t.res[i]]).filter(([e]) => e.dom === d.id); return { d, tot: k.length, ok: k.filter(x => x[1]).length }; }).filter(x => x.tot);
   vue.innerHTML = `<div class="ciel"><div><h2>${n} cadeau${n > 1 ? 'x' : ''} sur ${T}</h2><p>${n === T ? 'Le traîneau est plein, bravo !' : n >= T * 0.7 ? 'Beau chargement ! Reprends les questions à revoir.' : 'Retravaille les thèmes ci-dessous, puis refais un tour.'}</p></div>${traineau(n)}</div>
     <table class="bilan"><tr><th>Thème</th><th>Réussies</th><th>À faire</th></tr>${L.map(x => `<tr><td>${x.d.titre}</td><td>${x.ok} sur ${x.tot}</td><td>${x.ok === x.tot ? 'Rien à revoir' : `<a href="#${x.d.id}">Reprendre les exercices</a>`}</td></tr>`).join('')}</table>

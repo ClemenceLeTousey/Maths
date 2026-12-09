@@ -92,6 +92,10 @@
   .t { flex-direction: column; gap: 4px; }
   .desc { display: block; font-size: 0.78em; line-height: 1.25; color: var(--ink); opacity: .8; margin-top: 2px; white-space: normal; }
   .note { display: block; color: var(--muted); font-size: 0.8em; }
+  .conseil { display: block; font-size: 0.78em; line-height: 1.35; color: var(--ink); margin-top: 6px; white-space: normal; }
+  .conseil .nb { white-space: nowrap; }
+  .t .conseil .katex { font-size: 1.1em; }
+  .miss .conseil { grid-column: 1 / -1; margin-top: 0; font-size: 0.9em; }
   .t .note .katex, #q .note .katex { font-size: 1em; }
   .t[disabled] { cursor: default; border-width: 2px; }
   .t.s1 { background: var(--e1); border-color: var(--e1-bord); }
@@ -147,6 +151,7 @@
 <script>
 {
 const R=String.raw;
+/* [description, formule, précision affichée avec la formule, [conseil, formule] affiché une fois la formule trouvée] */
 const DATA=[
 ["Séq. 1 · Calculs numériques",[
  ["Multiplier le numérateur et le dénominateur par un même nombre k non nul",R`\dfrac{a}{b}=\dfrac{a\times k}{b\times k}`],
@@ -201,8 +206,8 @@ const DATA=[
  ["Coefficient multiplicateur d’une baisse de t %",R`\textsf{CM}=1-\dfrac{t}{100}`],
  ["Taux à partir du coefficient multiplicateur",R`t=\textsf{CM}-1`,R`\text{en }\%\ :\ t=(\textsf{CM}-1)\times100`],
  ["Valeur finale",R`v_2=v_1\times\textsf{CM}`],
- ["Évolutions successives",R`\textsf{CM}_g=\textsf{CM}_1\times\textsf{CM}_2`],
- ["Évolution réciproque",R`\textsf{CM}_{\text{rec}}=\dfrac{1}{\textsf{CM}}`]]],
+ ["Coefficient multiplicateur global de deux évolutions successives",R`\textsf{CM}_g=\textsf{CM}_1\times\textsf{CM}_2`,,["Si on demande le taux global, on calcule d’abord ce CM, puis :",R`t=\textsf{CM}_g-1`]],
+ ["Coefficient multiplicateur de l’évolution réciproque",R`\textsf{CM}_{\text{rec}}=\dfrac{1}{\textsf{CM}}`,,["Si on demande le taux réciproque, on calcule d’abord ce CM, puis :",R`t=\textsf{CM}_{\text{rec}}-1`]]]],
 ["Séq. 5 · Ensembles de nombres",[
  ["Nombre décimal",R`\dfrac{a}{10^n}\ \text{ avec }\ a\in\mathbb{Z},\ n\in\mathbb{N}`],
  ["Nombre rationnel",R`\dfrac{a}{b}\ \text{ avec }\ a\in\mathbb{Z},\ b\in\mathbb{Z},\ b\neq0`],
@@ -210,9 +215,12 @@ const DATA=[
  ["Intervalle [a ; b]",R`a\leqslant x\leqslant b`],
  ["Intersection de A et B",R`A\cap B`],
  ["Réunion de A et B",R`A\cup B`],
+ /* valeur absolue : pas encore vue en classe (09/12/2026), à remettre quand elle le sera
  ["Racine carrée d’un carré",R`\sqrt{x^2}=|x|`],
  ["Distance entre deux réels a et b",R`|a-b|`],
- ["Intervalle de centre a et de rayon r",R`|x-a|\leqslant r\iff x\in[a-r\,;\,a+r]`]]],
+ ["Intervalle de centre a et de rayon r",R`|x-a|\leqslant r\iff x\in[a-r\,;\,a+r]`],
+ */
+ ]],
 ["Séq. 6 · Fonctions",[
  ["La fonction f qui à x associe f(x)",R`f\colon x\longmapsto f(x)`],
  ["Ensemble de définition de f",R`\mathscr{D}_f`],
@@ -239,6 +247,9 @@ const DATA=[
  ["La droite passe par ce point (ordonnée à l’origine)",R`(0\,;\,p)`],
  ["Valeur où s’annule une fonction affine",R`x=-\dfrac{p}{m}`]]]
 ];
+/* dernière séquence vue en classe : les suivantes sont prêtes mais cachées, augmenter ce nombre au fil de l’année */
+const DERNIERE_SEQ=5;
+DATA.splice(0,DATA.length,...DATA.filter(d=>+d[0].match(/\d+/)[0]<=DERNIERE_SEQ));
 const slug=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const PARAMS=new URLSearchParams(location.search);
 const WANT=(PARAMS.get("seq")||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -248,6 +259,7 @@ const ALL=DATA.length>1?"Tout mélangé":null;
 const $=s=>document.querySelector(s);
 const formule=(x,el)=>{const a=document.createElement("span");tex(x.f,a);el.append(a);
  if(x.n){const n=document.createElement("span");n.className="note";tex(x.n,n);el.append(n)}};
+const conseil=(x,el)=>{if(!x.r)return;const c=document.createElement("span"),f=document.createElement("span");c.className="conseil";f.className="nb";tex(x.r[1],f);c.append(x.r[0]+" ",f);el.append(c)};
 const tex=(s,el,d)=>{try{katex.render(s,el,{throwOnError:false,displayMode:false})}catch(e){el.textContent=s}};
 let theme=DATA[0][0],mode="pin",deck=[],cur=0,tries=0,res=[],t0=0,timer=null,firstOk=0;
 
@@ -260,8 +272,8 @@ document.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",(
 $("#start").addEventListener("click",start);
 
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function pool(){return theme===ALL?shuffle(DATA.flatMap(d=>d[1].map(x=>({d:x[0],f:x[1],n:x[2]})))).slice(0,24)
- :DATA.find(d=>d[0]===theme)[1].map(x=>({d:x[0],f:x[1],n:x[2]}))}
+function pool(){return theme===ALL?shuffle(DATA.flatMap(d=>d[1].map(x=>({d:x[0],f:x[1],n:x[2],r:x[3]})))).slice(0,24)
+ :DATA.find(d=>d[0]===theme)[1].map(x=>({d:x[0],f:x[1],n:x[2],r:x[3]}))}
 function key(){return "atlas:"+theme+":"+mode}
 function best(){try{return localStorage.getItem(key())}catch(e){return null}}
 
@@ -278,7 +290,7 @@ $("#board").addEventListener("click",e=>{
  const x=deck[cur],id=+b.dataset.id;
  if(id===x.id){
   b.disabled=true;b.classList.remove("show","wrong");
-  {const e=document.createElement("span");e.className="desc";if(mode==="pin")e.textContent=x.d;else formule(x,e);b.append(e)}
+  {const e=document.createElement("span");e.className="desc";if(mode==="pin")e.textContent=x.d;else formule(x,e);b.append(e);conseil(x,b)}
   b.classList.add(tries===0?"s1":tries===1?"s2":tries===2?"s3":"s4");
   if(tries===0)firstOk++;res.push({...x,tries});
   $("#hint").textContent=tries===0?"Bien vu !":"Trouvée.";cur++;tries=0;
@@ -304,11 +316,11 @@ function finish(){
  ${miss.length?"<p><b>À revoir :</b></p><ul class='miss'></ul>":""}
  <div class="row"><button class="go" id="again">Rejouer</button>${miss.length?'<button class="chip" id="redo">Rejouer seulement les erreurs</button>':""}</div>`;
  const ul=end.querySelector(".miss");
- miss.forEach(r=>{const li=document.createElement("li");const d=document.createElement("span");d.textContent=r.d;const f=document.createElement("span");formule(r,f);li.append(d,f);ul.appendChild(li)});
+ miss.forEach(r=>{const li=document.createElement("li");const d=document.createElement("span");d.textContent=r.d;const f=document.createElement("span");formule(r,f);li.append(d,f);conseil(r,li);ul.appendChild(li)});
  const board=$("#board");board.prepend(end);
  end.querySelector("#again").addEventListener("click",start);
  const rd=end.querySelector("#redo");
- if(rd)rd.addEventListener("click",()=>{const keep=miss.map(m=>({d:m.d,f:m.f,n:m.n}));
+ if(rd)rd.addEventListener("click",()=>{const keep=miss.map(m=>({d:m.d,f:m.f,n:m.n,r:m.r}));
   startWith(keep)});
  end.scrollIntoView({block:"start"});
 }
