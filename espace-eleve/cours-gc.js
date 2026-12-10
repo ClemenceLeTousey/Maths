@@ -3079,8 +3079,13 @@
                 }
                 if (t.classList.contains('colorier')) {
                     var ligne = t.closest('tr'), gr = t.closest('.colorier-deux') || t;
+                    // énoncé du cas : paragraphe juste avant le groupe, ou début de la question (<li>)
+                    var av = gr !== t && gr.previousElementSibling, li = gr !== t && gr.closest('li'), enonce = '';
+                    if (li) for (var nd = li.firstChild; nd && nd !== gr; nd = nd.nextSibling) enonce += nd.outerHTML || nd.textContent;
+                    else if (av) enonce = av.innerHTML;
+                    enonce = enonce.trim();
                     liste.push({ id: t.dataset.nom ? 'p' + num + '-' + t.dataset.nom : 'p' + num + '-' + (++rang), partie: num, court: court, type: 'colorier', titre: titre,
-                        contexte: 'Colorier ' + (t.dataset.lettre ? '$' + t.dataset.lettre + '$ sur la droite' : 'la droite') + (gr !== t && gr.previousElementSibling ? ' : ' + gr.previousElementSibling.innerHTML.trim() : '') + (ligne && ligne.cells[0] && !ligne.cells[0].querySelector('.t') ? ' : ' + ligne.cells[0].innerHTML.trim() : ''),
+                        contexte: 'Colorier ' + (t.dataset.lettre ? '$' + t.dataset.lettre + '$ sur la droite' : 'la droite') + (enonce ? ' : ' + enonce : '') + (ligne && ligne.cells[0] && !ligne.cells[0].querySelector('.t') ? ' : ' + ligne.cells[0].innerHTML.trim() : ''),
                         rep: t.dataset.rep, min: gr.dataset.min, max: gr.dataset.max, pas: gr.dataset.pas });
                     return;
                 }
