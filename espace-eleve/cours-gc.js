@@ -27,6 +27,8 @@
       - <div class="colorier" data-nom="…" data-min data-max data-pas="1" data-rep="-1:]:2:["> : droite graduée
         que l'élève colorie lui-même (glisser d'une borne à l'autre, jusqu'au bout = ±∞) puis crochets à choisir ;
         data-rep = gauche:crochet:droite:crochet, avec -inf / inf et crochet vide de leur côté (ex. "-inf::4:]").
+      - <div class="colorier-deux" data-min data-max data-pas> contenant deux .colorier (data-nom, data-rep, data-lettre="I",
+        data-coul="bleu|rouge") : les deux intervalles se colorient sur la MÊME droite (un trou par intervalle).
    Les maths s'écrivent entre $…$ ou $$…$$ (KaTeX), avec \N \Z \D \Q \R ; le x est un « x rond ».
    Progression : localStorage (« cours-gc:CODE:id ») + table des résultats (exercice « cours:id »).
    3. Feuille d'exercices à compléter (seconde/exercices/sequenceN-feuilleM.html) : même page, avec
@@ -128,7 +130,7 @@
             var entier = Math.abs(v - Math.round(v)) < 1e-9;
             var h = entier ? 9 : 5;
             s += '<line x1="' + X(v) + '" y1="' + (y0 - h) + '" x2="' + X(v) + '" y2="' + (y0 + h) + '" stroke="currentColor" stroke-width="' + (entier ? 2 : 1.3) + '"/>';
-            if (d.etiq === 'toutes' && entier) s += '<text x="' + X(v) + '" y="' + (y0 + 50) + '" text-anchor="middle" class="etiq">' + String(Math.round(v)).replace('-', '−') + '</text>';
+            if (d.etiq === 'toutes' && entier) s += '<text x="' + X(v) + '" y="' + (y0 + (d.yEtiq || 50)) + '" text-anchor="middle" class="etiq">' + String(Math.round(v)).replace('-', '−') + '</text>';
         }
         (Array.isArray(d.etiq) ? d.etiq : []).forEach(function (e) {
             var v = typeof e === 'object' ? e.x : e, t = typeof e === 'object' ? e.t : String(e).replace('-', '−');
@@ -182,6 +184,17 @@
         var d = { min: min, max: max, pas: pas, etiq: 'toutes', largeur: 620, marge: 70, hauteur: 128, traits: [] };
         if (c && c.a != null) d.traits.push({ a: c.a === -Infinity ? '-inf' : c.a, b: c.b === Infinity ? 'inf' : c.b,
             ca: c.ca || (edition ? '|' : ''), cb: c.cb || (edition ? '|' : ''), coul: coul || 'bleu' });
+        return d;
+    }
+
+    // deux intervalles sur la même droite (.colorier-deux) : cs = un coloriage (ou null) par intervalle
+    function paramsDeux(gr, cs, edition) {
+        var d = paramsColorier(gr, null);
+        d.largeur = 760; d.yEtiq = 62;   // étiquettes plus bas : le crochet du second intervalle descend davantage
+        gr.querySelectorAll('.colorier').forEach(function (co, i) {
+            var t = paramsColorier(gr, cs && cs[i], co.dataset.coul, edition).traits[0];
+            if (t) { t.dy = i ? 8 : -8; d.traits.push(t); }
+        });
         return d;
     }
 
@@ -1400,6 +1413,11 @@
                     dv.innerHTML = droite({ min: Number(pl.dataset.min), max: Number(pl.dataset.max), pas: Number(pl.dataset.pas || 0.5), etiq: 'toutes', points: fix.concat(pts) });
                     pl.parentNode.replaceChild(dv, pl);
                 });
+                copie.querySelectorAll('.colorier-deux').forEach(function (gr) {
+                    var dv = el('div', 'droite');
+                    dv.innerHTML = droite(paramsDeux(gr, Array.prototype.map.call(gr.querySelectorAll('.colorier'), function (co) { return lireColoriage(co.dataset.rep); })));
+                    gr.parentNode.replaceChild(dv, gr);
+                });
                 copie.querySelectorAll('.colorier').forEach(function (co) {
                     var dv = el('div', 'droite');
                     dv.innerHTML = droite(paramsColorier(co, lireColoriage(co.dataset.rep), 'vert'));
@@ -1626,6 +1644,11 @@
                 var dv = el('div', 'droite');
                 dv.innerHTML = droite({ min: Number(pl.dataset.min), max: Number(pl.dataset.max), pas: Number(pl.dataset.pas || 0.5), etiq: 'toutes', points: fix });
                 pl.parentNode.replaceChild(dv, pl);
+            });
+            std.querySelectorAll('.colorier-deux').forEach(function (gr) {
+                var dv = el('div', 'droite');
+                dv.innerHTML = droite(paramsDeux(gr, null));
+                gr.parentNode.replaceChild(dv, gr);
             });
             std.querySelectorAll('.colorier').forEach(function (co) {
                 var dv = el('div', 'droite');
@@ -1955,10 +1978,25 @@
             maj();
         }
 
+        // une droite à colorier : un seul intervalle (.colorier) ou deux, I et J, sur la même droite (.colorier-deux)
         function creerColorier(co, p) {
-            var id = co.dataset.id, rep = lireColoriage(co.dataset.rep);
-            var trou = { id: id, partie: p, el: co, type: 'colorier' };
-            trous.push(trou); p.trous.push(trou);
+            var gr = co.closest('.colorier-deux');
+            if (gr && gr._cgFait) return;   // second intervalle du groupe : déjà créé avec le premier
+            if (gr) gr._cgFait = true;
+            var items = (gr ? Array.prototype.slice.call(gr.querySelectorAll('.colorier')) : [co]).map(function (x) {
+                trous.push({ id: x.dataset.id, partie: p, el: x, type: 'colorier', afficher: function () {} });
+                p.trous.push(trous[trous.length - 1]);
+                return { id: x.dataset.id, rep: lireColoriage(x.dataset.rep), lettre: x.dataset.lettre, coul: x.dataset.coul || 'bleu',
+                    c: lireColoriage(etat.v[x.dataset.id]) || { a: null, ca: '', b: null, cb: '' } };
+            });
+            var actif = 0, it, id, rep, c;   // intervalle en cours de coloriage
+            function choisir(n) { actif = n; it = items[n]; id = it.id; rep = it.rep; c = it.c; debut = null; }
+            function vider() { c = it.c = { a: null, ca: '', b: null, cb: '' }; }
+            // paramètres du dessin ; « neuf » remplace le coloriage en cours (pendant le geste)
+            function params(neuf, coul) {
+                if (!gr) return paramsColorier(co, neuf || (c.a != null ? c : null), coul, true);
+                return paramsDeux(gr, items.map(function (x, n) { return n === actif && neuf ? neuf : x.c; }), true);
+            }
             var bloc = el('div', 'cg-trou cg-colorier');
             var dessin = el('div', 'droite cg-colorier-droite');
             var crochets = el('div', 'cg-colorier-crochets');
@@ -1966,11 +2004,13 @@
             var effacer = el('button', 'cg-raz lien', 'Effacer'); effacer.type = 'button';
             var retour = el('p', 'cg-retour'); retour.setAttribute('aria-live', 'polite');
             bas.appendChild(effacer);
+            var choix = el('div', 'cg-colorier-lettres');
+            if (gr) { choix.setAttribute('role', 'group'); choix.setAttribute('aria-label', 'Intervalle à colorier'); bloc.appendChild(choix); }
             bloc.appendChild(dessin); bloc.appendChild(crochets); bloc.appendChild(bas); bloc.appendChild(retour);
-            co.parentNode.replaceChild(bloc, co);
-            var d0 = paramsColorier(co, null), L = d0.largeur, m = d0.marge;
-            var c = lireColoriage(etat.v[id]) || { a: null, ca: '', b: null, cb: '' };
+            (gr || co).parentNode.replaceChild(bloc, gr || co);
+            var d0 = gr ? paramsDeux(gr, null) : paramsColorier(co, null), L = d0.largeur, m = d0.marge;
             var debut = null;   // première borne touchée (coloriage en deux touches)
+            choisir(0);
             function valeurEn(ev, svg) {
                 var r = svg.getBoundingClientRect(), xs = (ev.clientX - r.left) / r.width * L;
                 if (xs < m * 0.55) return -Infinity;
@@ -1999,19 +2039,34 @@
                     else msgs.push('La borne de ' + k[2] + ' n\'est pas la bonne.');
                 });
                 etat.s[id] = msgs.length ? 'faux' : 'ok';
-                return msgs.length ? R.faux(msgs.join(' ')) : R.ok('Bien colorié.');
+                var reste = items.filter(function (x) { return etat.s[x.id] !== 'ok'; })[0];
+                return msgs.length ? R.faux(msgs.join(' ')) : R.ok(!gr ? 'Bien colorié.' : reste ? it.lettre + ' est bien colorié. Choisis maintenant ' + reste.lettre + '.'
+                    : 'Les deux intervalles sont bien coloriés. Lis maintenant l\'intersection (les deux couleurs) et la réunion (au moins une couleur).');
             }
             function maj(enregistrer) {
                 var r = verifier();
                 if (enregistrer) enregistrerEtat(true);
                 var coul = r && r.etat === 'ok' ? 'vert' : 'bleu';
-                var d = paramsColorier(co, c.a != null ? c : null, coul, true);
-                if (debut != null && c.a == null) d.points = [{ x: isFinite(debut) ? debut : debut < 0 ? d0.min - 0.6 * d0.pas : d0.max + 0.6 * d0.pas, nom: '', coul: 'bleu' }];
+                var d = params(null, coul);
+                if (debut != null && c.a == null) d.points = [{ x: isFinite(debut) ? debut : debut < 0 ? d0.min - 0.6 * d0.pas : d0.max + 0.6 * d0.pas, nom: '', coul: it.coul }];
                 dessin.innerHTML = droite(d);
+                if (gr) {
+                    choix.innerHTML = '';
+                    items.forEach(function (x, n) {
+                        var ok = etat.s[x.id] === 'ok';
+                        var bt = el('button', 'cg-option cg-lettre-' + x.coul); bt.type = 'button';
+                        bt.innerHTML = rendreMaths('$' + x.lettre + '$') + ' en ' + x.coul + (ok ? ' ✓' : '');
+                        bt.setAttribute('aria-pressed', n === actif ? 'true' : 'false');
+                        bt.setAttribute('aria-label', 'Colorier ' + x.lettre + ' en ' + x.coul + (ok ? ' (juste)' : ''));
+                        bt.onclick = function () { choisir(n); maj(false); choix.children[n].focus({ preventScroll: true }); };
+                        choix.appendChild(bt);
+                    });
+                    effacer.textContent = 'Effacer ' + it.lettre;
+                }
                 bloc.classList.remove('ok', 'faux');
                 if (r && r.etat) bloc.classList.add(r.etat);
                 retour.innerHTML = r && r.msg ? (r.etat === 'ok' ? '<span class="cg-icone">✓</span> ' : r.etat === 'faux' ? '<span class="cg-icone">✗</span> ' : '') + '<span class="cg-msg">' + r.msg + '</span>' : '';
-                if (c.a == null) retour.innerHTML = '<span class="cg-msg cg-placer-aide">' + (debut == null ? 'Colorie l\'intervalle : glisse le doigt d\'une borne à l\'autre (ou touche une borne puis l\'autre). Jusqu\'au bout de la droite = ±∞.' : 'Touche maintenant l\'autre borne.') + '</span>';
+                if (c.a == null) retour.innerHTML = '<span class="cg-msg cg-placer-aide">' + (debut == null ? 'Colorie ' + (gr ? it.lettre + ' en ' + it.coul : 'l\'intervalle') + ' : glisse le doigt d\'une borne à l\'autre (ou touche une borne puis l\'autre). Jusqu\'au bout de la droite = ±∞.' : 'Touche maintenant l\'autre borne.') + '</span>';
                 // crochets
                 crochets.innerHTML = '';
                 [['a', 'ca'], ['b', 'cb']].forEach(function (k) {
@@ -2044,7 +2099,7 @@
                     if (v1 === v0 && !glisse) return;
                     glisse = true;
                     var a = Math.min(v0, v1), b = Math.max(v0, v1);
-                    var d = paramsColorier(co, { a: a, b: b, ca: '', cb: '' }, 'bleu', true);
+                    var d = params({ a: a, b: b, ca: '', cb: '' }, 'bleu');
                     var tmp = document.createElement('div'); tmp.innerHTML = droite(d);
                     var neuf = tmp.querySelector('svg');
                     while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -2055,14 +2110,13 @@
                     var v1 = valeurEn(ev, svg), dep = v0; v0 = null;
                     if (glisse && v1 !== dep) { debut = null; poser(dep, v1); maj(true); return; }
                     // simple touche : début puis fin du coloriage
-                    if (debut == null || c.a != null) { c = { a: null, ca: '', b: null, cb: '' }; debut = dep; maj(true); }
+                    if (debut == null || c.a != null) { vider(); debut = dep; maj(true); }
                     else if (dep !== debut) { poser(debut, dep); debut = null; maj(true); }
                 }
                 svg.addEventListener('pointerup', lacher);
                 svg.addEventListener('pointercancel', function () { v0 = null; maj(false); });
             }
-            effacer.onclick = function () { c = { a: null, ca: '', b: null, cb: '' }; debut = null; maj(true); };
-            trou.afficher = function () {};
+            effacer.onclick = function () { vider(); debut = null; maj(true); };
             maj(false);
         }
 
@@ -3024,10 +3078,10 @@
                     return;
                 }
                 if (t.classList.contains('colorier')) {
-                    var ligne = t.closest('tr');
+                    var ligne = t.closest('tr'), gr = t.closest('.colorier-deux') || t;
                     liste.push({ id: t.dataset.nom ? 'p' + num + '-' + t.dataset.nom : 'p' + num + '-' + (++rang), partie: num, court: court, type: 'colorier', titre: titre,
-                        contexte: 'Colorier la droite' + (ligne && ligne.cells[0] && !ligne.cells[0].querySelector('.t') ? ' : ' + ligne.cells[0].innerHTML.trim() : ''),
-                        rep: t.dataset.rep, min: t.dataset.min, max: t.dataset.max, pas: t.dataset.pas });
+                        contexte: 'Colorier ' + (t.dataset.lettre ? '$' + t.dataset.lettre + '$ sur la droite' : 'la droite') + (gr !== t && gr.previousElementSibling ? ' : ' + gr.previousElementSibling.innerHTML.trim() : '') + (ligne && ligne.cells[0] && !ligne.cells[0].querySelector('.t') ? ' : ' + ligne.cells[0].innerHTML.trim() : ''),
+                        rep: t.dataset.rep, min: gr.dataset.min, max: gr.dataset.max, pas: gr.dataset.pas });
                     return;
                 }
                 var id = t.dataset.nom ? 'p' + num + '-' + t.dataset.nom : 'p' + num + '-' + (++rang);
