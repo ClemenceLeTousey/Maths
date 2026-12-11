@@ -7,6 +7,34 @@ document.addEventListener('click', function (e) {
     window.open(etiquette.dataset.eleve, '_blank', 'noopener');
 });
 
+/* Lien de visite : ?visite=VISITE-XXX:motdepasse sur n'importe quelle page du site (accueil compris).
+   Connecte tout seul un compte de visite (lien du portfolio DNL pour le jury : VISITE-DNL), comme le
+   formulaire de l'espace élève (même session « interactif-session »), puis recharge la page sans le paramètre.
+   Réservé aux codes VISITE-… ; ne déconnecte jamais un autre compte déjà connecté.
+   Couper l'accès : changer le mot de passe du compte (Site - Coulisses/Comptes/…/compte-VISITE-DNL.sql). */
+(function () {
+    var m = /[?&]visite=([^&#]*)/.exec(location.search);
+    if (!m) return;
+    var p = decodeURIComponent(m[1]), i = p.indexOf(':');
+    var code = p.slice(0, i).toUpperCase(), mdp = p.slice(i + 1);
+    var recherche = location.search.replace(/([?&])visite=[^&#]*&?/, '$1').replace(/[?&]$/, '');
+    var propre = location.pathname + recherche + location.hash;
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem('interactif-session')); } catch (e) {}
+    try { history.replaceState(null, '', propre); } catch (e) {}   // le mot de passe ne reste pas dans la barre d'adresse
+    if (i < 1 || !/^VISITE-[A-Z0-9-]+$/.test(code) || (s && s.jeton)) return;
+    var BASE = 'https://cxpupcwsafrfxdlgytwh.supabase.co', CLE = 'sb_publishable_ryT5LKm_TWnjc9u1fxqShA_s-jmtT34';
+    fetch(BASE + '/rest/v1/rpc/connexion', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE },
+        body: JSON.stringify({ p_code: code, p_mdp: mdp }) })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (x) {
+            if (!x || !x.jeton) return;
+            localStorage.setItem('interactif-session', JSON.stringify(x));
+            localStorage.setItem('interactif-derniere-connexion', JSON.stringify(new Date().toISOString()));
+            location.replace(propre);
+        }).catch(function () {});
+})();
+
 /* Thème clair par défaut ; bouton « Sombre / Clair » sur ordinateur.
    Sur les écrans tactiles (téléphones, tablettes), c'est le réglage de l'appareil qui décide
    (voir style.css), donc pas de bouton. */

@@ -75,23 +75,6 @@
         }
     }
 
-    /* ---------- Lien de visite : ?visite=VISITE-XXX:motdepasse ----------
-       Connecte tout seul un compte de visite (lien du portfolio DNL pour le jury : VISITE-DNL), puis recharge
-       la page sans le paramètre. Réservé aux codes VISITE-… ; ne déconnecte jamais un autre compte déjà connecté.
-       Couper l'accès : changer le mot de passe du compte (Site - Coulisses/Comptes/…/compte-VISITE-DNL.sql). */
-    (function () {
-        var m = /[?&]visite=([^&#]*)/.exec(location.search);
-        if (!m) return;
-        var p = decodeURIComponent(m[1]), i = p.indexOf(':');
-        var code = p.slice(0, i).toUpperCase(), mdp = p.slice(i + 1);
-        var recherche = location.search.replace(/([?&])visite=[^&#]*&?/, '$1').replace(/[?&]$/, '');
-        var propre = location.pathname + recherche + location.hash;
-        var s = session();
-        if (i < 1 || !/^VISITE-[A-Z0-9-]+$/.test(code) || (s && s.code)) { history.replaceState(null, '', propre); return; }
-        connecter(code, mdp).then(function () { location.replace(propre); },
-            function () { history.replaceState(null, '', propre); });
-    })();
-
     /* ---------- Présence (onglet « En ligne » de l'espace professeure) ----------
        Tant qu'une page de l'espace élève est ouverte ET visible, elle signale l'élève connecté
        toutes les minutes (code + page). Rien quand l'onglet est caché, ni sur la page professeure.
