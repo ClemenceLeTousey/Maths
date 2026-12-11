@@ -526,7 +526,7 @@
 
         <div class="panneau" role="tabpanel" id="panneau-evaluations" aria-labelledby="onglet-evaluations" hidden>
         <!-- Évaluation du jour, tout en haut (provisoire, 11/12/2026) : visible pour les comptes de data-comptes, à retirer ensuite -->
-        <a class="eval-du-jour" id="eval-du-jour" href="seconde/serie12-evaluation.html" data-comptes="ELEVE-2NDE PROF-2NDE" hidden>
+        <a class="eval-du-jour" id="eval-du-jour" href="seconde/serie12-evaluation.html" data-comptes="ELEVE-2NDE PROF-2NDE 2H-TARTAGLIA" data-ouverture="2026-12-11T16:10:00" hidden>
             <span class="edj-ico" aria-hidden="true">💻</span>
             <span class="edj-txt"><strong>Évaluation d'automatismes · Série 12</strong><span>À faire aujourd'hui, en ligne</span></span>
             <span class="edj-go">Commencer</span>
@@ -567,8 +567,8 @@
                 <summary>Évaluations d'automatismes <span class="nb"></span></summary>
                 <!-- évaluation en ligne (réponses à cocher, brouillon, validation à la fin) : comptes du data-comptes de chaque évaluation -->
                 <ul class="evals evals-en-ligne" id="autos-en-ligne" hidden>
-                    <!-- data-comptes : comptes qui voient cette évaluation (Série 12 en test sur ELEVE-2NDE, à ouvrir ensuite à 2H-TARTAGLIA) -->
-                    <li data-comptes="ELEVE-2NDE PROF-2NDE"><div class="eval-titre">Série 12 · Évaluation en ligne<span>Un onglet par série (verte, bleue, rouge), réponses à cocher ou à compléter, brouillon sous chaque question</span></div>
+                    <!-- data-comptes : comptes qui voient cette évaluation ; data-ouverture : heure à partir de laquelle les élèves la voient (PROF-2NDE et ELEVE-2NDE, comptes de test, la voient toujours) -->
+                    <li data-comptes="ELEVE-2NDE PROF-2NDE 2H-TARTAGLIA" data-ouverture="2026-12-11T16:10:00"><div class="eval-titre">Série 12 · Évaluation en ligne<span>Un onglet par série (verte, bleue, rouge), réponses à cocher ou à compléter, brouillon sous chaque question</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/serie12-evaluation.html">Commencer</a></div></li>
                     <li data-comptes="2H-TARTAGLIA PROF-2NDE"><div class="eval-titre">Série 11 · Évaluation en ligne<span>Réponses à cocher, brouillon sous chaque question, validation tout à la fin</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/serie11-evaluation.html">Commencer</a></div></li>
@@ -1678,13 +1678,21 @@
             // évaluation d'automatismes en ligne (seconde/serie11-evaluation.html) : Sahëll et professeure ; groupe ouvert pour qu'on voie le lien
             // chaque évaluation de la liste a ses comptes (data-comptes) ; la liste s'affiche si l'une d'elles est visible
             var autosEnLigne = document.getElementById('autos-en-ligne'), codeEval = String(s && s.code || '').toUpperCase(), uneVisible = false;
+            // visible : compte dans data-comptes, et (compte de test ou heure de data-ouverture passée) ; recalculé à l'heure d'ouverture
+            function evalVisible(e) {
+                if (!s || e.dataset.comptes.split(' ').indexOf(codeEval) < 0) return false;
+                if (!e.dataset.ouverture || ['PROF-2NDE', 'ELEVE-2NDE'].indexOf(codeEval) >= 0) return true;
+                var t = new Date(e.dataset.ouverture).getTime(), reste = t - Date.now();
+                if (reste > 0 && reste < 864e5) { clearTimeout(e._ouverture); e._ouverture = setTimeout(function () { e.hidden = false; autosEnLigne.hidden = false; }, reste + 1000); }   // apparaît à l'heure, sans recharger
+                return reste <= 0;
+            }
             autosEnLigne.querySelectorAll('li[data-comptes]').forEach(function (li) {
-                li.hidden = !s || li.dataset.comptes.split(' ').indexOf(codeEval) < 0;
+                li.hidden = !evalVisible(li);
                 if (!li.hidden) uneVisible = true;
             });
             autosEnLigne.hidden = !uneVisible;
             var evalJour = document.getElementById('eval-du-jour');   // évaluation du jour en tête de l'onglet (provisoire)
-            evalJour.hidden = !s || evalJour.dataset.comptes.split(' ').indexOf(codeEval) < 0;
+            evalJour.hidden = !evalVisible(evalJour);
             // dépliée d'office quand l'évaluation en ligne est ouverte, sauf en mode accessibilité (site.js) : tout reste plié
             if (!autosEnLigne.hidden && !document.documentElement.classList.contains('accessibilite')) document.getElementById('groupe-autos').open = true;
             document.getElementById('onglet-tp').querySelector('.lib').textContent = niv === 'premiere' ? 'Activités' : 'Python';
