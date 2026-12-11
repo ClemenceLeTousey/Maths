@@ -548,11 +548,12 @@
             </details>
             <details class="groupe-evals" id="groupe-autos">
                 <summary>Évaluations d'automatismes <span class="nb"></span></summary>
-                <!-- évaluation en ligne (réponses à cocher, brouillon, validation à la fin) : comptes de COMPTES_EVAL_EN_LIGNE seulement -->
+                <!-- évaluation en ligne (réponses à cocher, brouillon, validation à la fin) : comptes du data-comptes de chaque évaluation -->
                 <ul class="evals evals-en-ligne" id="autos-en-ligne" hidden>
-                    <li><div class="eval-titre">Série 12 · Évaluation en ligne<span>Un onglet par série (verte, bleue, rouge), réponses à cocher ou à compléter, brouillon sous chaque question</span></div>
+                    <!-- data-comptes : comptes qui voient cette évaluation (Série 12 en test sur ELEVE-2NDE, à ouvrir ensuite à 2H-TARTAGLIA) -->
+                    <li data-comptes="ELEVE-2NDE PROF-2NDE"><div class="eval-titre">Série 12 · Évaluation en ligne<span>Un onglet par série (verte, bleue, rouge), réponses à cocher ou à compléter, brouillon sous chaque question</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/serie12-evaluation.html">Commencer</a></div></li>
-                    <li><div class="eval-titre">Série 11 · Évaluation en ligne<span>Réponses à cocher, brouillon sous chaque question, validation tout à la fin</span></div>
+                    <li data-comptes="2H-TARTAGLIA PROF-2NDE"><div class="eval-titre">Série 11 · Évaluation en ligne<span>Réponses à cocher, brouillon sous chaque question, validation tout à la fin</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/serie11-evaluation.html">Commencer</a></div></li>
                 </ul>
                 <p class="aide groupe-vide">Pas encore d'évaluation d'automatismes corrigée.</p>
@@ -1422,7 +1423,7 @@
         // menus dépliables de l'onglet Évaluations : nombre d'éléments entre parenthèses, message si vide
         function compterGroupes() {
             document.querySelectorAll('.groupe-evals').forEach(function (g) {
-                var nb = g.querySelectorAll('.evals:not(.evals-en-ligne) > li:not([hidden]), .evals-en-ligne:not([hidden]) > li').length, vide = g.querySelector('.groupe-vide');
+                var nb = g.querySelectorAll('.evals:not(.evals-en-ligne) > li:not([hidden]), .evals-en-ligne:not([hidden]) > li:not([hidden])').length, vide = g.querySelector('.groupe-vide');
                 g.hidden = !nb && g.id !== 'groupe-autos';
                 g.querySelector('summary .nb').textContent = nb ? '(' + nb + ')' : '';
                 if (vide) vide.hidden = nb > 0;
@@ -1658,8 +1659,13 @@
             if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
             if (!window.EXOS_GC || !EXOS_GC.visible(s)) document.getElementById('onglet-exercices').hidden = true;   // corrigés d'exercices GC (exercices-gc.js), mêmes comptes
             // évaluation d'automatismes en ligne (seconde/serie11-evaluation.html) : Sahëll et professeure ; groupe ouvert pour qu'on voie le lien
-            var COMPTES_EVAL_EN_LIGNE = ['2H-TARTAGLIA', 'PROF-2NDE'], autosEnLigne = document.getElementById('autos-en-ligne');
-            autosEnLigne.hidden = !s || COMPTES_EVAL_EN_LIGNE.indexOf(String(s.code || '').toUpperCase()) < 0;
+            // chaque évaluation de la liste a ses comptes (data-comptes) ; la liste s'affiche si l'une d'elles est visible
+            var autosEnLigne = document.getElementById('autos-en-ligne'), codeEval = String(s && s.code || '').toUpperCase(), uneVisible = false;
+            autosEnLigne.querySelectorAll('li[data-comptes]').forEach(function (li) {
+                li.hidden = !s || li.dataset.comptes.split(' ').indexOf(codeEval) < 0;
+                if (!li.hidden) uneVisible = true;
+            });
+            autosEnLigne.hidden = !uneVisible;
             // dépliée d'office quand l'évaluation en ligne est ouverte, sauf en mode accessibilité (site.js) : tout reste plié
             if (!autosEnLigne.hidden && !document.documentElement.classList.contains('accessibilite')) document.getElementById('groupe-autos').open = true;
             document.getElementById('onglet-tp').querySelector('.lib').textContent = niv === 'premiere' ? 'Activités' : 'Python';
