@@ -1828,7 +1828,7 @@
             }).join('');
         }
 
-        /* ---------- Évaluations d'automatismes en ligne (seconde/serieN-evaluation.html) ----------
+        /* ---------- Évaluations d'automatismes en ligne (seconde/serieN-evaluation.html ; S12 : un enregistrement par série validée, details.nbQuestions = 10) ----------
            details = { niveau1: { Q1: { reponse, juste } }, niveau2, niveau3, etoiles: { bleues, rouges }, brouillons } */
         function afficherEvalsLigne() {
             var zone = document.getElementById('evals-ligne-zone');
@@ -1842,7 +1842,7 @@
                 var h = document.createElement('h3');
                 h.textContent = (noms[r.code] || r.code) + ' (' + r.code + ') · ' + titre(r.exercice) + ' · ' +
                     new Date(r.fait_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' · niveau 1 : ' + r.score + '/' + r.total +
-                    ' · ★★ ' + (et.bleues || 0) + '/9 · ★★★ ' + (et.rouges || 0) + '/9 · ' + Math.round((r.duree_s || 0) / 60) + ' min';
+                    ' · ★★ ' + (et.bleues || 0) + '/' + (r.details.nbQuestions || 9) + ' · ★★★ ' + (et.rouges || 0) + '/' + (r.details.nbQuestions || 9) + ' · ' + Math.round((r.duree_s || 0) / 60) + ' min';
                 bloc.appendChild(h);
                 var ol = document.createElement('ol');
                 [1, 2, 3].forEach(function (n) {

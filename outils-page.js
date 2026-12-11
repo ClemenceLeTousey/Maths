@@ -216,11 +216,24 @@
     var EXCLUS = 'button, input, textarea, select, option, svg, canvas, script, style, noscript, nav, mjx-container, .MathJax, .katex, [contenteditable], .po-outil, .tp-outil, .barre-site, .navbar, .barre-licence, .barre-vocab';
     var surl = [], zoneS = null, occupe = false, dernierTexte = null;
 
+    /* Textes surlignables de la page, dans l'ordre. Une formule KaTeX (même un simple « 2 ») compte comme un seul bloc
+       (« atome » : { atome: élément .katex, data: source TeX, length }) : on la surligne en entier, en l'entourant d'un
+       <mark>, sans jamais toucher à son intérieur (11/12/2026 ; avant, les formules ne pouvaient pas être surlignées). */
+    function atome(k) {
+        var an = k.querySelector('annotation'), d = (an ? an.textContent : k.textContent) || '∘';
+        return { atome: k, data: d, length: d.length };
+    }
     function textes() {
-        var w = document.createTreeWalker(zoneS, NodeFilter.SHOW_TEXT, {
-            acceptNode: function (t) { var p = t.parentNode; return !p || (p.closest && p.closest(EXCLUS)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; }
-        }), l = [], t;
-        while ((t = w.nextNode())) l.push(t);
+        var l = [];
+        (function parcourir(n) {
+            for (var c = n.firstChild; c; c = c.nextSibling) {
+                if (c.nodeType === 3) { l.push(c); continue; }
+                if (c.nodeType !== 1) continue;
+                if (c.classList.contains('katex')) { l.push(atome(c)); continue; }
+                if (c.matches(EXCLUS)) continue;
+                parcourir(c);
+            }
+        })(zoneS);
         return l;
     }
     function effacerMarques() {
@@ -260,6 +273,14 @@
                 });
                 segs.forEach(function (sg) {
                     var s = sg[0];
+                    if (s.atome) {   // formule : surlignée en entier
+                        var k = s.atome;
+                        if (k.parentNode && !(k.parentNode.matches && k.parentNode.matches('mark.po-surl'))) {
+                            var mf = el('mark', 'po-surl po-surl-' + r.c); mf.dataset.i = i;
+                            k.parentNode.insertBefore(mf, k); mf.appendChild(k);
+                        }
+                        return;
+                    }
                     if (sg[1] > 0) s = s.splitText(sg[1]);
                     if (sg[2] - sg[1] < s.length) s.splitText(sg[2] - sg[1]);
                     if (!s.data.trim()) return;
@@ -285,9 +306,9 @@
     function plage(range) {
         var nodes = textes(), pos = 0, a = null, b = null, tout = '';
         nodes.forEach(function (t) {
-            if (range.intersectsNode(t)) {
-                var s = t === range.startContainer ? range.startOffset : 0;
-                var e = t === range.endContainer ? range.endOffset : t.length;
+            if (range.intersectsNode(t.atome || t)) {
+                var s = t.atome ? 0 : t === range.startContainer ? range.startOffset : 0;
+                var e = t.atome ? t.length : t === range.endContainer ? range.endOffset : t.length;
                 if (e > s) { if (a === null) a = pos + s; b = pos + e; }
             }
             pos += t.length; tout += t.data;
