@@ -654,7 +654,7 @@
                 var r = bilan()[niv];
                 barreTxt.textContent = 'La ' + nomSerie(niv) + ' est validée : ' + r + ' / 10.';
                 bValider.textContent = 'Voir la correction';
-                bValider.onclick = function () { resultats[niv].scrollIntoView({ block: 'start' }); };
+                bValider.onclick = function () { barreOnglets.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
                 return;
             }
             var n = liste.filter(repondu).length;
@@ -693,7 +693,20 @@
             corriger(niv);
             majBarre();
             envoyer();
-            resultats[niv].scrollIntoView({ block: 'start' });
+            remonter();
+        }
+        // après validation : on remonte aux onglets des séries (résultat juste dessous, série suivante à portée).
+        // En sortant du plein écran, le navigateur replace la page une fois l'écran rendu : on attend ce moment.
+        function remonter() {
+            function aller() { barreOnglets.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+            aller();
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                var fait = false;
+                var apres = function () { if (fait) return; fait = true; setTimeout(aller, 80); };
+                document.addEventListener('fullscreenchange', apres, { once: true });
+                document.addEventListener('webkitfullscreenchange', apres, { once: true });
+                setTimeout(apres, 700);
+            } else setTimeout(aller, 250);
         }
 
         function rouvrir(niv) {
