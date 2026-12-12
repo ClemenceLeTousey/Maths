@@ -58,6 +58,15 @@
             { n: 3, comp: 'Calculer', qs: [['Partie : tableau et formule', 0.5], ['Partie : calcul', 0.5], ['Tout : tableau et formule', 0.5], ['Tout : calcul', 0.5],
                 ['Schéma complété', 0.5], ['Définitions de p₁ et p₂', 0.5], ['Formule et calcul p = p₁ × p₂', 0.5], ['Conclusion', 0.5]] }
         ] },
+        // Interro 6 : évolutions (« EF6 - Évolutions/Grilles et notes/Évaluation formative 6 - Grille de notation.html »)
+        'Interro 6': { evaluation: 'Interro 6', sur: 10, trim: 2, coef: 2,
+            objs: [['Obj. 4', 'Calculer une variation absolue et un taux d\'évolution.'], ['Obj. 6', 'Utiliser le coefficient multiplicateur.'],
+                   ['Obj. 7', 'Calculer le taux d\'évolution global d\'évolutions successives.'], ['Obj. 8', 'Calculer un taux d\'évolution réciproque.']], ex: [
+            { n: 1, comp: 'Calculer', qs: [['Variation absolue', 1], ['Taux d\'évolution', 1]] },
+            { n: 2, comp: 'Calculer', qs: [['Tableau (4 cases)', 1], ['Nouveau prix après une hausse', 1], ['Prix avant la baisse', 1]] },
+            { n: 3, comp: 'Raisonner', qs: [['Coefficient multiplicateur global', 1], ['Taux global', 1], ['Loyer après les deux évolutions', 1]] },
+            { n: 4, comp: 'Calculer', qs: [['Taux d\'évolution réciproque', 2]] }
+        ] },
         // Évaluations d'automatismes (CSV préparés par Claude à partir des copies scannées).
         // Niveau 1 noté sur 9 ; niveaux 2 et 3 hors note : colonnes « Étoiles » (bleue = 2, rouge = 3) et « Étoiles détail ».
         // Question : [intitulé, points, bonus, énoncé (montré à l'élève), figure (chemin depuis espace-eleve/)]
