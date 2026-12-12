@@ -452,7 +452,19 @@
             sauver();
             corriger();
             envoyer();
-            resultatHaut.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            remonter(resultatHaut);
+        }
+        // remonter au résultat ; en sortant du plein écran, le navigateur replace la page une fois l'écran rendu : on attend ce moment
+        function remonter(cible) {
+            function aller() { cible.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+            aller();
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                var fait = false;
+                var apres = function () { if (fait) return; fait = true; setTimeout(aller, 80); };
+                document.addEventListener('fullscreenchange', apres, { once: true });
+                document.addEventListener('webkitfullscreenchange', apres, { once: true });
+                setTimeout(apres, 700);
+            } else setTimeout(aller, 250);
         }
 
         function corriger() {
