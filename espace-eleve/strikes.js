@@ -59,6 +59,8 @@ var Strikes = (function () {
             s.jours.push({ id: ex.id, nom: j ? 'J' + j[1] : 'Série' });   // 1TC : un seul exercice par série
         });
         var depuis = conf().depuis ? new Date(conf().depuis + 'T00:00:00') : null;   // séries plus anciennes : pas de strike
+        var raz = conf().remiseAZero ? new Date(conf().remiseAZero + 'T00:00:00') : null;   // remise à zéro passée : on repart de là
+        if (raz && raz <= new Date() && (!depuis || raz > depuis)) depuis = raz;
         return Object.keys(parNom).map(function (k) { return parNom[k]; })
             .filter(function (s) { return s.limite && (!depuis || s.limite >= depuis); })
             .sort(function (a, b) { return b.num - a.num; });
@@ -169,14 +171,16 @@ var Strikes = (function () {
             lignes.forEach(function (l) {
                 var colle = l.o.length >= seuil;
                 var soldes = {};
-                l.tous.forEach(function (x) { if (x.solde_le && !x.rachete) soldes[x.solde_le] = (soldes[x.solde_le] || 0) + 1; });   // rachetés (troc d'étoiles) : pas des colles
+                l.tous.forEach(function (x) { if (x.solde_le && !x.rachete && !x.remis_a_zero) soldes[x.solde_le] = (soldes[x.solde_le] || 0) + 1; });   // rachetés (troc d'étoiles), remis à zéro (1er janvier) : pas des colles
                 var rachetes = l.tous.filter(function (x) { return x.rachete; }).length;
+                var razes = l.tous.filter(function (x) { return x.remis_a_zero; }).length;
                 html += '<tr' + (colle ? ' class="sk-colle"' : '') + '><td>' + nomDe(l.e.code) + '</td><td>' + pions(l.o.length, seuil) + '</td><td>' +
                     (l.o.map(function (x) { return '<span title="' + esc(x.motif) + '">' + esc(x.serie) + '</span>'; }).join(', ') || '—') + '</td><td>' +
                     (colle ? '🔒 <b>à donner</b> <button type="button" data-colle="' + esc(l.e.code) + '">Colle faite</button>' : '—') + '</td><td>' +
                     (Object.keys(soldes).length ? Object.keys(soldes).sort().map(function (k) { return dateCourte(k); }).join(', ') +
                         ' <button type="button" class="lien" data-annuler="' + esc(l.e.code) + '" title="Annuler la dernière colle">annuler</button>' : '—') +
-                    (rachetes ? ' <span class="n-tent">(' + rachetes + ' racheté' + (rachetes > 1 ? 's' : '') + ' ★)</span>' : '') + '</td></tr>';
+                    (rachetes ? ' <span class="n-tent">(' + rachetes + ' racheté' + (rachetes > 1 ? 's' : '') + ' ★)</span>' : '') +
+                    (razes ? ' <span class="n-tent">(' + razes + ' remis à zéro)</span>' : '') + '</td></tr>';
             });
             html += '</table></div>';
         }
@@ -289,9 +293,11 @@ var Strikes = (function () {
             if (o.length) html += '<ul>' + o.map(function (x) {
                 return '<li><b>' + esc(x.serie) + '</b>' + (x.motif ? ' · ' + esc(x.motif) : '') + ' <span class="sk-regle">(le ' + dateCourte(x.donne_le) + ')</span></li>';
             }).join('') + '</ul>';
-            var rachetes = l.filter(function (x) { return x.solde_le && x.rachete; }).length, soldes = l.length - o.length - rachetes;
+            var rachetes = l.filter(function (x) { return x.solde_le && x.rachete; }).length;
+            var razes = l.filter(function (x) { return x.solde_le && x.remis_a_zero; }).length, soldes = l.length - o.length - rachetes - razes;
             if (soldes) html += '<p class="sk-regle">Strikes effacés après une colle : ' + soldes + '.</p>';
             if (rachetes) html += '<p class="sk-regle">Strikes effacés avec tes étoiles : ' + rachetes + '.</p>';
+            if (razes) html += '<p class="sk-regle">Strikes effacés au 1er janvier (remise à zéro, tes étoiles sont gardées) : ' + razes + '.</p>';
             html += '<p class="sk-regle">Série verte (obligatoire) pas faite le vendredi soir = 1 strike. À ' + seuil + ' strikes : colle.</p>';
             bloc.innerHTML = html;
             bloc.classList.toggle('alerte', o.length > 0);

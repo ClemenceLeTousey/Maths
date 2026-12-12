@@ -78,24 +78,29 @@ window.OUVERTURE_SERIES = {
    niveaux : élèves qui voient leur compteur ; comptes : comptes de test qui le voient en plus (et seuls cochés d'avance
    dans les classes hors « niveaux ») ; limite : jour et heure de la semaine de la série ; seuil : strikes avant la colle.
    Ouvert à toutes les classes le 06/12/2026 (essai PROF-TST2S du 22/11 terminé).
-   depuis : lundi de la première semaine qui compte (les séries plus anciennes ne donnent pas de strike). */
+   depuis : lundi de la première semaine qui compte (les séries plus anciennes ne donnent pas de strike).
+   remiseAZero : à cette date, les strikes repartent à zéro (les étoiles, elles, sont gardées) ; les séries plus
+   anciennes ne sont plus proposées dans l'onglet Strikes. Les strikes déjà donnés sont effacés par
+   « Site - Coulisses/Base de données/Évolutions/2027-01-01 remise-a-zero-strikes.sql », à lancer dans Supabase ce jour-là. */
 window.STRIKES_CONFIG = {
     niveaux: ['seconde', 'premiere', 'terminale'],
     comptes: [],
     depuis: '2026-11-23',   // seules les deux dernières semaines comptent (semaines du 23/11 et du 30/11)
+    remiseAZero: '2027-01-01',   // strikes remis à zéro au 1er janvier (décision du 12/12/2026)
     limite: { jour: 'vendredi', heure: '23:59' },
     seuil: 3
 };
 
 // Troc d'étoiles (troc-etoiles.js, maj-troc-etoiles.sql) : étoiles → points de devoir / d'interro, ou strikes effacés.
 // Prix et plafonds : identiques dans maj-troc-etoiles.sql (_troc_points, _troc_plafond, _troc_strikes).
-// Remise à zéro : seules les étoiles publiées (notes) ou gagnées (J4) à partir de « depuis » comptent.
-// Les comptes d'essai voient toutes leurs étoiles tant que la date « depuis » n'est pas arrivée.
+// Les élèves GARDENT leurs étoiles (décision du 12/12/2026) : depuis: null = tout compte depuis la rentrée.
+// (Une date « depuis » ne ferait compter que les étoiles publiées ou gagnées à partir de cette date.)
+// Au 1er janvier, ce sont les STRIKES qui repartent à zéro (STRIKES_CONFIG.remiseAZero), pas les étoiles.
 // Ouvrir aux élèves en janvier : niveaux: ['seconde'] (ou plus).
 window.TROC_ETOILES = {
     niveaux: [],
     comptes: ['PROF-2NDE'],
-    depuis: '2027-01-01',
+    depuis: null,
     devoir:  { paquet: 25, points: 0.25, plafond: 1 },   // devoir /20 coef 4
     interro: { paquet: 25, points: 0.5,  plafond: 2 },   // interro /10 coef 2 : même effet sur la moyenne
     strikes: { 1: 25, 2: 40 }                             // strikes effacés : prix en étoiles ; à 3 strikes, colle (pas de rachat)
