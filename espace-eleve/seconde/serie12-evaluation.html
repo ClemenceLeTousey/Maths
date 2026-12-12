@@ -346,6 +346,13 @@
         var LIMITE = new Date(2026, 11, 11, 17, 10).getTime(), LIMITE_TXT = '17 h 10';
         function modifiable() { return Date.now() < LIMITE; }
         var PROF = ['PROF-2NDE'];
+        /* SANS_LIMITE (12/12/2026) : comptes qui peuvent faire l'évaluation après LIMITE (ELEVE-2NDE) : rien n'est bloqué,
+           la correction s'affiche dès qu'une série est validée, et « Tout recommencer » est proposé comme au compte professeure.
+           ferme() : réponses bloquées ; attendre() : série validée mais correction pas encore montrée (avant LIMITE). */
+        var SANS_LIMITE = ['ELEVE-2NDE'];
+        function libre() { return SANS_LIMITE.indexOf(code) >= 0; }
+        function ferme() { return !libre() && !modifiable(); }
+        function attendre() { return !libre() && modifiable(); }
 
         function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
         function lire(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
@@ -371,7 +378,9 @@
         var consigne = el('div', 'ev-consigne');
         consigne.innerHTML = '<p>Il y a trois séries de $10$ questions, une par onglet : <strong>verte</strong> (notée sur $10$), puis <strong>bleue</strong> et <strong>rouge</strong> (facultatives, pour gagner des étoiles).</p>' +
             '<p>Pour les questions à choix, <strong>coche la bonne réponse</strong> : il n\'y en a qu\'une. Pour les autres, <strong>écris ta réponse</strong> dans la case (le clavier maths s\'ouvre en bas à droite). Sous chaque question, tu peux ouvrir un <strong>brouillon</strong>.</p>' +
-            '<p>Le bouton <strong>Valider</strong>, en bas de l\'écran, valide la série de l\'onglet ouvert : tu peux l\'utiliser quand tu veux. Jusqu\'à ' + LIMITE_TXT + ', tu peux revenir sur une série validée pour changer tes réponses. À ' + LIMITE_TXT + ', les réponses sont bloquées (une série commencée est validée telle quelle) et la correction s\'affiche.</p>';
+            '<p>Le bouton <strong>Valider</strong>, en bas de l\'écran, valide la série de l\'onglet ouvert : tu peux l\'utiliser quand tu veux. ' + (libre()
+                ? 'La correction de la série s\'affiche dès que tu l\'as validée : vérifie bien tes réponses avant.</p>'
+                : 'Jusqu\'à ' + LIMITE_TXT + ', tu peux revenir sur une série validée pour changer tes réponses. À ' + LIMITE_TXT + ', les réponses sont bloquées (une série commencée est validée telle quelle) et la correction s\'affiche.</p>');
         consigne.innerHTML = M(consigne.innerHTML);
         racine.appendChild(consigne);
 
@@ -395,7 +404,7 @@
                 b.setAttribute('role', 'radio');
                 b.innerHTML = '<span class="ev-case" aria-hidden="true"></span><span class="ev-txt">' + M(o) + '</span>';
                 b.onclick = function () {
-                    if (etat.v[q.niv] || !modifiable()) return;   // validée, ou tout est bloqué depuis LIMITE
+                    if (etat.v[q.niv] || ferme()) return;   // validée, ou tout est bloqué depuis LIMITE
                     if (etat.r[q.id] === k) delete etat.r[q.id]; else etat.r[q.id] = k;   // recliquer décoche
                     sauver(); majCoches(); majBarre();
                 };
@@ -423,7 +432,7 @@
             champ.querySelector('.cm-saisie').setAttribute('aria-label', 'Réponse de la question ' + q.n + ' ' + ETOILES[q.niv]);
             champ.addEventListener('focus', function () { COURS_GC.viserClavier(champ); });
             champ.addEventListener('input', function () {
-                if (etat.v[q.niv] || !modifiable()) return;
+                if (etat.v[q.niv] || ferme()) return;
                 etat.r[q.id] = champ.value; sauver(); majBarre();
             });
             ligne.appendChild(champ);
@@ -575,13 +584,13 @@
             var niv = etat.onglet, liste = serie(niv);
             barre.className = 'ev-barre n' + niv;
             majOnglets();
-            if (etat.v[niv] && modifiable()) {
+            if (etat.v[niv] && attendre()) {
                 barreTxt.textContent = 'La ' + nomSerie(niv) + ' est validée. Tu peux y revenir jusqu\'à ' + LIMITE_TXT + '.';
                 bValider.textContent = '↩︎ Revenir à la ' + nomSerie(niv);
                 bValider.onclick = function () { rouvrir(niv); };
                 return;
             }
-            if (!etat.v[niv] && !modifiable()) {
+            if (!etat.v[niv] && ferme()) {
                 barreTxt.textContent = 'La ' + nomSerie(niv) + ' est fermée depuis ' + LIMITE_TXT + ' (pas de réponse).';
                 bValider.hidden = true;
                 return;
@@ -606,7 +615,7 @@
             conf.innerHTML = '';
             conf.appendChild(el('p', null, (manquent.length
                 ? 'Tu n\'as pas répondu à ' + (manquent.length === 1 ? 'la question ' : 'ces questions : ') + manquent.map(function (q) { return 'Q' + q.n; }).join(', ') + '. '
-                : 'Tu as répondu aux 10 questions. ') + 'Valider la ' + nomSerie(niv) + ' ? ' + (modifiable() ? 'Tu pourras encore y revenir jusqu\'à ' + LIMITE_TXT + '.' : 'Ensuite, tes réponses de cette série ne pourront plus être changées.')));
+                : 'Tu as répondu aux 10 questions. ') + 'Valider la ' + nomSerie(niv) + ' ? ' + (attendre() ? 'Tu pourras encore y revenir jusqu\'à ' + LIMITE_TXT + '.' : 'Ensuite, tes réponses de cette série ne pourront plus être changées.')));
             var oui = el('button', null, 'Oui, je valide'); oui.type = 'button';
             var non = el('button', 'ev-retour', 'Non, je continue'); non.type = 'button';
             oui.onclick = function () { conf.hidden = true; valider(niv); };
@@ -656,7 +665,7 @@
         }
 
         function corriger(niv) {
-            if (modifiable()) { attente(niv); return; }
+            if (attendre()) { attente(niv); return; }
             panneaux[niv].classList.add('ev-fini');
             serie(niv).forEach(function (q) {
                 var c = cartes[q.id], choix = etat.r[q.id];
@@ -680,8 +689,8 @@
                 (niv === 1 ? '' : '<p>' + r + ' bonne' + (r > 1 ? 's' : '') + ' réponse' + (r > 1 ? 's' : '') + ' : ' + r + ' étoile' + (r > 1 ? 's' : '') + ' gagnée' + (r > 1 ? 's' : '') + '.</p>') +
                 '<p>Relis la correction sous chaque question.</p><p class="ev-etat" data-etat></p>';
             z.appendChild(box);
-            if (PROF.indexOf(code) >= 0) {   // compte professeure : pour refaire l'essai
-                var raz = el('button', 'ev-retour', 'Tout recommencer (compte professeure)'); raz.type = 'button';
+            if (PROF.indexOf(code) >= 0 || libre()) {   // compte professeure (ou SANS_LIMITE) : pour refaire l'essai
+                var raz = el('button', 'ev-retour', (libre() ? 'Tout recommencer' : 'Tout recommencer (compte professeure)')); raz.type = 'button';
                 raz.onclick = function () { if (confirm('Effacer les réponses et les brouillons de cette évaluation sur cet appareil ?')) { localStorage.removeItem(CLE); location.reload(); } };
                 z.appendChild(raz);
             }
@@ -729,12 +738,12 @@
 
         /* À partir de LIMITE, tout est bloqué : une série commencée mais pas validée est validée d'office ;
            une série sans aucune réponse est fermée (rien à corriger). */
-        if (!modifiable()) SERIES.forEach(function (S) {
+        if (ferme()) SERIES.forEach(function (S) {
             if (!etat.v[S.niv] && serie(S.niv).some(repondu)) { etat.v[S.niv] = LIMITE; etat.envoye = false; sauver(); }
         });
         SERIES.forEach(function (S) {
             if (etat.v[S.niv]) corriger(S.niv);
-            else if (!modifiable()) fermer(S.niv);
+            else if (ferme()) fermer(S.niv);
         });
         function fermer(niv) {
             panneaux[niv].classList.add('ev-fini');
@@ -748,7 +757,7 @@
         }
         choisir(etat.onglet);
         if (Object.keys(etat.v).length && !etat.envoye) envoyer();
-        if (modifiable() && LIMITE - Date.now() < 864e5) setTimeout(function () { location.reload(); }, LIMITE - Date.now() + 1500);   // à 17 h 10 : correction
+        if (attendre() && LIMITE - Date.now() < 864e5) setTimeout(function () { location.reload(); }, LIMITE - Date.now() + 1500);   // à 17 h 10 : correction
     })();
     </script>
 </body>
