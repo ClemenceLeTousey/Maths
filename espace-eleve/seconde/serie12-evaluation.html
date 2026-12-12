@@ -116,6 +116,15 @@
         .ev-saisie { display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap; margin: 0.4em 0 0.2em; font-size: 1.05em; }
         .ev-saisie.ok .cm-champ { border-color: var(--ok) !important; box-shadow: 0 0 0 2px var(--ok) inset; }
         .ev-saisie.faux .cm-champ { border-color: var(--faux) !important; box-shadow: 0 0 0 2px var(--faux) inset; }
+        /* plein écran : étape « Bilan » après la dernière question (cachée hors plein écran) */
+        .ev-fin-pe { display: none; } .ev-fin-pe.int-focus-etape { display: block; }
+        .ev-fin-pe .ev-fin-boite { max-width: 40em; margin: 1.5em auto; padding: 1.2em 1.5em; border: 2px solid var(--n); border-radius: 14px; background: var(--bg, #fff); }
+        .ev-fin-pe.n1 { --n: var(--n1); } .ev-fin-pe.n2 { --n: var(--n2); } .ev-fin-pe.n3 { --n: var(--n3); }
+        .ev-fin-pe h3 { color: var(--n); margin-top: 0; }
+        .ev-fin-pe .ev-fin-q { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0.5em 0 1em; }
+        .ev-fin-pe button { font: inherit; padding: 0.35em 0.9em; border-radius: 10px; cursor: pointer; border: 2px solid var(--n); background: transparent; color: inherit; }
+        .ev-fin-pe button.ev-fin-valider { background: var(--n); color: #fff; font-weight: 700; font-size: 1.1em; }
+        .ev-fin-pe .ev-fin-actions { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
         .ev-resultat .ev-etoiles { font-size: 1.4em; letter-spacing: 0.1em; }
     </style>
 </head>
@@ -490,7 +499,7 @@
         /* ---------- Onglets : une série par onglet ---------- */
         var barreOnglets = el('div', 'ev-onglets'); barreOnglets.setAttribute('role', 'tablist'); barreOnglets.setAttribute('aria-label', 'Séries');
         racine.appendChild(barreOnglets);
-        var onglets = {}, panneaux = {}, resultats = {};
+        var onglets = {}, panneaux = {}, resultats = {}, fins = {};
         SERIES.forEach(function (S) {
             var o = el('button', 'ev-onglet n' + S.niv); o.type = 'button'; o.id = 'onglet-' + S.nom;
             o.setAttribute('role', 'tab'); o.setAttribute('aria-controls', 'serie-' + S.nom);
@@ -515,6 +524,7 @@
                 liste.slice(k, k + 2).forEach(function (q) { var cadre = el('div', 'ev-cadre'); cadre.appendChild(carte(q)); duo.appendChild(cadre); });
                 p.appendChild(duo);
             }
+            var fin = el('div', 'ev-fin-pe n' + S.niv); fin.dataset.niv = S.niv; p.appendChild(fin); fins[S.niv] = fin;   // bilan du plein écran
             racine.appendChild(p); panneaux[S.niv] = p;
         });
         function majOnglets() {
@@ -553,22 +563,66 @@
         window.addEventListener('resize', function () {
             racine.querySelectorAll('.ev-duo').forEach(function (d) { if (!d.classList.contains('int-focus-etape')) delete d.dataset.ensemble; });
         });
-        Interactif.pleinEcranCartes({
-            titre: 'Plein écran : les questions deux par deux (ou une par une si elles ne tiennent pas)',
-            etapes: function () {
-                var es = [];
-                racine.querySelectorAll('.ev-duo').forEach(function (d) {
-                    if (d.closest('[hidden]')) return;
-                    if (tiennentEnsemble(d)) es.push(d);
-                    else Array.prototype.push.apply(es, d.querySelectorAll('.ev-cadre'));
+        function etapesPE() {
+            var es = [];
+            racine.querySelectorAll('.ev-duo').forEach(function (d) {
+                if (d.closest('[hidden]')) return;
+                if (tiennentEnsemble(d)) es.push(d);
+                else Array.prototype.push.apply(es, d.querySelectorAll('.ev-cadre'));
+            });
+            var niv = etat.onglet;
+            if (!etat.v[niv] && !ferme()) es.push(fins[niv]);   // dernière étape : bilan, puis validation
+            return es;
+        }
+        /* Bilan du plein écran (12/12/2026) : nombre de réponses, boutons vers les questions sans réponse,
+           « Revoir mes réponses » (retour à la 1re question) et « Valider la série » (confirmation sur place). */
+        function remplirFin(fin) {
+            var niv = Number(fin.dataset.niv), liste = serie(niv);
+            var manquent = liste.filter(function (q) { return !repondu(q); }), n = liste.length - manquent.length;
+            fin.innerHTML = '';
+            var b = el('div', 'ev-fin-boite'); fin.appendChild(b);
+            b.appendChild(el('h3', null, 'Bilan de la ' + nomSerie(niv)));
+            b.appendChild(el('p', null, n === liste.length ? 'Tu as répondu aux ' + n + ' questions.' : 'Tu as répondu à ' + n + ' question' + (n > 1 ? 's' : '') + ' sur ' + liste.length + '.'));
+            if (manquent.length) {
+                b.appendChild(el('p', null, manquent.length === 1 ? 'Il te reste une question sans réponse :' : 'Questions sans réponse :'));
+                var z = el('div', 'ev-fin-q'); b.appendChild(z);
+                manquent.forEach(function (q) {
+                    var bq = el('button', null, 'Q' + q.n); bq.type = 'button';
+                    bq.title = 'Aller à la question ' + q.n;
+                    bq.onclick = function () { allerA(q); };
+                    z.appendChild(bq);
                 });
-                return es;
-            },
+            }
+            var act = el('div', 'ev-fin-actions'); b.appendChild(act);
+            var revoir = el('button', null, '↩︎ Revoir mes réponses'); revoir.type = 'button';
+            revoir.onclick = function () { pe.montrer(etapesPE()[0]); };
+            var val = el('button', 'ev-fin-valider', 'Valider la ' + nomSerie(niv)); val.type = 'button';
+            val.onclick = function () {
+                act.innerHTML = '';
+                act.appendChild(el('p', null, (manquent.length ? 'Des questions restent sans réponse. ' : '') + 'Valider la ' + nomSerie(niv) + ' ? ' +
+                    (attendre() ? 'Tu pourras encore y revenir jusqu\'à ' + LIMITE_TXT + '.' : 'Ensuite, tes réponses de cette série ne pourront plus être changées.')));
+                var oui = el('button', 'ev-fin-valider', 'Oui, je valide'); oui.type = 'button';
+                var non = el('button', null, 'Non, je continue'); non.type = 'button';
+                oui.onclick = function () { pe.quitter(); valider(niv); };
+                non.onclick = function () { remplirFin(fin); };
+                act.appendChild(oui); act.appendChild(non); oui.focus();
+            };
+            act.appendChild(revoir); act.appendChild(val);
+        }
+        function allerA(q) {
+            var carte = document.getElementById('q' + q.id);
+            var e = etapesPE().filter(function (x) { return x.contains(carte); })[0];
+            if (e) pe.montrer(e);
+        }
+        var pe = Interactif.pleinEcranCartes({
+            titre: 'Plein écran : les questions deux par deux (ou une par une si elles ne tiennent pas)',
+            etapes: etapesPE,
             info: function (e, j, n) {
+                if (e.classList.contains('ev-fin-pe')) { remplirFin(e); return 'Bilan · ' + (j + 1) + ' / ' + n; }
                 var qs = Array.prototype.map.call(e.querySelectorAll('.ev-carte'), function (c) { return c.querySelector('.ev-tete strong').textContent; });
                 return qs.join(' et ') + ' · ' + (j + 1) + ' / ' + n;
             },
-            couleur: function (e) { var c = e.querySelector('.ev-carte'), m = c && /\bn(\d)\b/.exec(c.className); return m ? m[1] : ''; }
+            couleur: function (e) { if (e.classList.contains('ev-fin-pe')) return e.dataset.niv; var c = e.querySelector('.ev-carte'), m = c && /\bn(\d)\b/.exec(c.className); return m ? m[1] : ''; }
         });
 
         /* ---------- Barre du bas : avancement + bouton « Valider » toujours actif ---------- */
