@@ -2682,6 +2682,6 @@ document.addEventListener('click', function (e) {
     var sc = document.currentScript;
     if (!sc || document.querySelector('script[src*="outils-page.js"]')) return;
     var s = document.createElement('script');
-    s.src = sc.src.replace(/site\.js(\?.*)?$/, '') + 'outils-page.js?v=20261212';
+    s.src = sc.src.replace(/site\.js(\?.*)?$/, '') + 'outils-page.js?v=20261212b';
     document.head.appendChild(s);
 })();

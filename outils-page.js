@@ -83,6 +83,10 @@
         '.po-touches button:active{transform:translateY(1px)}',
         '.po-touches button.po-large{grid-column:span 2;font:600 15px/1 Lexend,system-ui,sans-serif}',
         '.po-cible{font-size:.82rem;opacity:.8;margin:0 0 6px}',
+        '.po-icone-clavier{display:flex;flex-direction:column;align-items:center;gap:1px;font:700 14px/1 system-ui,sans-serif}',
+        '.po-icone-clavier svg{display:block}',
+        /* le clavier propre à la page s'ouvre avec le rond x² : son bouton flottant n'a plus lieu d'être */
+        'html.po-relais-clavier button.cg-bouton-clavier{display:none!important}',
         '@media print{.po-rail,.po-panneau,.po-palette,.po-clavier{display:none!important}mark.po-surl{background:none!important}}'
     ].join('\n');
 
@@ -399,8 +403,13 @@
                    '(', ')', '^', '/', '−', '±',
                    '<', '>', '≤', '≥', '≠', '≈',
                    '[', ']', ';', '∞', '∈', '∪'];
-    function clavier(cible) {
-        var b = rond('<span style="font:700 15px/1 system-ui,sans-serif">x²</span>', 'Clavier maths'); b.classList.add('po-outil');
+    // rond unique du clavier maths : « x² » au-dessus d'un petit clavier, partout pareil
+    var ICONE_CLAVIER = '<span class="po-icone-clavier" aria-hidden="true"><span>x²</span>' +
+        '<svg viewBox="0 0 24 14" width="22" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">' +
+        '<rect x="1" y="1" width="22" height="12" rx="2.5"/><path d="M5 5h1M9 5h1M14 5h1M18 5h1M8 9.2h8"/></svg></span>';
+    function clavier(cible, relaisSeul) {
+        var b = rond(ICONE_CLAVIER, 'Clavier maths'); b.classList.add('po-outil', 'po-bouton-clavier');
+        document.documentElement.classList.add('po-relais-clavier');
         b.hidden = true;
         var p = el('div', 'po-clavier po-outil'); p.hidden = true;
         p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Clavier maths');
@@ -436,15 +445,34 @@
         function fermer() { p.hidden = true; b.setAttribute('aria-expanded', 'false'); }
         panneaux.push({ el: p, fermer: fermer });
         b.addEventListener('mousedown', function (e) { e.preventDefault(); });
-        b.onclick = function () { if (p.hidden) { fermerAutres(null); p.hidden = false; b.setAttribute('aria-expanded', 'true'); majInfo(); } else fermer(); };
+        // la page a son propre clavier (cours / feuilles / évaluations GC, questions de l'espace élève) :
+        // le rond l'ouvre ou le ferme, au lieu d'afficher un autre bouton ailleurs
+        function clavierPage() {
+            var gc = document.querySelector('button.cg-bouton-clavier');
+            if (gc) return { ouvert: gc.getAttribute('aria-expanded') === 'true', ouvrir: function () { gc.click(); },
+                fermer: function () { var x = document.querySelector('.cg-pave .cg-pave-croix'); if (x) x.click(); } };
+            var q = null;
+            for (var n = champ && document.body.contains(champ) ? champ.parentElement : null; n && n !== document.body && !q; n = n.parentElement) q = n.querySelector('button.q-clavier');
+            q = q || document.querySelector('button.q-clavier');
+            if (q) return { ouvert: q.getAttribute('aria-expanded') === 'true', ouvrir: function () { q.click(); }, fermer: function () { q.click(); } };
+            return null;
+        }
+        b.onclick = function () {
+            var cp = clavierPage();
+            if (cp) { fermer(); if (cp.ouvert) cp.fermer(); else { fermerAutres(null); cp.ouvrir(); } setTimeout(synchro, 30); return; }
+            if (p.hidden) { fermerAutres(null); p.hidden = false; b.setAttribute('aria-expanded', 'true'); majInfo(); } else fermer();
+        };
+        function synchro() { var cp = clavierPage(); if (cp) b.setAttribute('aria-expanded', String(cp.ouvert)); }
+        synchroClavier = synchro;
         p.querySelector('.po-tete button').onclick = fermer;
         p.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermer(); });
         cible.appendChild(b); document.body.appendChild(p);
         // le bouton n'apparaît que s'il y a des cases à remplir (et pas déjà un clavier propre à la page)
         function voir() {
-            var propre = document.querySelector('.q-clavier, .cg-bouton-clavier');
-            var oui = !propre && Array.prototype.some.call(document.querySelectorAll(CHAMP), estChamp);
+            var propre = document.querySelector('button.q-clavier, button.cg-bouton-clavier');
+            var oui = !!propre || (!relaisSeul && Array.prototype.some.call(document.querySelectorAll(CHAMP), estChamp));
             b.hidden = !oui; if (!oui) fermer();
+            synchro();
         }
         voir();
         var att = null;
@@ -456,7 +484,7 @@
        son surligneur, sa navigation… restent toujours accessibles : nos ronds remontent au-dessus,
        ou se décalent à côté d'une colonne qui prend toute la hauteur. */
     var OBSTACLES = '.cg-bouton-clavier, .cg-pave, .cg-surl-rond, .cg-surl-palette, .cg-nav-flottante, .cg-retour-bouton, .tp-rail';
-    var railG = null;
+    var railG = null, synchroClavier = null;
     function visibleEl(e) {
         if (e.hidden || e.closest('[hidden]')) return null;
         var r = e.getBoundingClientRect();
@@ -492,7 +520,7 @@
     var attPlace = 0;
     function replacer() {
         if (attPlace) return;
-        attPlace = requestAnimationFrame(function () { attPlace = 0; placer(rail, 'd'); placer(railG, 'g'); });
+        attPlace = requestAnimationFrame(function () { attPlace = 0; if (synchroClavier) synchroClavier(); placer(rail, 'd'); placer(railG, 'g'); });
     }
     function surveiller() {
         replacer();
@@ -524,8 +552,9 @@
             bulle(railG);
         }
         if (!gc) surligneur(rail);
-        // accueil de l'espace élève : seulement la connexion et la messagerie, pas besoin du clavier maths
-        if (!gc && !/\/espace-eleve\/(index\.html)?$/.test(location.pathname)) clavier(rail);
+        // un seul bouton de clavier maths, partout : le rond x² (il ouvre le clavier de la page s'il y en a un).
+        // Accueil de l'espace élève : pas de clavier pour la connexion et la messagerie, seulement pour un cours ouvert.
+        clavier(rail, /\/espace-eleve\/(index\.html)?$/.test(location.pathname));
         envoyerAttente();
         surveiller();
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermerAutres(null); });
