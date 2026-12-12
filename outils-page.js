@@ -3,6 +3,7 @@
      avec la page, l'endroit sélectionné et l'appareil. Sans connexion, il attend sur l'appareil.
    - 🖍 Surligneur (jaune, vert, rose, gomme) : surlignages gardés dans ce navigateur, page par page.
    - ⌨ Clavier maths : seulement s'il y a des cases à remplir sur la page ; écrit dans la dernière case touchée.
+   💬 est seul en bas à gauche ; les ronds évitent le clavier maths de la page (jamais chevauché).
    Chargé par barre.js et site.js. Une page qui a déjà son propre outil garde le sien :
    rail des TP (.tp-rail), cours / feuilles GC (surligneur, clavier et bulle propres), questions de l'espace élève (clavier). */
 (function () {
@@ -22,9 +23,12 @@
     function session() { var s = lire('interactif-session', null); return s && s.jeton ? s : null; }
 
     var CSS = [
-        '.po-rail{position:fixed;right:16px;bottom:16px;z-index:950;display:flex;flex-direction:column-reverse;gap:10px;align-items:flex-end}',
+        '.po-rail{position:fixed;right:var(--po-d,16px);bottom:var(--po-b,16px);z-index:950;display:flex;flex-direction:column-reverse;gap:10px;align-items:flex-end}',
         '.po-rail>button,.tp-rail>button.po-bulle{position:relative;width:46px;height:46px;border-radius:50%;font-size:1.3rem;line-height:1;padding:0;display:grid;place-items:center;',
         'border:1px solid var(--line,#d5dbe6);background:var(--surface,#fff);color:var(--text,#14213d);box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer;font-family:inherit}',
+        /* 💬 à gauche, pour laisser le coin droit aux outils et au clavier maths de la page */
+        '.po-rail.po-rail-g{right:auto;left:var(--po-g,16px);bottom:var(--po-gb,16px);align-items:flex-start}',
+        '.po-rail-g button.po-outil .po-lib{right:auto;left:54px}',
         '.po-rail>button:focus-visible{outline:3px solid #2f6fdf;outline-offset:2px}',
         '.po-rail>button[aria-expanded="true"]{border:2px solid #2f6fdf}',
         '.po-rail>button.po-choix{border:3px dashed #2f6fdf}',
@@ -37,9 +41,10 @@
         'button.po-outil:hover .po-lib,button.po-outil:focus-visible .po-lib{opacity:1}',
         '.po-pastille{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e8590c;border:2px solid var(--surface,#fff)}',
         '.po-pastille[hidden]{display:none}',
-        '.po-panneau{position:fixed;right:76px;bottom:16px;z-index:951;width:min(380px,calc(100vw - 96px));max-height:calc(100vh - 120px);overflow:auto;box-sizing:border-box;',
+        '.po-panneau{position:fixed;right:calc(var(--po-d,16px) + 60px);bottom:var(--po-b,16px);z-index:951;width:min(380px,calc(100vw - 96px));max-height:calc(100vh - 120px);overflow:auto;box-sizing:border-box;',
         'background:var(--surface,#fff);color:var(--text,#14213d);border:1px solid var(--line,#d5dbe6);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:10px 14px 12px;',
         'font:16px/1.4 Lexend,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}',
+        '.po-panneau.po-gauche{right:auto;left:calc(var(--po-g,16px) + 60px);bottom:var(--po-gb,16px)}',
         '.po-panneau[hidden]{display:none}',
         '.po-panneau *{box-sizing:border-box}',
         '.po-tete{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-weight:700}',
@@ -58,7 +63,7 @@
         '.po-info{font-size:.85rem;opacity:.85;margin:6px 0 0}',
         '.po-info a{color:#2f6fdf}',
         /* surligneur */
-        '.po-palette{position:fixed;right:76px;z-index:951;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--surface,#fff);',
+        '.po-palette{position:fixed;right:calc(var(--po-d,16px) + 60px);z-index:951;display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--surface,#fff);',
         'border:1px solid var(--line,#d5dbe6);border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.18)}',
         '.po-palette[hidden]{display:none}',
         '.po-palette button{width:30px;height:30px;border-radius:50%;padding:0;border:1px solid rgba(0,0,0,.3);cursor:pointer;background:var(--surl,#fff);display:grid;place-items:center}',
@@ -69,7 +74,7 @@
         'mark.po-surl-j{background:rgba(255,212,59,.7)}mark.po-surl-v{background:rgba(105,219,124,.65)}mark.po-surl-r{background:rgba(247,131,172,.65)}',
         'html[data-theme="dark"] mark.po-surl,html[data-theme="sombre"] mark.po-surl{color:#111}',
         /* clavier maths */
-        '.po-clavier{position:fixed;right:76px;bottom:16px;z-index:951;width:min(330px,calc(100vw - 96px));background:var(--surface,#fff);color:var(--text,#14213d);',
+        '.po-clavier{position:fixed;right:calc(var(--po-d,16px) + 60px);bottom:var(--po-b,16px);z-index:951;width:min(330px,calc(100vw - 96px));background:var(--surface,#fff);color:var(--text,#14213d);',
         'border:1px solid var(--line,#d5dbe6);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:8px 10px 10px;font:16px/1.3 Lexend,system-ui,sans-serif}',
         '.po-clavier[hidden]{display:none}',
         '.po-touches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}',
@@ -143,7 +148,7 @@
         var b = rond('💬', 'Signaler un problème');
         b.classList.add('po-bulle', 'po-outil');
         var pastille = el('span', 'po-pastille'); pastille.hidden = true; b.appendChild(pastille);
-        var p = el('div', 'po-panneau po-outil');
+        var p = el('div', 'po-panneau po-outil' + (cible.classList.contains('po-rail-g') ? ' po-gauche' : ''));
         p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Signaler un problème');
         p.innerHTML = '<div class="po-tete"><span>💬 Signaler un problème</span><button type="button" aria-label="Fermer">✕</button></div>' +
             '<div class="po-genres" role="group" aria-label="Type de message"></div>' +
@@ -446,6 +451,58 @@
         new MutationObserver(function () { clearTimeout(att); att = setTimeout(voir, 400); }).observe(document.body, { childList: true, subtree: true });
     }
 
+    /* =================== Ne jamais recouvrir les outils de la page =================== */
+    /* Le clavier maths propre à la page (bouton ⌨ des cours/feuilles GC, pavé en bas ou en colonne à droite),
+       son surligneur, sa navigation… restent toujours accessibles : nos ronds remontent au-dessus,
+       ou se décalent à côté d'une colonne qui prend toute la hauteur. */
+    var OBSTACLES = '.cg-bouton-clavier, .cg-pave, .cg-surl-rond, .cg-surl-palette, .cg-nav-flottante, .cg-retour-bouton, .tp-rail';
+    var railG = null;
+    function visibleEl(e) {
+        if (e.hidden || e.closest('[hidden]')) return null;
+        var r = e.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        var cs = getComputedStyle(e);
+        if (cs.display === 'none' || cs.visibility === 'hidden' || cs.position !== 'fixed') return null;
+        return r;
+    }
+    function placer(r, cote) {
+        if (!r) return;
+        var W = window.innerWidth, H = window.innerHeight, M = 16, L = 46, ecart = 10;
+        var obs = [];
+        document.querySelectorAll(OBSTACLES).forEach(function (e) { var b = visibleEl(e); if (b) obs.push(b); });
+        // 1) colonnes hautes du même côté (clavier « à droite ») : on se met à côté
+        var dec = M;
+        function colonne(b) { return b.height >= H * 0.5 && b.width < W * 0.5; }
+        obs.forEach(function (b) {
+            if (!colonne(b)) return;
+            if (cote === 'd' && b.left > W / 2) dec = Math.max(dec, W - b.left + ecart);
+            if (cote === 'g' && b.right < W / 2) dec = Math.max(dec, b.right + ecart);
+        });
+        // 2) éléments bas sur la même verticale (bouton clavier, pavé en bas…) : on passe au-dessus
+        var x1 = cote === 'd' ? W - dec - L : dec, x2 = x1 + L, bas = M;
+        obs.forEach(function (b) {
+            if (colonne(b) || b.right <= x1 || b.left >= x2 || b.bottom < H * 0.6) return;
+            bas = Math.max(bas, H - b.top + ecart);
+        });
+        bas = Math.min(bas, Math.max(M, H - r.offsetHeight - 8));   // rester dans l'écran
+        var st = document.documentElement.style;
+        st.setProperty(cote === 'd' ? '--po-d' : '--po-g', Math.round(dec) + 'px');
+        st.setProperty(cote === 'd' ? '--po-b' : '--po-gb', Math.round(bas) + 'px');
+    }
+    var attPlace = 0;
+    function replacer() {
+        if (attPlace) return;
+        attPlace = requestAnimationFrame(function () { attPlace = 0; placer(rail, 'd'); placer(railG, 'g'); });
+    }
+    function surveiller() {
+        replacer();
+        window.addEventListener('resize', replacer);
+        document.addEventListener('fullscreenchange', replacer);
+        document.addEventListener('webkitfullscreenchange', replacer);
+        document.addEventListener('focusin', function () { setTimeout(replacer, 60); });
+        new MutationObserver(replacer).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    }
+
     /* =================== Installation =================== */
     function installer() {
         if (document.querySelector('.po-rail')) return;
@@ -461,11 +518,16 @@
             envoyerAttente();
             return;
         }
-        if (!document.querySelector('.cg-retour-bouton')) bulle(rail);
+        if (!document.querySelector('.cg-retour-bouton')) {
+            railG = el('div', 'po-rail po-rail-g po-outil');
+            document.body.appendChild(railG);
+            bulle(railG);
+        }
         if (!gc) surligneur(rail);
         // accueil de l'espace élève : seulement la connexion et la messagerie, pas besoin du clavier maths
         if (!gc && !/\/espace-eleve\/(index\.html)?$/.test(location.pathname)) clavier(rail);
         envoyerAttente();
+        surveiller();
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fermerAutres(null); });
     }
     function demarrer() { setTimeout(installer, 400); }

@@ -272,7 +272,7 @@
     /* ---------- Outils communs (💬 signaler un problème, 🖍 surligneur, clavier maths) ---------- */
     if (!document.querySelector('script[src*="outils-page.js"]')) {
         var outils = document.createElement('script');
-        outils.src = base + 'outils-page.js';
+        outils.src = base + 'outils-page.js?v=20261212';
         (document.head || racine).appendChild(outils);
     }
 })();
