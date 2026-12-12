@@ -108,6 +108,32 @@
                 'Q8★★': 'Pour quelle valeur du nombre c l\'équation (x − 3)² = x² − 6x + c a-t-elle une infinité de solutions ?', 'Q8★★★': 'Pour quelle valeur du nombre m l\'équation mx − 5 = −3x + 4 n\'a-t-elle aucune solution ?',
                 'Q9★★': 'Résoudre l\'équation : (4x + 1)(x − 2) = 0', 'Q9★★★': 'Résoudre l\'équation : x(x − 2) = 4x'
             } },
+        // Série 12 : copies papier de 2B et 2H corrigées à la main (« Auto S12 - Grille de notation 2B-2H.html »), 10 questions sur 10.
+        'Auto S12': { evaluation: 'Automatismes S12', sur: 10, trim: 2, coef: 1, ex: [
+            { n: 1, comp: 'Automatismes · niveau 1', qs: [
+                ['Q1 Conversion d\'une durée (QCM)', 1, false, 'Une durée de 1,75 h correspond à :\n1 h 75 min    175 min    1 h 15 min    1 h 45 min'],
+                ['Q2 Probabilités', 1, false, 'Une urne contient 6 boules rouges, 2 boules vertes et 4 boules jaunes. On tire une boule au hasard. Quelle est la probabilité de tirer une boule verte ?'],
+                ['Q3 Médiane', 1, false, 'Donner la médiane de la série : 9 ; 17 ; 3 ; 14 ; 6'],
+                ['Q4 Trigonométrie (QCM)', 1, false, 'Le triangle EDF est rectangle en E, avec ED = 12, EF = 5 et DF = 13. La valeur de sin(EDF) est :\n5/13    12/13    5/12    13/5'],
+                ['Q5 Milieu d\'un segment', 1, false, 'Dans un repère, A(−2 ; 7) et B(8 ; −3). Donner les coordonnées du milieu M de [AB].'],
+                ['Q6 Inéquations', 1, false, 'Résoudre l\'inéquation 5x − 3 < 12.'],
+                ['Q7 Coefficient multiplicateur (QCM)', 1, false, 'Un prix passe de 150 € à 120 €. Par quel nombre a-t-il été multiplié ?\n30    0,8    0,2    1,25'],
+                ['Q8 Proportion de proportion', 1, false, '40 % des spectateurs d\'un concert sont des enfants. Parmi eux, 25 % ont moins de 8 ans. Quelle proportion des spectateurs cela représente-t-il ?'],
+                ['Q9 Pythagore', 1, false, 'Le triangle ABC est rectangle en A, avec AB = 9 cm et AC = 12 cm. Calculer BC.'],
+                ['Q10 Boucle for (QCM)', 1, false, 'Qu\'affiche ce script ?\ns = 5\nfor i in range(4):\n    s = s + 3\nprint(s)\n12    8, puis 11, puis 14, puis 17    17    8']] }
+            ],
+            bonus: {
+                'Q1★★': 'Convertir 0,35 m² en cm².', 'Q1★★★': 'Convertir 15 m/s en km/h.',
+                'Q2★★': 'Une urne contient 5 boules bleues, 3 noires et 2 rouges. Probabilité de tirer une boule bleue ou rouge ?', 'Q2★★★': 'Une urne contient 2 boules vertes, 4 rouges et 3 jaunes. Combien de boules vertes ajouter pour que la probabilité de tirer une verte soit 1/2 ?',
+                'Q3★★': 'Donner la médiane de la série : 11 ; 4 ; 16 ; 8 ; 13 ; 6', 'Q3★★★': 'Après 4 contrôles, Hugo a 10 de moyenne. Quelle note au 5e pour avoir 11 de moyenne ?',
+                'Q4★★': 'KLM rectangle en K, LM = 18 cm, angle KLM = 30°. Calculer KM (sin 30° = 1/2).', 'Q4★★★': 'ABC rectangle en A, AB = 6 cm, angle ABC = 50°. Calculer BC arrondi au dixième.',
+                'Q5★★': 'A(−5 ; 4) et B(2 ; −1). Coordonnées du milieu M de [AB] ?', 'Q5★★★': 'A(−3 ; 5) et M(2 ; 1), milieu de [AB]. Coordonnées de B ?',
+                'Q6★★': 'Plus grand entier solution de −3x + 2 ⩾ 9 ?', 'Q6★★★': 'Plus petit entier solution de 5x + 1 > 2x + 9 ?',
+                'Q7★★': 'Un article coûte 60 €. Son prix augmente de 15 %. Nouveau prix ?', 'Q7★★★': 'Un prix baisse de 20 %, puis augmente de 50 %. Taux d\'évolution global ?',
+                'Q8★★': 'Un club de 900 adhérents : 2/3 sont des filles, dont 30 % font de la compétition. Combien de filles font de la compétition ?', 'Q8★★★': '60 % des adhérents sont des filles ; 50 % des filles et 20 % des garçons font de la compétition. Quel pourcentage des adhérents ?',
+                'Q9★★': 'RST rectangle en R, ST = 20 cm, RS = 12 cm. Calculer RT.', 'Q9★★★': 'EFG rectangle en E, EF = 3 cm, EG = 9 cm. Donner FG sous la forme a√b.',
+                'Q10★★': 'def prix(n): p = 25, puis n fois p = p − 3, return p. Que renvoie prix(4) ?', 'Q10★★★': 's = 0 ; for i in range(1, 6): s = s + i ; print(s). Qu\'affiche ce script ?'
+            } },
         // Activité de groupe CM (CSV préparé par Claude : exporter_csv_2H.py) ; « titre » remplace « Exercice n » chez l'élève
         'Activité CM': { evaluation: 'Activité de groupe · Coefficient multiplicateur', sur: 10, trim: 2, coef: 1, ex: [
             { n: 1, titre: 'Partie A · La TVA : une hausse de 20 %', qs: [['1. TVA et prix TTC (20 € HT)', 0.5], ['2. Tableau', 0.5], ['3. Proportionnalité, coefficient', 0.25], ['4. Schéma × 1,2 et sweat à 36 €', 0.5], ['5. D\'où vient 1,2 ?', 0.5]] },
