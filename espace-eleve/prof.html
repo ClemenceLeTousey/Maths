@@ -24,7 +24,7 @@
     <script src="en-ligne.js?v=20261118"></script>
     <script src="remediation-suivi.js?v=20261118"></script>
     <script src="sondage.js?v=20261118d"></script>
-    <script src="reunion-pp.js?v=20261118"></script>
+    <script src="reunion-pp.js?v=20261214"></script>
     <script src="strikes.js?v=20261207bttf"></script>
     <script src="troc-etoiles.js?v=20261206"></script>
     <script src="logique.js?v=20261206d"></script>
@@ -32,7 +32,7 @@
     <script src="accueil-prof.js?v=20261216date"></script>
     <script src="bloc-notes.js?v=20261208fait"></script>
     <script src="groupes.js?v=20261126"></script>
-    <script src="participation.js?v=20261209b"></script>
+    <script src="participation.js?v=20261215"></script>
     <script src="cours-gc.js?v=20261210b"></script>
     <script src="cours-prof.js?v=20261204d"></script>
     <script src="conversion-interactif.js?v=20261204e"></script>
@@ -49,6 +49,12 @@
         .rep { font-family: var(--f-mono); }
         .tentative .rep { display: inline; }   /* cours-gc.css masque .rep (réponses des cours à trous) : on la rétablit dans les copies et le détail des séries */
         .ok { color: var(--ok); } .ko { color: var(--ko); }
+        /* copies de devoir en ligne (seconde/ds3-evaluation.html, details.copie) */
+        .copie-ds .partie-ds { margin: 8px 0 2px; font-weight: 700; color: var(--c-seconde); }
+        .copie-ds .q-ds { border-top: 1px solid var(--line); padding: 4px 0; }
+        .copie-ds .redac-ds { margin: 4px 0 4px 1.2em; padding: 4px 8px; border-left: 3px solid var(--c-seconde); background: color-mix(in srgb, var(--c-seconde) 5%, transparent); }
+        .copie-ds .redac-ds canvas { display: block; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #fff; margin-top: 4px; }
+        .copie-ds .droite svg { max-width: 420px; height: auto; vertical-align: middle; }
         .onglets { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 18px; }
         /* sous-onglets de la rubrique ouverte : pastilles à sa couleur (--rc, posée par accueil-prof.js) */
         .interactif .onglets { gap: 8px; border-bottom: none; }
@@ -905,6 +911,7 @@
                     <span class="pa-vues" role="group" aria-label="Affichage">
                         <button type="button" id="pa-v-saisie" aria-pressed="true">Saisie</button>
                         <button type="button" id="pa-v-histo" aria-pressed="false">Historique</button>
+                        <button type="button" id="pa-v-act" aria-pressed="false">Activité de groupe · Distance et valeur absolue</button>
                     </span>
                     <label>Classe <select id="pa-classe"></select></label>
                     <button type="button" id="pa-actualiser" class="secondaire">Actualiser</button>
@@ -920,6 +927,16 @@
                     </div>
                     <p id="pa-date"></p>
                     <p id="pa-bilan"></p>
+                </div>
+                <!-- Activité de groupe (Séquence 5) : constitution des groupes + participation (participation.js, ACT) -->
+                <div id="pa-o-act" hidden>
+                    <p class="aide">Activité à part : les groupes et les rôles faits ici ne changent pas l'onglet Groupes, et les smileys forment une séance à part dans l'Historique.</p>
+                    <div class="outils">
+                        <label>Jour de l'activité <input type="date" id="ag-jour"></label>
+                        <label>Nombre de groupes <input type="number" id="ag-nb" min="1" max="15" style="width: 5em"></label>
+                        <button type="button" id="ag-hasard" title="Place au hasard les élèves sans groupe, dans les groupes les moins remplis">Compléter au hasard</button>
+                        <button type="button" id="ag-vider" class="secondaire">Vider les groupes</button>
+                    </div>
                 </div>
                 <div id="pa-o-histo" class="outils" hidden>
                     <label>Matière <select id="pa-matiere"></select></label>
@@ -1008,13 +1025,14 @@
                 <p class="aide">Salle A109. Rendez-vous rangés par heure (⚠️ : deux familles sur le même créneau). Les notes et la case « Fait » sont enregistrées dès qu'on quitte le champ. Seuls les codes élèves sont dans la base : les noms s'affichent après chargement des fichiers comptes-*.csv (onglet Comptes). Nécessite le script maj-reunion-pp.sql dans Supabase.</p>
                 <div class="outils">
                     <label>Élève <select id="rp-eleve"></select></label>
-                    <label>Date <input type="date" id="rp-jour" value="2026-12-01"></label>
+                    <label>Date <input type="date" id="rp-jour" value="2027-01-12"></label>
                     <label>Heure <input type="time" id="rp-heure" step="300"></label>
                     <button type="button" id="rp-ajouter">Ajouter</button>
                     <button type="button" id="rp-actualiser" class="secondaire">Actualiser</button>
                     <button type="button" id="rp-imprimer" class="secondaire">Imprimer</button>
                 </div>
-                <p class="aide rp-ecran">📄 <a id="rp-fiches" href="file:///Users/clem/Nextcloud/2026%202027%20LEBRUN/2NDE%202026-2027/01%20Classes/Commun/Re%CC%81union%20parents-professeurs%202026-12-01/Fiches%20re%CC%81union%20parents-professeurs%20-%201er%20de%CC%81cembre.html" target="_blank">Fiches réunion parents-professeurs (accueil, fichier local)</a>
+                <p class="aide"><b>Réunion en cours : mardi 12 janvier 2027 (TST2S).</b> La réunion des secondes du 1er décembre est archivée en bas de l'onglet.</p>
+                <p class="aide rp-ecran">📄 <a id="rp-fiches" href="file:///Users/clem/Nextcloud/2026%202027%20LEBRUN/TST2S%202627/01%20Classe/Re%CC%81union%20parents-professeurs%20TST2S/Fiches%20re%CC%81union%20parents-professeurs%20-%20TST2S.html" target="_blank">Fiches réunion parents-professeurs TST2S (fichier local)</a>
                     <button type="button" class="secondaire" onclick="var a=document.getElementById('rp-fiches').href;navigator.clipboard.writeText(a).then(function(){alert('Adresse copiée : collez-la dans la barre d\'adresse.');});">Copier l'adresse</button></p>
                 <p class="aide" id="rp-etat" aria-live="polite"></p>
                 <div id="rp-tableau"></div>
@@ -1034,7 +1052,7 @@
 
             <div class="panneau" role="tabpanel" id="panneau-troc" aria-labelledby="onglet-troc" hidden>
                 <h2>Étoiles · échanges demandés par les élèves</h2>
-                <p class="aide">Les élèves échangent leurs étoiles d'automatismes dans leur onglet ★ : devoir 25 ★ = +0,25 pt (au plus 1 pt par devoir), interro 25 ★ = +0,5 pt (au plus 2 pts par interro), strikes en cours : 1 = 25 ★, 2 = 40 ★ ; à 3 strikes, colle, pas de rachat (une demande faite avant le 3e strike reste validable). « Valider » un échange de points : reporter le bonus dans Pronote. « Valider » un échange de strikes : les strikes les plus anciens sont effacés (marqués « rachetés », ce n'est pas une colle). « Refuser » rend les étoiles. Réglages : <code>TROC_ETOILES</code> de config.js (remise à zéro le 1er janvier, ouverture par niveaux). Nécessite le script maj-troc-etoiles.sql dans Supabase.</p>
+                <p class="aide">Les élèves échangent leurs étoiles d'automatismes dans leur onglet ★ : devoir 25 ★ = +0,25 pt (au plus 1 pt par devoir), interro 25 ★ = +0,5 pt (au plus 2 pts par interro), strikes en cours : 1 = 25 ★, 2 = 40 ★ ; à 3 strikes, colle, pas de rachat (une demande faite avant le 3e strike reste validable). « Valider » un échange de points : reporter le bonus dans Pronote. « Valider » un échange de strikes : les strikes les plus anciens sont effacés (marqués « rachetés », ce n'est pas une colle). « Refuser » rend les étoiles. Réglages : <code>TROC_ETOILES</code> de config.js (ouverture par niveaux ; les étoiles sont gardées, ce sont les strikes qui repartent à zéro le 1er janvier). Nécessite le script maj-troc-etoiles.sql dans Supabase.</p>
                 <div class="outils"><button type="button" id="te-actualiser" class="secondaire">Actualiser</button></div>
                 <p class="aide" id="te-etat" aria-live="polite"></p>
                 <div id="te-zone"></div>
@@ -1903,15 +1921,63 @@
 
         /* ---------- Évaluations d'automatismes en ligne (seconde/serieN-evaluation.html ; S12 : un enregistrement par série validée, details.nbQuestions = 10) ----------
            details = { niveau1: { Q1: { reponse, juste } }, niveau2, niveau3, etoiles: { bleues, rouges }, brouillons } */
+        /* Copie d'un devoir en ligne (seconde/ds3-evaluation.html) : details = { copie: 'DS3', total, questions: { 'Ex1 Q3': { reponses, etats, droites, pts, sur, manuel, niv } },
+           redactions: { 'Ex1 Q3': texte }, mains: { 'Ex1 Q3': traits de l'ardoise }, brouillons }. États : ok, faux, vide, manuel (à noter à la main). */
+        function copieDS(r) {
+            var d = r.details, box = document.createElement('div'); box.className = 'copie-ds';
+            var manuel = 0; Object.keys(d.questions || {}).forEach(function (k) { manuel += d.questions[k].manuel || 0; });
+            box.appendChild(Object.assign(document.createElement('p'), { className: 'aide', textContent: 'Points automatiques : ' + String(r.score).replace('.', ',') + ' / ' + String(d.total).replace('.', ',') +
+                ' · à noter à la main : rédactions des exercices 1 et 2, et ' + String(manuel).replace('.', ',') + ' pt de contre-exemples (Ex3 Q4).' }));
+            var partiePrec = '';
+            Object.keys(d.questions || {}).forEach(function (nom) {
+                var x = d.questions[nom], part = nom.split(' ')[0];
+                if (part !== partiePrec) { partiePrec = part; box.appendChild(Object.assign(document.createElement('div'), { className: 'partie-ds', textContent: part === 'Cours' ? 'Questions de cours' : 'Exercice ' + part.slice(2) })); }
+                var q = document.createElement('div'); q.className = 'q-ds';
+                q.appendChild(Object.assign(document.createElement('span'), { className: 'pastille n' + (x.niv || 1), textContent: '★★★'.slice(0, x.niv || 1) }));
+                q.appendChild(document.createTextNode(' ' + nom + ' · ' + String(x.pts).replace('.', ',') + ' / ' + String(x.sur - (x.manuel || 0)).replace('.', ',') + (x.manuel ? ' (+ ' + String(x.manuel).replace('.', ',') + ' à noter)' : '') + ' : '));
+                (x.reponses || []).forEach(function (v, i) {
+                    var e = (x.etats || [])[i], rep = document.createElement('span');
+                    rep.className = 'rep ' + (e === 'ok' ? 'ok' : e === 'manuel' ? '' : 'ko');
+                    if (i) q.appendChild(document.createTextNode('  |  '));
+                    var dr = (x.droites || [])[i];
+                    if (v != null && dr && window.COURS_GC) rep.innerHTML = COURS_GC.droiteColoriee({ min: dr.min, max: dr.max, pas: 1 }, String(v).replace(/^droite /, ''), e === 'ok' ? 'vert' : 'rouge');
+                    else if (v == null) rep.textContent = 'pas de réponse';
+                    else if (e === 'manuel' && window.COURS_GC) rep.innerHTML = COURS_GC.ecritureHtml(String(v), true);
+                    else Interactif.maths(rep, String(v));
+                    q.appendChild(rep);
+                    q.appendChild(document.createTextNode(e === 'ok' ? ' ✓' : e === 'manuel' ? ' ✎' : ' ✗'));
+                });
+                var red = (d.redactions || {})[nom], main = (d.mains || {})[nom];
+                if (red || main) {
+                    var zr = document.createElement('div'); zr.className = 'redac-ds';
+                    if (red) { var t = document.createElement('div'); if (window.COURS_GC) t.innerHTML = COURS_GC.ecritureHtml(red, true); else t.textContent = red; zr.appendChild(t); }
+                    if (Array.isArray(main) && window.COURS_GC) { var toile = document.createElement('canvas'); zr.appendChild(toile); COURS_GC.dessinerTraits(toile, main, 620); }
+                    else if (main) zr.appendChild(document.createTextNode('Écriture à la main : ' + main));
+                    q.appendChild(zr);
+                }
+                var br = (d.brouillons || {})[nom];
+                if (br) q.appendChild(Object.assign(document.createElement('div'), { className: 'rep-aide', textContent: 'Brouillon : ' + br }));
+                box.appendChild(q);
+            });
+            return box;
+        }
+
         function afficherEvalsLigne() {
             var zone = document.getElementById('evals-ligne-zone');
             zone.innerHTML = '';
-            var liste = donnees.resultats.filter(function (r) { return r.details && !Array.isArray(r.details) && r.details.niveau1; })
+            var liste = donnees.resultats.filter(function (r) { return r.details && !Array.isArray(r.details) && (r.details.niveau1 || r.details.copie); })
                 .sort(function (a, b) { return new Date(b.fait_le) - new Date(a.fait_le); });
             if (!liste.length) { zone.appendChild(Object.assign(document.createElement('p'), { className: 'aide', textContent: 'Aucune copie en ligne pour l\'instant.' })); return; }
             liste.forEach(function (r) {
                 var et = r.details.etoiles || {};
                 var bloc = document.createElement('div'); bloc.className = 'tentative';
+                if (r.details.copie) {   // devoir en ligne
+                    var hc = document.createElement('h3');
+                    hc.textContent = (noms[r.code] || r.code) + ' (' + r.code + ') · ' + titre(r.exercice) + ' · ' +
+                        new Date(r.fait_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' · ' + Math.round((r.duree_s || 0) / 60) + ' min';
+                    bloc.appendChild(hc); bloc.appendChild(copieDS(r)); zone.appendChild(bloc);
+                    return;
+                }
                 var h = document.createElement('h3');
                 h.textContent = (noms[r.code] || r.code) + ' (' + r.code + ') · ' + titre(r.exercice) + ' · ' +
                     new Date(r.fait_le).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + ' · niveau 1 : ' + r.score + '/' + r.total +
@@ -1960,6 +2026,7 @@
                 };
                 t.appendChild(sup);
                 bloc.appendChild(t);
+                if (r.details && r.details.copie) { bloc.appendChild(copieDS(r)); zone.appendChild(bloc); return; }   // devoir en ligne (seconde/ds3-evaluation.html)
                 var ol = document.createElement('ol');
                 // évaluation en ligne (seconde/serie11-evaluation.html) : details = { niveau1: { Q1: { reponse, juste } }, niveau2, niveau3, etoiles, brouillons }
                 if (r.details && !Array.isArray(r.details) && r.details.niveau1) {

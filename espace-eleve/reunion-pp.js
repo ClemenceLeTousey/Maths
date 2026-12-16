@@ -16,6 +16,12 @@ var ReunionPP = (function () {
         var d = new Date(j + 'T12:00:00');
         return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
+    // Réunions passées : repliées en bas de l'onglet (rendez-vous gardés en base)
+    var ARCHIVES = [
+        { titre: 'Réunion des secondes · 1er décembre 2026', du: '2026-01-01', au: '2026-12-31',
+          fiches: 'file:///Users/clem/Nextcloud/2026%202027%20LEBRUN/2NDE%202026-2027/01%20Classes/Commun/Re%CC%81union%20parents-professeurs%202026-12-01/Fiches%20re%CC%81union%20parents-professeurs%20-%201er%20de%CC%81cembre.html' }
+    ];
+    function archivee(r) { return ARCHIVES.some(function (a) { return r.jour >= a.du && r.jour <= a.au; }); }
     function etat(t) { $('rp-etat').textContent = t || ''; }
 
     function peindre() {
@@ -27,15 +33,31 @@ var ReunionPP = (function () {
         $('rp-eleve').innerHTML = '<option value="">— élève —</option>' + opts.map(function (c) {
             return '<option value="' + esc(c) + '">' + esc(c.split('-')[0] + ' · ' + n[c]) + '</option>';
         }).join('');
-        if (!liste.length) { zone.innerHTML = '<p class="aide">Aucun rendez-vous.</p>'; return; }
-        var html = '', jour = null, faits = 0;
+        var actuels = liste.filter(function (r) { return !archivee(r); });
+        var archives = liste.filter(archivee);
+        var html = '', faits = 0;
         var parHeure = {};
-        liste.forEach(function (r) { var k = r.jour + r.heure; parHeure[k] = (parHeure[k] || 0) + 1; if (r.fait) faits++; });
-        liste.forEach(function (r) {
+        actuels.forEach(function (r) { var k = r.jour + r.heure; parHeure[k] = (parHeure[k] || 0) + 1; if (r.fait) faits++; });
+        html += actuels.length ? tableaux(actuels, parHeure, n) : '<p class="aide">Aucun rendez-vous pour la réunion en cours.</p>';
+        if (actuels.length) html += '<p class="aide">' + faits + ' / ' + actuels.length + ' rendez-vous faits.' +
+            (sansNoms ? ' Pour voir les noms, chargez les fichiers comptes-*.csv dans l\'onglet Comptes.' : '') + '</p>';
+        ARCHIVES.forEach(function (a) {
+            var rs = archives.filter(function (r) { return r.jour >= a.du && r.jour <= a.au; });
+            html += '<details class="rp-archive"><summary>🗄️ Archivé · ' + esc(a.titre) + ' · ' + rs.length + ' rendez-vous</summary>' +
+                (a.fiches ? '<p class="aide">📄 <a href="' + esc(a.fiches) + '" target="_blank">Fiches de cette réunion (fichier local)</a></p>' : '') +
+                (rs.length ? tableaux(rs, {}, n) : '<p class="aide">Aucun rendez-vous.</p>') + '</details>';
+        });
+        zone.innerHTML = html;
+        brancher(zone);
+    }
+
+    function tableaux(rs, parHeure, n) {
+        var html = '', jour = null;
+        rs.forEach(function (r) {
             if (r.jour !== jour) {
                 if (jour) html += '</table></div>';
                 jour = r.jour;
-                var nb = liste.filter(function (x) { return x.jour === jour; }).length;
+                var nb = rs.filter(function (x) { return x.jour === jour; }).length;
                 html += '<h3 style="text-transform:capitalize">' + esc(jourLong(jour)) + ' · ' + nb + ' rendez-vous</h3>' +
                     '<div class="tableau-defile"><table class="res rp-table"><tr><th>Heure</th><th>Élève</th><th>Classe</th><th>Notes</th><th>Fait</th><th class="rp-ecran"></th></tr>';
             }
@@ -50,9 +72,10 @@ var ReunionPP = (function () {
                 '<td class="rp-ecran"><button type="button" class="secondaire" data-suppr title="Supprimer ce rendez-vous">✕</button></td></tr>';
         });
         html += '</table></div>';
-        html += '<p class="aide">' + faits + ' / ' + liste.length + ' rendez-vous faits.' +
-            (sansNoms ? ' Pour voir les noms, chargez les fichiers comptes-*.csv dans l\'onglet Comptes.' : '') + '</p>';
-        zone.innerHTML = html;
+        return html;
+    }
+
+    function brancher(zone) {
         Array.prototype.forEach.call(zone.querySelectorAll('tr[data-id]'), function (tr) {
             var r = liste.filter(function (x) { return String(x.id) === tr.dataset.id; })[0];
             tr.querySelector('[data-champ="heure"]').onchange = function () { if (this.value) { r.heure = this.value; enregistrer(r, true); } };
@@ -100,8 +123,9 @@ var ReunionPP = (function () {
                 '.rp-table textarea { width: 100%; min-width: 16em; min-height: 1.8em; font: inherit; resize: vertical; box-sizing: border-box; }' +
                 '.rp-double input { outline: 2px solid #d97706; }' +
                 '.rp-fait td { opacity: .55; }' +
+                '.rp-archive { margin-top: 1.5em; } .rp-archive summary { cursor: pointer; font-weight: 600; }' +
                 '@media print { body > nav, header, .onglets, .outils, #rp-etat, .rp-ecran, footer { display: none !important; }' +
-                ' .rp-table textarea { border: none; resize: none; } .rp-fait td { opacity: 1; } }';
+                ' .rp-archive { display: none !important; } .rp-table textarea { border: none; resize: none; } .rp-fait td { opacity: 1; } }';
             document.head.appendChild(st);
             $('rp-ajouter').onclick = function () {
                 var code = $('rp-eleve').value, jour = $('rp-jour').value, heure = $('rp-heure').value;

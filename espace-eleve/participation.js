@@ -8,6 +8,14 @@
    (CLE_ATTENTE), puis envoyée ; sans connexion ou sans le script « 2026-12-09 participation.sql »,
    elle attend et repart plus tard.
    Pour changer les smileys : NIVEAUX (garder les valeurs n déjà utilisées, elles sont dans la base).
+
+   Vue « Activité de groupe » (15/12/2026) : une activité à part, ACT (Séquence 5, distance et
+   valeur absolue). On y constitue les groupes (toucher un élève puis un groupe, rôle facultatif)
+   et on y note la participation de chaque élève, groupe par groupe. Aucune nouvelle table :
+     - smileys de l'activité = lignes de participation à la séance ACT.seance (jour choisi) :
+       elles apparaissent dans l'Historique comme une séance à part ;
+     - groupe et rôle = une ligne par élève à la séance ACT.groupes, jour fixe ACT.jourGroupes,
+       niveau vide, commentaire « 3 » ou « 3;Rapporteur ». Ces lignes sont cachées partout ailleurs.
    ========================================================================== */
 var Participation = (function () {
     // étapes 1 à 4, dans l'ordre où elles défilent
@@ -18,11 +26,19 @@ var Participation = (function () {
         { n: 4, ico: '🤩', nom: 'Échange aussi avec les autres élèves', coul: '#7a46c2' }
     ];
     var AUTRE = 'Autre', CLE_ATTENTE = 'prof-participation-attente';
+    var ACT = {
+        titre: 'Activité de groupe · Distance et valeur absolue',
+        seance: 'Activité de groupe · Distance et valeur absolue',   // ≤ 60 caractères (base)
+        groupes: 'Groupes · Distance et valeur absolue',
+        jourGroupes: '2000-01-01',
+        roles: ['Maître du temps', 'Secrétaire', 'Vérificateur', 'Rapporteur']
+    };
     var $ = function (id) { return document.getElementById(id); };
 
     var base = {}, attente = {};          // { clé: ligne } ; attente = saisies pas encore dans la base
     var classe = '', jour = '', seance = '', vue = 'saisie';
     var lance = false, charge = false, envoi = false, minuteur = null, envois = 0, edite = null, ouvertLe = '';
+    var actJour = '', choisi = null;      // vue Activité : jour de l'activité, élève sélectionné pour le placer
 
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
     function mdp() { try { return sessionStorage.getItem('interactif-prof'); } catch (e) { return null; } }
@@ -54,7 +70,7 @@ var Participation = (function () {
     function lignesClasse() {
         var codes = {}, tout = Object.assign({}, base, attente);
         eleves().forEach(function (c) { codes[c] = true; });
-        return Object.keys(tout).map(function (k) { return tout[k]; }).filter(function (l) { return codes[l.code] && !vide(l); });
+        return Object.keys(tout).map(function (k) { return tout[k]; }).filter(function (l) { return codes[l.code] && !vide(l) && l.seance !== ACT.groupes; });
     }
 
     /* ---------- Séances ---------- */
@@ -137,8 +153,10 @@ var Participation = (function () {
     }
 
     /* ---------- Saisie ---------- */
+    // séance où l'on note : celle choisie (Saisie) ou celle de l'activité de groupe
+    function ici() { return vue === 'activite' ? { j: actJour, s: ACT.seance } : { j: jour, s: seance }; }
     function contenuCarte(code) {
-        var l = ligne(code, jour, seance), v = l && niveau(l.niveau), d = decouper(code);
+        var c = ici(), l = ligne(code, c.j, c.s), v = l && niveau(l.niveau), d = decouper(code);
         return '<button type="button" class="pa-eleve" aria-label="' + esc(d.prenom + ' ' + d.nom + ' : ' + (v ? v.nom : 'pas de smiley')) + '">' +
             '<span class="pa-ico" aria-hidden="true">' + (v ? v.ico : '') + '</span>' +
             '<span class="pa-qui"><b>' + esc(d.prenom) + '</b><small>' + esc(d.nom) + '</small></span></button>' +
@@ -149,28 +167,28 @@ var Participation = (function () {
     function peindreCarte(code, focus) {
         var c = Array.prototype.filter.call($('pa-zone').querySelectorAll('.pa-carte'), function (x) { return x.dataset.code === code; })[0];
         if (!c) return;
-        var l = ligne(code, jour, seance), v = l && niveau(l.niveau);
+        var h = ici(), l = ligne(code, h.j, h.s), v = l && niveau(l.niveau);
         c.style.setProperty('--pc', v ? v.coul : 'transparent');
         c.innerHTML = contenuCarte(code);
         if (focus) c.querySelector('.pa-eleve').focus({ preventScroll: true });
     }
     function peindreBilan() {
-        var l = eleves().map(function (c) { return ligne(c, jour, seance); });
-        $('pa-bilan').textContent = NIVEAUX.map(function (v) {
+        var h = ici(), l = eleves().map(function (c) { return ligne(c, h.j, h.s); });
+        $(vue === 'activite' ? 'ag-bilan' : 'pa-bilan').textContent = NIVEAUX.map(function (v) {
             return v.ico + ' ' + l.filter(function (x) { return x && x.niveau === v.n; }).length;
         }).join('   ') + '   sans smiley : ' + l.filter(function (x) { return !x || x.niveau == null; }).length;
     }
     function suivant(code) {
-        var l = ligne(code, jour, seance), k = -1;
+        var h = ici(), l = ligne(code, h.j, h.s), k = -1;
         NIVEAUX.forEach(function (v, i) { if (l && l.niveau === v.n) k = i; });
         var v = NIVEAUX[k + 1];
-        noter(code, jour, seance, v ? v.n : null, l ? l.commentaire : '');
+        noter(code, h.j, h.s, v ? v.n : null, l ? l.commentaire : '');
         peindreCarte(code, true);
         peindreBilan();
     }
     function commenter(code) {
-        var l = ligne(code, jour, seance), d = decouper(code);
-        edite = { code: code, jour: jour, seance: seance };
+        var h = ici(), l = ligne(code, h.j, h.s), d = decouper(code);
+        edite = { code: code, jour: h.j, seance: h.s };
         $('pa-d-titre').textContent = d.prenom + ' ' + d.nom;
         $('pa-d-texte').value = l ? l.commentaire : '';
         if (!$('pa-dialogue').open) $('pa-dialogue').showModal();
@@ -180,7 +198,7 @@ var Participation = (function () {
         var e = edite, l = e && ligne(e.code, e.jour, e.seance);
         if (e) noter(e.code, e.jour, e.seance, l ? l.niveau : null, $('pa-d-texte').value.trim());
         $('pa-dialogue').close();
-        if (e && vue === 'saisie') peindreCarte(e.code, true);
+        if (e && vue !== 'histo') peindreCarte(e.code, true);
     }
     function peindreSaisie() {
         var l = seancesDu(jour);
@@ -192,6 +210,84 @@ var Participation = (function () {
         var e = eleves();
         $('pa-zone').innerHTML = e.length ? '<div class="pa-grille">' + e.map(function (c) { return '<div class="pa-carte" data-code="' + esc(c) + '"></div>'; }).join('') + '</div>'
             : '<p class="aide">Aucun élève dans cette classe.</p>';
+        e.forEach(function (c) { peindreCarte(c); });
+        peindreBilan();
+    }
+
+    /* ---------- Activité de groupe ---------- */
+    // groupe et rôle d'un élève : { n: 3, role: 'Rapporteur' } ou null
+    function groupeDe(code) {
+        var l = ligne(code, ACT.jourGroupes, ACT.groupes), m = l && /^(\d+)(?:;(.*))?$/.exec(l.commentaire || '');
+        return m ? { n: +m[1], role: m[2] || '' } : null;
+    }
+    function placer(code, n, role) {
+        noter(code, ACT.jourGroupes, ACT.groupes, null, n ? n + (role ? ';' + role : '') : '');
+    }
+    function nbGroupes() {
+        var e = eleves(), max = 0;
+        e.forEach(function (c) { var g = groupeDe(c); if (g && g.n > max) max = g.n; });
+        var k = +$('ag-nb').value || 0;
+        if (!k) k = Math.max(1, Math.ceil(e.length / 4));
+        return Math.max(k, max);
+    }
+    function hasard() {
+        var k = nbGroupes(), e = eleves(), taille = {}, libres = [];
+        for (var i = 1; i <= k; i++) taille[i] = 0;
+        e.forEach(function (c) { var g = groupeDe(c); if (g) taille[g.n] = (taille[g.n] || 0) + 1; else libres.push(c); });
+        if (!libres.length) { etat('Tous les élèves ont déjà un groupe.'); return; }
+        for (var j = libres.length - 1; j > 0; j--) { var r = Math.floor(Math.random() * (j + 1)), t = libres[j]; libres[j] = libres[r]; libres[r] = t; }
+        libres.forEach(function (c) {
+            var n = Object.keys(taille).map(Number).sort(function (a, b) { return taille[a] - taille[b] || a - b; })[0];
+            taille[n]++;
+            placer(c, n, '');
+        });
+        choisi = null;
+        peindre();
+    }
+    function vider() {
+        if (!confirm('Retirer tous les élèves de la ' + classe + ' de leur groupe pour cette activité ?')) return;
+        eleves().forEach(function (c) { if (groupeDe(c)) placer(c, 0, ''); });
+        choisi = null;
+        peindre();
+    }
+    function puce(code) {
+        var d = decouper(code), g = groupeDe(code);
+        return '<span class="ag-puce' + (choisi === code ? ' ag-choisi' : '') + '">' +
+            '<button type="button" class="ag-eleve" data-code="' + esc(code) + '" aria-pressed="' + (choisi === code) + '">' +
+            '<b>' + esc(d.prenom) + '</b> <small>' + esc(d.nom) + '</small></button>' +
+            (g ? '<select class="ag-role" data-code="' + esc(code) + '" aria-label="' + esc('Rôle de ' + d.prenom + ' ' + d.nom) + '">' +
+                '<option value="">Rôle…</option>' + ACT.roles.map(function (r) { return '<option' + (g.role === r ? ' selected' : '') + '>' + esc(r) + '</option>'; }).join('') +
+                '</select>' : '') + '</span>';
+    }
+    function peindreActivite() {
+        if (!actJour) actJour = iso(new Date());
+        $('ag-jour').value = actJour;
+        var e = eleves(), k = nbGroupes(), par = { 0: [] }, i;
+        $('ag-nb').value = k;
+        for (i = 1; i <= k; i++) par[i] = [];
+        e.forEach(function (c) { var g = groupeDe(c); (par[g ? g.n : 0] = par[g ? g.n : 0] || []).push(c); });
+        if (!e.length) { $('pa-zone').innerHTML = '<p class="aide">Aucun élève dans cette classe.</p>'; return; }
+
+        var boite = function (n) {
+            var l = par[n] || [];
+            return '<div class="ag-groupe' + (n ? '' : ' ag-sans') + '" data-groupe="' + n + '">' +
+                '<button type="button" class="ag-titre" data-groupe="' + n + '">' + (n ? 'Groupe ' + n : 'Sans groupe') +
+                ' <small>(' + l.length + ')</small>' + (choisi ? ' <span class="ag-ici">← placer ici</span>' : '') + '</button>' +
+                l.map(puce).join('') + '</div>';
+        };
+        var h = '<h3>1. Constituer les groupes</h3>' +
+            '<p class="aide">Toucher un élève, puis le titre du groupe où le placer. Le rôle est facultatif.</p>' +
+            '<div class="ag-groupes">' + boite(0);
+        for (i = 1; i <= k; i++) h += boite(i);
+        h += '</div><h3>2. Participation pendant l\'activité</h3>' +
+            '<p class="aide">Toucher un élève pour faire défiler les smileys ; appui long ou ✎ : commentaire. Séance « ' + esc(ACT.seance) + ' » du ' +
+            esc(dateDe(actJour).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })) + '.</p>' +
+            '<p id="ag-bilan"></p>';
+        for (i = 1; i <= k; i++) if (par[i].length) h += '<h4 class="ag-h4">Groupe ' + i + '</h4><div class="pa-grille">' +
+            par[i].map(function (c) { return '<div class="pa-carte" data-code="' + esc(c) + '"></div>'; }).join('') + '</div>';
+        if (par[0].length) h += '<h4 class="ag-h4">Sans groupe</h4><div class="pa-grille">' +
+            par[0].map(function (c) { return '<div class="pa-carte" data-code="' + esc(c) + '"></div>'; }).join('') + '</div>';
+        $('pa-zone').innerHTML = h;
         e.forEach(function (c) { peindreCarte(c); });
         peindreBilan();
     }
@@ -271,10 +367,12 @@ var Participation = (function () {
     function peindre() {
         $('pa-v-saisie').setAttribute('aria-pressed', vue === 'saisie');
         $('pa-v-histo').setAttribute('aria-pressed', vue === 'histo');
+        $('pa-v-act').setAttribute('aria-pressed', vue === 'activite');
         $('pa-o-saisie').hidden = vue !== 'saisie';
         $('pa-o-histo').hidden = vue !== 'histo';
+        $('pa-o-act').hidden = vue !== 'activite';
         $('pa-noms').hidden = Object.keys(noms()).length > 0;
-        if (vue === 'saisie') peindreSaisie(); else peindreHistorique();
+        if (vue === 'saisie') peindreSaisie(); else if (vue === 'activite') peindreActivite(); else peindreHistorique();
     }
     function style() {
         var st = document.createElement('style');
@@ -305,6 +403,17 @@ var Participation = (function () {
             '#pa-dialogue::backdrop { background: rgba(0, 0, 0, .35); } #pa-dialogue h3 { margin: 0 0 10px; }' +
             '#pa-d-texte { box-sizing: border-box; width: 100%; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }' +
             '.pa-d-boutons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }' +
+            '.ag-groupes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-bottom: 18px; }' +
+            '.ag-groupe { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); }' +
+            '.ag-groupe.ag-sans { border-style: dashed; }' +
+            '.interactif .ag-titre { text-align: left; font-weight: 700; padding: 6px 8px; border-radius: 8px; border: none; background: color-mix(in srgb, var(--r-cours) 16%, var(--surface)); color: var(--text); }' +
+            '.ag-ici { font-weight: 400; font-size: 0.85rem; color: var(--muted); }' +
+            '.ag-puce { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px 4px; border-radius: 8px; }' +
+            '.ag-puce.ag-choisi { outline: 2px solid var(--r-cours); background: color-mix(in srgb, var(--r-cours) 12%, var(--surface)); }' +
+            '.interactif .ag-eleve { flex: 1; min-width: 0; text-align: left; padding: 4px 6px; border: none; background: none; color: var(--text); }' +
+            '.ag-eleve small { color: var(--muted); }' +
+            '.ag-role { font: inherit; font-size: 0.85rem; padding: 2px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }' +
+            '.ag-h4 { margin: 14px 0 6px; } #ag-bilan { white-space: pre-wrap; margin: 0 0 6px; }' +
             '.pa-defile { overflow: auto; max-height: 72vh; border: 1px solid var(--line); border-radius: 10px; }' +
             '.pa-table { border-collapse: separate; border-spacing: 0; } .pa-table th, .pa-table td { padding: 5px 9px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; background: var(--surface); color: var(--text); }' +
             '.pa-table thead th { position: sticky; top: 0; z-index: 1; } .pa-table th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; } .pa-table thead th:first-child { z-index: 2; }' +
@@ -314,7 +423,12 @@ var Participation = (function () {
     function brancher() {
         $('pa-v-saisie').onclick = function () { vue = 'saisie'; peindre(); };
         $('pa-v-histo').onclick = function () { vue = 'histo'; peindre(); };
-        $('pa-classe').onchange = function () { classe = this.value; seance = ''; peindre(); };
+        $('pa-v-act').onclick = function () { vue = 'activite'; peindre(); };
+        $('ag-jour').onchange = function () { if (this.value) actJour = this.value; peindre(); };
+        $('ag-nb').onchange = function () { peindre(); };
+        $('ag-hasard').onclick = hasard;
+        $('ag-vider').onclick = vider;
+        $('pa-classe').onchange = function () { classe = this.value; seance = ''; choisi = null; $('ag-nb').value = ''; peindre(); };
         $('pa-jour').onchange = function () { if (this.value) jour = this.value; seance = ''; peindre(); };
         $('pa-seance').onchange = function () { seance = this.value; peindre(); };
         $('pa-avant').onclick = function () { decaler(-1); };
@@ -345,6 +459,23 @@ var Participation = (function () {
             if (!code) return;
             ev.preventDefault(); lacher();
             if (!long) { long = true; commenter(code); }
+        });
+        // vue Activité : choisir un élève, puis le groupe où le placer ; rôle
+        z.addEventListener('click', function (ev) {
+            var b = ev.target.closest('.ag-eleve'), t = ev.target.closest('.ag-titre');
+            if (b) { choisi = choisi === b.dataset.code ? null : b.dataset.code; peindre(); }
+            else if (t && choisi) {
+                var n = +t.dataset.groupe, g = groupeDe(choisi);
+                placer(choisi, n, g && g.n === n ? g.role : '');
+                choisi = null;
+                peindre();
+            }
+        });
+        z.addEventListener('change', function (ev) {
+            var s = ev.target.closest('.ag-role');
+            if (!s) return;
+            var g = groupeDe(s.dataset.code);
+            if (g) placer(s.dataset.code, g.n, s.value);
         });
         z.addEventListener('click', function (ev) {
             var code = codeDe(ev);

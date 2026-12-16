@@ -587,6 +587,11 @@
             </details>
             <details class="groupe-evals" id="groupe-ds">
                 <summary>Devoirs surveillés <span class="nb"></span></summary>
+                <!-- devoir en ligne (seconde/ds3-evaluation.html) : comptes du data-comptes (en test sur ELEVE-2NDE seulement, 12/12/2026) ; data-ouverture possible comme #autos-en-ligne -->
+                <ul class="evals evals-en-ligne" id="ds-en-ligne" hidden>
+                    <li data-comptes="ELEVE-2NDE"><div class="eval-titre">Devoir surveillé 3 · En ligne<span>Questions de cours et exercices 1 à 4, un onglet par partie ; réponses à cocher ou à compléter, rédaction sous les questions des exercices 1 et 2</span></div>
+                        <div class="eval-liens"><a class="bouton" href="seconde/ds3-evaluation.html">Commencer</a></div></li>
+                </ul>
                 <ul class="evals">
                     <li data-eval="DS 1" data-trim="1"><div class="eval-titre">Devoir surveillé 1<span>Le contrat (sujet d'entraînement, son corrigé par le QR code), puis les sujets A et B</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds1-contrat.pdf" target="_blank" rel="noopener">Contrat</a><a class="bouton" href="seconde/evaluations/ds1-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ds1-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
@@ -1691,7 +1696,7 @@
                 if (!s || e.dataset.comptes.split(' ').indexOf(codeEval) < 0) return false;
                 if (!e.dataset.ouverture || ['PROF-2NDE', 'ELEVE-2NDE'].indexOf(codeEval) >= 0) return true;
                 var t = new Date(e.dataset.ouverture).getTime(), reste = t - Date.now();
-                if (reste > 0 && reste < 864e5) { clearTimeout(e._ouverture); e._ouverture = setTimeout(function () { e.hidden = false; autosEnLigne.hidden = false; }, reste + 1000); }   // apparaît à l'heure, sans recharger
+                if (reste > 0 && reste < 864e5) { clearTimeout(e._ouverture); e._ouverture = setTimeout(function () { e.hidden = false; (e.closest(".evals-en-ligne") || autosEnLigne).hidden = false; }, reste + 1000); }   // apparaît à l'heure, sans recharger
                 return reste <= 0;
             }
             autosEnLigne.querySelectorAll('li[data-comptes]').forEach(function (li) {
@@ -1699,6 +1704,10 @@
                 if (!li.hidden) uneVisible = true;
             });
             autosEnLigne.hidden = !uneVisible;
+            var dsEnLigne = document.getElementById('ds-en-ligne'), unDs = false;   // devoirs en ligne : mêmes règles (data-comptes, data-ouverture)
+            dsEnLigne.querySelectorAll('li[data-comptes]').forEach(function (li) { li.hidden = !evalVisible(li); if (!li.hidden) unDs = true; });
+            dsEnLigne.hidden = !unDs;
+            if (unDs && !document.documentElement.classList.contains('accessibilite')) document.getElementById('groupe-ds').open = true;
             var evalJour = document.getElementById('eval-du-jour');   // évaluation du jour en tête de l'onglet (provisoire)
             evalJour.hidden = !evalVisible(evalJour);
             // dépliée d'office quand l'évaluation en ligne est ouverte, sauf en mode accessibilité (site.js) : tout reste plié

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Devoir surveillé 3 · En ligne</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="../../img/favicon-32.png">
+    <link rel="manifest" href="../../manifest.json">
+    <meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+    <link rel="stylesheet" href="../../style.css">
+    <link rel="stylesheet" href="../interactif.css?v=20261208noel">
+    <link rel="stylesheet" href="../cours-gc.css?v=20261210b">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="../../site.js"></script>
+    <script src="../config.js"></script>
+    <script src="../expr.js?v=20261026"></script>
+    <script src="../moteur.js?v=20261205e"></script>
+    <script src="../cours-gc.js?v=20261210b"></script>
+    <style>
+        /* DS 3 en ligne (sujet « Devoir surveillé 3 - Version 2.tex ») : un onglet par exercice, comme serie12-evaluation.html */
+        .ev { --n1: #12805C; --n2: #2455B8; --n3: #9C2B3E; --ok: #1b8a3a; --faux: #c41e3a; }
+        :root[data-theme="dark"] .ev { --n1: #5fd38a; --n2: #8fb1ff; --n3: #ff8fa3; --ok: #5fd38a; --faux: #ff7b8f; }
+        .ev-consigne { border-left: 5px solid var(--c-seconde); padding: 0.4em 0.8em; background: color-mix(in srgb, var(--c-seconde) 7%, transparent); border-radius: 6px; }
+        .ev-intro { border: 2px solid var(--line); border-radius: 12px; padding: 0.4em 0.9em; margin: 0 0 1em; background: color-mix(in srgb, var(--c-seconde) 5%, var(--surface)); }
+        .ev-intro h3 { margin: 0.5em 0 0.2em; color: var(--c-seconde); font-size: 1em; }
+        .ev-carte { border: 2px solid var(--n); border-left-width: 8px; border-radius: 12px; padding: 0.5em 0.9em 0.7em; margin: 0 0 1em; background: var(--surface); }
+        .ev-carte.n1 { --n: var(--n1); } .ev-carte.n2 { --n: var(--n2); } .ev-carte.n3 { --n: var(--n3); }
+        .ev-tete { display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap; color: var(--n); }
+        .ev-tete strong { font-size: 1.15em; }
+        .ev-pts { margin-left: auto; font-size: 0.8em; color: var(--muted); }
+        .ev-enonce { margin: 0.3em 0 0.5em; }
+        .ev-champ { margin: 0.5em 0; }
+        .ev-champ-titre { font-size: 0.9em; margin-bottom: 0.25em; }
+        .ev-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: 0.5em; }
+        .ev-options.large { grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); }
+        .interactif .ev-option { display: flex; align-items: center; gap: 0.6em; font: inherit; font-size: 1em; text-align: left; padding: 0.35em 0.7em; min-height: 2.6em;
+            border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; font-weight: 400; }
+        .interactif .ev-option:hover { border-color: var(--n); }
+        .interactif .ev-option:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 2px; }
+        .ev-case { flex: none; width: 1.1em; height: 1.1em; border: 2.5px solid currentColor; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9em; line-height: 1; }
+        .ev-option[aria-checked="true"] { border-color: var(--n) !important; box-shadow: 0 0 0 2px var(--n) inset; background: color-mix(in srgb, var(--n) 10%, var(--surface)) !important; }
+        .ev-option[aria-checked="true"] .ev-case { background: var(--n); border-color: var(--n); color: #fff; }
+        .ev-option[aria-checked="true"] .ev-case::after { content: "✓"; font-weight: 700; }
+        .ev-fini .ev-option { cursor: default; }
+        .ev-option.ev-bonne { border-color: var(--ok) !important; box-shadow: 0 0 0 2px var(--ok) inset; }
+        .ev-option.ev-fausse { border-color: var(--faux) !important; box-shadow: 0 0 0 2px var(--faux) inset; }
+        .ev-ens { display: inline-flex; gap: 0.25em; flex-wrap: wrap; }
+        .interactif .ev-ens .ev-option { min-height: 2.2em; padding: 0.1em 0.55em; justify-content: center; }
+        .ev-saisie { display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap; margin: 0.3em 0; font-size: 1.05em; }
+        .ev-ok { box-shadow: 0 0 0 3px var(--ok); border-radius: 10px; }
+        .ev-ko { box-shadow: 0 0 0 3px var(--faux); border-radius: 10px; }
+        .ev-lignes { display: flex; flex-direction: column; gap: 0.6em; }
+        .ev-ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 0.4em 1em; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 0.4em 0.7em; }
+        .ev-ligne.large { grid-template-columns: minmax(10em, 1fr) minmax(10em, 1fr) minmax(18em, 2.2fr); }
+        @media (max-width: 760px) { .ev-ligne.large { grid-template-columns: 1fr; } }
+        .ev-cellule .ev-lab { display: block; font-size: 0.75em; color: var(--muted); font-weight: 700; }
+        .ev-droite-choix { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; align-items: center; font-size: 0.9em; }
+        .ev-droite-choix label { display: inline-flex; align-items: center; gap: 0.3em; }
+        .ev-droite-choix select { font: inherit; padding: 0.15em 0.3em; border-radius: 6px; }
+        .interactif .ev-droite-choix .ev-crochet { min-height: 2em; min-width: 2.2em; padding: 0 0.4em; font-weight: 700; justify-content: center; }
+        .ev-droite .droite svg { max-width: 100%; height: auto; }
+        .ev-redac { margin-top: 0.6em; border-top: 1px dashed var(--line); padding-top: 0.5em; }
+        .ev-redac-titre { font-size: 0.85em; font-weight: 700; color: var(--n); margin-bottom: 0.3em; }
+        .ev-redac .cm-champ.cm-texte { min-height: 6em; }
+        .ev-correction { margin-top: 0.6em; padding: 0.4em 0.7em; border-radius: 8px; background: color-mix(in srgb, var(--text) 5%, transparent); }
+        .ev-correction .ok { color: var(--ok); font-weight: 700; } .ev-correction .ko { color: var(--faux); font-weight: 700; }
+        .ev-brouillon { margin-top: 0.6em; }
+        .ev-brouillon > summary { cursor: pointer; font-size: 0.8em; color: var(--muted); padding: 0.2em 0; width: fit-content; }
+        .ev-brouillon > summary .ev-utilise { color: var(--c-seconde); }
+        .ev-brouillon-corps, .ev-redac-corps { margin-top: 0.4em; display: flex; flex-direction: column; gap: 0.5em; }
+        .ev-brouillon-corps .cm-champ.cm-texte { min-height: 4.5em; }
+        .ev-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95em; background: color-mix(in srgb, var(--text) 6%, transparent);
+            border: 1px solid var(--line); border-radius: 8px; padding: 0.5em 0.8em; margin: 0.4em 0; width: fit-content; white-space: pre; overflow-x: auto; }
+        .ev-tab { border-collapse: collapse; margin: 0.4em 0; font-size: 0.95em; }
+        .ev-tab th, .ev-tab td { border: 1px solid var(--line); padding: 0.2em 0.6em; text-align: center; }
+        .ev-onglets { display: flex; gap: 0.5em; flex-wrap: wrap; margin: 1em 0 0.8em; }
+        .interactif .ev-onglet { font: inherit; font-size: 1em; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4em;
+            min-height: 2.6em; padding: 0.2em 1em; border: 3px solid var(--c-seconde); border-radius: 12px; background: var(--surface); color: var(--c-seconde); cursor: pointer; }
+        .interactif .ev-onglet[aria-selected="true"] { background: var(--c-seconde); color: #fff; }
+        .interactif .ev-onglet:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 3px; }
+        .ev-onglet .ev-badge { font-size: 0.75em; font-weight: 400; }
+        .ev-panneau > h2 { display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap; }
+        .ev-panneau > h2 .ev-lieu { font-size: 0.65em; font-weight: 400; color: var(--muted); }
+        .ev-barre { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 0.8em; flex-wrap: wrap; padding: 0.5em 0.9em; margin: 1em -0.5em 0;
+            background: var(--surface); border-top: 2px solid var(--line); font-size: 0.8em; padding-right: 230px; }
+        body.cg-clavier-ouvert .ev-barre { display: none; }
+        .interactif .ev-barre .ev-rendre { font: inherit; font-size: 1.15em; font-weight: 700; padding: 0.4em 1.1em; border-radius: 10px; margin-left: auto;
+            background: var(--c-seconde); color: #fff; border: none; cursor: pointer; }
+        .ev-confirmer { flex-basis: 100%; margin-top: 0.3em; font-size: 1.15em; padding: 0.6em 0.8em; border-radius: 10px; background: color-mix(in srgb, #c06a00 12%, transparent); }
+        .ev-confirmer p { margin: 0 0 0.5em; }
+        .interactif .ev-confirmer button, .interactif .ev-rendu button { font: inherit; font-weight: 700; padding: 0.4em 1.1em; border-radius: 10px; margin: 0.2em 0.3em 0.2em 0; }
+        .interactif button.ev-retour { background: var(--surface); color: var(--text); border: 2px solid var(--line); }
+        .ev-rendu { border: 3px solid var(--ok); border-radius: 14px; padding: 0.6em 1em; margin: 1em 0; }
+        .ev-rendu .ev-note { font-size: 1.4em; font-weight: 700; color: var(--ok); }
+        .ev-etat { font-size: 0.8em; color: var(--muted); }
+        .ev-carte, .ev-onglets { scroll-margin-top: 5.5em; }
+    </style>
+</head>
+<body class="cours-page">
+    <nav class="navbar">
+        <div class="logo"><span class="logo-ligne"><button type="button" data-effet="ecrire" title="Réécrire le titre"></button><button type="button" data-effet="matrix" title="Mode Matrix"></button><button type="button" data-effet="futur" title="Mode BTTF (Back to the Future)"></button><button type="button" data-effet="halloween" title="Mode Halloween"></button></span><a href="../../index.html">Année 2026-2027 - Lycée Lebrun</a></div>
+        <ul class="nav-links">
+            <li><a href="../../index.html">Accueil</a></li>
+            <li><a href="../index.html#evaluations">Espace élève</a></li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1 id="titre">Devoir surveillé 3</h1>
+        <p>Équations, information chiffrée, ensembles de nombres et Python</p>
+    </header>
+
+    <main class="interactif">
+        <div id="bandeau"></div>
+        <div class="cours ev" id="ev"></div>
+    </main>
+
+    <footer>
+        <style>.lic-court{display:none}@media (max-width:600px){.lic-long{display:none}.lic-court{display:inline}}</style><p><span class="lic-long">Hébergé avec GitHub Pages. </span>&copy; 2026 Clémence Le Tousey<br><span class="lic-long">Documents sous licence </span><span class="lic-court">Licence </span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr" target="_blank" rel="license noopener">CC BY-NC-SA 4.0</a><span class="lic-long"> : réutilisation libre en citant l'autrice et la source, sans usage commercial, et en partageant dans les mêmes conditions.</span></p>
+    </footer>
+
+    <script>
+    (function () {
+        'use strict';
+        /* Devoir surveillé 3 en ligne : sujet « DS3 - Devoir surveillé 3/Sujets et corrigés/Devoir surveillé 3 - Version 2.tex »
+           (questions de cours + exercices 1 à 4 ; exercice 4 = version QCM). Barème du sujet papier : 24 points.
+           Un onglet par partie. Réponses vérifiées automatiquement quand c'est possible (points « automatiques ») ;
+           exercices 1 et 2 (« sur ta copie ») : zone « Ta rédaction » sous chaque question (texte + écriture à la main),
+           lue et notée par la professeure. Pas de correction affichée aux élèves (CORRECTION_ELEVES) : la copie est rendue,
+           la professeure corrige. Les comptes de test voient un bouton « Voir la correction ».
+           Réponses gardées sur l'appareil (clé « ds3-eval:CODE ») ; à chaque « Rendre ma copie », un enregistrement
+           (exercice seconde/ds3-evaluation, details.copie = 'DS3') lu par l'onglet prof « Évals en ligne ».
+           Lien : #ds-en-ligne de index.html (data-comptes ; en test sur ELEVE-2NDE seulement, 12/12/2026). */
+        var ID = 'seconde/ds3-evaluation';
+        var LIMITE = null, LIMITE_TXT = '';   // ex. new Date(2026, 11, 15, 11, 0).getTime() et '11 h' : après, copie bloquée
+        var CORRECTION_ELEVES = false;
+        var TEST = ['PROF-2NDE', 'ELEVE-2NDE'];
+        var T = String.raw;
+
+        /* ---------- Le sujet ----------
+           Partie : { id, titre, lieu, pts, copie (zone « Ta rédaction ») }.
+           Question : { id, p (partie), n, niv (1 vert, 2 bleu, 3 rouge), pts, texte, code, avant (HTML au-dessus des champs),
+                        champs: [...], lignes (disposition en lignes : [[{ lab, html } ou { lab, c: indice du champ }]]),
+                        redac (zone de rédaction), expl (correction) }.
+           Champ : { t: 'cases', options, bonne (indice ou liste si multi), multi, large, titre, pts }
+                   { t: 'saisie', type: 'nombre' | 'intervalle' | 'inegalite' | 'equation' | 'expr' | 'vide' | 'texte', rep, sol, avant, apres, touches, pts }
+                   { t: 'ens', rep: 'Z', pts }   plus petit ensemble, boutons N Z D Q R
+                   { t: 'droite', rep: 'a:ca:b:cb' (-inf / inf), min, max, coul, pts }
+           Une saisie de type « texte » n'est pas corrigée automatiquement (points notés par la professeure). */
+        var PARTIES = [
+            { id: 'qc', titre: 'Questions de cours', lieu: 'à faire sur l\'énoncé', pts: 3.5 },
+            { id: 'ex1', titre: 'Exercice 1', lieu: 'à faire sur ta copie', pts: 6.5, copie: true },
+            { id: 'ex2', titre: 'Exercice 2', lieu: 'à faire sur ta copie', pts: 7, copie: true },
+            { id: 'ex3', titre: 'Exercice 3', lieu: 'à faire sur l\'énoncé', pts: 4.5 },
+            { id: 'ex4', titre: 'Exercice 4', lieu: 'à faire sur l\'énoncé', pts: 2.5 }
+        ];
+        var INTROS = {
+            qc: '<p>Pour les questions 1 et 2, coche <strong>toutes</strong> les cases qui conviennent pour que la phrase soit vraie. Pour les questions 3 à 5, coche <strong>Vrai</strong> ou <strong>Faux</strong>.</p>',
+            ex1: '<p>Sous chaque question, écris ta réponse dans la case, puis <strong>ta rédaction</strong> (les étapes de calcul) dans la zone « Ta rédaction », au clavier ou à la main.</p>',
+            ex2: T`<p>Une salle d'escalade compte $800$ abonnés en 2025.</p><p>Sous chaque question, écris ta réponse dans la case, puis <strong>ta rédaction</strong> (calculs et phrases) dans la zone « Ta rédaction ».</p>`,
+            ex3: '',
+            ex4: '<p>Pour chaque question, coche la <strong>seule</strong> bonne réponse.</p>'
+        };
+        var EX2_B = T`<div class="ev-intro"><h3>Partie B · Choisir sa formule</h3><p>La salle propose deux formules :</p><ul><li><strong>formule A</strong> : $12$ € par séance ;</li><li><strong>formule B</strong> : un abonnement annuel de $90$ €, puis $7$ € par séance.</li></ul></div>`;
+        var EX2_C = T`<div class="ev-intro"><h3>Partie C · Le prix des chaussons</h3><p>Une paire de chaussons d'escalade coûte $80$ € à l'accueil. En janvier, son prix augmente de $20\,\%$, puis en février, il baisse de $10\,\%$.</p></div>`;
+        var VF = ['Vrai', 'Faux'];
+        var Q = [
+            /* ---------- Questions de cours ---------- */
+            { id: 'qc1', p: 'qc', n: 1, niv: 1, pts: 1,
+              texte: 'On <strong>conserve</strong> l\'ordre d\'une inégalité si, à ses deux membres, on … un même nombre (ce nombre peut être positif ou négatif).',
+              champs: [{ t: 'cases', multi: true, options: ['ajoute', 'soustrait', 'multiplie par', 'divise par'], bonne: [0, 1], pts: 1 }],
+              expl: 'Ajouter ou soustraire un même nombre conserve l\'ordre. Multiplier ou diviser par un nombre négatif le change : ce n\'est donc pas vrai pour tout nombre.' },
+            { id: 'qc2', p: 'qc', n: 2, niv: 1, pts: 1,
+              texte: 'On <strong>change</strong> l\'ordre d\'une inégalité si, à ses deux membres, on … un même nombre …',
+              champs: [{ t: 'cases', multi: true, titre: 'On …', options: ['ajoute', 'soustrait', 'multiplie par', 'divise par'], bonne: [2, 3], pts: 0.5 },
+                       { t: 'cases', titre: 'un même nombre …', options: ['positif', 'négatif'], bonne: 1, pts: 0.5 }],
+              expl: 'On change l\'ordre quand on multiplie ou divise les deux membres par un même nombre <strong>négatif</strong>.' },
+            { id: 'qc3', p: 'qc', n: 3, niv: 1, pts: 0.5,
+              texte: T`Baisser un prix de $30\,\%$ revient à le multiplier par $0{,}3$.`,
+              champs: [{ t: 'cases', options: VF, bonne: 1, pts: 0.5 }],
+              expl: T`Faux : une baisse de $30\,\%$ correspond au coefficient multiplicateur $1-0{,}30=0{,}7$.` },
+            { id: 'qc4', p: 'qc', n: 4, niv: 1, pts: 0.5,
+              texte: 'Tout nombre décimal est un nombre rationnel.',
+              champs: [{ t: 'cases', options: VF, bonne: 0, pts: 0.5 }],
+              expl: T`Vrai : un décimal s'écrit $\dfrac{a}{10^n}$, c'est un quotient d'entiers ($\D\subset\Q$).` },
+            { id: 'qc5', p: 'qc', n: 5, niv: 1, pts: 0.5,
+              texte: 'Avec <code>for i in range(4)</code>, <code>i</code> prend les valeurs $1$, $2$, $3$, $4$.',
+              champs: [{ t: 'cases', options: VF, bonne: 1, pts: 0.5 }],
+              expl: 'Faux : <code>i</code> prend les valeurs $0$, $1$, $2$, $3$ (quatre valeurs, en commençant à $0$).' },
+
+            /* ---------- Exercice 1 ---------- */
+            { id: 'e1q1', p: 'ex1', n: 1, niv: 1, pts: 1, redac: true,
+              texte: T`Résoudre l'équation $4x-7=13$.`,
+              champs: [{ t: 'saisie', type: 'nombre', avant: T`$x=$`, rep: '5', sol: T`$x=5$`, pts: 1 }],
+              expl: T`$4x=20$, donc $x=5$.` },
+            { id: 'e1q2', p: 'ex1', n: 2, niv: 1, pts: 1,
+              texte: T`On note $x$ un nombre. La somme du triple de ce nombre et de $5$ est égale à la différence entre son double et $11$. Écrire une équation traduisant cette phrase. <em>On ne demande pas de la résoudre.</em>`,
+              champs: [{ t: 'saisie', type: 'equation', avant: 'Équation :', rep: '3x+5=2x-11', sol: T`$3x+5=2x-11$`, touches: 'x = + - par', pts: 1 }],
+              expl: T`Le triple de $x$ plus $5$ : $3x+5$. Le double de $x$ moins $11$ : $2x-11$. D'où $3x+5=2x-11$.` },
+            { id: 'e1q3', p: 'ex1', n: 3, niv: 1, pts: 1, redac: true,
+              texte: T`Résoudre l'équation $3(x-2)-5=7-(2x+1)$.`,
+              champs: [{ t: 'saisie', type: 'nombre', avant: T`$x=$`, rep: '17/5', sol: T`$x=\dfrac{17}{5}=3{,}4$`, pts: 1 }],
+              expl: T`$3x-6-5=7-2x-1$, soit $3x-11=6-2x$, donc $5x=17$ et $x=\dfrac{17}{5}=3{,}4$.` },
+            { id: 'e1q4', p: 'ex1', n: 4, niv: 1, pts: 1, redac: true,
+              texte: T`Résoudre l'inéquation $3-4x\geqslant x+18$, puis donner l'ensemble de ses solutions sous la forme d'un intervalle.`,
+              champs: [{ t: 'saisie', type: 'intervalle', avant: T`$S=$`, rep: ']-∞;-3]', sol: T`$S=\,]-\infty\,;\,-3]$`, touches: '[ ] ; -∞ +∞ -', pts: 1 }],
+              expl: T`$-4x-x\geqslant18-3$, soit $-5x\geqslant15$. On divise par $-5$, négatif : l'ordre change, $x\leqslant-3$. $S=\,]-\infty\,;\,-3]$.` },
+            { id: 'e1q5', p: 'ex1', n: 5, niv: 2, pts: 1.5, redac: true,
+              texte: T`Résoudre l'équation $(x+3)^2=x(x+4)+1$.`,
+              champs: [{ t: 'saisie', type: 'nombre', avant: T`$x=$`, rep: '-4', sol: T`$x=-4$`, pts: 1.5 }],
+              expl: T`$x^2+6x+9=x^2+4x+1$, donc $2x=-8$ et $x=-4$.` },
+            { id: 'e1q6', p: 'ex1', n: 6, niv: 3, pts: 1, redac: true,
+              texte: T`Résoudre l'équation $(2x-1)^2=(2x+3)(2x-5)$. Que peut-on conclure ?`,
+              champs: [{ t: 'saisie', type: 'vide', avant: T`$S=$`, rep: '∅', sol: T`$S=\emptyset$ (aucune solution)`, touches: '∅ { } ;', pts: 1 }],
+              expl: T`$4x^2-4x+1=4x^2-10x+6x-15=4x^2-4x-15$, soit $1=-15$ : c'est impossible. L'équation n'a pas de solution, $S=\emptyset$.` },
+
+            /* ---------- Exercice 2 ---------- */
+            { id: 'e2q1', p: 'ex2', n: 1, niv: 1, pts: 1, redac: true, avant: '<div class="ev-intro"><h3>Partie A · Les abonnés</h3></div>',
+              texte: T`Parmi les abonnés, $35\,\%$ ont moins de $18$ ans. Combien d'abonnés ont moins de $18$ ans ?`,
+              champs: [{ t: 'saisie', type: 'nombre', rep: '280', apres: 'abonnés', sol: T`$280$ abonnés`, pts: 1 }],
+              expl: T`$0{,}35\times800=280$.` },
+            { id: 'e2q2', p: 'ex2', n: 2, niv: 2, pts: 1, redac: true,
+              texte: T`Parmi les abonnés de moins de $18$ ans, $40\,\%$ sont des filles. Quelle proportion des abonnés de la salle sont des filles de moins de $18$ ans ? Donner le résultat en pourcentage.`,
+              champs: [{ t: 'saisie', type: 'nombre', rep: '14', apres: T`$\%$`, sol: T`$14\,\%$`, pts: 1 }],
+              expl: T`Proportion de proportion : $0{,}35\times0{,}40=0{,}14$, soit $14\,\%$.` },
+            { id: 'e2q3', p: 'ex2', n: 3, niv: 1, pts: 1, redac: true,
+              texte: T`En 2026, la salle compte $920$ abonnés. Calculer la variation absolue, puis le taux d'évolution du nombre d'abonnés entre 2025 et 2026.`,
+              champs: [{ t: 'saisie', type: 'nombre', avant: 'Variation absolue :', rep: '120', apres: 'abonnés', sol: T`$+120$ abonnés`, pts: 0.5 },
+                       { t: 'saisie', type: 'nombre', avant: 'Taux d\'évolution :', rep: '15', apres: T`$\%$`, sol: T`$+15\,\%$`, touches: '- frac', pts: 0.5 }],
+              expl: T`$920-800=120$ ; $t=\dfrac{120}{800}=0{,}15$ : hausse de $15\,\%$.` },
+            { id: 'e2q4', p: 'ex2', n: 4, niv: 2, pts: 0.5, redac: true, avant: EX2_B,
+              texte: T`On note $x$ le nombre de séances dans l'année. Exprimer, en fonction de $x$, le prix payé avec la formule A, puis avec la formule B.`,
+              champs: [{ t: 'saisie', type: 'expr', avant: 'Formule A :', rep: '12x', apres: '€', sol: T`$12x$`, touches: 'x + ×', pts: 0.25 },
+                       { t: 'saisie', type: 'expr', avant: 'Formule B :', rep: '90+7x', apres: '€', sol: T`$90+7x$`, touches: 'x + ×', pts: 0.25 }],
+              expl: T`A : $12x$ ; B : $90+7x$.` },
+            { id: 'e2q5', p: 'ex2', n: 5, niv: 2, pts: 1, redac: true,
+              texte: T`À partir de combien de séances la formule B est-elle strictement plus avantageuse ? Justifier à l'aide d'une inéquation.`,
+              champs: [{ t: 'saisie', type: 'nombre', avant: 'À partir de', rep: '19', apres: 'séances', sol: T`$19$ séances`, pts: 1 }],
+              expl: T`$90+7x<12x \iff 90<5x \iff x>18$. Comme $x$ est un nombre entier de séances : à partir de $19$ séances.` },
+            { id: 'e2q6', p: 'ex2', n: 6, niv: 1, pts: 0.5, redac: true, avant: EX2_C,
+              texte: 'Donner le coefficient multiplicateur associé à chacune de ces deux évolutions.',
+              champs: [{ t: 'saisie', type: 'nombre', avant: 'Janvier :', rep: '1.2', sol: T`$1{,}2$`, pts: 0.25 },
+                       { t: 'saisie', type: 'nombre', avant: 'Février :', rep: '0.9', sol: T`$0{,}9$`, pts: 0.25 }],
+              expl: T`$CM_1=1+\dfrac{20}{100}=1{,}2$ ; $CM_2=1-\dfrac{10}{100}=0{,}9$.` },
+            { id: 'e2q7', p: 'ex2', n: 7, niv: 2, pts: 1, redac: true,
+              texte: T`Calculer le coefficient multiplicateur global, puis le prix des chaussons fin février. Le prix a-t-il augmenté de $10\,\%$ au total ? Justifier.`,
+              champs: [{ t: 'saisie', type: 'nombre', avant: 'Coefficient global :', rep: '1.08', sol: T`$1{,}08$`, pts: 0.25 },
+                       { t: 'saisie', type: 'nombre', avant: 'Prix fin février :', rep: '86.4', apres: '€', sol: T`$86{,}40$ €`, pts: 0.25 },
+                       { t: 'cases', titre: T`Le prix a-t-il augmenté de $10\,\%$ au total ?`, options: ['Oui', 'Non'], bonne: 1, pts: 0.5 }],
+              expl: T`$CM_{\text{global}}=1{,}2\times0{,}9=1{,}08$ ; $80\times1{,}08=86{,}40$ €. C'est une hausse de $8\,\%$, et non de $10\,\%$ : les taux ne s'additionnent pas.` },
+            { id: 'e2q8', p: 'ex2', n: 8, niv: 3, pts: 1, redac: true,
+              texte: T`En mars, le gérant veut revenir au prix de départ de $80$ €. Quelle évolution, en pourcentage arrondi à $0{,}01\,\%$, doit-il appliquer ?`,
+              champs: [{ t: 'saisie', type: 'nombre', avant: 'Évolution :', rep: '-7.41', apres: T`$\%$`, sol: T`$-7{,}41\,\%$ (baisse d'environ $7{,}41\,\%$)`, touches: '- ≈ frac', pts: 1 }],
+              expl: T`$CM_r=\dfrac{1}{1{,}08}\approx0{,}9259$ ; $(0{,}9259-1)\times100\approx-7{,}41$ : une baisse d'environ $7{,}41\,\%$.` },
+
+            /* ---------- Exercice 3 ---------- */
+            { id: 'e3q1', p: 'ex3', n: 1, niv: 1, pts: 1,
+              texte: 'Donner le plus petit ensemble de nombres auquel appartient chacun des nombres suivants.',
+              champs: [{ t: 'ens', rep: 'Z', pts: 0.25 }, { t: 'ens', rep: 'D', pts: 0.25 }, { t: 'ens', rep: 'Q', pts: 0.25 }, { t: 'ens', rep: 'R', pts: 0.25 }],
+              lignes: [[{ lab: T`$-\dfrac{12}{4}$`, c: 0 }, { lab: T`$\dfrac{7}{4}$`, c: 1 }, { lab: T`$\dfrac{2}{3}$`, c: 2 }, { lab: T`$\sqrt{2}$`, c: 3 }]],
+              expl: T`$-\dfrac{12}{4}=-3$ : $\Z$ ; $\dfrac{7}{4}=1{,}75$ : $\D$ ; $\dfrac{2}{3}$ : $\Q$ ; $\sqrt{2}$ : $\R$.` },
+            { id: 'e3q2', p: 'ex3', n: 2, niv: 1, pts: 1.5,
+              texte: 'Compléter le tableau : pour chaque ligne, l\'inégalité, l\'intervalle et la représentation sur la droite graduée.',
+              champs: [
+                  { t: 'saisie', type: 'intervalle', rep: '[-1;4[', sol: T`$[-1\,;\,4[$`, touches: '[ ] ; -∞ +∞ -', pts: 0.25 },
+                  { t: 'droite', rep: '-1:[:4:[', min: -3, max: 5, pts: 0.25 },
+                  { t: 'saisie', type: 'inegalite', rep: 'x≤2', sol: T`$x\leqslant2$`, touches: 'x < ≤ > ≥ -', pts: 0.25 },
+                  { t: 'droite', rep: '-inf::2:]', min: -3, max: 5, pts: 0.25 },
+                  { t: 'saisie', type: 'inegalite', rep: '-2<x≤3', sol: T`$-2<x\leqslant3$`, touches: 'x < ≤ > ≥ -', pts: 0.25 },
+                  { t: 'saisie', type: 'intervalle', rep: ']-2;3]', sol: T`$]-2\,;\,3]$`, touches: '[ ] ; -∞ +∞ -', pts: 0.25 }],
+              lignes: [
+                  [{ lab: 'Inégalité', html: T`$-1\leqslant x<4$` }, { lab: 'Intervalle', c: 0 }, { lab: 'Représentation', c: 1 }],
+                  [{ lab: 'Inégalité', c: 2 }, { lab: 'Intervalle', html: T`$x\in\,]-\infty\,;\,2]$` }, { lab: 'Représentation', c: 3 }],
+                  [{ lab: 'Inégalité', c: 4 }, { lab: 'Intervalle', c: 5 }, { lab: 'Représentation', droite: { min: -3, max: 5, v: '-2:]:3:]' } }]],
+              large: true,
+              expl: T`$-1\leqslant x<4$ : $x\in[-1\,;\,4[$ ; $x\in\,]-\infty\,;\,2]$ : $x\leqslant2$ ; la droite représente $]-2\,;\,3]$, soit $-2<x\leqslant3$.` },
+            { id: 'e3q3', p: 'ex3', n: 3, niv: 2, pts: 1,
+              texte: T`On considère les intervalles $I=[-3\,;\,4[$ et $J=\,]1\,;\,7]$. Représenter $I$ et $J$ sur la droite, puis déterminer $I\cap J$ et $I\cup J$.`,
+              champs: [{ t: 'droite', titre: T`Représenter $I$ (en bleu)`, rep: '-3:[:4:[', min: -4, max: 8, coul: 'bleu', pts: 0.25 },
+                       { t: 'droite', titre: T`Représenter $J$ (en rouge)`, rep: '1:]:7:]', min: -4, max: 8, coul: 'rouge', pts: 0.25 },
+                       { t: 'saisie', type: 'intervalle', avant: T`$I\cap J=$`, rep: ']1;4[', sol: T`$]1\,;\,4[$`, touches: '[ ] ; -∞ +∞ -', pts: 0.25 },
+                       { t: 'saisie', type: 'intervalle', avant: T`$I\cup J=$`, rep: '[-3;7]', sol: T`$[-3\,;\,7]$`, touches: '[ ] ; -∞ +∞ -', pts: 0.25 }],
+              expl: T`$I\cap J$ : les nombres dans $I$ <strong>et</strong> dans $J$, $]1\,;\,4[$. $I\cup J$ : les nombres dans $I$ <strong>ou</strong> dans $J$, $[-3\,;\,7]$.` },
+            { id: 'e3q4', p: 'ex3', n: 4, niv: 3, pts: 1,
+              texte: 'Les deux affirmations suivantes sont fausses. Pour chacune, donner un contre-exemple, c\'est-à-dire un exemple pour lequel l\'affirmation ne marche pas.',
+              champs: [{ t: 'saisie', type: 'texte', titre: '(a) La somme de deux nombres irrationnels est toujours un nombre irrationnel.', pts: 0.5,
+                         sol: T`$\sqrt{2}$ et $-\sqrt{2}$ sont irrationnels, mais $\sqrt{2}+(-\sqrt{2})=0$ est rationnel.` },
+                       { t: 'saisie', type: 'texte', titre: '(b) L\'inverse d\'un nombre décimal non nul est toujours un nombre décimal.', pts: 0.5,
+                         sol: T`$3$ est décimal, mais son inverse $\dfrac{1}{3}$ ne l'est pas.` }],
+              expl: 'Un seul exemple qui ne marche pas suffit pour montrer qu\'une affirmation est fausse.' },
+
+            /* ---------- Exercice 4 (version QCM) ---------- */
+            { id: 'e4q1', p: 'ex4', n: 1, niv: 1, pts: 0.5,
+              texte: 'Quelles valeurs prend <code>i</code> dans <code>for i in range(1, 5):</code> ?',
+              champs: [{ t: 'cases', options: ['$1$, $2$, $3$, $4$', '$1$, $2$, $3$, $4$, $5$', '$0$, $1$, $2$, $3$, $4$', '$2$, $3$, $4$, $5$'], bonne: 0, large: true, pts: 0.5 }],
+              expl: '<code>range(1, 5)</code> commence à $1$ et s\'arrête avant $5$ : $1$, $2$, $3$, $4$.' },
+            { id: 'e4q2', p: 'ex4', n: 2, niv: 1, pts: 0.5,
+              texte: 'Combien de lignes ce script affiche-t-il ?', code: 'for k in range(4):\n    print("Bonjour")\nprint("Fin")',
+              champs: [{ t: 'cases', options: ['$1$', '$4$', '$5$', '$8$'], bonne: 2, pts: 0.5 }],
+              expl: '$5$ lignes : $4$ fois « Bonjour » (ligne décalée, répétée), puis $1$ fois « Fin » (après la boucle).' },
+            { id: 'e4q3', p: 'ex4', n: 3, niv: 2, pts: 0.5,
+              texte: 'Qu\'affiche ce script ?', code: 's = 1\nfor i in range(3):\n    s = s * 2\nprint(s)',
+              champs: [{ t: 'cases', options: ['$6$', '$8$', '$16$', '$2$, puis $4$, puis $8$'], bonne: 1, large: true, pts: 0.5 }],
+              expl: '<code>s</code> vaut $1$, $2$, $4$, $8$ ; <code>print</code> est après la boucle : un seul nombre affiché, $8$.' },
+            { id: 'e4q4', p: 'ex4', n: 4, niv: 2, pts: 0.5,
+              texte: 'Voici un script et le tableau de suivi de ses variables. Qu\'affiche ce script ?', code: 'a = 0\nfor i in range(3):\n    a = a + 10\n    print(a)',
+              apresCode: '<table class="ev-tab"><tr><th></th><th>avant</th><th>tour 1</th><th>tour 2</th><th>tour 3</th></tr>' +
+                  '<tr><th><code>i</code></th><td>—</td><td>$0$</td><td>$1$</td><td>$2$</td></tr><tr><th><code>a</code></th><td>$0$</td><td>$10$</td><td>$20$</td><td>$30$</td></tr></table>',
+              champs: [{ t: 'cases', options: ['$30$', '$10$', '$0$, puis $10$, puis $20$', '$10$, puis $20$, puis $30$'], bonne: 3, large: true, pts: 0.5 }],
+              expl: '<code>print(a)</code> est décalée : elle est dans la boucle et affiche <code>a</code> à chaque tour, $10$, puis $20$, puis $30$.' },
+            { id: 'e4q5', p: 'ex4', n: 5, niv: 2, pts: 0.5,
+              texte: 'On a défini la fonction ci-dessous. Que renvoie <code>total(3)</code> ?', code: 'def total(n):\n    s = 0\n    for i in range(n):\n        s = s + 5\n    return s',
+              champs: [{ t: 'cases', options: ['$5$', '$15$', '$20$', '$5$, puis $10$, puis $15$'], bonne: 1, large: true, pts: 0.5 }],
+              expl: '$n=3$, donc $3$ tours : <code>s</code> vaut $5$, $10$, $15$. <code>return s</code> renvoie la valeur finale, $15$.' }
+        ];
+        var TOTAL = PARTIES.reduce(function (a, p) { return a + p.pts; }, 0);
+        var ETOILES = ['', '★', '★★', '★★★'];
+        var ENS = { N: T`\N`, Z: T`\Z`, D: T`\D`, Q: T`\Q`, R: T`\R` };
+
+        function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
+        function lire(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch (e) { return null; } }
+        function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch (e) {} }
+        var M = COURS_GC.rendreMaths;
+        function virgule(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+        function partie(id) { return PARTIES.filter(function (p) { return p.id === id; })[0]; }
+        function nomQ(q) { var p = partie(q.p); return (p.id === 'qc' ? 'Cours' : 'Ex' + p.id.slice(2)) + ' Q' + q.n; }
+
+        var s = Interactif.session();
+        var code = COURS_GC.codeSession(s);
+        var test = TEST.indexOf(code) >= 0;
+        var CLE = 'ds3-eval:' + code;
+        var etat = lire(CLE) || {};
+        etat.r = etat.r || {}; etat.redac = etat.redac || {}; etat.main = etat.main || {}; etat.b = etat.b || {}; etat.d = etat.d || {};
+        if (!etat.debut) etat.debut = Date.now();
+        etat.onglet = etat.onglet || 'qc';
+        function sauver() { ecrire(CLE, etat); }
+        sauver();
+        function modifiable() { return !etat.rendu && (LIMITE == null || Date.now() < LIMITE); }
+
+        Interactif.bandeau(document.getElementById('bandeau'), function () { location.reload(); });
+        var racine = document.getElementById('ev');
+
+        /* ---------- Vérification d'un champ : 'ok' | 'faux' | 'vide' | 'manuel' ---------- */
+        function cleC(q, k) { return q.id + ':' + k; }
+        function valeurC(q, k) { return etat.r[cleC(q, k)]; }
+        function rempli(c, v) {
+            if (v == null) return false;
+            if (c.t === 'cases' && c.multi) return v.length > 0;
+            if (c.t === 'droite') return /^[^:]+:[^:]*:[^:]+:/.test(v);
+            return String(v).trim() !== '';
+        }
+        function egalesExpr(a, b) { try { return Expr.egales(Expr.lire(a), Expr.lire(b)); } catch (e) { return false; } }
+        function propre(v) { return String(v).replace(/[−–]/g, '-').replace(/×/g, '*'); }
+        function verifChamp(c, v) {
+            if (!rempli(c, v)) return 'vide';
+            switch (c.t) {
+                case 'cases':
+                    if (c.multi) return v.slice().sort().join() === c.bonne.slice().sort().join() ? 'ok' : 'faux';
+                    return v === c.bonne ? 'ok' : 'faux';
+                case 'ens': return v === c.rep ? 'ok' : 'faux';
+                case 'droite':
+                    var a = String(v).split(':'), b = c.rep.split(':');
+                    return a[0] === b[0] && a[2] === b[2] && (b[0] === '-inf' || a[1] === b[1]) && (b[2] === 'inf' || a[3] === b[3]) ? 'ok' : 'faux';
+                case 'saisie':
+                    if (c.type === 'texte') return 'manuel';
+                    if (c.type === 'vide') return /^(∅|\{\}|\{∅\}|vide|aucune?(solution)?|pasdesolution|ø)$/i.test(String(v).replace(/\s+/g, '').replace(/^S=/i, '')) ? 'ok' : 'faux';
+                    if (c.type === 'expr') return egalesExpr(propre(v), c.rep) ? 'ok' : 'faux';
+                    if (c.type === 'equation') {
+                        var m = propre(v).split('='), r = c.rep.split('=');
+                        if (m.length !== 2) return 'faux';
+                        return (egalesExpr(m[0], r[0]) && egalesExpr(m[1], r[1])) || (egalesExpr(m[0], r[1]) && egalesExpr(m[1], r[0])) ? 'ok' : 'faux';
+                    }
+                    return COURS_GC._verifier(v, { dataset: { type: c.type, rep: c.rep } }).etat === 'ok' ? 'ok' : 'faux';
+            }
+            return 'faux';
+        }
+        function repondu(q) { return q.champs.some(function (c, k) { return rempli(c, valeurC(q, k)); }); }
+        function points(q) {   // { auto, manuel } : points automatiques obtenus, points à noter à la main
+            var r = { auto: 0, manuel: 0 };
+            q.champs.forEach(function (c, k) {
+                var e = verifChamp(c, valeurC(q, k));
+                if (e === 'ok') r.auto += c.pts;
+                else if (e === 'manuel') r.manuel += c.pts;
+            });
+            return r;
+        }
+        function totalAuto() { return Q.reduce(function (a, q) { return a + points(q).auto; }, 0); }
+
+        /* ---------- Consigne ---------- */
+        var consigne = el('div', 'ev-consigne');
+        consigne.innerHTML = M('<p>Le devoir compte <strong>' + virgule(TOTAL) + ' points</strong> : les questions de cours puis quatre exercices, <strong>un par onglet</strong>. Calculatrice autorisée.</p>' +
+            '<p>Pour les questions à choix, <strong>coche</strong> la ou les bonnes réponses. Pour les autres, <strong>écris ta réponse</strong> dans la case (le clavier maths s\'ouvre en bas à droite). Pour les exercices 1 et 2, écris aussi <strong>ta rédaction</strong> sous chaque question, comme sur ta copie : elle est lue et notée par ta professeure.</p>' +
+            '<p>Tout est gardé au fur et à mesure sur cet appareil. Quand tu as fini, appuie sur <strong>Rendre ma copie</strong>, en bas de l\'écran.</p>');
+        racine.appendChild(consigne);
+
+        /* ---------- Les champs ---------- */
+        var widgets = {};   // q.id -> [{ el, bloquer, marquer }]
+        function poserValeur(q, k, v) {
+            if (!modifiable()) return false;
+            if (v == null || v === '' || (Array.isArray(v) && !v.length)) delete etat.r[cleC(q, k)]; else etat.r[cleC(q, k)] = v;
+            sauver(); majBarre(); return true;
+        }
+        function champCases(q, k, c) {
+            var bloc = el('div', 'ev-champ');
+            if (c.titre) { var ti = el('div', 'ev-champ-titre'); ti.innerHTML = M(c.titre); bloc.appendChild(ti); }
+            var groupe = el('div', 'ev-options' + (c.large ? ' large' : ''));
+            groupe.setAttribute('role', c.multi ? 'group' : 'radiogroup');
+            groupe.setAttribute('aria-label', 'Réponses de la question ' + nomQ(q));
+            var boutons = c.options.map(function (o, i) {
+                var b = el('button', 'ev-option'); b.type = 'button';
+                b.setAttribute('role', c.multi ? 'checkbox' : 'radio');
+                b.innerHTML = '<span class="ev-case" aria-hidden="true"></span><span class="ev-txt">' + M(o) + '</span>';
+                b.onclick = function () {
+                    var v = valeurC(q, k);
+                    if (c.multi) { v = (v || []).slice(); var j = v.indexOf(i); if (j >= 0) v.splice(j, 1); else v.push(i); }
+                    else v = v === i ? null : i;   // recliquer décoche
+                    if (poserValeur(q, k, v)) maj();
+                };
+                groupe.appendChild(b); return b;
+            });
+            function maj() {
+                var v = valeurC(q, k);
+                boutons.forEach(function (b, i) { b.setAttribute('aria-checked', (c.multi ? (v || []).indexOf(i) >= 0 : v === i) ? 'true' : 'false'); });
+            }
+            maj();
+            bloc.appendChild(groupe);
+            return { el: bloc, bloquer: function () { boutons.forEach(function (b) { b.disabled = true; }); },
+                marquer: function () {
+                    var bonnes = c.multi ? c.bonne : [c.bonne], v = valeurC(q, k), choisis = c.multi ? (v || []) : v == null ? [] : [v];
+                    boutons.forEach(function (b, i) {
+                        if (bonnes.indexOf(i) >= 0) b.classList.add('ev-bonne');
+                        else if (choisis.indexOf(i) >= 0) b.classList.add('ev-fausse');
+                    });
+                } };
+        }
+        function champEns(q, k, c) {
+            var g = el('div', 'ev-ens'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', 'Plus petit ensemble');
+            var boutons = 'NZDQR'.split('').map(function (L) {
+                var b = el('button', 'ev-option'); b.type = 'button'; b.setAttribute('role', 'radio');
+                b.innerHTML = M('$' + ENS[L] + '$');
+                b.onclick = function () { if (poserValeur(q, k, valeurC(q, k) === L ? null : L)) maj(); };
+                g.appendChild(b); return b;
+            });
+            function maj() { boutons.forEach(function (b, i) { b.setAttribute('aria-checked', valeurC(q, k) === 'NZDQR'[i] ? 'true' : 'false'); }); }
+            maj();
+            return { el: g, bloquer: function () { boutons.forEach(function (b) { b.disabled = true; }); },
+                marquer: function () { boutons.forEach(function (b, i) { var L = 'NZDQR'[i]; if (L === c.rep) b.classList.add('ev-bonne'); else if (L === valeurC(q, k)) b.classList.add('ev-fausse'); }); } };
+        }
+        function champSaisie(q, k, c) {
+            var bloc = el('div', 'ev-champ');
+            if (c.titre) { var ti = el('div', 'ev-champ-titre'); ti.innerHTML = M(c.titre); bloc.appendChild(ti); }
+            var ligne = el('div', 'ev-saisie');
+            if (c.avant) { var av = el('span'); av.innerHTML = M(c.avant); ligne.appendChild(av); }
+            var texte = c.type === 'texte';
+            var champ = COURS_GC.champMaths(valeurC(q, k) || '', texte ? { texte: true } : undefined);
+            if (texte) { champ.classList.add('cg-champ-texte'); champ.style.minWidth = 'min(100%, 30em)'; }
+            champ.dataset.clavier = texte ? 'texte' : c.type === 'intervalle' ? 'intervalle' : c.type === 'inegalite' ? 'inegalite' : c.type === 'equation' || c.type === 'expr' ? 'egalite' : 'nombre';
+            if (c.touches) champ.dataset.touches = c.touches;
+            if (!texte) champ.style.minWidth = 'calc(9ch + 16px)';
+            champ.querySelector('.cm-saisie').setAttribute('aria-label', 'Réponse de la question ' + nomQ(q) + (c.avant ? ' : ' + c.avant.replace(/\$/g, '') : ''));
+            champ.addEventListener('focus', function () { COURS_GC.viserClavier(champ); });
+            champ.addEventListener('input', function () { poserValeur(q, k, champ.value); });
+            ligne.appendChild(champ);
+            if (c.apres) { var ap = el('span'); ap.innerHTML = M(c.apres); ligne.appendChild(ap); }
+            bloc.appendChild(ligne);
+            return { el: bloc, bloquer: function () { champ.querySelector('.cm-saisie').disabled = true; },
+                marquer: function (e) { if (e !== 'manuel') champ.classList.add(e === 'ok' ? 'ev-ok' : 'ev-ko'); } };
+        }
+        /* Droite graduée : bornes et crochets à choisir dans des menus, dessin en direct (COURS_GC.droiteColoriee) */
+        function champDroite(q, k, c) {
+            var bloc = el('div', 'ev-champ ev-droite');
+            if (c.titre) { var ti = el('div', 'ev-champ-titre'); ti.innerHTML = M(c.titre); bloc.appendChild(ti); }
+            var dessin = el('div'); bloc.appendChild(dessin);
+            var choix = el('div', 'ev-droite-choix'); bloc.appendChild(choix);
+            var lu = String(valeurC(q, k) || ':::').split(':');
+            var v = { a: lu[0] || '', ca: lu[1] || '', b: lu[2] || '', cb: lu[3] || '' };
+            var nombres = []; for (var x = c.min; x <= c.max; x++) nombres.push(String(x));
+            var controles = [];
+            function cote(nom, cle, cleC2, infini, txtInf) {
+                var lab = el('label'); lab.appendChild(document.createTextNode(nom + ' : '));
+                var sel = el('select');
+                [['', '…'], [infini, txtInf]].concat(nombres.map(function (n) { return [n, n.replace('-', '−')]; })).forEach(function (o) {
+                    var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op);
+                });
+                sel.value = v[cle];
+                sel.setAttribute('aria-label', nom + ' de l\'intervalle (question ' + nomQ(q) + ')');
+                lab.appendChild(sel);
+                var cr = el('span', 'ev-ens');
+                var bs = ['[', ']'].map(function (s2) {
+                    var b = el('button', 'ev-option ev-crochet', s2); b.type = 'button'; b.setAttribute('role', 'radio');
+                    b.setAttribute('aria-label', 'Crochet ' + s2 + ' (' + nom.toLowerCase() + ')');
+                    b.onclick = function () { v[cleC2] = v[cleC2] === s2 ? '' : s2; enregistrer(); };
+                    cr.appendChild(b); return b;
+                });
+                sel.onchange = function () { v[cle] = sel.value; if (sel.value === infini) v[cleC2] = ''; enregistrer(); };
+                lab.appendChild(cr);
+                choix.appendChild(lab);
+                controles.push(sel); bs.forEach(function (b) { controles.push(b); });
+                return function () {
+                    cr.hidden = v[cle] === infini || v[cle] === '';
+                    bs.forEach(function (b, i) { b.setAttribute('aria-checked', v[cleC2] === ['[', ']'][i] ? 'true' : 'false'); });
+                };
+            }
+            var majG = cote('Borne de gauche', 'a', 'ca', '-inf', '−∞');
+            var majD = cote('Borne de droite', 'b', 'cb', 'inf', '+∞');
+            function texteV() { return v.a + ':' + v.ca + ':' + v.b + ':' + v.cb; }
+            function dessiner(coul) {
+                var a = v.a === '-inf' ? -Infinity : Number(v.a), b = v.b === 'inf' ? Infinity : Number(v.b);
+                var ok = v.a !== '' && v.b !== '' && a < b;
+                dessin.innerHTML = COURS_GC.droiteColoriee({ min: c.min, max: c.max, pas: 1 }, ok ? texteV() : null, coul || c.coul || 'bleu');
+                majG(); majD();
+            }
+            function enregistrer() {
+                var a = v.a === '-inf' ? -Infinity : Number(v.a), b = v.b === 'inf' ? Infinity : Number(v.b);
+                poserValeur(q, k, v.a !== '' && v.b !== '' && a < b ? texteV() : (v.a || v.b ? texteV() : null));
+                dessiner();
+            }
+            dessiner();
+            return { el: bloc, bloquer: function () { controles.forEach(function (b) { b.disabled = true; }); },
+                marquer: function (e) {
+                    bloc.classList.add(e === 'ok' ? 'ev-ok' : 'ev-ko');
+                    if (e !== 'ok') { var sol = el('div'); sol.innerHTML = '<span class="ev-etat">Attendu :</span>' + COURS_GC.droiteColoriee({ min: c.min, max: c.max, pas: 1 }, c.rep, 'vert'); bloc.appendChild(sol); }
+                } };
+        }
+        function creerChamp(q, k) {
+            var c = q.champs[k];
+            return c.t === 'cases' ? champCases(q, k, c) : c.t === 'ens' ? champEns(q, k, c) : c.t === 'droite' ? champDroite(q, k, c) : champSaisie(q, k, c);
+        }
+
+        /* ---------- Zone de rédaction (exercices 1 et 2) et brouillon (ailleurs) : texte avec clavier maths + écriture à la main ---------- */
+        function zoneEcriture(q, cleTexte, cleMain, corps, aria, hauteur) {
+            var zone = COURS_GC.champMaths(etat[cleTexte][q.id] || '', { texte: true });
+            zone.classList.add('cg-champ-texte');
+            zone.dataset.clavier = 'texte';
+            zone.addEventListener('focus', function () { COURS_GC.viserClavier(zone); });
+            zone.querySelector('.cm-saisie').setAttribute('aria-label', aria);
+            var sur = null;
+            zone.addEventListener('input', function () { if (!modifiable()) return; etat[cleTexte][q.id] = zone.value; sauver(); if (sur) sur(); });
+            corps.appendChild(zone);
+            var bMain = el('button', 'cg-main-bouton', '✏️ Écrire à la main'); bMain.type = 'button';
+            var zoneMain = el('div', 'cg-main-zone'); zoneMain.hidden = true;
+            var ard = null;
+            function ouvrirMain() {
+                if (!ard) {
+                    ard = COURS_GC.ardoise({ traits: etat[cleMain][q.id], hauteur: hauteur, surChangement: function (tr) { if (!modifiable()) return; etat[cleMain][q.id] = tr; sauver(); if (sur) sur(); } });
+                    zoneMain.appendChild(ard.el);
+                }
+                zoneMain.hidden = !zoneMain.hidden;
+                bMain.textContent = zoneMain.hidden ? '✏️ Écrire à la main' : '⌨︎ Masquer l\'écriture à la main';
+                if (!zoneMain.hidden) ard.dimensionner();
+            }
+            bMain.onclick = ouvrirMain;
+            corps.appendChild(bMain); corps.appendChild(zoneMain);
+            if ((etat[cleMain][q.id] || []).length) ouvrirMain();
+            return { zone: zone, surChangement: function (f) { sur = f; },
+                bloquer: function () { zone.querySelector('.cm-saisie').disabled = true; if (ard) ard.el.style.pointerEvents = 'none'; bMain.disabled = !ard; } };
+        }
+        function redaction(q) {
+            var d = el('div', 'ev-redac');
+            d.appendChild(el('div', 'ev-redac-titre', '✍︎ Ta rédaction (notée par ta professeure)'));
+            var corps = el('div', 'ev-redac-corps'); d.appendChild(corps);
+            var z = zoneEcriture(q, 'redac', 'main', corps, 'Rédaction de la question ' + nomQ(q), 300);
+            return { el: d, bloquer: z.bloquer };
+        }
+        function brouillon(q) {
+            var d = el('details', 'ev-brouillon');
+            var sum = el('summary');
+            function majSum() {
+                var utilise = (etat.b[q.id] || '').trim() || (etat.d[q.id] || []).length;
+                sum.innerHTML = '✎ Brouillon' + (utilise ? ' <span class="ev-utilise">· déjà commencé</span>' : '');
+            }
+            majSum(); d.appendChild(sum);
+            var corps = el('div', 'ev-brouillon-corps'); d.appendChild(corps);
+            var z = null;
+            d.addEventListener('toggle', function () {
+                if (!d.open || z) return;
+                z = zoneEcriture(q, 'b', 'd', corps, 'Brouillon de la question ' + nomQ(q), 250);
+                z.surChangement(majSum);
+                corps.appendChild(el('p', 'ev-etat', 'Le brouillon n\'est pas noté.'));
+                if (!modifiable()) z.bloquer();
+            });
+            return { el: d, bloquer: function () { if (z) z.bloquer(); } };
+        }
+
+        /* ---------- Une question ---------- */
+        var cartes = {};
+        function carte(q) {
+            var c = el('section', 'ev-carte n' + q.niv); c.id = 'q-' + q.id;
+            var tete = el('div', 'ev-tete');
+            tete.appendChild(el('strong', null, 'Question ' + q.n));
+            tete.appendChild(el('span', null, ETOILES[q.niv]));
+            tete.appendChild(el('span', 'ev-pts', virgule(q.pts) + ' point' + (q.pts > 1 ? 's' : '')));
+            c.appendChild(tete);
+            var enonce = el('div', 'ev-enonce'); enonce.innerHTML = M(q.texte); c.appendChild(enonce);
+            if (q.code) { var pre = el('pre', 'ev-code', q.code); pre.setAttribute('aria-label', 'Script Python'); c.appendChild(pre); }
+            if (q.apresCode) { var ac = el('div'); ac.innerHTML = M(q.apresCode); c.appendChild(ac); }
+            var ws = q.champs.map(function (ch, k) { return creerChamp(q, k); });
+            if (q.lignes) {
+                var bloc = el('div', 'ev-lignes');
+                q.lignes.forEach(function (ligne) {
+                    var l = el('div', 'ev-ligne' + (q.large ? ' large' : ''));
+                    ligne.forEach(function (cel) {
+                        var ce = el('div', 'ev-cellule');
+                        var lab = el('span', 'ev-lab'); lab.innerHTML = M(cel.lab); ce.appendChild(lab);
+                        if (cel.c != null) ce.appendChild(ws[cel.c].el);
+                        else if (cel.droite) { var dd = el('div', 'ev-droite'); dd.innerHTML = COURS_GC.droiteColoriee({ min: cel.droite.min, max: cel.droite.max, pas: 1 }, cel.droite.v, 'bleu'); ce.appendChild(dd); }
+                        else { var h = el('div'); h.innerHTML = M(cel.html); ce.appendChild(h); }
+                        l.appendChild(ce);
+                    });
+                    bloc.appendChild(l);
+                });
+                c.appendChild(bloc);
+            } else ws.forEach(function (w) { c.appendChild(w.el); });
+            var corr = el('div', 'ev-correction'); corr.hidden = true; c.appendChild(corr);
+            var extra = partie(q.p).copie && q.redac ? redaction(q) : brouillon(q);
+            c.appendChild(extra.el);
+            cartes[q.id] = { el: c, ws: ws, corr: corr, extra: extra };
+            return c;
+        }
+
+        /* ---------- Onglets : une partie par onglet ---------- */
+        var barreOnglets = el('div', 'ev-onglets'); barreOnglets.setAttribute('role', 'tablist'); barreOnglets.setAttribute('aria-label', 'Parties du devoir');
+        racine.appendChild(barreOnglets);
+        var onglets = {}, panneaux = {};
+        PARTIES.forEach(function (P, i) {
+            var o = el('button', 'ev-onglet'); o.type = 'button'; o.id = 'onglet-' + P.id;
+            o.setAttribute('role', 'tab'); o.setAttribute('aria-controls', 'partie-' + P.id);
+            o.onclick = function () { choisir(P.id, true); };
+            o.addEventListener('keydown', function (e) {
+                var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                if (!d) return;
+                e.preventDefault();
+                var n = PARTIES[(i + d + PARTIES.length) % PARTIES.length].id;
+                choisir(n); onglets[n].focus();
+            });
+            barreOnglets.appendChild(o); onglets[P.id] = o;
+            var p = el('section', 'ev-panneau'); p.id = 'partie-' + P.id;
+            p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', o.id);
+            var h = el('h2'); h.innerHTML = P.titre + ' <span class="ev-lieu">· ' + P.lieu + ' · ' + virgule(P.pts) + ' points</span>';
+            p.appendChild(h);
+            if (INTROS[P.id]) { var intro = el('div', 'ev-intro'); intro.innerHTML = M(INTROS[P.id]); p.appendChild(intro); }
+            Q.filter(function (q) { return q.p === P.id; }).forEach(function (q) {
+                if (q.avant) { var av = el('div'); av.innerHTML = M(q.avant); p.appendChild(av); }
+                p.appendChild(carte(q));
+            });
+            if (i < PARTIES.length - 1) {
+                var suiv = el('button', 'ev-retour', 'Passer à : ' + PARTIES[i + 1].titre + ' →'); suiv.type = 'button';
+                suiv.onclick = function () { choisir(PARTIES[i + 1].id, true); };
+                p.appendChild(suiv);
+            }
+            racine.appendChild(p); panneaux[P.id] = p;
+        });
+        function questionsDe(pid) { return Q.filter(function (q) { return q.p === pid; }); }
+        function majOnglets() {
+            PARTIES.forEach(function (P) {
+                var qs = questionsDe(P.id), faites = qs.filter(repondu).length;
+                onglets[P.id].innerHTML = '';
+                onglets[P.id].appendChild(document.createTextNode(P.titre));
+                onglets[P.id].appendChild(el('span', 'ev-badge', '· ' + faites + '/' + qs.length));
+            });
+        }
+        function choisir(pid, haut) {
+            etat.onglet = pid; sauver();
+            PARTIES.forEach(function (P) {
+                var actif = P.id === pid;
+                onglets[P.id].setAttribute('aria-selected', actif ? 'true' : 'false');
+                onglets[P.id].tabIndex = actif ? 0 : -1;
+                panneaux[P.id].hidden = !actif;
+            });
+            conf.hidden = true;
+            majBarre();
+            if (haut) barreOnglets.scrollIntoView({ block: 'start' });
+        }
+
+        /* ---------- Copie rendue : message en haut ---------- */
+        var zoneRendu = el('div'); racine.insertBefore(zoneRendu, barreOnglets);
+
+        /* ---------- Barre du bas ---------- */
+        var barre = el('div', 'ev-barre');
+        var barreTxt = el('span'); barre.appendChild(barreTxt);
+        var bRendre = el('button', 'ev-rendre'); bRendre.type = 'button'; barre.appendChild(bRendre);
+        var conf = el('div', 'ev-confirmer'); conf.hidden = true; barre.appendChild(conf);
+        racine.appendChild(barre);
+        function majBarre() {
+            majOnglets();
+            var n = Q.filter(repondu).length;
+            if (etat.rendu) { barreTxt.textContent = 'Copie rendue ✓'; bRendre.hidden = true; return; }
+            if (!modifiable()) { barreTxt.textContent = 'Le devoir est terminé depuis ' + LIMITE_TXT + '.'; bRendre.hidden = true; return; }
+            bRendre.hidden = false;
+            barreTxt.textContent = n + ' / ' + Q.length + ' questions commencées';
+            bRendre.textContent = 'Rendre ma copie';
+            bRendre.onclick = demander;
+        }
+        function demander() {
+            var manquent = PARTIES.map(function (P) {
+                var qs = questionsDe(P.id).filter(function (q) { return !repondu(q); });
+                return qs.length ? P.titre + ' : ' + qs.map(function (q) { return 'Q' + q.n; }).join(', ') : '';
+            }).filter(Boolean);
+            conf.innerHTML = '';
+            conf.appendChild(el('p', null, (manquent.length ? 'Sans réponse — ' + manquent.join(' ; ') + '. ' : 'Tu as répondu à toutes les questions. ') +
+                'Rendre ta copie ? Ensuite, tu ne pourras plus la modifier' + (LIMITE ? ' (sauf si tu la reprends avant ' + LIMITE_TXT + ')' : '') + '.'));
+            var oui = el('button', null, 'Oui, je rends ma copie'); oui.type = 'button';
+            var non = el('button', 'ev-retour', 'Non, je continue'); non.type = 'button';
+            oui.onclick = function () { conf.hidden = true; rendre(); };
+            non.onclick = function () { conf.hidden = true; };
+            conf.appendChild(oui); conf.appendChild(non);
+            conf.hidden = false; oui.focus();
+        }
+        function rendre() {
+            etat.rendu = Date.now(); etat.fin = Date.now(); etat.envoye = false;
+            sauver();
+            bloquerTout(); afficherRendu(); majBarre(); envoyer();
+            remonter(zoneRendu);
+        }
+        // remonter au résultat ; en sortant du plein écran, le navigateur replace la page une fois l'écran rendu : on attend ce moment
+        function remonter(cible) {
+            function aller() { cible.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+            aller();
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                var fait = false;
+                var apres = function () { if (fait) return; fait = true; setTimeout(aller, 80); };
+                document.addEventListener('fullscreenchange', apres, { once: true });
+                document.addEventListener('webkitfullscreenchange', apres, { once: true });
+                setTimeout(apres, 700);
+            } else setTimeout(aller, 250);
+        }
+        function bloquerTout() {
+            racine.classList.add('ev-fini');
+            Q.forEach(function (q) { var c = cartes[q.id]; c.ws.forEach(function (w) { w.bloquer(); }); c.extra.bloquer(); });
+        }
+        function afficherRendu() {
+            zoneRendu.innerHTML = '';
+            var box = el('div', 'ev-rendu');
+            box.innerHTML = '<p><strong>Copie rendue ✓</strong> Tes réponses et ta rédaction sont enregistrées. Ta professeure va corriger ta copie.</p><p class="ev-etat" data-etat></p>';
+            if (LIMITE && Date.now() < LIMITE) {
+                var rep = el('button', 'ev-retour', '↩︎ Reprendre ma copie (jusqu\'à ' + LIMITE_TXT + ')'); rep.type = 'button';
+                rep.onclick = function () { delete etat.rendu; sauver(); location.reload(); };
+                box.appendChild(rep);
+            }
+            if (CORRECTION_ELEVES || test) {
+                var vc = el('button', null, 'Voir la correction' + (test && !CORRECTION_ELEVES ? ' (compte de test)' : '')); vc.type = 'button';
+                vc.onclick = function () { vc.disabled = true; corriger(); };
+                box.appendChild(vc);
+            }
+            if (test) {
+                var raz = el('button', 'ev-retour', 'Tout recommencer (compte de test)'); raz.type = 'button';
+                raz.onclick = function () { if (confirm('Effacer les réponses, la rédaction et les brouillons de ce devoir sur cet appareil ?')) { localStorage.removeItem(CLE); location.reload(); } };
+                box.appendChild(raz);
+            }
+            zoneRendu.appendChild(box);
+            etatEnvoi();
+        }
+        function corriger() {
+            var pts = totalAuto(), manuel = Q.reduce(function (a, q) { return a + points(q).manuel; }, 0);
+            var note = el('p'); note.innerHTML = 'Points automatiques : <span class="ev-note">' + virgule(pts) + ' / ' + virgule(TOTAL) + '</span><br><span class="ev-etat">Sans les ' + virgule(manuel) +
+                ' points notés à la main (contre-exemples) ni la rédaction, que ta professeure lit et note.</span>';
+            zoneRendu.firstChild.insertBefore(note, zoneRendu.firstChild.firstChild);
+            Q.forEach(function (q) {
+                var c = cartes[q.id], lignes = [];
+                q.champs.forEach(function (ch, k) {
+                    var e = verifChamp(ch, valeurC(q, k));
+                    c.ws[k].marquer(e);
+                    if (e === 'manuel') lignes.push('<span class="ev-etat">Noté par ta professeure.</span> ' + (ch.titre ? ch.titre.slice(0, 3) + ' ' : '') + 'Exemple de réponse : ' + ch.sol);
+                    else if (e !== 'ok' && ch.sol) lignes.push('<span class="ko">' + (e === 'vide' ? 'Pas de réponse.' : '✗') + '</span> Attendu : ' + ch.sol);
+                });
+                var p = points(q);
+                c.corr.innerHTML = M('<p><strong>' + virgule(p.auto) + ' / ' + virgule(q.pts - p.manuel) + '</strong> point' + (q.pts > 1 ? 's' : '') + ' automatique' + (q.pts > 1 ? 's' : '') + '</p>' +
+                    (lignes.length ? '<p>' + lignes.join('<br>') + '</p>' : '') + '<p>' + q.expl + '</p>');
+                c.corr.hidden = false;
+            });
+        }
+        function etatEnvoi(t) {
+            var txt = t || (etat.envoye ? '✓ Copie enregistrée : ta professeure la verra.'
+                : !s ? 'Tu n\'es pas connecté(e) : ta copie n\'est pas enregistrée. Connecte-toi en haut de la page.' : 'Enregistrement…');
+            document.querySelectorAll('[data-etat]').forEach(function (p) { p.textContent = txt; });
+        }
+
+        /* Un enregistrement par copie rendue : details = { copie: 'DS3', total, questions: { 'Ex1 Q3': { reponses: [...], justes: [...], pts, sur, manuel } },
+           redactions: { 'Ex1 Q3': texte }, mains: { 'Ex1 Q3': traits de l'ardoise }, brouillons } (onglet prof « Évals en ligne ») */
+        function lisible(c, v) {
+            if (!rempli(c, v)) return null;
+            if (c.t === 'cases') return c.multi ? v.map(function (i) { return c.options[i]; }).join(' · ') : c.options[v];
+            if (c.t === 'ens') return '$' + ENS[v] + '$';
+            if (c.t === 'droite') return 'droite ' + v;
+            return String(v);
+        }
+        function envoyer() {
+            if (!s || etat.envoye) { etatEnvoi(); return; }
+            var details = { copie: 'DS3', total: TOTAL, questions: {}, redactions: {}, mains: {}, brouillons: {} };
+            Q.forEach(function (q) {
+                var nom = nomQ(q), p = points(q);
+                details.questions[nom] = {
+                    reponses: q.champs.map(function (c, k) { return lisible(c, valeurC(q, k)); }),
+                    etats: q.champs.map(function (c, k) { return verifChamp(c, valeurC(q, k)); }),
+                    droites: q.champs.map(function (c) { return c.t === 'droite' ? { min: c.min, max: c.max } : null; }),
+                    pts: p.auto, sur: q.pts, manuel: p.manuel, niv: q.niv };
+                var r = (etat.redac[q.id] || '').trim(); if (r) details.redactions[nom] = r.slice(0, 4000);
+                var m = etat.main[q.id] || []; if (m.length) { var js = JSON.stringify(m); details.mains[nom] = js.length < 120000 ? m : 'trop long : sur l\'appareil de l\'élève'; }
+                var b = (etat.b[q.id] || '').trim(); if (b) details.brouillons[nom] = b.slice(0, 800);
+            });
+            etatEnvoi('Enregistrement…');
+            Interactif.rpc('enregistrer', { p_jeton: s.jeton, p_exercice: ID, p_score: Math.round(totalAuto() * 100) / 100, p_total: TOTAL, p_details: details,
+                p_duree: Math.round(((etat.fin || Date.now()) - etat.debut) / 1000) }).then(function () {
+                etat.envoye = true; sauver(); etatEnvoi();
+            }, function (x) {
+                etatEnvoi('Pas encore enregistrée (' + x.message + '). Ta copie est gardée sur cet appareil : recharge la page plus tard pour réessayer.');
+            });
+        }
+
+        /* À LIMITE (si elle est fixée), une copie commencée est rendue d'office */
+        if (LIMITE && Date.now() >= LIMITE && !etat.rendu && Q.some(repondu)) { etat.rendu = LIMITE; etat.envoye = false; sauver(); }
+        choisir(PARTIES.some(function (P) { return P.id === etat.onglet; }) ? etat.onglet : 'qc');
+        if (etat.rendu) { bloquerTout(); afficherRendu(); envoyer(); }
+        else if (!modifiable()) bloquerTout();
+        if (LIMITE && modifiable() && LIMITE - Date.now() < 864e5) setTimeout(function () { location.reload(); }, LIMITE - Date.now() + 1500);
+    })();
+    </script>
+</body>
+</html>
