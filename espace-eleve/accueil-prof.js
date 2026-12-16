@@ -650,10 +650,10 @@ var AccueilProf = (function () {
     }
 
     /* ---------- Vue Semaine en grille horaire, façon page d'agenda ----------
-       Cours de l'emploi du temps en gris, tout le reste en couleur. Ce qui n'a pas d'heure (journée, à faire,
-       fin de série) va dans le bandeau « Journée » en haut. Deux choses à la même heure se partagent la largeur. */
+       Cours de l'emploi du temps en gris, tout le reste en couleur. Ce qui n'a pas d'heure (journée, à faire)
+       s'affiche sous le nom du jour ; les fins de série (23h59) sont regroupées par série sur une ligne « 23h59 » en bas. Deux choses à la même heure se partagent la largeur. */
     function placerJour(d) {
-        var iso = isoJ(d), ev = agendaDu(d), places = [], journee = [];
+        var iso = isoJ(d), ev = agendaDu(d), places = [], journee = [], fins = {};
         perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt' && sorte(x) !== 'raye') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
         ev.forEach(function (e) {
             if (e.type === 'cours') places.push({ e: e, t0: e.t, t1: heureNum(e.c.fin) });
@@ -662,6 +662,7 @@ var AccueilProf = (function () {
                 places.push({ e: e, t0: e.t, t1: f > e.t ? f : e.t + 1 });
             }
             else if (e.type === 'perso' && e.t >= 0) places.push({ e: e, t0: e.t, t1: e.t + 1 });   // pas d'heure de fin : 1 h
+            else if (e.type === 'limite') (fins[e.s.nom] = fins[e.s.nom] || []).push(e.classe);   // regroupées par série
             else journee.push(e);
         });
         // chevauchements : couloirs côte à côte dans chaque paquet d'événements qui se touchent
@@ -674,8 +675,7 @@ var AccueilProf = (function () {
             couloirs[k] = p.t1; p.couloir = k; paquet.push(p); finP = Math.max(finP, p.t1);
         });
         clore();
-        journee.sort(function (a, b) { return (a.type === 'limite') - (b.type === 'limite'); });
-        return { places: places, journee: journee };
+        return { places: places, journee: journee, fins: Object.keys(fins).map(function (n) { return { nom: n, classes: fins[n].sort(ordreClasses) }; }) };
     }
     function hTexte(h) { var m = Math.round((h % 1) * 60); return Math.floor(h) + 'h' + (m ? String(m).padStart(2, '0') : ''); }
     function blocEv(p, iso, estAuj, cl, hNow, h0) {
@@ -715,12 +715,16 @@ var AccueilProf = (function () {
             '<button type="button" class="ep-ev-x" data-suppr="' + esc(e.x.id) + '" title="Supprimer" aria-label="Supprimer « ' + esc(tx) + ' »">×</button></div>';
     }
     function puceJournee(e) {
-        if (e.type === 'limite') return '<button type="button" class="ep-jn ep-jn-limite" data-c="' + esc(e.classe) + '" data-o="strikes" title="Date limite (strikes) : 23h59"><b>' + esc(e.classe) + '</b><span>Fin de la ' + esc(e.s.nom) + '</span></button>';
         var so = sorte(e.x), tx = texteDe(e.x);
         var quoi = so === 'rdv' ? '<span class="ep-jn-t">' + esc(tx) + '</span>'
             : '<label class="ep-jn-t ep-ag-faire' + (so === 'fait' ? ' ep-ag-fait' : '') + '"><input type="checkbox" data-faire="' + esc(e.x.id) + '"' + (so === 'fait' ? ' checked' : '') + '> ' + esc(tx) + '</label>';
         return '<div class="ep-jn ep-jn-' + (so === 'rdv' ? 'rdv' : 'faire') + '" title="' + esc(tx) + '">' + quoi +
             '<button type="button" class="ep-ev-x" data-suppr="' + esc(e.x.id) + '" title="Supprimer" aria-label="Supprimer « ' + esc(tx) + ' »">×</button></div>';
+    }
+    // fin de série : une étiquette par série, avec les classes concernées (clic sur une classe → ses strikes)
+    function puceFin(f) {
+        return '<div class="ep-fin" title="Date limite des élèves (strikes) : 23h59"><span>Fin de la ' + esc(f.nom) + '</span>' +
+            f.classes.map(function (c) { return '<button type="button" data-c="' + esc(c) + '" data-o="strikes" aria-label="Strikes de la ' + esc(c) + '">' + esc(c) + '</button>'; }).join('') + '</div>';
     }
     function grilleSemaine(jours) {
         // plage horaire : 8h – 18h, élargie si quelque chose déborde
@@ -728,18 +732,20 @@ var AccueilProf = (function () {
         jours.forEach(function (j) { j.ev.places.forEach(function (p) { h0 = Math.min(h0, Math.floor(p.t0)); h1 = Math.max(h1, Math.ceil(p.t1)); }); });
         var nh = h1 - h0, heures = '';
         for (var h = h0; h <= h1; h++) heures += '<span style="--top:' + (h - h0) + '">' + h + 'h</span>';
-        var tete = '<div class="ep-gr-coin"></div>', bandeau = '<div class="ep-gr-coin ep-gr-jn-label">Journée</div>', corps = '<div class="ep-gr-heures">' + heures + '</div>';
+        var tete = '<div class="ep-gr-coin"></div>', corps = '<div class="ep-gr-heures">' + heures + '</div>';
+        var aFins = jours.some(function (j) { return j.ev.fins.length; }), soir = aFins ? '<div class="ep-gr-soir-h">23h59</div>' : '';
         jours.forEach(function (j) {
             var jourLong = j.d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
             tete += '<div class="ep-gr-jour' + (j.auj ? ' ep-gr-auj' : '') + '"><span>' + j.nom + (j.long ? '' : ' <b>' + j.d.getDate() + '</b>') + '</span>' + (j.vu || '') +
-                '<button type="button" class="ep-ag-plus" data-ajout="' + j.iso + '" title="Ajouter un RDV ou une chose à faire" aria-label="Ajouter un RDV ou une chose à faire le ' + esc(jourLong) + '">+</button></div>';
-            bandeau += '<div class="ep-gr-jn' + (j.auj ? ' ep-gr-auj' : '') + '">' + j.ev.journee.map(puceJournee).join('') + '</div>';
+                '<button type="button" class="ep-ag-plus" data-ajout="' + j.iso + '" title="Ajouter un RDV ou une chose à faire" aria-label="Ajouter un RDV ou une chose à faire le ' + esc(jourLong) + '">+</button>' +
+                (j.ev.journee.length ? '<div class="ep-gr-sansh">' + j.ev.journee.map(puceJournee).join('') + '</div>' : '') + '</div>';
+            if (aFins) soir += '<div class="ep-gr-soir' + (j.auj ? ' ep-gr-auj' : '') + '">' + j.ev.fins.map(puceFin).join('') + '</div>';
             var vide = j.ev.places.length ? '' : (j.d.getDay() % 6 === 0 ? '<span class="ep-gr-vac">Week-end</span>' : enVacances(j.d) ? '<span class="ep-gr-vac">Vacances</span>' : '');
             var now = j.auj && hNow > h0 && hNow < h1 ? '<div class="ep-gr-now" style="--top:' + (hNow - h0) + '" aria-hidden="true"></div>' : '';
             corps += '<div class="ep-gr-col' + (j.auj ? ' ep-gr-auj' : '') + '" data-creneau="' + j.iso + '" data-h0="' + h0 + '" data-nh="' + nh + '">' +
                 vide + j.ev.places.map(function (p) { return blocEv(p, j.iso, j.auj, cl, hNow, h0); }).join('') + now + '</div>';
         });
-        return '<div class="ep-gr-defil"><div class="ep-grille" style="--nh:' + nh + ';--nj:' + jours.length + '">' + tete + bandeau + corps + '</div></div>';
+        return '<div class="ep-gr-defil"><div class="ep-grille" style="--nh:' + nh + ';--nj:' + jours.length + '">' + tete + corps + soir + '</div></div>';
     }
     function peindreAgendas() { if (vue === 'tous') peindreJours(); if (vue === 'agenda') peindreSemaine(); }
     function peindreTous(tous) {
