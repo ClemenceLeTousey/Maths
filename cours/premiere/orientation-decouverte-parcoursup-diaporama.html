@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="../../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Découvrir Parcoursup — Diaporama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --paper:      #f4f5f1;
+    --surface:    #ffffff;
+    --ink:        #20232b;
+    --ink-soft:   #565a66;
+    --muted:      #767a85;
+    --line:       #dce1ea;
+    --rule:       #b9c2d1;
+    --statblue:   #1C7ED6;
+    --skyblue:    #339AF0;
+    --blue-soft:  #e6f1fc;
+    --green:      #2F9E44;
+    --green-soft: #eaf6ec;
+    --orange:     #E8590C;
+    --orange-soft:#fdf0e8;
+    --red:        #C92A2A;
+    --red-soft:   #fdecec;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 21px; }
+  body {
+    margin: 0; height: 100vh; overflow: hidden;
+    background: var(--paper); color: var(--ink);
+    font-family: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.45; display: flex; flex-direction: column;
+  }
+  a { color: var(--statblue); }
+  :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+  /* ---------- barre des étapes ---------- */
+  .steps {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+    padding: 8px 24px; background: var(--surface);
+    border-bottom: 1px solid var(--line); font-size: 0.72rem;
+  }
+  .steps button {
+    font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+    border-radius: 5px; padding: 1px 9px; cursor: pointer;
+  }
+  .steps button.done { background: var(--blue-soft); border-color: var(--blue-soft); color: var(--statblue); }
+  .steps button.on { background: var(--statblue); border-color: var(--statblue); color: #fff; font-weight: 600; }
+
+  /* ---------- diapositive ---------- */
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 18px 36px 10px; gap: 14px; max-width: 1500px; width: 100%; margin: 0 auto; overflow: auto; }
+  .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .pill { background: var(--statblue); color: #fff; font-size: 0.8rem; font-weight: 600; padding: 2px 10px; border-radius: 5px; white-space: nowrap; }
+  .head h2 { margin: 0; font-size: 1.4rem; font-weight: 600; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 26px; flex: 1; min-height: 0; align-items: start; }
+  .cols.even { grid-template-columns: 1fr 1fr; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 22px; }
+  .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--statblue); }
+  .card p { margin: 0 0 8px; }
+  .card p:last-child { margin-bottom: 0; }
+  ul.pts { margin: 0; padding-left: 1.1em; }
+  ul.pts li { margin: 0 0 7px; }
+  ul.pts li::marker { color: var(--statblue); }
+  .key { background: var(--blue-soft); border-left: 4px solid var(--statblue); padding: 8px 14px; border-radius: 0 6px 6px 0; }
+  .warn { background: var(--orange-soft); border-left: 4px solid var(--orange); padding: 8px 14px; border-radius: 0 6px 6px 0; }
+  .warn b.t, .key b.t { display: block; }
+  .warn b.t { color: var(--orange); }
+  .key b.t { color: var(--statblue); }
+  .url { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: var(--blue-soft); padding: 1px 7px; border-radius: 4px; color: var(--statblue); white-space: nowrap; }
+  .small { font-size: 0.8rem; color: var(--muted); }
+
+  /* ---------- couverture ---------- */
+  .cover { flex: 1; display: flex; align-items: center; justify-content: center; }
+  .cover .frame { text-align: center; border: 3px solid var(--statblue); border-radius: 16px; padding: 44px 70px; background: var(--surface); }
+  .cover .tag { color: var(--statblue); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; font-size: 0.85rem; }
+  .cover h1 { font-size: 2.6rem; margin: 10px 0 6px; }
+  .cover p { margin: 0; color: var(--ink-soft); font-size: 1.1rem; }
+
+  /* ---------- capture d'écran ---------- */
+  figure.shot { margin: 0; display: flex; flex-direction: column; min-height: 0; }
+  .browser { border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 4px 18px rgba(32,35,43,0.10); }
+  .browser .bar { display: flex; align-items: center; gap: 6px; padding: 7px 12px; background: #eef0f4; border-bottom: 1px solid var(--line); }
+  .browser .dot { width: 10px; height: 10px; border-radius: 50%; background: #c9ced8; }
+  .browser .addr { flex: 1; margin-left: 10px; background: #fff; border-radius: 6px; padding: 1px 10px; font-size: 0.68rem; color: var(--ink-soft); font-family: ui-monospace, Menlo, monospace; }
+  .browser img { display: block; width: 100%; max-height: 58vh; object-fit: cover; object-position: top; }
+  figure.shot figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 6px; }
+  .schema { padding: 14px 16px; font-size: 0.72rem; color: var(--ink-soft); display: grid; gap: 8px; }
+  .schema .blk { border: 1.5px dashed var(--rule); border-radius: 6px; padding: 7px 10px; background: #fafbfc; }
+  .schema .blk.hi { border: 2px solid var(--statblue); background: var(--blue-soft); color: var(--ink); font-weight: 600; }
+  .schema .row { display: flex; gap: 8px; }
+  .schema .row > * { flex: 1; }
+  .schema .note { font-size: 0.62rem; color: var(--muted); text-align: right; }
+
+  /* ---------- calendrier ---------- */
+  .tl { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 4px; }
+  .tl .st { background: var(--surface); border: 1px solid var(--line); border-top: 5px solid var(--statblue); border-radius: 8px; padding: 10px 12px; }
+  .tl .st .when { font-weight: 700; color: var(--statblue); font-size: 0.85rem; }
+  .tl .st .what { font-size: 0.85rem; margin-top: 3px; }
+  .tl .st .ex { font-size: 0.7rem; color: var(--muted); margin-top: 6px; }
+  .tl .st.now { border-top-color: var(--green); background: var(--green-soft); }
+  .tl .st.now .when { color: var(--green); }
+  .year { font-weight: 700; font-size: 0.95rem; margin: 0 0 4px; }
+
+  /* ---------- réponses ---------- */
+  .answers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .ans { border-radius: 8px; padding: 10px 12px; font-size: 0.85rem; border: 1.5px solid; }
+  .ans b { display: block; font-size: 1.05rem; }
+  .ans.oui { border-color: var(--green); background: var(--green-soft); }
+  .ans.ouisi { border-color: var(--skyblue); background: var(--blue-soft); }
+  .ans.att { border-color: var(--orange); background: var(--orange-soft); }
+  .ans.non { border-color: var(--red); background: var(--red-soft); }
+
+  /* ---------- pied ---------- */
+  footer { display: flex; align-items: center; gap: 12px; padding: 8px 24px; background: var(--surface); border-top: 1px solid var(--line); font-size: 0.75rem; color: var(--muted); }
+  footer button { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 6px; padding: 3px 14px; cursor: pointer; }
+  footer button:hover { background: var(--blue-soft); }
+  footer .sp { flex: 1; }
+  @media (max-width: 900px) { .cols, .cols.even, .tl, .answers { grid-template-columns: 1fr; } body { height: auto; overflow: auto; } }
+</style>
+</head>
+<body>
+<nav class="steps" id="steps" aria-label="Diapositives"></nav>
+<main id="slide" aria-live="polite" tabindex="-1"></main>
+<footer>
+  <button id="prev" aria-label="Diapositive précédente">← Précédent</button>
+  <span id="count" aria-live="polite"></span>
+  <button id="next" aria-label="Diapositive suivante">Suivant →</button>
+  <span class="sp"></span>
+  <span>← → ou Espace pour naviguer · F : plein écran</span>
+</footer>
+
+<script>
+/* Captures d'écran : déposer les images dans le dossier img-parcoursup/ à côté de ce fichier,
+   avec ces noms exacts. Tant qu'une image manque, un schéma de l'écran s'affiche à la place. */
+function shot(file, addr, alt, caption, schema) {
+  return `<figure class="shot">
+    <div class="browser">
+      <div class="bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="addr">${addr}</span></div>
+      <img src="img-parcoursup/${file}" alt="${alt}" onerror="this.replaceWith(document.getElementById('schema-${file}').content.cloneNode(true))">
+    </div>
+    <figcaption>${caption}</figcaption>
+    <template id="schema-${file}"><div class="schema" role="img" aria-label="${alt}">${schema}<div class="note">Schéma de l'écran · capture à placer dans img-parcoursup/${file}</div></div></template>
+  </figure>`;
+}
+
+const SLIDES = [
+  { step: "Titre", cover: true },
+
+  { step: "1. C'est quoi ?", title: "Parcoursup, c'est quoi ?", html: `
+    <div class="cols even">
+      <div class="card">
+        <h3>La plateforme nationale d'entrée dans le supérieur</h3>
+        <ul class="pts">
+          <li>Un <b>site unique</b> pour candidater en 1<sup>re</sup> année après le bac : BUT, BTS, licences, classes prépa, écoles, formations en santé, en social, en apprentissage…</li>
+          <li>Plus de <b>20 000 formations</b> partout en France, présentées de la même façon.</li>
+          <li>Chaque formation examine <b>votre dossier</b> et vous répond.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Deux usages, à deux moments</h3>
+        <p class="key"><b class="t">En Première : s'informer</b>Tout le monde peut consulter le site et le moteur de recherche des formations, sans compte.</p>
+        <p class="warn" style="margin-top:12px"><b class="t">En Terminale : candidater</b>Créer son dossier et saisir ses vœux n'est possible <b>qu'en Terminale</b> (ou en réorientation).</p>
+      </div>
+    </div>` },
+
+  { step: "2. Le site", title: "Le site d'information : parcoursup.gouv.fr", html: `
+    <div class="cols">
+      <div class="card">
+        <h3>Ce qu'on y trouve</h3>
+        <ul class="pts">
+          <li>Le <b>calendrier</b> de la session et les étapes de la procédure.</li>
+          <li>Des <b>fiches et vidéos</b> pour comprendre les types de formations et les métiers.</li>
+          <li>Le bouton <b>« Rechercher une formation »</b> qui ouvre le moteur de recherche.</li>
+          <li>Les <b>tutoriels</b> pour constituer son dossier (utiles l'an prochain).</li>
+        </ul>
+        <p style="margin-top:12px">Adresse officielle : <span class="url">parcoursup.gouv.fr</span></p>
+        <p class="small">Méfiez-vous des sites qui ressemblent à Parcoursup ou font payer des « conseils » : la plateforme est gratuite.</p>
+      </div>
+      ${shot("accueil.png", "www.parcoursup.gouv.fr", "Page d'accueil du site parcoursup.gouv.fr", "La page d'accueil : calendrier, informations et accès au moteur de recherche.",
+        `<div class="blk">En-tête : logo · S'informer · Calendrier · Accès au dossier</div>
+         <div class="blk hi">Bouton « Rechercher une formation »</div>
+         <div class="row"><div class="blk">Calendrier de la session</div><div class="blk">Découvrir les formations et les métiers</div></div>
+         <div class="row"><div class="blk">Vidéos et tutoriels</div><div class="blk">Questions fréquentes</div></div>`)}
+    </div>` },
+
+  { step: "3. Rechercher", title: "Rechercher une formation", html: `
+    <div class="cols">
+      <div class="card">
+        <h3>Le moteur de recherche</h3>
+        <ul class="pts">
+          <li>Taper un <b>mot-clé</b> : un domaine (« santé », « informatique »), un métier, un diplôme (« BUT », « licence »).</li>
+          <li>Affiner avec les <b>filtres</b> : type de formation, ville ou région, public ou privé, <b>apprentissage</b>, internat…</li>
+          <li>Afficher les résultats en <b>liste</b> ou sur la <b>carte</b> de France.</li>
+          <li>Mettre une formation en <b>favori</b> pour la retrouver.</li>
+        </ul>
+        <p class="key" style="margin-top:12px"><b class="t">Astuce</b>Commencez large (un domaine), puis resserrez avec les filtres.</p>
+      </div>
+      ${shot("recherche.png", "dossierappel.parcoursup.fr › Rechercher une formation", "Moteur de recherche des formations Parcoursup, avec filtres et carte", "Le moteur de recherche : mots-clés, filtres, liste des résultats et carte.",
+        `<div class="blk hi">Barre de recherche : mot-clé, formation, établissement, ville</div>
+         <div class="row"><div class="blk" style="flex:0.6">Filtres :<br>type de formation<br>apprentissage<br>région<br>internat…</div>
+         <div style="display:grid;gap:8px"><div class="blk">Résultat 1 · BUT … · Ville</div><div class="blk">Résultat 2 · Licence … · Ville</div><div class="blk">Résultat 3 · BTS … · Ville</div></div>
+         <div class="blk">Carte de France avec les formations</div></div>`)}
+    </div>` },
+
+  { step: "4. La fiche", title: "Lire une fiche formation", html: `
+    <div class="cols">
+      <div class="card">
+        <h3>Ce qu'il faut regarder</h3>
+        <ul class="pts">
+          <li><b>Découvrir la formation</b> : contenu, organisation, frais, journées portes ouvertes.</li>
+          <li><b>Les attendus</b> : les compétences et qualités demandées.</li>
+          <li><b>Les critères d'analyse</b> des candidatures : ce qui compte vraiment dans le dossier (notes, matières, motivation…).</li>
+          <li>Le <b>nombre de places</b> et le <b>taux d'accès</b> de l'an dernier.</li>
+          <li>Les <b>possibilités de réussite</b> et les <b>débouchés</b> (poursuites d'études, métiers).</li>
+        </ul>
+      </div>
+      ${shot("fiche.png", "dossierappel.parcoursup.fr › Fiche formation", "Exemple de fiche formation sur Parcoursup", "Une fiche formation : chaque rubrique répond à une question.",
+        `<div class="blk">Nom de la formation · établissement · ville</div>
+         <div class="row"><div class="blk">Places : …</div><div class="blk hi">Taux d'accès : … %</div><div class="blk">Apprentissage : oui / non</div></div>
+         <div class="blk">Découvrir la formation</div>
+         <div class="blk hi">Comprendre les critères d'analyse des candidatures</div>
+         <div class="row"><div class="blk">Possibilités de réussite</div><div class="blk">Débouchés</div><div class="blk">Contacts</div></div>`)}
+    </div>` },
+
+  { step: "5. Calendrier", title: "Les grandes dates : un projet sur deux ans", html: `
+    <p class="year">Cette année, en Première : je m'informe</p>
+    <div class="tl" style="grid-template-columns: repeat(3, 1fr)">
+      <div class="st now"><div class="when">Toute l'année</div><div class="what">Explorer le site et le moteur de recherche, noter des formations qui attirent.</div></div>
+      <div class="st now"><div class="when">Janvier → mars</div><div class="what">Salons de l'orientation et journées portes ouvertes : aller voir sur place.</div></div>
+      <div class="st now"><div class="when">Toute l'année</div><div class="what"><b>Vos bulletins de Première</b> et les notes du bac de français feront partie du dossier.</div></div>
+    </div>
+    <p class="year" style="margin-top:14px">L'an prochain, en Terminale : je candidate</p>
+    <div class="tl">
+      <div class="st"><div class="when">Mi-décembre</div><div class="what">Ouverture de la liste des formations de l'année.</div><div class="ex">Cette année : 17 déc. 2026</div></div>
+      <div class="st"><div class="when">Mi-janvier → mi-mars</div><div class="what">Inscription et saisie des vœux.</div><div class="ex">Cette année : 18 janv. → 11 mars 2027</div></div>
+      <div class="st"><div class="when">Début avril</div><div class="what">Dossier complété et vœux confirmés : date limite.</div><div class="ex">Cette année : 1<sup>er</sup> avril 2027</div></div>
+      <div class="st"><div class="when">Début juin → juillet</div><div class="what">Les réponses arrivent, on accepte ou on refuse.</div><div class="ex">Cette année : dès le 1<sup>er</sup> juin 2027</div></div>
+      <div class="st"><div class="when">Juin → septembre</div><div class="what">Phase complémentaire : candidater sur les places encore libres.</div></div>
+    </div>
+    <p class="small" style="margin-top:8px">Les dates exactes de votre session (2028) seront publiées sur parcoursup.gouv.fr ; elles sont proches d'une année sur l'autre.</p>` },
+
+  { step: "6. Vœux et réponses", title: "L'an prochain : les vœux et les réponses", html: `
+    <div class="cols even">
+      <div class="card">
+        <h3>Les vœux</h3>
+        <ul class="pts">
+          <li>Jusqu'à <b>10 vœux</b>, plus 10 vœux en apprentissage.</li>
+          <li>Les vœux ne sont <b>pas classés</b> : aucune formation ne voit vos autres vœux.</li>
+          <li>Pour chaque vœu, un <b>projet de formation motivé</b> (une lettre courte) : il se prépare en s'informant dès maintenant.</li>
+          <li>Le lycée ajoute une <b>fiche Avenir</b> (avis des professeurs et du chef d'établissement).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Les réponses possibles</h3>
+        <div class="answers" style="grid-template-columns:1fr 1fr">
+          <div class="ans oui"><b>Oui</b>Proposition d'admission.</div>
+          <div class="ans ouisi"><b>Oui-si</b>Admis avec un accompagnement (licences).</div>
+          <div class="ans att"><b>En attente</b>Une place peut se libérer.</div>
+          <div class="ans non"><b>Non</b>Formations sélectives seulement.</div>
+        </div>
+        <p class="small" style="margin-top:10px">Chaque proposition doit être acceptée ou refusée dans le délai indiqué.</p>
+      </div>
+    </div>` },
+
+  { step: "7. À vous", title: "À vous de jouer !", html: `
+    <div class="cols even">
+      <div class="card">
+        <h3>Pendant la séance</h3>
+        <ul class="pts">
+          <li>Ouvrir <span class="url">parcoursup.gouv.fr</span> puis « Rechercher une formation ».</li>
+          <li>Suivre le document de travail distribué.</li>
+          <li>Pour chaque formation trouvée, relever : <b>lieu</b>, <b>places</b>, <b>taux d'accès</b>, <b>attendus</b>, <b>débouchés</b>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Les questions à se poser</h3>
+        <ul class="pts">
+          <li>Quels domaines m'intéressent ?</li>
+          <li>Formation courte (2-3 ans) ou longue ? En apprentissage ?</li>
+          <li>Prêt(e) à partir dans une autre ville ?</li>
+          <li>Quelles matières et quelles notes la formation regarde-t-elle ?</li>
+        </ul>
+        <p class="key" style="margin-top:12px"><b class="t">Retenir</b>En Première on explore et on garde des traces ; en Terminale on candidate.</p>
+      </div>
+    </div>` }
+];
+
+let cur = Math.min(Math.max(parseInt(location.hash.slice(1), 10) || 0, 0), SLIDES.length - 1);
+
+function buildSteps() {
+  const nav = document.getElementById("steps");
+  nav.innerHTML = SLIDES.map((s, i) => `<button data-i="${i}">${s.step}</button>`).join("");
+  nav.querySelectorAll("button").forEach(b => b.onclick = () => go(+b.dataset.i));
+}
+
+function render() {
+  const s = SLIDES[cur], main = document.getElementById("slide");
+  main.innerHTML = s.cover
+    ? `<div class="cover"><div class="frame"><span class="tag">Orientation · Première</span><h1>Découvrir Parcoursup</h1><p>Le site, le moteur de recherche, les grandes dates</p></div></div>`
+    : `<div class="head"><span class="pill">${cur} / ${SLIDES.length - 1}</span><h2>${s.title}</h2></div>${s.html}`;
+  document.getElementById("count").textContent = `${cur + 1} / ${SLIDES.length}`;
+  document.querySelectorAll("#steps button").forEach(b => {
+    const i = +b.dataset.i;
+    b.classList.toggle("on", i === cur); b.classList.toggle("done", i < cur);
+    if (i === cur) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  });
+  try { history.replaceState(null, "", "#" + cur); } catch (e) {}
+}
+
+function go(i) { if (i < 0 || i >= SLIDES.length) return; cur = i; render(); }
+
+document.getElementById("prev").onclick = () => go(cur - 1);
+document.getElementById("next").onclick = () => go(cur + 1);
+document.addEventListener("keydown", e => {
+  if (e.target.closest && e.target.closest("button, a")) { if (e.key === " ") return; }
+  if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(cur + 1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(cur - 1); }
+  else if (e.key === "Home") go(0);
+  else if (e.key === "End") go(SLIDES.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.();
+  }
+});
+
+buildSteps();
+render();
+</script>
+</body>
+</html>
