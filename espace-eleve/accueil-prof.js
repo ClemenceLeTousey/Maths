@@ -422,7 +422,7 @@ var AccueilProf = (function () {
     }
     /* ---------- Ajouts perso dans l'agenda (table agenda_prof ; sur cet ordinateur tant que le script SQL n'est pas lancé) ---------- */
     var CLE_AGENDA = 'prof-agenda-local';
-    var perso = [], persoLocal = false, persoErreur = '', formJour = null, formHeure = '', formTexte = '', formType = 'rdv', semaineDecal = 0;
+    var perso = [], persoLocal = false, persoErreur = '', formJour = null, formHeure = '', formTexte = '', formType = 'rdv', semaineDecal = 0, jourVise = null;   // jourVise : jour cherché (« agenda du 12 janvier »), entouré dans la vue Semaine
     /* Les ajouts sont des lignes de agenda_prof ; le début du texte dit leur sorte (pas de colonne en plus) :
        « §faire|… » chose à faire, « §fait|… » faite (cochée), « §snt|9h|B12 » cours de SNT en salle info (salle notée),
        sinon un RDV / une note. Cocher ou modifier = ajouter la nouvelle ligne puis supprimer l'ancienne. */
@@ -555,7 +555,7 @@ var AccueilProf = (function () {
             }
             if ((b = t.closest('[data-retablir]'))) { supprimerPerso(b.dataset.retablir); return; }
             if ((b = t.closest('[data-suppr]'))) { if (confirm('Supprimer cet ajout de l\'agenda ?')) supprimerPerso(b.dataset.suppr); return; }
-            if ((b = t.closest('[data-sem]'))) { semaineDecal = b.dataset.sem === '0' ? 0 : semaineDecal + +b.dataset.sem; peindreAgendas(); return; }
+            if ((b = t.closest('[data-sem]'))) { jourVise = null; semaineDecal = b.dataset.sem === '0' ? 0 : semaineDecal + +b.dataset.sem; peindreAgendas(); return; }
             if ((b = t.closest('button[data-c]'))) { agir(b.dataset.c, b.dataset.o ? { onglet: b.dataset.o } : {}); return; }
             // vue Semaine : clic dans un créneau vide → ajout à cette heure (à la demi-heure)
             if ((b = t.closest('[data-creneau]')) && !t.closest('.ep-ev')) {
@@ -626,12 +626,12 @@ var AccueilProf = (function () {
         var z = $('ep-agenda-semaine');
         if (!z || enSaisie(z)) return;
         var auj = new Date(), l = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - ((auj.getDay() + 6) % 7) + 7 * semaineDecal);
-        if (semaineDecal === 0 && auj.getDay() % 6 === 0) l.setDate(l.getDate() + 7);   // le week-end : semaine qui vient
+        if (semaineDecal === 0 && !jourVise && auj.getDay() % 6 === 0) l.setDate(l.getDate() + 7);   // le week-end : semaine qui vient
         var ven = new Date(l); ven.setDate(ven.getDate() + 4);
         var noms = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'], jours = [], form = '';
         for (var k = 0; k < 5; k++) {
             var d = new Date(l); d.setDate(d.getDate() + k);
-            jours.push({ d: d, nom: noms[k], iso: isoJ(d), auj: isoJ(d) === isoJ(auj), ev: placerJour(d) });
+            jours.push({ d: d, nom: noms[k], iso: isoJ(d), auj: isoJ(d) === isoJ(auj), vise: isoJ(d) === jourVise, ev: placerJour(d) });
             if (formJour === isoJ(d)) form = formAjout(isoJ(d), d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
         }
         var semAB = enVacances(new Date(l.getFullYear(), l.getMonth(), l.getDate() + 2)) ? ' · vacances' : ' · semaine ' + typeSemaine(l);
@@ -736,7 +736,7 @@ var AccueilProf = (function () {
         var aFins = jours.some(function (j) { return j.ev.fins.length; }), soir = aFins ? '<div class="ep-gr-soir-h">23h59</div>' : '';
         jours.forEach(function (j) {
             var jourLong = j.d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-            tete += '<div class="ep-gr-jour' + (j.auj ? ' ep-gr-auj' : '') + '"><span>' + j.nom + (j.long ? '' : ' <b>' + j.d.getDate() + '</b>') + '</span>' + (j.vu || '') +
+            tete += '<div class="ep-gr-jour' + (j.auj ? ' ep-gr-auj' : '') + (j.vise ? ' ep-gr-vise' : '') + '"><span>' + j.nom + (j.long ? '' : ' <b>' + j.d.getDate() + '</b>') + '</span>' + (j.vu || '') +
                 '<button type="button" class="ep-ag-plus" data-ajout="' + j.iso + '" title="Ajouter un RDV ou une chose à faire" aria-label="Ajouter un RDV ou une chose à faire le ' + esc(jourLong) + '">+</button>' +
                 (j.ev.journee.length ? '<div class="ep-gr-sansh">' + j.ev.journee.map(puceJournee).join('') + '</div>' : '') + '</div>';
             if (aFins) soir += '<div class="ep-gr-soir' + (j.auj ? ' ep-gr-auj' : '') + '">' + j.ev.fins.map(puceFin).join('') + '</div>';
@@ -842,9 +842,54 @@ var AccueilProf = (function () {
     var resultats = [], actif = 0;
     function sansAccent(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
     function nomOnglet(o) { if (o === 'accueil') return 'Cartes élèves'; var b = $('onglet-' + o); return b ? b.textContent.trim() : o; }
+    /* Une date dans la recherche (« agenda du 12 janvier », « 12/01 », « demain », « jeudi », « lundi prochain »,
+       « semaine prochaine ») propose la vue Semaine sur cette semaine. Sans année : la date la plus proche d'aujourd'hui.
+       Rend { d, mots restants } ou null. */
+    var MOIS = ['janv', 'fev', 'mars', 'avr', 'mai', 'juin', 'juil', 'aout', 'sept', 'oct', 'nov', 'dec'];
+    var JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+    var MOTS_AGENDA = ['agenda', 'edt', 'emploi', 'temps', 'planning', 'cours', 'du', 'de', 'le', 'la', 'au', 'pour', 'd\'', 'jour', 'journee'];
+    function dateDans(mots) {
+        var auj = new Date(), a0 = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate()), d = null, pris = [];
+        function proche(j, m, an) {
+            if (an) return new Date(an < 100 ? 2000 + an : an, m, j);
+            var x = new Date(a0.getFullYear(), m, j), ecart = (x - a0) / 864e5;
+            if (ecart > 183) x.setFullYear(x.getFullYear() - 1); else if (ecart < -183) x.setFullYear(x.getFullYear() + 1);
+            return x;
+        }
+        function decale(n) { return new Date(a0.getFullYear(), a0.getMonth(), a0.getDate() + n); }
+        for (var k = 0; k < mots.length && !d; k++) {
+            var m = mots[k], s = mots[k + 1] || '', r;
+            if ((r = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?$/.exec(m))) { d = proche(+r[1], +r[2] - 1, r[3] && +r[3]); pris = [k]; }
+            else if ((r = /^(\d{1,2})(?:er)?$/.exec(m)) && s) {
+                var im = MOIS.findIndex(function (x) { return s.indexOf(x) === 0 || (x.length > 3 && x.indexOf(s) === 0 && s.length >= 3); });
+                if (im >= 0) { var an = /^\d{4}$/.test(mots[k + 2] || '') ? +mots[k + 2] : 0; d = proche(+r[1], im, an); pris = an ? [k, k + 1, k + 2] : [k, k + 1]; }
+            }
+            else if (m === 'demain') { d = decale(1); pris = [k]; }
+            else if (m === 'apres-demain') { d = decale(2); pris = [k]; }
+            else if (m === 'hier') { d = decale(-1); pris = [k]; }
+            else if (m === 'semaine' && /^(prochaine|suivante|derniere|passee|precedente)$/.test(s)) { d = decale(/^(prochaine|suivante)$/.test(s) ? 7 : -7); pris = [k, k + 1]; }
+            else if (JOURS.indexOf(m) >= 0) {
+                // « jeudi » : le prochain jeudi (aujourd'hui compris) ; « jeudi prochain » : celui d'après aujourd'hui ; « jeudi dernier »
+                var ij = JOURS.indexOf(m), ia = (a0.getDay() + 6) % 7, n = (ij - ia + 7) % 7;
+                if (/^(prochain|suivant)$/.test(s)) { d = decale(n || 7); pris = [k, k + 1]; }
+                else if (/^(dernier|passe)$/.test(s)) { d = decale(n - 7 || -7); pris = [k, k + 1]; }
+                else if (!/^\d/.test(s)) { d = decale(n); pris = [k]; }
+            }
+        }
+        if (!d || isNaN(d)) return null;
+        return { d: d, reste: mots.filter(function (x, i) { return pris.indexOf(i) < 0 && MOTS_AGENDA.indexOf(x) < 0; }) };
+    }
     function chercher(q) {
-        var mots = sansAccent(q).split(/\s+/).filter(Boolean), cl = classes(), res = [];
+        var mots = sansAccent(q).replace(/\bd['’]/g, '').split(/\s+/).filter(Boolean), cl = classes(), res = [];
         if (!mots.length) return res;
+        var dt = dateDans(mots);
+        if (dt) {
+            var dd = dt.d, we = dd.getDay() % 6 === 0;
+            res.push({ t: 'Agenda · ' + dd.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: dd.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined }) +
+                (we ? ' (week-end : semaine suivante)' : enVacances(dd) ? ' (vacances)' : ''), r: 'jour', o: 'agenda', date: dd });
+            mots = dt.reste;
+            if (!mots.length) return res;
+        }
         var c = cl.filter(function (x) { return mots.indexOf(sansAccent(x)) >= 0; })[0] || null;
         var reste = mots.filter(function (m) { return !c || m !== sansAccent(c); });
         var tout = function (texte) { var t = sansAccent(texte); return reste.every(function (m) { return t.indexOf(m) >= 0; }); };
@@ -852,7 +897,7 @@ var AccueilProf = (function () {
         if (reste.length) TUILES.forEach(function (t) {
             t.onglets.forEach(function (o) {
                 var n = nomOnglet(o);
-                if (tout(n + ' ' + t.nom)) res.push({ t: n + (c ? ' · ' + c : ''), r: t.id, c: c, o: o });
+                if (tout(n + ' ' + t.nom + (o === 'agenda' ? ' agenda edt emploi du temps planning' : ''))) res.push({ t: n + (c ? ' · ' + c : ''), r: t.id, c: c, o: o });
             });
         });
         if (reste.length) {
@@ -869,14 +914,25 @@ var AccueilProf = (function () {
         z.innerHTML = resultats.length ? resultats.map(function (r, k) {
             return '<li><button type="button" role="option" data-k="' + k + '" aria-selected="' + (k === actif) + '" style="--rc:' + couleur(r.r) + '" tabindex="-1">' +
                 '<span class="ep-res-point"></span><span class="ep-res-t">' + esc(r.t) + '</span><span class="ep-res-r">' + esc(tuile(r.r).nom) + '</span></button></li>';
-        }).join('') : '<li class="ep-res-vide">Rien trouvé : essayer « notes », « groupes 2B », un nom ou un code.</li>';
+        }).join('') : '<li class="ep-res-vide">Rien trouvé : essayer « notes », « groupes 2B », « 12 janvier », un nom ou un code.</li>';
     }
     function allerA(r) {
         var i = $('ep-cherche');
         i.value = ''; resultats = []; peindreResultats(); i.blur();
+        if (r.date) { allerAuJour(r.date); return; }
         if (r.eleve) { choisirClasse(r.c, true); filtre = 'tous'; sel = r.eleve; ouvrir('accueil'); return; }
         if (r.c) choisirClasse(r.c, true);
         ouvrir(r.o);
+    }
+    // vue Semaine sur la semaine de d (le week-end : la semaine suivante), jour d entouré
+    function allerAuJour(d) {
+        var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getDay() === 6 ? 2 : d.getDay() === 0 ? 1 : 0));
+        var auj = new Date(), l0 = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() - ((auj.getDay() + 6) % 7));
+        var l = new Date(x.getFullYear(), x.getMonth(), x.getDate() - ((x.getDay() + 6) % 7));
+        semaineDecal = Math.round((l - l0) / (7 * 864e5));
+        jourVise = isoJ(d.getDay() % 6 === 0 ? x : d);
+        ouvrir('agenda');
+        peindreAgendas();
     }
     function brancherRecherche() {
         var i = $('ep-cherche'), z = $('ep-res');
