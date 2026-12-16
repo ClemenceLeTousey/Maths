@@ -142,7 +142,7 @@
 function shot(file, addr, alt, caption, schema) {
   return `<figure class="shot">
     <div class="browser">
-      <div class="bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="addr">${addr}</span></div>
+      ${addr ? `<div class="bar" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="addr">${addr}</span></div>` : ""}
       <img src="img-parcoursup/${file}" alt="${alt}" onerror="this.replaceWith(document.getElementById('schema-${file}').content.cloneNode(true))">
     </div>
     <figcaption>${caption}</figcaption>
@@ -175,15 +175,15 @@ const SLIDES = [
       <div class="card">
         <h3>Ce qu'on y trouve</h3>
         <ul class="pts">
-          <li>Le <b>calendrier</b> de la session et les étapes de la procédure.</li>
-          <li>Des <b>fiches et vidéos</b> pour comprendre les types de formations et les métiers.</li>
-          <li>Le bouton <b>« Rechercher une formation »</b> qui ouvre le moteur de recherche.</li>
-          <li>Les <b>tutoriels</b> pour constituer son dossier (utiles l'an prochain).</li>
+          <li>En haut : le <b>Calendrier</b>, la <b>Carte des formations</b> (le moteur de recherche), <b>FAQ &amp; Ressources</b>.</li>
+          <li>Le menu <b>« Construire son projet d'orientation »</b> : les types de formations, les métiers, des conseils.</li>
+          <li>Le menu <b>« Trouver une formation »</b>, qui mène aussi au moteur de recherche.</li>
+          <li><b>« Candidater sur Parcoursup »</b> et <b>« Me connecter »</b> : ce sera pour l'an prochain.</li>
         </ul>
         <p style="margin-top:12px">Adresse officielle : <span class="url">parcoursup.gouv.fr</span></p>
         <p class="small">Méfiez-vous des sites qui ressemblent à Parcoursup ou font payer des « conseils » : la plateforme est gratuite.</p>
       </div>
-      ${shot("accueil.png", "www.parcoursup.gouv.fr", "Page d'accueil du site parcoursup.gouv.fr", "La page d'accueil : calendrier, informations et accès au moteur de recherche.",
+      ${shot("accueil.png", "www.parcoursup.gouv.fr", "Page d'accueil du site parcoursup.gouv.fr", "La page d'accueil : les menus, le calendrier et l'accès à la carte des formations.",
         `<div class="blk">En-tête : logo · S'informer · Calendrier · Accès au dossier</div>
          <div class="blk hi">Bouton « Rechercher une formation »</div>
          <div class="row"><div class="blk">Calendrier de la session</div><div class="blk">Découvrir les formations et les métiers</div></div>
@@ -195,14 +195,14 @@ const SLIDES = [
       <div class="card">
         <h3>Le moteur de recherche</h3>
         <ul class="pts">
-          <li>Taper un <b>mot-clé</b> : un domaine (« santé », « informatique »), un métier, un diplôme (« BUT », « licence »).</li>
-          <li>Affiner avec les <b>filtres</b> : type de formation, ville ou région, public ou privé, <b>apprentissage</b>, internat…</li>
-          <li>Afficher les résultats en <b>liste</b> ou sur la <b>carte</b> de France.</li>
-          <li>Mettre une formation en <b>favori</b> pour la retrouver.</li>
+          <li>Chercher <b>par mots-clés</b> : un domaine (« santé », « informatique »), un métier (« enseignant mathématiques »), un diplôme (« BUT », « licence »).</li>
+          <li>Et/ou <b>par zone géographique</b> : région, département, ville.</li>
+          <li>Affiner avec les <b>filtres</b> : public ou privé, type de formation, <b>apprentissage</b>…</li>
+          <li>Voir les résultats en <b>liste</b> et sur la <b>carte</b>, ajouter des <b>favoris</b> (le cœur) et les comparer.</li>
         </ul>
         <p class="key" style="margin-top:12px"><b class="t">Astuce</b>Commencez large (un domaine), puis resserrez avec les filtres.</p>
       </div>
-      ${shot("recherche.png", "dossierappel.parcoursup.fr › Rechercher une formation", "Moteur de recherche des formations Parcoursup, avec filtres et carte", "Le moteur de recherche : mots-clés, filtres, liste des résultats et carte.",
+      ${shot("recherche.png", "", "Moteur de recherche des formations Parcoursup, avec filtres et carte", "Exemple : « enseignant mathématiques » donne 20 formations, en liste et sur la carte.",
         `<div class="blk hi">Barre de recherche : mot-clé, formation, établissement, ville</div>
          <div class="row"><div class="blk" style="flex:0.6">Filtres :<br>type de formation<br>apprentissage<br>région<br>internat…</div>
          <div style="display:grid;gap:8px"><div class="blk">Résultat 1 · BUT … · Ville</div><div class="blk">Résultat 2 · Licence … · Ville</div><div class="blk">Résultat 3 · BTS … · Ville</div></div>
@@ -214,14 +214,14 @@ const SLIDES = [
       <div class="card">
         <h3>Ce qu'il faut regarder</h3>
         <ul class="pts">
+          <li>En haut, les <b>chiffres clés</b> : nombre de places, nombre de vœux confirmés l'an dernier.</li>
           <li><b>Découvrir la formation</b> : contenu, organisation, frais, journées portes ouvertes.</li>
-          <li><b>Les attendus</b> : les compétences et qualités demandées.</li>
-          <li><b>Les critères d'analyse</b> des candidatures : ce qui compte vraiment dans le dossier (notes, matières, motivation…).</li>
-          <li>Le <b>nombre de places</b> et le <b>taux d'accès</b> de l'an dernier.</li>
-          <li>Les <b>possibilités de réussite</b> et les <b>débouchés</b> (poursuites d'études, métiers).</li>
+          <li><b>Comprendre les critères d'analyse</b> : ce que la formation regarde dans le dossier (notes, matières, motivation…).</li>
+          <li><b>Visualiser les chiffres d'accès</b> : qui a été admis, avec quel profil.</li>
+          <li><b>Poursuivre ses études et connaître les débouchés</b>.</li>
         </ul>
       </div>
-      ${shot("fiche.png", "dossierappel.parcoursup.fr › Fiche formation", "Exemple de fiche formation sur Parcoursup", "Une fiche formation : chaque rubrique répond à une question.",
+      ${shot("fiche.png", "dossier.parcoursup.fr › Fiche formation", "Exemple de fiche formation sur Parcoursup", "17 places pour 599 vœux confirmés : de quoi se poser des questions !",
         `<div class="blk">Nom de la formation · établissement · ville</div>
          <div class="row"><div class="blk">Places : …</div><div class="blk hi">Taux d'accès : … %</div><div class="blk">Apprentissage : oui / non</div></div>
          <div class="blk">Découvrir la formation</div>
@@ -238,13 +238,13 @@ const SLIDES = [
     </div>
     <p class="year" style="margin-top:14px">L'an prochain, en Terminale : je candidate</p>
     <div class="tl">
-      <div class="st"><div class="when">Mi-décembre</div><div class="what">Ouverture de la liste des formations de l'année.</div><div class="ex">Cette année : 17 déc. 2026</div></div>
-      <div class="st"><div class="when">Mi-janvier → mi-mars</div><div class="what">Inscription et saisie des vœux.</div><div class="ex">Cette année : 18 janv. → 11 mars 2027</div></div>
-      <div class="st"><div class="when">Début avril</div><div class="what">Dossier complété et vœux confirmés : date limite.</div><div class="ex">Cette année : 1<sup>er</sup> avril 2027</div></div>
-      <div class="st"><div class="when">Début juin → juillet</div><div class="what">Les réponses arrivent, on accepte ou on refuse.</div><div class="ex">Cette année : dès le 1<sup>er</sup> juin 2027</div></div>
+      <div class="st"><div class="when">Décembre</div><div class="what">Ouverture de la liste des formations de l'année.</div></div>
+      <div class="st"><div class="when">Mi-janvier → mi-mars</div><div class="what">Inscription et saisie des vœux.</div></div>
+      <div class="st"><div class="when">Avril</div><div class="what">Dossier complété et vœux confirmés.</div></div>
+      <div class="st"><div class="when">À partir de début juin</div><div class="what">Les réponses arrivent, on accepte ou on refuse.</div></div>
       <div class="st"><div class="when">Juin → septembre</div><div class="what">Phase complémentaire : candidater sur les places encore libres.</div></div>
     </div>
-    <p class="small" style="margin-top:8px">Les dates exactes de votre session (2028) seront publiées sur parcoursup.gouv.fr ; elles sont proches d'une année sur l'autre.</p>` },
+    <p class="small" style="margin-top:8px">Pour donner une idée, c'est le calendrier des Terminales de cette année ; les dates exactes de votre session seront publiées sur parcoursup.gouv.fr.</p>` },
 
   { step: "6. Vœux et réponses", title: "L'an prochain : les vœux et les réponses", html: `
     <div class="cols even">
