@@ -1592,7 +1592,8 @@
             var b = Interactif.bilanCouleurs(liste);
             // rappels demandés (questions vertes), toutes séries confondues
             var aides = liste.reduce(function (s, r) { return s + (r.details || []).filter(function (d) { return d && d.aide; }).length; }, 0);
-            return { meilleur: b.meilleur, couleurs: b.couleurs, nb: b.series, aides: aides, liste: liste };
+            var pouces = liste.reduce(function (s, r) { return s + (r.details || []).filter(function (d) { return d && d.pouce; }).length; }, 0);
+            return { meilleur: b.meilleur, couleurs: b.couleurs, nb: b.series, aides: aides, pouces: pouces, liste: liste };
         }
 
         /* ---------- Cours passé ----------
@@ -1667,7 +1668,8 @@
                     } else c = td(tr, b.meilleur.score + '/' + b.meilleur.total + ' ', 'cliquable ' + niveau(b.meilleur.score / b.meilleur.total));
                     var n = document.createElement('span'); n.className = 'n-tent'; n.textContent = '(' + b.nb + ')'; c.appendChild(n);
                     if (b.aides) { var ra = document.createElement('span'); ra.className = 'rep-aide'; ra.textContent = ' 💡' + b.aides; c.appendChild(ra); }
-                    c.title = b.nb + ' série(s)' + (b.aides ? ', ' + b.aides + ' rappel(s) demandé(s)' : '') + ' — cliquer pour le détail';
+                    if (b.pouces) { var rp = document.createElement('span'); rp.className = 'rep-aide'; rp.textContent = ' 👍' + b.pouces; c.appendChild(rp); }
+                    c.title = b.nb + ' série(s)' + (b.aides ? ', ' + b.aides + ' rappel(s) demandé(s)' : '') + (b.pouces ? ', ' + b.pouces + ' coup(s) de pouce demandé(s)' : '') + ' — cliquer pour le détail';
                     if (rouge) { c.classList.add('non-fait'); c.title = 'Fait après le cours. ' + c.title; }
                     c.onclick = function () { detail(e.code, id, b.liste); };
                 });
@@ -2067,6 +2069,7 @@
                     rep.textContent = '  →  ' + d.r + (d.ok ? ' ✓' : ' ✗') + (d.b && !d.ok ? ' (bonne réponse : ' + d.b + ')' : '');
                     li.appendChild(q); li.appendChild(rep);
                     if (d.aide) li.appendChild(Object.assign(document.createElement('span'), { className: 'rep-aide', textContent: '  💡 rappel demandé' }));
+                    if (d.pouce) li.appendChild(Object.assign(document.createElement('span'), { className: 'rep-aide', textContent: '  👍 coup de pouce demandé' }));
                     ol.appendChild(li);
                 });
                 bloc.appendChild(ol);
@@ -2084,7 +2087,7 @@
                     var b = bilan(e.code, id);
                     if (!b) return '';
                     var cl = b.couleurs;
-                    return (cl ? texteCouleurs(cl) : b.meilleur.score + '/' + b.meilleur.total) + (b.aides ? ' (' + b.aides + ' rappel' + (b.aides > 1 ? 's' : '') + ')' : '');
+                    return (cl ? texteCouleurs(cl) : b.meilleur.score + '/' + b.meilleur.total) + (b.aides ? ' (' + b.aides + ' rappel' + (b.aides > 1 ? 's' : '') + ')' : '') + (b.pouces ? ' (' + b.pouces + ' coup' + (b.pouces > 1 ? 's' : '') + ' de pouce)' : '');
                 })));
             });
             var csv = '﻿' + lignes.map(function (l) { return l.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');

@@ -4019,6 +4019,70 @@
         };
     });
 
+    /* =====================================================================
+       Coups de pouce des questions bleues et rouges (bouton « 👍 Je bloque : un coup de pouce ? », moteur.js : q.coupDePouce) :
+       la première étape seulement, sans la réponse. Une page les active avec Auto.avecCoupDePouce('nom') (série 14 pour l'instant).
+       Une valeur peut être une fonction de la question générée (quand le niveau a plusieurs formes).
+       ===================================================================== */
+    var COUPS_DE_POUCE = {
+        equationNbSolutions: {
+            2: 'Commence par développer le carré avec l\'identité remarquable $(a+b)^2=a^2+2ab+b^2$, puis compare les deux membres : que deviennent les $x^2$ ? Et les $x$ ?',
+            3: 'Développe les deux membres : identité remarquable à gauche, double distributivité à droite. Les $x^2$ s\'éliminent ; regarde ensuite si les $x$ s\'éliminent aussi.<br>' +
+               'S\'il ne reste plus de $x$, l\'égalité qui reste est-elle vraie ou fausse ?'
+        },
+        equationCarre: {
+            2: 'Isole d\'abord $x^2$ : on enlève le nombre seul des deux côtés, puis on divise par le nombre devant $x^2$. On se ramène à $x^2=k$ : combien de solutions ?',
+            3: 'Pose $X$ = ce qu\'il y a dans la parenthèse : l\'équation devient $X^2=k$. Combien de valeurs possibles pour $X$ ?<br>Pour chacune, retrouve ensuite $x$.'
+        },
+        produitNulSimple: {
+            2: 'Un produit est nul si l\'un de ses facteurs est nul : écris les deux équations « premier facteur $=0$ » et « second facteur $=0$ », et résous-les séparément.<br>' +
+               'Une des solutions peut être une fraction : on l\'écrit par exemple <code>-2/3</code>.',
+            3: 'Surtout, ne divise pas par $x$ : tu perdrais une solution. Passe tout dans le membre de gauche (il reste $0$ à droite), puis factorise par $x$ : tu obtiens une équation produit nul.'
+        },
+        ensembles: {
+            2: 'Un contre-exemple <b>respecte la condition</b> de l\'affirmation (le « si… », ou le type de nombre dont on parle) mais <b>pas sa conclusion</b>.<br>' +
+               'Teste chaque nombre proposé : vérifie d\'abord la condition, puis la conclusion.',
+            3: 'Teste chaque affirmation sur un exemple précis : calcule ou simplifie le nombre, puis demande-toi dans quels ensembles il est.<br>' +
+               'Rappel : $\\mathbb{N}\\subset\\mathbb{Z}\\subset\\mathbb{D}\\subset\\mathbb{Q}\\subset\\mathbb{R}$. Un décimal a une écriture décimale qui s\'arrête ; un rationnel est un quotient d\'entiers.'
+        },
+        inegaliteOrdre: {
+            2: 'Construis l\'expression en deux étapes, dans l\'ordre : d\'abord on multiplie $x$ par le nombre négatif (que devient le sens ?), puis on ajoute le nombre seul (le sens ne bouge plus).',
+            3: 'Résous l\'inéquation : enlève d\'abord le nombre seul des deux côtés, puis divise par le nombre devant $x$. Il est <b>négatif</b> : attention au sens !<br>' +
+               'Ensuite, cherche le plus grand entier qui vérifie l\'inégalité obtenue (une valeur approchée de la borne aide).'
+        },
+        puissancesSimple: {
+            2: 'Commence par la puissance de puissance : $(a^m)^n=a^{m\\times n}$. Ensuite, au numérateur, on additionne les exposants ; pour la division, on soustrait l\'exposant du dénominateur.',
+            3: 'Le nombre du numérateur est le produit des deux bases (par exemple $6=2\\times3$) : utilise $(a\\times b)^n=a^n\\times b^n$.<br>Ensuite, traite chaque base séparément : on soustrait les exposants.'
+        },
+        miseEnEquation: {
+            2: 'Note $x$ le nombre d\'entrées (de places, de séances…). Écris le prix payé avec chaque formule en fonction de $x$ (la carte n\'est payée qu\'une fois).<br>' +
+               'Résous « prix avec B $<$ prix avec A », puis cherche le plus petit entier qui convient.',
+            3: 'Calcule d\'abord le prix d\'une entrée avec la formule B : une réduction de $t\\,\\%$, c\'est multiplier par $1-' + frac('t', 100) + '$.<br>' +
+               'Ensuite, même méthode que pour la question bleue : prix avec B $<$ prix avec A, puis le plus petit entier qui convient.'
+        },
+        proportionPourcentSimple: {
+            2: 'Procède en deux étapes : calcule d\'abord le nombre de filles (prendre $' + frac('a', 'b') + '$ d\'un nombre, c\'est le multiplier par $' + frac('a', 'b') + '$), puis le pourcentage de ce nombre.',
+            3: 'Fais deux calculs séparés : la proportion des adhérents qui sont des filles en compétition, puis celle des garçons en compétition (quel pourcentage des adhérents sont des garçons ?).<br>' +
+               'Une proportion de proportion se calcule en multipliant. Ensuite, on additionne les deux.'
+        },
+        isolerSimple: {
+            2: 'Commence par isoler le terme en $y$ : on enlève le terme en $z$ des deux côtés. Attention au signe moins devant $y$.<br>Ensuite, on divise par le nombre devant $y$.',
+            3: function (q) {
+                return q.prefixe === 'u ='
+                    ? 'Commence par te débarrasser du facteur $t$ : on divise les deux membres par $t$. Ensuite, isole $u$.'
+                    : 'Commence par te débarrasser du dénominateur : on multiplie les deux membres par ce nombre. Ensuite, isole $a$.';
+            }
+        }
+    };
+    Auto.avecCoupDePouce = function (nom) {
+        return function (niveau) {
+            var q = Auto[nom](niveau), c = COUPS_DE_POUCE[nom] && COUPS_DE_POUCE[nom][niveau];
+            if (typeof c === 'function') c = c(q);
+            if (c) q.coupDePouce = c;
+            return q;
+        };
+    };
+
     window.Auto = Auto;
 })();
 

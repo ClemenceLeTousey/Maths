@@ -691,6 +691,22 @@
                     };
                     li.appendChild(btnRappel);
                 }
+                // questions bleues et rouges : coup de pouce à la demande (q.coupDePouce : la première étape, sans la réponse),
+                // noté dans le détail pour la professeure comme les rappels
+                var pouce = false;
+                if (q.coupDePouce && !def.chrono) {
+                    var btnPouce = el('button', 'secondaire rappel-btn pouce-btn'); btnPouce.type = 'button';
+                    btnPouce.textContent = '👍 Je bloque : un coup de pouce ?';
+                    btnPouce.onclick = function () {
+                        pouce = true;
+                        var boitePouce = el('div', 'q-rappel q-pouce');
+                        boitePouce.innerHTML = '<strong>Coup de pouce</strong><br>' + mixte(q.coupDePouce) + '<br><em>À toi de continuer.</em>';
+                        btnPouce.replaceWith(boitePouce);
+                        var c0 = li.querySelector('input:not([disabled])');
+                        if (c0) c0.focus();
+                    };
+                    li.appendChild(btnPouce);
+                }
                 // questions de Pythagore (q.carres) : tableau des carrés de 1 à 25 à déplier (outil, ne compte pas comme un rappel)
                 var btnCarres = null;
                 if (q.carres) {
@@ -754,6 +770,7 @@
                     if (type === 'qcm') d.b = 'ABCDEF'[q.bonne];
                     if (q.niveau) d.n = q.niveau;
                     if (aide) d.aide = 1;
+                    if (pouce) d.pouce = 1;
                     li.d = d;
                     li.fait = true;
                     if (li.apresValidation) li.apresValidation();
@@ -886,8 +903,12 @@
                         var total = Object.keys(meilleurs).reduce(function (s, c) { return s + meilleurs[c]; }, 0);
                         conv.allumer(n, bons === lis.length, total);
                         var aides = lis.filter(function (li) { return li.d && li.d.aide; }).length;
-                        if (aides) msg.appendChild(el('span', 'palier-aide', ' Tu as demandé ' + (aides > 1 ? aides + ' rappels' : 'un rappel') +
-                            ' : refais la ' + (NOMS[n] || 'série').toLowerCase() + ' sans rappel pour vérifier que tu sais faire seul(e).'));
+                        var pouces = lis.filter(function (li) { return li.d && li.d.pouce; }).length;
+                        var demandes = [];
+                        if (aides) demandes.push(aides > 1 ? aides + ' rappels' : 'un rappel');
+                        if (pouces) demandes.push(pouces > 1 ? pouces + ' coups de pouce' : 'un coup de pouce');
+                        if (demandes.length) msg.appendChild(el('span', 'palier-aide', ' Tu as demandé ' + demandes.join(' et ') +
+                            ' : refais la ' + (NOMS[n] || 'série').toLowerCase() + ' sans aide pour vérifier que tu sais faire seul(e).'));
                         if (!etat) { etat = el('p', 'palier-etat'); bloc.appendChild(etat); }
                         if (premiere || mieux)
                             sauver({ exercice: def.id, score: bons, total: lis.length, details: lis.map(function (li) { return li.d; }),
