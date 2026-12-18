@@ -58,6 +58,9 @@
   .head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .pill { background: var(--statblue); color: #fff; font-size: 0.8rem; font-weight: 600; padding: 2px 10px; border-radius: 5px; white-space: nowrap; }
   .head h2 { margin: 0; font-size: 1.4rem; font-weight: 600; }
+  .tool { align-self: center; display: inline-flex; align-items: center; gap: 8px; background: var(--orange-soft); border: 1.5px solid var(--orange); color: var(--ink); border-radius: 999px; padding: 3px 14px 3px 10px; font-size: 0.9rem; text-decoration: none; }
+  .tool .hand { font-size: 1.3rem; line-height: 1; }
+  a.tool:hover { background: #fbe3d4; }
 
   .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 26px; flex: 1; min-height: 0; align-items: start; }
   .cols.even { grid-template-columns: 1fr 1fr; }
@@ -190,7 +193,7 @@ const SLIDES = [
          <div class="row"><div class="blk">Vidéos et tutoriels</div><div class="blk">Questions fréquentes</div></div>`)}
     </div>` },
 
-  { step: "3. Rechercher", title: "Rechercher une formation", html: `
+  { step: "3. Rechercher", title: "Rechercher une formation", tool: { label: "carte des formations", href: "https://dossier.parcoursup.fr/Candidat/carte" }, html: `
     <div class="cols">
       <div class="card">
         <h3>Le moteur de recherche</h3>
@@ -304,7 +307,7 @@ function render() {
   const s = SLIDES[cur], main = document.getElementById("slide");
   main.innerHTML = s.cover
     ? `<div class="cover"><div class="frame"><span class="tag">Orientation · Première</span><h1>Découvrir Parcoursup</h1><p>Le site, le moteur de recherche, les grandes dates</p></div></div>`
-    : `<div class="head"><span class="pill">${cur} / ${SLIDES.length - 1}</span><h2>${s.title}</h2></div>${s.html}`;
+    : `<div class="head"><span class="pill">${cur} / ${SLIDES.length - 1}</span><h2>${s.title}</h2>${s.tool ? `<a class="tool" href="${s.tool.href}" target="_blank" rel="noopener"><span class="hand" aria-hidden="true">👉</span><span><b>Outil :</b> ${s.tool.label}</span></a>` : ""}</div>${s.html}`;
   document.getElementById("count").textContent = `${cur + 1} / ${SLIDES.length}`;
   document.querySelectorAll("#steps button").forEach(b => {
     const i = +b.dataset.i;
