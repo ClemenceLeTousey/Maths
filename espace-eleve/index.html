@@ -22,7 +22,7 @@
     <script src="cours-gc.js?v=20261210b"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
     <script src="sondage.js?v=20261118d"></script>
-    <script src="strikes.js?v=20261207bttf"></script>
+    <script src="strikes.js?v=20261218"></script>
     <script src="troc-etoiles.js?v=20261206"></script>
     <style>
         .soutien { margin-top: 4px; }
@@ -160,6 +160,7 @@
         .pastille-onglet { display: inline-block; min-width: 1.2em; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--c-seconde); color: #fff; font-size: 0.75rem; line-height: 1.4; text-align: center; }
         #pj-apercu { display: inline-flex; align-items: center; gap: 8px; }
         #pj-apercu[hidden] { display: none; }
+        .evals li[hidden] { display: none; }   /* lignes masquées (PAPL : Logique, devoirs en ligne) */
         #pj-image { max-height: 70px; max-width: 160px; border: 1px solid var(--line); border-radius: 4px; }
         .evals { list-style: none; padding: 0; margin: 0; }
         .evals-en-ligne { margin-bottom: 8px !important; }   /* lien vers l'évaluation en ligne (mêmes styles que .evals) */
@@ -473,7 +474,7 @@
             <button type="button" role="tab" id="onglet-evaluations" aria-controls="panneau-evaluations" data-onglet="evaluations" data-niveau="seconde" hidden>Évaluations</button>
             <button type="button" role="tab" id="onglet-soutien" aria-controls="panneau-soutien" data-onglet="soutien" data-niveau="seconde" hidden>Soutien</button>
             <button type="button" role="tab" id="onglet-cartes" aria-controls="panneau-cartes" data-onglet="cartes" data-niveau="seconde" hidden>Cartes</button>
-            <button type="button" role="tab" id="onglet-logique" aria-controls="panneau-logique" data-onglet="logique" data-niveau="seconde" hidden>Logique</button>
+            <button type="button" role="tab" id="onglet-logique" aria-controls="panneau-logique" data-onglet="logique" data-niveau="seconde" title="Pour aller plus loin" hidden>PAPL</button>
             <button type="button" role="tab" id="onglet-execubot" aria-controls="panneau-execubot" data-onglet="execubot" data-niveau="seconde" hidden>Execubot</button>
             <button type="button" role="tab" id="onglet-appreciations" aria-controls="panneau-appreciations" data-onglet="appreciations" data-niveau="terminale" hidden>Appréciations</button>
             <button type="button" role="tab" id="onglet-echange" aria-controls="panneau-echange" data-onglet="echange">Messages</button>
@@ -645,7 +646,7 @@
 
         <div class="panneau" role="tabpanel" id="panneau-evaluations" aria-labelledby="onglet-evaluations" hidden>
         <!-- Évaluation du jour, tout en haut (provisoire, 11/12/2026) : visible pour les comptes de data-comptes, à retirer ensuite -->
-        <a class="eval-du-jour" id="eval-du-jour" href="seconde/serie12-evaluation.html" data-comptes="ELEVE-2NDE PROF-2NDE 2H-TARTAGLIA" data-ouverture="2026-12-11T16:10:00" hidden>
+        <a class="eval-du-jour" id="eval-du-jour" href="seconde/serie12-evaluation.html" data-comptes="ELEVE-2NDE PROF-2NDE" data-ouverture="2026-12-11T16:10:00" hidden>
             <span class="edj-ico" aria-hidden="true">💻</span>
             <span class="edj-txt"><strong>Évaluation d'automatismes · Série 12</strong><span>À faire aujourd'hui, en ligne</span></span>
             <span class="edj-go">Commencer</span>
@@ -673,6 +674,8 @@
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef4-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef4-corrige.html">Corrigé</a></div></li>
                     <li data-eval="Interro 5" data-trim="2"><div class="eval-titre">Interrogation 5<span>Inégalités et proportions · sujets A et B</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef5-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef5-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
+                    <li data-eval="Interro 6" data-trim="2"><div class="eval-titre">Interrogation 6<span>Évolutions</span></div>
+                        <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ef6-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ef6-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
                 </ul>
             </details>
             <details class="groupe-evals" id="groupe-activites">
@@ -687,7 +690,7 @@
                 <!-- évaluation en ligne (réponses à cocher, brouillon, validation à la fin) : comptes du data-comptes de chaque évaluation -->
                 <ul class="evals evals-en-ligne" id="autos-en-ligne" hidden>
                     <!-- data-comptes : comptes qui voient cette évaluation ; data-ouverture : heure à partir de laquelle les élèves la voient (PROF-2NDE et ELEVE-2NDE, comptes de test, la voient toujours) -->
-                    <li data-comptes="ELEVE-2NDE PROF-2NDE 2H-TARTAGLIA" data-ouverture="2026-12-11T16:10:00"><div class="eval-titre">Série 12 · Évaluation en ligne<span>Un onglet par série (verte, bleue, rouge), réponses à cocher ou à compléter, brouillon sous chaque question</span></div>
+                    <li data-comptes="ELEVE-2NDE PROF-2NDE" data-ouverture="2026-12-11T16:10:00"><div class="eval-titre">Série 12 · Évaluation en ligne<span>Un onglet par série (verte, bleue, rouge), réponses à cocher ou à compléter, brouillon sous chaque question</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/serie12-evaluation.html">Commencer</a></div></li>
                     <li data-comptes="2H-TARTAGLIA PROF-2NDE"><div class="eval-titre">Série 11 · Évaluation en ligne<span>Réponses à cocher, brouillon sous chaque question, validation tout à la fin</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/serie11-evaluation.html">Commencer</a></div></li>
@@ -708,15 +711,15 @@
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds1-contrat.pdf" target="_blank" rel="noopener">Contrat</a><a class="bouton" href="seconde/evaluations/ds1-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ds1-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
                     <li data-eval="DS 2" data-trim="1"><div class="eval-titre">Devoir surveillé 2<span>Le contrat (sujet d'entraînement, son corrigé par le QR code), puis les sujets A et B</span></div>
                         <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds2-contrat.pdf" target="_blank" rel="noopener">Contrat</a><a class="bouton" href="seconde/evaluations/ds2-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ds2-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
+                    <li data-eval="DS 3" data-trim="2"><div class="eval-titre">Devoir surveillé 3<span>Le contrat (sujet d'entraînement, son corrigé par le QR code), puis les sujets A et B</span></div>
+                        <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds3-contrat.pdf" target="_blank" rel="noopener">Contrat</a><a class="bouton" href="seconde/evaluations/ds3-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ds3-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
                 </ul>
             </details>
         </section>
         <section class="soutien" id="evals-a-venir">
             <h2>Évaluations à venir</h2>
-            <p class="aide">Ce qui t'attend jusqu'aux vacances de Noël : le sujet et le corrigé seront ajoutés ici une fois l'évaluation faite.</p>
+            <p class="aide">Rien d'ici les vacances de Noël. Bonnes vacances ! Le sujet et le corrigé de chaque évaluation sont ajoutés plus haut une fois l'évaluation faite.</p>
             <ul class="evals">
-                <li><div class="eval-titre">Interrogation 6<span>Évolutions · semaine du 7 décembre</span></div></li>
-                <li><div class="eval-titre">Devoir surveillé 3<span>Équations et inéquations, information chiffrée, ensembles de nombres et Python · semaine du 14 décembre</span></div></li>
             </ul>
         </section>
         </div>
@@ -785,7 +788,23 @@
         </div>
 
         <div class="panneau" role="tabpanel" id="panneau-logique" aria-labelledby="onglet-logique" hidden>
-            <section id="logique-zone"></section>
+            <!-- PAPL « Pour aller plus loin » (18/12/2026) : ancien onglet Logique ; même identifiant (#logique) pour garder les liens -->
+            <section id="papl-menu" class="papl">
+                <h2>Pour aller plus loin</h2>
+                <p class="aide">Pour celles et ceux qui veulent aller au-delà du cours : un jeu de logique et des devoirs plus exigeants.</p>
+                <ul class="evals">
+                    <li id="papl-logique"><div class="eval-titre">Logique<span>Le jeu en mondes et niveaux : propositions, implications, conditions nécessaires et suffisantes…</span></div>
+                        <div class="eval-liens"><button type="button" class="bouton" id="papl-ouvrir-logique">Jouer</button></div></li>
+                    <li><div class="eval-titre">Devoir surveillé 2 · Pour aller plus loin<span>Calcul littéral, vecteurs et Python</span></div>
+                        <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds2-papl-sujet.pdf" target="_blank" rel="noopener">Sujet</a><a class="bouton" href="seconde/evaluations/ds2-papl-corrige.pdf" target="_blank" rel="noopener">Corrigé</a></div></li>
+                    <li><div class="eval-titre">Devoir surveillé 3 · Pour aller plus loin<span>Équations, information chiffrée, ensembles de nombres et Python</span></div>
+                        <div class="eval-liens"><a class="bouton" href="seconde/evaluations/ds3-papl-sujet.pdf" target="_blank" rel="noopener">Sujet</a></div></li>
+                </ul>
+            </section>
+            <div id="papl-jeu" hidden>
+                <p><button type="button" class="secondaire" id="papl-retour">← Pour aller plus loin</button></p>
+                <section id="logique-zone"></section>
+            </div>
         </div>
         <div class="panneau" role="tabpanel" id="panneau-execubot" aria-labelledby="onglet-execubot" hidden>
             <section id="execubot-zone"></section>
@@ -1795,7 +1814,9 @@
             var cartesOk = !!window.CARTES && CARTES.visible(s) && !document.getElementById('onglet-cartes').hidden;   // cartes mémoire accessibles (Secondes)
             if (!cartesOk || !CARTES.onglet(s)) document.getElementById('onglet-cartes').hidden = true;   // onglet Cartes : comptes professeure seulement (CARTES.ongletComptes) ; les élèves passent par Réviser
             if (!window.EXECUBOT || !EXECUBOT.visible(s)) document.getElementById('onglet-execubot').hidden = true;   // Execubot : Secondes (data-niveau) et comptes de EXECUBOT.comptes (execubot-tuile.js)
-            if (!window.LOGIQUE || !LOGIQUE.visible(s)) document.getElementById('onglet-logique').hidden = true;   // Logique : Secondes (data-niveau) et comptes de LOGIQUE.comptes (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
+            var logiqueOk = !!window.LOGIQUE && LOGIQUE.visible(s) && !document.getElementById('onglet-logique').hidden;   // onglet PAPL : Secondes (data-niveau) ; jeu Logique pour les comptes de LOGIQUE.comptes (logique.js)
+            document.getElementById('papl-logique').hidden = !logiqueOk;
+            document.getElementById('papl-menu').hidden = false; document.getElementById('papl-jeu').hidden = true;   // Logique : Secondes (data-niveau) et comptes de LOGIQUE.comptes (logique.js)   // Cartes : comptes de CARTES.comptes seulement (cartes.js)
             document.querySelectorAll('.cartes-chapitre-bouton').forEach(function (b) { b.hidden = !cartesOk; });   // boutons « Cartes mémoire » de Réviser : seule entrée des élèves vers les cartes
             if (!window.COURS_GC || !COURS_GC.visible(s)) document.getElementById('onglet-cours').hidden = true;   // Cours GC à compléter : comptes de COURS_GC.comptes (cours-gc.js)
             if (!window.EXOS_GC || !EXOS_GC.visible(s)) document.getElementById('onglet-exercices').hidden = true;   // corrigés d'exercices GC (exercices-gc.js), mêmes comptes
@@ -1831,7 +1852,7 @@
             if (window.COURS_GC) COURS_GC.eleve(COURS_GC.visible(s) ? s : null);
             if (window.EXOS_GC) EXOS_GC.eleve(EXOS_GC.visible(s) ? s : null);
             if (window.EXECUBOT) EXECUBOT.eleve(!document.getElementById('onglet-execubot').hidden ? s : null);   // niveaux Execubot par notion, 15 min par jour (execubot-tuile.js)
-            if (window.LOGIQUE) LOGIQUE.eleve(!document.getElementById('onglet-logique').hidden ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
+            if (window.LOGIQUE) LOGIQUE.eleve(logiqueOk ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)
             mesMessages(s);
@@ -1900,6 +1921,10 @@
         })();
 
         var onglets = Array.prototype.slice.call(document.querySelectorAll('.onglets [role="tab"]'));
+        // PAPL : le menu mène au jeu Logique (logique-zone) et en revient
+        function paplJeu(jeu) { document.getElementById('papl-menu').hidden = jeu; document.getElementById('papl-jeu').hidden = !jeu; }
+        document.getElementById('papl-ouvrir-logique').onclick = function () { paplJeu(true); };
+        document.getElementById('papl-retour').onclick = function () { paplJeu(false); };
         function ouvrirOnglet(nom, focus, force) {   // force : panneau ouvert même si son onglet est masqué (Cartes depuis Réviser)
             function visible(n) { return onglets.some(function (o) { return o.dataset.onglet === n && !o.hidden; }); }
             var parDefaut = visible('reviser') ? 'reviser' : 'automatismes';

@@ -81,12 +81,12 @@ window.OUVERTURE_SERIES = {
    depuis : lundi de la première semaine qui compte (les séries plus anciennes ne donnent pas de strike).
    remiseAZero : à cette date, les strikes repartent à zéro (les étoiles, elles, sont gardées) ; les séries plus
    anciennes ne sont plus proposées dans l'onglet Strikes. Les strikes déjà donnés sont effacés par
-   « Site - Coulisses/Base de données/Évolutions/2027-01-01 remise-a-zero-strikes.sql », à lancer dans Supabase ce jour-là. */
+   « Site - Coulisses/Base de données/Évolutions/2026-12-18 remise-a-zero-strikes.sql », à lancer dans Supabase ce jour-là. */
 window.STRIKES_CONFIG = {
     niveaux: ['seconde', 'premiere', 'terminale'],
     comptes: [],
     depuis: '2026-11-23',   // seules les deux dernières semaines comptent (semaines du 23/11 et du 30/11)
-    remiseAZero: '2027-01-01',   // strikes remis à zéro au 1er janvier (décision du 12/12/2026)
+    remiseAZero: '2026-12-18',   // strikes remis à zéro le 18/12/2026 (avancé, prévu au 1er janvier : décision du 12/12/2026)
     limite: { jour: 'vendredi', heure: '23:59' },
     seuil: 3
 };

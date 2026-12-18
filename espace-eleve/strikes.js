@@ -3,7 +3,7 @@
    - Espace professeure, onglet « Strikes » : Strikes.demarrer()
        · élèves proposés pour la série choisie (cases cochées), la prof valide ;
        · compteurs de la classe, « Colle faite » à 3 strikes.
-   - Espace élève, onglet Automatismes : Strikes.eleve(session) → compteur.
+   - Espace élève, onglet Automatismes : Strikes.eleve(session) → compteur, affiché seulement s'il y a au moins un strike en cours.
    Règles dans STRIKES_CONFIG (config.js). Base : maj-strikes.sql.
    Seule la série VERTE est obligatoire : un strike = un jour de la série (J1, J2, J3)
    dont la série verte n'est pas validée avant la date limite.
@@ -171,7 +171,7 @@ var Strikes = (function () {
             lignes.forEach(function (l) {
                 var colle = l.o.length >= seuil;
                 var soldes = {};
-                l.tous.forEach(function (x) { if (x.solde_le && !x.rachete && !x.remis_a_zero) soldes[x.solde_le] = (soldes[x.solde_le] || 0) + 1; });   // rachetés (troc d'étoiles), remis à zéro (1er janvier) : pas des colles
+                l.tous.forEach(function (x) { if (x.solde_le && !x.rachete && !x.remis_a_zero) soldes[x.solde_le] = (soldes[x.solde_le] || 0) + 1; });   // rachetés (troc d'étoiles), remis à zéro : pas des colles
                 var rachetes = l.tous.filter(function (x) { return x.rachete; }).length;
                 var razes = l.tous.filter(function (x) { return x.remis_a_zero; }).length;
                 html += '<tr' + (colle ? ' class="sk-colle"' : '') + '><td>' + nomDe(l.e.code) + '</td><td>' + pions(l.o.length, seuil) + '</td><td>' +
@@ -282,6 +282,7 @@ var Strikes = (function () {
         Interactif.rpc('mes_strikes', { p_jeton: s.jeton }).then(function (l) {
             l = l || [];
             var o = l.filter(function (x) { return !x.solde_le; }), seuil = c.seuil, colle = o.length >= seuil;
+            if (!o.length) { bloc.hidden = true; return; }   // encart affiché seulement à partir d'un strike en cours (18/12/2026)
             // mode BTTF : vumètre des strikes (zone rouge = la colle), visible seulement en mode futur
             var grads = [];
             for (var g = 0; g <= seuil; g++) grads.push(g);
@@ -289,15 +290,14 @@ var Strikes = (function () {
                 aria: o.length + ' strike' + (o.length > 1 ? 's' : '') + ' sur ' + seuil }) : '') +
                 '<h2>⚡ Strikes ' + pions(o.length, seuil) + ' <span>' + o.length + ' / ' + seuil + '</span></h2>';
             if (colle) html += '<p><b>🔒 Tu as ' + o.length + ' strikes : tu auras une colle.</b> Ta professeure te dira quand.</p>';
-            else if (!o.length) html += '<p>Aucun strike en cours. Continue comme ça !</p>';
-            if (o.length) html += '<ul>' + o.map(function (x) {
+            html += '<ul>' + o.map(function (x) {
                 return '<li><b>' + esc(x.serie) + '</b>' + (x.motif ? ' · ' + esc(x.motif) : '') + ' <span class="sk-regle">(le ' + dateCourte(x.donne_le) + ')</span></li>';
             }).join('') + '</ul>';
             var rachetes = l.filter(function (x) { return x.solde_le && x.rachete; }).length;
             var razes = l.filter(function (x) { return x.solde_le && x.remis_a_zero; }).length, soldes = l.length - o.length - rachetes - razes;
             if (soldes) html += '<p class="sk-regle">Strikes effacés après une colle : ' + soldes + '.</p>';
             if (rachetes) html += '<p class="sk-regle">Strikes effacés avec tes étoiles : ' + rachetes + '.</p>';
-            if (razes) html += '<p class="sk-regle">Strikes effacés au 1er janvier (remise à zéro, tes étoiles sont gardées) : ' + razes + '.</p>';
+            if (razes) html += '<p class="sk-regle">Strikes effacés lors de la remise à zéro (tes étoiles sont gardées) : ' + razes + '.</p>';
             html += '<p class="sk-regle">Série verte (obligatoire) pas faite le vendredi soir = 1 strike. À ' + seuil + ' strikes : colle.</p>';
             bloc.innerHTML = html;
             bloc.classList.toggle('alerte', o.length > 0);
