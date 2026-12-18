@@ -691,7 +691,7 @@
                     };
                     li.appendChild(btnRappel);
                 }
-                // questions bleues et rouges : coup de pouce à la demande (q.coupDePouce : la première étape, sans la réponse),
+                // coup de pouce à la demande (toutes couleurs) (q.coupDePouce : la première étape, sans la réponse),
                 // noté dans le détail pour la professeure comme les rappels
                 var pouce = false;
                 if (q.coupDePouce && !def.chrono) {
