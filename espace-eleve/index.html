@@ -94,6 +94,26 @@
         details.archives-reviser > summary { cursor: pointer; color: var(--muted); font-weight: 600; padding: 6px 2px; }
         details.archives-reviser[open] > summary { margin-bottom: 8px; }
         details.archives-reviser details.preparer { opacity: .9; }
+        /* Pause de Noël (18/12/2026) : bloc « Un peu de repos… » + évaluation à venir */
+        .rp-repos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 8px 24px; background: var(--surface); border: 2px solid var(--c-seconde); border-radius: 16px; padding: 20px 24px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+        .rp-repos h2 { font-size: clamp(1.6rem, 4.2vw, 2.4rem); line-height: 1.08; margin: 0 0 8px; }
+        .rp-repos p { color: var(--muted); margin: 0; font-size: 1.05rem; }
+        .rp-repos svg { width: 100%; height: auto; display: block; }
+        .rp-avenir { margin-top: 14px; background: var(--bleu-doux); border: 1px solid var(--line); border-radius: 16px; padding: 16px 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+        .rp-avenir h3 { margin: 0; font-size: 1.2rem; flex: 1 1 240px; }
+        .rp-avenir h3 em { font-style: normal; color: var(--c-seconde); }
+        .rp-quand { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 14px; }
+        .rp-quand small { color: var(--muted); font-size: .85rem; }
+        .rp-quand strong { font-size: 1.02rem; }
+        .rp-theme strong { color: var(--c-seconde); }
+        @media (max-width: 700px) { .rp-repos { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+        .rp-lum { animation: rp-clig 1.8s steps(1) infinite; } .rp-l1 { animation-delay: .6s; } .rp-l2 { animation-delay: 1.2s; }
+        .rp-etoile { animation: rp-brille 2.4s ease-in-out infinite; }
+        .rp-z { animation: rp-z 3s ease-in-out infinite; } .rp-z2 { animation-delay: 1s; }
+        @keyframes rp-clig { 0% { opacity: 1; } 50% { opacity: .25; } }
+        @keyframes rp-brille { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+        @keyframes rp-z { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -16px); } }
+        @media (prefers-reduced-motion: reduce) { .rp-lum, .rp-etoile, .rp-z { animation: none; } }
         .tuiles-preparer { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch; margin-bottom: 18px; }
         .tuiles-preparer > .menu-bouton > summary.tuile { height: 100%; }
         .interactif .tuiles-preparer a.tuile, .interactif .tuiles-preparer button.tuile, .interactif .tuiles-preparer summary.tuile { flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; text-align: center; padding: 14px 10px; }
@@ -462,38 +482,129 @@
 
         <div class="panneau" role="tabpanel" id="panneau-etoiles" aria-labelledby="onglet-etoiles" hidden></div>
         <div class="panneau" role="tabpanel" id="panneau-reviser" aria-labelledby="onglet-reviser" hidden>
-        <details class="soutien preparer en-avant" open>
-            <summary><h2 class="preparer-titre">👉 Préparer le devoir surveillé 3 <span class="aide">· Équations, information chiffrée, ensembles de nombres, Python</span></h2></summary>
-            <h3 class="preparer-objectif">Le contrat <span class="aide">· ta référence pour réviser, du début à la fin</span></h3>
-            <div class="tuiles-preparer tuile-contrat">
-                <a class="tuile" href="https://nuage02.apps.education.fr/index.php/s/8r42Zz2Pscgw3P8" target="_blank" rel="noopener"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fff" stroke="#55555f" stroke-width="2"/><g transform="rotate(-45 24 24)" stroke="#55555f" stroke-width="2" stroke-linejoin="round"><rect x="11" y="20" width="20" height="8" rx="1.5"/><path d="M31 20 L38 24 L31 28 Z"/><path d="M15 20 V28"/></g></svg><span class="tuile-texte"><span class="tuile-titre">Le contrat</span><span class="tuile-desc">un devoir d'entraînement, corrigé par le QR code</span></span></a>
+        <!-- Pause de Noël (18/12/2026) : renne au coin du feu + interrogation 7 à venir. À retirer à la rentrée, en remettant un « Préparer… » en avant. -->
+        <section class="rp-repos">
+            <div>
+                <h2>Un peu de repos…</h2>
+                <p>Pas de révisions en vue…</p>
             </div>
-            <h3 class="preparer-objectif">Objectif 1 : Apprendre le cours</h3>
-            <div class="tuiles-preparer par-quatre">
-                <a class="tuile" href="https://nuage02.apps.education.fr/index.php/s/wRJXo82TProCzPC" target="_blank" rel="noopener"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#2f6fdf" stroke-width="2" stroke-linejoin="round"><path d="M24 14 C18 10 11 10 6 12 V37 C11 35 18 35 24 38 C30 35 37 35 42 37 V12 C37 10 30 10 24 14 Z" fill="#edf3ff"/><path d="M24 14 V38"/><path d="M11 18 H19 M11 23 H19 M11 28 H17 M29 18 H37 M29 23 H37 M29 28 H35" stroke-linecap="round"/></svg><span class="tuile-texte"><span class="tuile-titre">Le résumé du cours</span><span class="tuile-desc">les notions du devoir</span></span></a>
-                <details class="menu-bouton">
-                    <summary class="tuile"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#1f8f55" stroke-width="2" stroke-linecap="round"><path d="M20 19 Q15 11 8 10 M29 19 Q33 10 41 9 M31 26 Q37 29 42 31 M26 31 Q27 38 26 43 M18 28 Q12 31 6 34"/><circle cx="24" cy="24" r="7" fill="#e6f4ec"/><circle cx="7" cy="10" r="3" fill="#fff"/><circle cx="41" cy="8" r="3" fill="#fff"/><circle cx="43" cy="32" r="3" fill="#fff"/><circle cx="26" cy="44" r="3" fill="#fff"/><circle cx="5" cy="35" r="3" fill="#fff"/></svg><span class="tuile-texte"><span class="tuile-titre">Les cartes mentales ▾</span><span class="tuile-desc">une par thème</span></span></summary>
-                    <div class="menu-bouton-liste">
-                        <a href="../entrainement-seconde/carte-mentale-ds3.html#equations">Équations et inéquations</a>
-                        <a href="../entrainement-seconde/carte-mentale-ds3.html#information">Information chiffrée</a>
-                        <a href="../entrainement-seconde/carte-mentale-ds3.html#ensembles">Ensembles de nombres</a>
-                        <a href="../entrainement-seconde/carte-mentale-ds3.html#python">Python</a>
-                    </div>
-                </details>
-                <button type="button" class="tuile cartes-chapitre-bouton" data-titre="Devoir surveillé 3" data-themes="Équations et inéquations|Proportions|Formules · Évolutions|Ensembles de nombres|Python · boucle for" hidden><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke-width="1.8" stroke-linejoin="round"><rect x="15" y="9" width="19" height="27" rx="3" transform="rotate(-18 24 40)" fill="#fbe3e5" stroke="#c4202b"/><rect x="15" y="9" width="19" height="27" rx="3" transform="rotate(16 24 40)" fill="#f2e4f7" stroke="#8e2bb0"/><rect x="15" y="9" width="19" height="27" rx="3" fill="#2f6fdf" stroke="#1d4fb0"/><path d="M21.5 18 Q21.5 15 24.5 15 Q27.5 15 27.5 18 Q27.5 20 24.5 21 V23.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="24.5" cy="28" r="1.2" fill="#fff" stroke="none"/></svg><span class="tuile-texte"><span class="tuile-titre">Les cartes mémoire</span><span class="tuile-desc">consigne au recto, outil au dos</span></span></button>
-                <a class="tuile" href="../entrainement-seconde/atlas-formules.html?seq=3-equations,4,5&amp;pour=Pr%C3%A9parer%20le%20devoir%20surveill%C3%A9%203%20%C2%B7%20%C3%89quations%2C%20information%20chiffr%C3%A9e%2C%20ensembles%20de%20nombres"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#1d4fb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="22" r="16" fill="#e8f0fd"/><path d="M13 12 Q17 15 16 19 Q14 22 18 24 Q22 25 21 30 Q20 34 23 37" fill="#cfe7d6" stroke="#1f8f55"/><path d="M29 8 Q27 12 31 14 Q35 15 34 19 Q33 23 37 24" stroke="#1f8f55"/><path d="M8 22 H40 M24 6 Q15 22 24 38 M24 6 Q33 22 24 38" stroke-width="1.4"/><path d="M14 44 H34 M24 38 V44"/></svg><span class="tuile-texte"><span class="tuile-titre">L'atlas des formules</span><span class="tuile-desc">les formules sur la carte</span></span></a>
-            </div>
-            <h3 class="preparer-objectif">Objectif 2 : Maîtriser les applications <span class="aide">· thème par thème, puis tout mélangé</span></h3>
-            <div class="tuiles-preparer">
-                <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#equations"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#2f6fdf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 10 V38 M15 40 H33 M8 16 H40"/><path d="M3 28 L8 16 L13 28 Q8 33 3 28 Z M35 28 L40 16 L45 28 Q40 33 35 28 Z" fill="#edf3ff"/></svg><span class="tuile-texte"><span class="tuile-titre">Équations et inéquations</span><span class="tuile-desc">7 exercices</span></span></a>
-                <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#information"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#b35c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18" fill="#fff4e5"/><path d="M33 15 L15 33"/><circle cx="17" cy="17" r="4" fill="#fff"/><circle cx="31" cy="31" r="4" fill="#fff"/></svg><span class="tuile-texte"><span class="tuile-titre">Information chiffrée</span><span class="tuile-desc">7 exercices</span></span></a>
-                <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#ensembles"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#1f8f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="24" rx="21" ry="17" fill="#e6f4ec"/><ellipse cx="20" cy="25" rx="14" ry="11" fill="#fff"/><ellipse cx="16" cy="26" rx="7" ry="6" fill="#e6f4ec"/></svg><span class="tuile-texte"><span class="tuile-titre">Ensembles de nombres</span><span class="tuile-desc">7 exercices</span></span></a>
-                <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#python"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#8e2bb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="4" fill="#f2e4f7"/><path d="M13 19 L19 24 L13 29 M23 30 H33"/></svg><span class="tuile-texte"><span class="tuile-titre">Python</span><span class="tuile-desc">6 exercices</span></span></a>
-                <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#melimelo"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#c4202b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="12" width="9" height="11" fill="#2f6fdf" stroke="none"/><rect x="26" y="9" width="10" height="14" fill="#1f8f55" stroke="none"/><path d="M19.5 12 V23 M31 9 V23" stroke="#ffd45a"/><path d="M7 17 Q10 15 11 22 H38 Q41 22 41 17 Q44 28 36 34 H16 Q9 32 7 17 Z" fill="#c4202b" stroke="#8f1620"/><path d="M17 34 V39 M34 34 V39 M9 40 H40 Q45 40 44 35" stroke="#b8860b"/></svg><span class="tuile-texte"><span class="tuile-titre">Méli-mélo dans le traîneau</span><span class="tuile-desc">10 questions au hasard</span></span></a>
-            </div>
-        </details>
+            <svg viewBox="0 0 484 250" role="img" aria-label="Un renne en écharpe, assis dans un canapé au coin du feu, perplexe devant un Rubik's cube, à côté d'un sapin qui clignote ; sur la cheminée, une petite voiture DeLorean">
+  <ellipse cx="236" cy="234" rx="178" ry="12" fill="var(--bleu-doux)"/>
+  <ellipse cx="80" cy="226" rx="78" ry="18" fill="#ffb547" opacity=".28"/>
+  <rect x="16" y="94" width="128" height="136" rx="4" fill="#cbb9a5"/>
+  <path d="M16 126 H144 M16 160 H44 M116 160 H144 M16 194 H44 M116 194 H144 M60 94 V126 M100 94 V126 M30 126 V160 M130 126 V160 M30 160 V194 M130 160 V194" stroke="#b39f8a" stroke-width="2"/>
+  <rect x="6" y="84" width="148" height="12" rx="3" fill="#7a5532"/>
+  <path d="M42 230 V164 Q42 136 80 136 Q118 136 118 164 V230 Z" fill="#2b2420"/>
+  <path d="M60 220 Q56 196 66 184 Q66 198 74 200 Q70 178 84 164 Q84 184 94 190 Q98 180 96 172 Q110 190 102 220 Z" fill="#ff7a2f"/>
+  <path d="M68 220 Q66 206 74 198 Q76 208 82 208 Q80 194 88 186 Q92 202 96 206 Q98 214 94 220 Z" fill="#ffc23d"/>
+  <rect x="50" y="216" width="60" height="9" rx="4.5" fill="#8a5a36"/>
+  <rect x="56" y="210" width="48" height="8" rx="4" fill="#a06c42" transform="rotate(-8 80 214)"/>
+  <g>
+    <path d="M32 79 V70 L46 67 L58 57 H75 L88 65 L102 68 Q105 69 105 73 V79 Z" fill="#c3c9d2"/>
+    <path d="M60 59 H74 L84 65.5 H55 Z" fill="#3a4250"/>
+    <path d="M47 61 L56 58 M45 63.5 L54 60.5 M43 66 L52 63" stroke="#2b2b33" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M33 73 H104" stroke="#8d949e" stroke-width="1.6"/>
+    <rect x="32" y="70" width="5" height="3" fill="#d63a3a"/><rect x="101" y="69.5" width="4" height="2.5" fill="#ffe08a"/>
+    <path d="M70 66 V78" stroke="#8d949e" stroke-width="1.2"/>
+    <circle cx="46" cy="79" r="6" fill="#2b2b33"/><circle cx="46" cy="79" r="2.4" fill="#c3c9d2"/>
+    <circle cx="91" cy="79" r="6" fill="#2b2b33"/><circle cx="91" cy="79" r="2.4" fill="#c3c9d2"/>
+  </g>
+  <rect x="112" y="62" width="8" height="22" rx="2" fill="#f0d9a8"/><path d="M116 62 q-4 -6 0 -11 q4 5 0 11 Z" fill="#ffc23d"/>
+  <rect x="170" y="104" width="220" height="90" rx="26" fill="#2c5bbf"/>
+  <rect x="184" y="114" width="94" height="62" rx="18" fill="#3b6fd8"/>
+  <rect x="282" y="114" width="94" height="62" rx="18" fill="#3b6fd8"/>
+  <rect x="174" y="172" width="212" height="38" rx="14" fill="#4a7de0"/>
+  <rect x="152" y="142" width="38" height="76" rx="16" fill="#2c5bbf"/>
+  <rect x="370" y="142" width="38" height="76" rx="16" fill="#2c5bbf"/>
+  <path d="M170 218 v10 M390 218 v10" stroke="#7a5532" stroke-width="7" stroke-linecap="round"/>
+  <rect x="380" y="124" width="16" height="18" rx="4" fill="#d63a3a"/><path d="M396 128 q7 0 7 5 t-7 5" fill="none" stroke="#d63a3a" stroke-width="3"/>
+  <path class="rp-z" d="M385 118 q-4 -6 0 -12 t0 -12 M392 118 q-4 -6 0 -12 t0 -12" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+  <rect x="440" y="194" width="12" height="18" fill="#7a5532"/>
+  <path d="M430 210 H462 L458 230 H434 Z" fill="#d63a3a"/>
+  <path d="M446 128 L480 196 H412 Z" fill="#1f7a52"/>
+  <path d="M446 96 L474 150 H418 Z" fill="#26915f"/>
+  <path d="M446 70 L466 112 H426 Z" fill="#2aa06a"/>
+  <path d="M432 104 Q446 112 460 102 M424 136 Q446 148 468 132 M418 172 Q446 188 474 168" fill="none" stroke="#e8b54a" stroke-width="2.5" stroke-linecap="round"/>
+  <g>
+    <circle class="rp-lum" cx="446" cy="90" r="3.6" fill="#ffc23d"/><circle class="rp-lum rp-l1" cx="437" cy="104" r="3.6" fill="#d63a3a"/><circle class="rp-lum rp-l2" cx="455" cy="106" r="3.6" fill="#6ec1ff"/>
+    <circle class="rp-lum rp-l1" cx="432" cy="128" r="3.6" fill="#fff3b0"/><circle class="rp-lum rp-l2" cx="448" cy="124" r="3.6" fill="#d63a3a"/><circle class="rp-lum" cx="462" cy="138" r="3.6" fill="#ffc23d"/>
+    <circle class="rp-lum rp-l2" cx="428" cy="144" r="3.6" fill="#6ec1ff"/><circle class="rp-lum" cx="446" cy="146" r="3.6" fill="#fff3b0"/>
+    <circle class="rp-lum rp-l1" cx="424" cy="174" r="3.6" fill="#d63a3a"/><circle class="rp-lum" cx="440" cy="182" r="3.6" fill="#6ec1ff"/><circle class="rp-lum rp-l2" cx="456" cy="178" r="3.6" fill="#ffc23d"/><circle class="rp-lum rp-l1" cx="470" cy="186" r="3.6" fill="#fff3b0"/><circle class="rp-lum" cx="460" cy="160" r="3.6" fill="#d63a3a"/>
+  </g>
+  <path class="rp-etoile" d="M446 54 l4 8 9 1 -6.5 6 1.7 9 -8.2 -4.5 -8.2 4.5 1.7 -9 -6.5 -6 9 -1 Z" fill="#ffc23d"/>
+  <ellipse cx="258" cy="192" rx="19" ry="14" fill="#a0704a"/><ellipse cx="302" cy="192" rx="19" ry="14" fill="#a0704a"/>
+  <path d="M254 198 L248 224 M306 198 L312 224" stroke="#a0704a" stroke-width="13" stroke-linecap="round"/>
+  <ellipse cx="246" cy="228" rx="10" ry="6" fill="#3a2a20"/><ellipse cx="314" cy="228" rx="10" ry="6" fill="#3a2a20"/>
+  <ellipse cx="280" cy="160" rx="40" ry="40" fill="#a0704a"/>
+  <ellipse cx="280" cy="170" rx="25" ry="27" fill="#ecd3ad"/>
+  <g stroke="#6e4a2c" stroke-width="5" stroke-linecap="round" fill="none">
+    <path d="M268 76 Q262 58 248 44 M258 60 Q246 60 238 54 M252 50 Q252 40 256 32"/>
+    <path d="M292 76 Q298 58 312 44 M302 60 Q314 60 322 54 M308 50 Q308 40 304 32"/>
+  </g>
+  <ellipse cx="254" cy="84" rx="13" ry="6" fill="#a0704a" transform="rotate(20 254 84)"/><ellipse cx="255" cy="84" rx="7" ry="3" fill="#e9a8a0" transform="rotate(20 255 84)"/>
+  <ellipse cx="306" cy="84" rx="13" ry="6" fill="#a0704a" transform="rotate(-20 306 84)"/><ellipse cx="305" cy="84" rx="7" ry="3" fill="#e9a8a0" transform="rotate(-20 305 84)"/>
+  <ellipse cx="280" cy="98" rx="22" ry="24" fill="#a0704a"/>
+  <ellipse cx="280" cy="112" rx="15" ry="11" fill="#ecd3ad"/>
+  <ellipse cx="280" cy="104" rx="6.5" ry="4.5" fill="#2b2b33"/>
+  <path d="M283 115.5 q4 6 8 0" fill="#e9737a"/><path d="M272 114 q8 5 17 0" fill="none" stroke="#2b2b33" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="271" cy="93" r="4" fill="#fff"/><circle cx="289" cy="93" r="4" fill="#fff"/>
+  <circle cx="272" cy="95.5" r="2.4" fill="#2b2b33"/><circle cx="289" cy="95.5" r="2.4" fill="#2b2b33"/>
+  <path d="M265 85 Q270 79 277 83 M284 87 L295 87" fill="none" stroke="#5a3b22" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M302 96 q-4 7 0 10 q4 -3 0 -10 Z" fill="#8ec5ff"/>
+  <path d="M256 126 Q280 138 304 126 L304 134 Q280 146 256 134 Z" fill="#d63a3a"/>
+  <path d="M264 130 v8 M274 133 v8 M286 133 v8 M296 130 v8" stroke="#fff" stroke-width="3"/>
+  <path d="M262 134 L256 160 L268 162 L270 138 Z" fill="#d63a3a"/><path d="M257 156 l11 2" stroke="#fff" stroke-width="3"/>
+  <path d="M248 140 Q240 160 264 164" stroke="#a0704a" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <path d="M312 140 Q320 160 296 164" stroke="#a0704a" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <g transform="translate(267 140) rotate(-8 13 13)">
+    <path d="M0 6 L8 0 H32 L24 6 Z" fill="#f4f4f4" stroke="#1d1d24" stroke-width="1.5"/>
+    <path d="M24 6 L32 0 V24 L24 30 Z" fill="#e8b54a" stroke="#1d1d24" stroke-width="1.5"/>
+    <rect x="0" y="6" width="24" height="24" fill="#1d1d24" rx="2"/>
+    <rect x="1.5" y="7.5" width="6.5" height="6.5" rx="1" fill="#d63a3a"/><rect x="8.75" y="7.5" width="6.5" height="6.5" rx="1" fill="#2f6fdf"/><rect x="16" y="7.5" width="6.5" height="6.5" rx="1" fill="#2aa06a"/>
+    <rect x="1.5" y="14.75" width="6.5" height="6.5" rx="1" fill="#e8b54a"/><rect x="8.75" y="14.75" width="6.5" height="6.5" rx="1" fill="#d63a3a"/><rect x="16" y="14.75" width="6.5" height="6.5" rx="1" fill="#ff7a2f"/>
+    <rect x="1.5" y="22" width="6.5" height="6.5" rx="1" fill="#2aa06a"/><rect x="8.75" y="22" width="6.5" height="6.5" rx="1" fill="#f4f4f4"/><rect x="16" y="22" width="6.5" height="6.5" rx="1" fill="#2f6fdf"/>
+  </g>
+  <ellipse cx="265" cy="163" rx="7" ry="6" fill="#3a2a20"/><ellipse cx="295" cy="163" rx="7" ry="6" fill="#3a2a20"/>
+  <g font-family="Lexend,sans-serif" font-weight="700" fill="var(--c-seconde)"><text class="rp-z" x="218" y="70" font-size="18">?</text><text class="rp-z rp-z2" x="204" y="50" font-size="24">?</text></g>
+            </svg>
+        </section>
+        <section class="rp-avenir">
+            <h3>Évaluation à venir… <em>dans longteeeemps</em></h3>
+            <div class="rp-quand"><small>Quand ?</small><strong>Aux alentours du 11, 12, 13 janvier</strong></div>
+            <div class="rp-quand rp-theme"><small>Interrogation 7</small><strong>Intervalles, encadrement, vocabulaire des fonctions</strong></div>
+        </section>
         <details class="archives-reviser">
             <summary>📦 Révisions archivées <span class="aide">· les évaluations déjà passées</span></summary>
+            <details class="soutien preparer">
+                <summary><h2 class="preparer-titre">Préparer le devoir surveillé 3 <span class="aide">· Équations, information chiffrée, ensembles de nombres, Python</span></h2></summary>
+                <h3 class="preparer-objectif">Le contrat <span class="aide">· ta référence pour réviser, du début à la fin</span></h3>
+                <div class="tuiles-preparer tuile-contrat">
+                    <a class="tuile" href="https://nuage02.apps.education.fr/index.php/s/8r42Zz2Pscgw3P8" target="_blank" rel="noopener"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fff" stroke="#55555f" stroke-width="2"/><g transform="rotate(-45 24 24)" stroke="#55555f" stroke-width="2" stroke-linejoin="round"><rect x="11" y="20" width="20" height="8" rx="1.5"/><path d="M31 20 L38 24 L31 28 Z"/><path d="M15 20 V28"/></g></svg><span class="tuile-texte"><span class="tuile-titre">Le contrat</span><span class="tuile-desc">un devoir d'entraînement, corrigé par le QR code</span></span></a>
+                </div>
+                <h3 class="preparer-objectif">Objectif 1 : Apprendre le cours</h3>
+                <div class="tuiles-preparer par-quatre">
+                    <a class="tuile" href="https://nuage02.apps.education.fr/index.php/s/wRJXo82TProCzPC" target="_blank" rel="noopener"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#2f6fdf" stroke-width="2" stroke-linejoin="round"><path d="M24 14 C18 10 11 10 6 12 V37 C11 35 18 35 24 38 C30 35 37 35 42 37 V12 C37 10 30 10 24 14 Z" fill="#edf3ff"/><path d="M24 14 V38"/><path d="M11 18 H19 M11 23 H19 M11 28 H17 M29 18 H37 M29 23 H37 M29 28 H35" stroke-linecap="round"/></svg><span class="tuile-texte"><span class="tuile-titre">Le résumé du cours</span><span class="tuile-desc">les notions du devoir</span></span></a>
+                    <details class="menu-bouton">
+                        <summary class="tuile"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#1f8f55" stroke-width="2" stroke-linecap="round"><path d="M20 19 Q15 11 8 10 M29 19 Q33 10 41 9 M31 26 Q37 29 42 31 M26 31 Q27 38 26 43 M18 28 Q12 31 6 34"/><circle cx="24" cy="24" r="7" fill="#e6f4ec"/><circle cx="7" cy="10" r="3" fill="#fff"/><circle cx="41" cy="8" r="3" fill="#fff"/><circle cx="43" cy="32" r="3" fill="#fff"/><circle cx="26" cy="44" r="3" fill="#fff"/><circle cx="5" cy="35" r="3" fill="#fff"/></svg><span class="tuile-texte"><span class="tuile-titre">Les cartes mentales ▾</span><span class="tuile-desc">une par thème</span></span></summary>
+                        <div class="menu-bouton-liste">
+                            <a href="../entrainement-seconde/carte-mentale-ds3.html#equations">Équations et inéquations</a>
+                            <a href="../entrainement-seconde/carte-mentale-ds3.html#information">Information chiffrée</a>
+                            <a href="../entrainement-seconde/carte-mentale-ds3.html#ensembles">Ensembles de nombres</a>
+                            <a href="../entrainement-seconde/carte-mentale-ds3.html#python">Python</a>
+                        </div>
+                    </details>
+                    <button type="button" class="tuile cartes-chapitre-bouton" data-titre="Devoir surveillé 3" data-themes="Équations et inéquations|Proportions|Formules · Évolutions|Ensembles de nombres|Python · boucle for" hidden><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke-width="1.8" stroke-linejoin="round"><rect x="15" y="9" width="19" height="27" rx="3" transform="rotate(-18 24 40)" fill="#fbe3e5" stroke="#c4202b"/><rect x="15" y="9" width="19" height="27" rx="3" transform="rotate(16 24 40)" fill="#f2e4f7" stroke="#8e2bb0"/><rect x="15" y="9" width="19" height="27" rx="3" fill="#2f6fdf" stroke="#1d4fb0"/><path d="M21.5 18 Q21.5 15 24.5 15 Q27.5 15 27.5 18 Q27.5 20 24.5 21 V23.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="24.5" cy="28" r="1.2" fill="#fff" stroke="none"/></svg><span class="tuile-texte"><span class="tuile-titre">Les cartes mémoire</span><span class="tuile-desc">consigne au recto, outil au dos</span></span></button>
+                    <a class="tuile" href="../entrainement-seconde/atlas-formules.html?seq=3-equations,4,5&amp;pour=Pr%C3%A9parer%20le%20devoir%20surveill%C3%A9%203%20%C2%B7%20%C3%89quations%2C%20information%20chiffr%C3%A9e%2C%20ensembles%20de%20nombres"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#1d4fb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="22" r="16" fill="#e8f0fd"/><path d="M13 12 Q17 15 16 19 Q14 22 18 24 Q22 25 21 30 Q20 34 23 37" fill="#cfe7d6" stroke="#1f8f55"/><path d="M29 8 Q27 12 31 14 Q35 15 34 19 Q33 23 37 24" stroke="#1f8f55"/><path d="M8 22 H40 M24 6 Q15 22 24 38 M24 6 Q33 22 24 38" stroke-width="1.4"/><path d="M14 44 H34 M24 38 V44"/></svg><span class="tuile-texte"><span class="tuile-titre">L'atlas des formules</span><span class="tuile-desc">les formules sur la carte</span></span></a>
+                </div>
+                <h3 class="preparer-objectif">Objectif 2 : Maîtriser les applications <span class="aide">· thème par thème, puis tout mélangé</span></h3>
+                <div class="tuiles-preparer">
+                    <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#equations"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#2f6fdf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 10 V38 M15 40 H33 M8 16 H40"/><path d="M3 28 L8 16 L13 28 Q8 33 3 28 Z M35 28 L40 16 L45 28 Q40 33 35 28 Z" fill="#edf3ff"/></svg><span class="tuile-texte"><span class="tuile-titre">Équations et inéquations</span><span class="tuile-desc">7 exercices</span></span></a>
+                    <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#information"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#b35c00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18" fill="#fff4e5"/><path d="M33 15 L15 33"/><circle cx="17" cy="17" r="4" fill="#fff"/><circle cx="31" cy="31" r="4" fill="#fff"/></svg><span class="tuile-texte"><span class="tuile-titre">Information chiffrée</span><span class="tuile-desc">7 exercices</span></span></a>
+                    <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#ensembles"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#1f8f55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="24" rx="21" ry="17" fill="#e6f4ec"/><ellipse cx="20" cy="25" rx="14" ry="11" fill="#fff"/><ellipse cx="16" cy="26" rx="7" ry="6" fill="#e6f4ec"/></svg><span class="tuile-texte"><span class="tuile-titre">Ensembles de nombres</span><span class="tuile-desc">7 exercices</span></span></a>
+                    <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#python"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#8e2bb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="9" width="38" height="30" rx="4" fill="#f2e4f7"/><path d="M13 19 L19 24 L13 29 M23 30 H33"/></svg><span class="tuile-texte"><span class="tuile-titre">Python</span><span class="tuile-desc">6 exercices</span></span></a>
+                    <a class="tuile" href="../entrainement-seconde/exercices-ds3.html#melimelo"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true" stroke="#c4202b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="15" y="12" width="9" height="11" fill="#2f6fdf" stroke="none"/><rect x="26" y="9" width="10" height="14" fill="#1f8f55" stroke="none"/><path d="M19.5 12 V23 M31 9 V23" stroke="#ffd45a"/><path d="M7 17 Q10 15 11 22 H38 Q41 22 41 17 Q44 28 36 34 H16 Q9 32 7 17 Z" fill="#c4202b" stroke="#8f1620"/><path d="M17 34 V39 M34 34 V39 M9 40 H40 Q45 40 44 35" stroke="#b8860b"/></svg><span class="tuile-texte"><span class="tuile-titre">Méli-mélo dans le traîneau</span><span class="tuile-desc">10 questions au hasard</span></span></a>
+                </div>
+            </details>
             <details class="soutien preparer">
                 <summary><h2 class="preparer-titre">Préparer l'interrogation 6 <span class="aide">· Évolutions</span></h2></summary>
                 <div class="tuiles-preparer">
