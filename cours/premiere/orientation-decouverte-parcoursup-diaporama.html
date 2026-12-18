@@ -158,7 +158,27 @@ function shot(file, addr, alt, caption, schema) {
 const SLIDES = [
   { step: "Titre", cover: true },
 
-  { step: "1. C'est quoi ?", title: "Parcoursup, c'est quoi ?", html: `
+  { step: "1. Les outils", title: "Construire son projet : plusieurs outils", html: `
+    <div class="cols" style="grid-template-columns: repeat(3, 1fr)">
+      <div class="card" style="border: 2px solid var(--statblue)">
+        <h3>Parcoursup <span class="small">· aujourd'hui</span></h3>
+        <p>La plateforme pour <b>découvrir les formations</b> après le bac, puis, en Terminale, pour <b>candidater</b>.</p>
+        <p><span class="url">parcoursup.gouv.fr</span></p>
+      </div>
+      <div class="card">
+        <h3>L'Onisep</h3>
+        <p>Le site public de l'orientation : des <b>fiches métiers et formations</b>, des vidéos et des témoignages pour découvrir les secteurs et les études qui y mènent.</p>
+        <p><span class="url">onisep.fr</span></p>
+      </div>
+      <div class="card">
+        <h3>Le CIO</h3>
+        <p>Le <b>centre d'information et d'orientation</b> : des psychologues de l'Éducation nationale reçoivent gratuitement, sur rendez-vous, pour aider à construire un projet. Le psychologue du CIO assure aussi des permanences au lycée.</p>
+      </div>
+    </div>
+    <p class="key"><b class="t">Aujourd'hui, on se concentre sur Parcoursup</b>C'est un outil parmi d'autres : pour construire un projet, on croise les informations de Parcoursup, de l'Onisep, du CIO, et les échanges avec ses professeurs et sa famille.</p>` },
+
+
+  { step: "2. C'est quoi ?", title: "Parcoursup, c'est quoi ?", html: `
     <div class="cols even">
       <div class="card">
         <h3>La plateforme nationale d'entrée dans le supérieur</h3>
@@ -176,7 +196,7 @@ const SLIDES = [
     </div>
     <p class="key"><b class="t">À savoir : une plateforme qui va évoluer</b>Parcoursup doit être réformé prochainement (annonce pour la rentrée 2027). Mais l'essentiel devrait rester le même : un outil de recherche des formations, une inscription avec des vœux à formuler, et un calendrier construit sur le même principe. Ce que vous découvrez aujourd'hui vous servira donc l'an prochain.</p>` },
 
-  { step: "2. Le site", title: "Le site d'information : parcoursup.gouv.fr", html: `
+  { step: "3. Le site", title: "Le site d'information : parcoursup.gouv.fr", html: `
     <div class="cols">
       <div class="card">
         <h3>Ce qu'on y trouve</h3>
@@ -196,7 +216,7 @@ const SLIDES = [
          <div class="row"><div class="blk">Vidéos et tutoriels</div><div class="blk">Questions fréquentes</div></div>`)}
     </div>` },
 
-  { step: "3. Rechercher", title: "Rechercher une formation", tool: { label: "carte des formations", href: "https://dossier.parcoursup.fr/Candidat/carte" }, html: `
+  { step: "4. Rechercher", title: "Rechercher une formation", tool: { label: "carte des formations", href: "https://dossier.parcoursup.fr/Candidat/carte" }, html: `
     <div class="cols">
       <div class="card">
         <h3>Le moteur de recherche</h3>
@@ -215,7 +235,7 @@ const SLIDES = [
          <div class="blk">Carte de France avec les formations</div></div>`)}
     </div>` },
 
-  { step: "4. La fiche", title: "Lire une fiche formation", html: `
+  { step: "5. La fiche", title: "Lire une fiche formation", html: `
     <div class="cols">
       <div class="card">
         <h3>Ce qu'il faut regarder</h3>
@@ -235,7 +255,7 @@ const SLIDES = [
          <div class="row"><div class="blk">Possibilités de réussite</div><div class="blk">Débouchés</div><div class="blk">Contacts</div></div>`)}
     </div>` },
 
-  { step: "5. Calendrier", title: "Les grandes dates : un projet sur deux ans", html: `
+  { step: "6. Calendrier", title: "Les grandes dates : un projet sur deux ans", html: `
     <p class="year">Cette année, en Première : je m'informe</p>
     <div class="tl" style="grid-template-columns: repeat(3, 1fr)">
       <div class="st now"><div class="when">Toute l'année</div><div class="what">Explorer le site et le moteur de recherche, noter des formations qui attirent.</div></div>
@@ -252,7 +272,7 @@ const SLIDES = [
     </div>
     <p class="small" style="margin-top:8px">Pour donner une idée, c'est le calendrier des Terminales de cette année ; les dates exactes de votre session seront publiées sur parcoursup.gouv.fr.</p>` },
 
-  { step: "6. Vœux et réponses", title: "Sur Parcoursup, actuellement, les élèves de Terminale…", html: `
+  { step: "7. Vœux et réponses", title: "Sur Parcoursup, actuellement, les élèves de Terminale…", html: `
     <div class="cols even">
       <div class="card">
         <h3>… formulent des vœux</h3>
@@ -275,7 +295,7 @@ const SLIDES = [
       </div>
     </div>` },
 
-  { step: "7. À vous", title: "À vous de jouer !", html: `
+  { step: "8. À vous", title: "À vous de jouer !", html: `
     <div class="card" style="max-width: 900px; font-size: 1.1rem">
       <ol class="pts">
         <li>On commence par aller sur <span class="url">parcoursup.gouv.fr</span>.</li>
@@ -284,7 +304,7 @@ const SLIDES = [
       </ol>
     </div>` },
 
-  { step: "8. Bilan", title: "Bilan : les questions à se poser", html: `
+  { step: "9. Bilan", title: "Bilan : les questions à se poser", html: `
     <div class="cols even">
       <div class="card">
         <h3>Sur moi et mon projet</h3>
@@ -303,16 +323,6 @@ const SLIDES = [
           <li>Combien ça <b>coûte</b> (frais d'inscription, logement) ? Y a-t-il un internat ?</li>
           <li>Et <b>après</b> : quels métiers, quelles poursuites d'études ?</li>
         </ul>
-      </div>
-    </div>
-    <div class="cols even">
-      <div class="card">
-        <h3>En complément : le CIO</h3>
-        <p>Le <b>centre d'information et d'orientation</b> : des psychologues de l'Éducation nationale reçoivent gratuitement, sur rendez-vous, pour aider à construire un projet. Le psychologue du CIO assure aussi des permanences au lycée.</p>
-      </div>
-      <div class="card">
-        <h3>En complément : <span class="url">onisep.fr</span></h3>
-        <p>Le site public de l'orientation : des <b>fiches métiers et formations</b>, des vidéos et des témoignages pour découvrir les secteurs et les études qui y mènent.</p>
       </div>
     </div>
     <p class="key"><b class="t">Retenir</b>En Première on explore et on garde des traces ; en Terminale on candidate.</p>` }
