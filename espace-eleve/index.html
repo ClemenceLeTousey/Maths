@@ -726,6 +726,12 @@
 
         <div class="panneau" role="tabpanel" id="panneau-remediation" aria-labelledby="onglet-remediation" hidden>
         <section class="soutien">
+            <!-- fiches personnelles (table fiches_remediation, maj-fiches-remediation.sql) : remplies par mesFichesRemed -->
+            <div id="mes-fiches-remed" hidden>
+                <h2>Mon plan d’action</h2>
+                <p class="aide">Ta fiche personnelle, faite d’après ta copie : les thèmes à retravailler en priorité, dans l’ordre, sur la page de remédiation.</p>
+                <ul class="evals"></ul>
+            </div>
             <h2>Fiches de remédiation</h2>
             <p class="aide">Pour revoir une notion qui pose problème : fais la fiche, puis vérifie avec le corrigé.</p>
             <ul class="evals">
@@ -1609,6 +1615,33 @@
             b.onclick = function () { trimVu = Number(b.dataset.trim); filtrerTrim(); };
         });
 
+        /* Fiches personnelles de remédiation (« Plan d'action DS3 », PDF) : onglet Remédiation.
+           Chaque élève ne reçoit que les siennes (mes_fiches_remediation) ; sans fiche, le bloc reste caché. */
+        var PAGES_REMED = { DS3: { titre: 'Plan d’action du DS3', page: '../remediation-seconde/remediation-ds3.html' } };
+        var urlsFiches = [];
+        function mesFichesRemed(s) {
+            var bloc = document.getElementById('mes-fiches-remed'), ul = bloc.querySelector('ul');
+            urlsFiches.forEach(function (u) { URL.revokeObjectURL(u); }); urlsFiches = [];
+            ul.textContent = ''; bloc.hidden = true;
+            if (!s || document.getElementById('onglet-remediation').hidden) return;
+            Interactif.rpc('mes_fiches_remediation', { p_jeton: s.jeton }).then(function (liste) {
+                (liste || []).forEach(function (f) {
+                    var info = PAGES_REMED[f.evaluation] || { titre: 'Plan d’action · ' + f.evaluation };
+                    var octets = atob(f.pdf.split(',')[1]), tab = new Uint8Array(octets.length);
+                    for (var i = 0; i < octets.length; i++) tab[i] = octets.charCodeAt(i);
+                    var url = URL.createObjectURL(new Blob([tab], { type: 'application/pdf' })); urlsFiches.push(url);
+                    var li = el('li'), t = el('div', 'eval-titre', info.titre);
+                    t.appendChild(el('span', null, 'Publiée le ' + new Date(f.publie_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' · à imprimer ou à garder ouverte à côté de la page'));
+                    var liens = el('div', 'eval-liens'), a = el('a', 'bouton', 'Ma fiche');
+                    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+                    liens.appendChild(a);
+                    if (info.page) { var b = el('a', 'bouton', 'Page de remédiation'); b.href = info.page; b.target = '_blank'; b.rel = 'noopener'; liens.appendChild(b); }
+                    li.appendChild(t); li.appendChild(liens); ul.appendChild(li);
+                });
+                bloc.hidden = !ul.children.length;
+            }, function () { /* table pas encore créée : rien à afficher */ });
+        }
+
         function mesNotes(s) {
             document.querySelectorAll('#panneau-evaluations .ma-note, #autres-notes, #mes-etoiles, #troc-etoiles, #groupe-autos .evals:not(.evals-en-ligne) li, #panneau-evaluations .mon-trimestre, #mes-appreciations > *').forEach(function (x) { x.remove(); });
             document.getElementById('appreciations-vide').hidden = false;
@@ -1854,6 +1887,7 @@
             if (window.EXECUBOT) EXECUBOT.eleve(!document.getElementById('onglet-execubot').hidden ? s : null);   // niveaux Execubot par notion, 15 min par jour (execubot-tuile.js)
             if (window.LOGIQUE) LOGIQUE.eleve(logiqueOk ? s : null);   // jeu de logique en mondes et niveaux (logique.js)   // cartes mémoire « Consignes » (cartes.js)
             mesNotes(s);
+            mesFichesRemed(s);
             if (window.Strikes) Strikes.eleve(s);   // compteur de strikes (strikes.js, maj-strikes.sql)
             mesMessages(s);
             notifications(s);

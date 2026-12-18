@@ -22,7 +22,7 @@
     <script src="suivi-eval.js?v=20261212i6"></script>
     <script src="notifications-prof.js"></script>
     <script src="en-ligne.js?v=20261118"></script>
-    <script src="remediation-suivi.js?v=20261118"></script>
+    <script src="remediation-suivi.js?v=20261218"></script>
     <script src="sondage.js?v=20261118d"></script>
     <script src="reunion-pp.js?v=20261214"></script>
     <script src="strikes.js?v=20261218"></script>
@@ -1098,6 +1098,14 @@
                 </div>
                 <p id="rm-resume" aria-live="polite"></p>
                 <div class="tableau-defile"><table class="res" id="rm-tableau"></table></div>
+                <h3>Plans d'action personnels (onglet Remédiation de l'élève)</h3>
+                <p class="aide">Fichier « Plans d'action DS3 - fiches 2H.json » préparé par Claude (generer_feuilles.py … --publication). Les noms sont remplacés ici par les identifiants (fichiers comptes-*.csv de l'onglet Comptes) : seuls l'identifiant et la fiche PDF sont envoyés. Chaque élève voit sa fiche en haut de son onglet Remédiation ; renvoyer remplace la version précédente. Nécessite maj-fiches-remediation.sql dans Supabase.</p>
+                <div class="outils">
+                    <label>Fichier <input type="file" id="rm-fiches" accept=".json,application/json"></label>
+                    <button type="button" id="rm-fiches-etat" class="secondaire">Voir ce qui est publié</button>
+                </div>
+                <p class="aide" id="rm-fiches-msg" aria-live="polite"></p>
+                <div class="tableau-defile"><table class="res" id="rm-fiches-tableau"></table></div>
             </div>
 
             <div class="panneau" role="tabpanel" id="panneau-suivi-tp" aria-labelledby="onglet-suivi-tp" hidden>

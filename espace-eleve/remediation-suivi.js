@@ -107,3 +107,70 @@ var SuiviRemed = (function () {
     }
     return { demarrer: function () { init(); remplir(); }, afficher: function () { init(); remplir(); } };
 })();
+
+
+/* ==========================================================================
+   Plans d'action personnels (18/12/2026) : envoi des fiches PDF vers l'onglet Remédiation des élèves.
+   Fichier JSON { evaluation: 'DS3', titre, classe, fiches: [{ nom: 'NOM Prénom', pdf: 'data:application/pdf;base64,…' }] }
+   produit par « Plans d'action DS3/generer_feuilles.py 2H --publication ». Voir maj-fiches-remediation.sql.
+   ========================================================================== */
+(function () {
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+    function mdp() { try { return sessionStorage.getItem('interactif-prof'); } catch (e) { return null; } }
+    function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim(); }
+    function msg(t) { $('rm-fiches-msg').textContent = t; }
+
+    function etat() {
+        if (!mdp()) { msg('Reconnectez-vous à l\'espace professeure.'); return; }
+        Interactif.rpc('prof_fiches_publiees', { p_mdp: mdp() }).then(function (l) {
+            $('rm-fiches-tableau').innerHTML = (l && l.length) ? '<tr><th>Évaluation</th><th>Classe</th><th>Fiches</th><th>Publiées le</th><th></th></tr>' + l.map(function (x) {
+                return '<tr><td>' + esc(x.evaluation) + '</td><td>' + esc(x.classe) + '</td><td>' + x.n + '</td><td>' + new Date(x.publie_le).toLocaleDateString('fr-FR') +
+                       '</td><td><button type="button" class="secondaire" data-retirer-fiches="' + esc(x.evaluation) + '|' + esc(x.classe) + '">Retirer</button></td></tr>';
+            }).join('') : '';
+            msg(l && l.length ? '' : 'Aucune fiche publiée.');
+        }, function (x) { msg('Indisponible (' + x.message + ') : le script maj-fiches-remediation.sql a-t-il été lancé dans Supabase ?'); });
+    }
+
+    function envoyer(f) {
+        if (!mdp()) { msg('Reconnectez-vous à l\'espace professeure pour envoyer les fiches.'); return; }
+        f.text().then(function (t) {
+            var j = JSON.parse(t);
+            if (!j.evaluation || !j.fiches) throw new Error('fichier de fiches non reconnu');
+            var noms = window.interactifNoms ? window.interactifNoms() : {}, parNom = {}, classe = String(j.classe || '').toUpperCase();
+            Object.keys(noms).forEach(function (code) {
+                var k = norm(noms[code]);
+                if (!parNom[k] || code.toUpperCase().indexOf(classe + '-') === 0) parNom[k] = code;   // homonymes : code de la classe du fichier
+            });
+            if (!Object.keys(parNom).length) throw new Error('chargez d\'abord les fichiers comptes-*.csv (onglet Comptes) pour faire le lien nom → identifiant');
+            var envoi = [], sans = [];
+            j.fiches.forEach(function (x) { var c = x.code || parNom[norm(x.nom)]; if (c) envoi.push({ code: c, pdf: x.pdf }); else sans.push(x.nom); });
+            var q = 'Publier « ' + (j.titre || j.evaluation) + ' » pour ' + envoi.length + ' élève(s)' + (classe ? ' de ' + classe : '') + ' ?';
+            if (sans.length) q += '\n\nSans identifiant trouvé (non publiés) : ' + sans.join(', ') + '.';
+            if (!envoi.length) throw new Error('aucun nom reconnu' + (sans.length ? ' : ' + sans.join(', ') : ''));
+            if (!confirm(q)) return;
+            var fait = 0, ok = 0;
+            return envoi.reduce(function (p, x) {
+                return p.then(function () {
+                    msg('Envoi des fiches… ' + (++fait) + '/' + envoi.length);
+                    return Interactif.rpc('prof_publier_fiche', { p_mdp: mdp(), p_evaluation: j.evaluation, p_code: x.code, p_pdf: x.pdf }).then(function (n) { ok += n; });
+                });
+            }, Promise.resolve()).then(function () {
+                msg('✓ ' + ok + ' fiche(s) publiée(s).' + (sans.length ? ' Non publiés (sans identifiant) : ' + sans.join(', ') + '.' : ''));
+                etat();
+            });
+        }).catch(function (x) { msg('Fiches non envoyées : ' + x.message); });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        if (!$('rm-fiches')) return;
+        $('rm-fiches').onchange = function () { if (this.files[0]) envoyer(this.files[0]); this.value = ''; };
+        $('rm-fiches-etat').onclick = etat;
+        $('rm-fiches-tableau').onclick = function (e) {
+            var b = e.target.closest('[data-retirer-fiches]'); if (!b) return;
+            var v = b.dataset.retirerFiches.split('|');
+            if (!confirm('Retirer les fiches « ' + v[0] + ' » des élèves de ' + v[1] + ' ?')) return;
+            Interactif.rpc('prof_retirer_fiches', { p_mdp: mdp(), p_evaluation: v[0], p_classe: v[1] }).then(function (n) { msg(n + ' fiche(s) retirée(s).'); etat(); }, function (x) { msg('Erreur : ' + x.message); });
+        };
+    });
+})();
