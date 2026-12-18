@@ -3540,6 +3540,196 @@
     };
 
     /* =====================================================================
+       Série 14 (remise en route après Noël, semaine du 4 au 8 janvier) : bilan et remédiation
+       des points les moins réussis au DS 3 et aux évaluations d'automatismes des Séries 8 et 11.
+       Nouveaux générateurs : ensembles de nombres, ordre et inégalités, équations avec un carré,
+       mise en équation (deux formules de prix).
+       ===================================================================== */
+    /* ===== Nombres · Ensembles de nombres (plus petit ensemble, contre-exemple, vrai / faux) ===== */
+    var ENS = { N: '$\\mathbb{N}$', Z: '$\\mathbb{Z}$', D: '$\\mathbb{D}$', Q: '$\\mathbb{Q}$', R: '$\\mathbb{R}$' };
+    function nombreEnsemble(e) {     // { t: écriture TeX, ex: explication } d'un nombre dont le plus petit ensemble est e
+        var a, b, n, d, r;
+        if (e === 'N') {
+            if (Math.random() < 0.5) { a = A.entier(2, 9); b = A.entier(2, 9); return { t: frac(a * b, b), ex: '$' + frac(a * b, b) + '=' + a + '$ : un entier positif, donc un entier naturel.' }; }
+            a = A.entier(2, 12); return { t: '\\sqrt{' + a * a + '}', ex: '$\\sqrt{' + a * a + '}=' + a + '$ : un entier positif, donc un entier naturel.' };
+        }
+        if (e === 'Z') {
+            if (Math.random() < 0.5) { a = A.entier(2, 9); b = A.entier(2, 9); return { t: '-' + frac(a * b, b), ex: '$-' + frac(a * b, b) + '=-' + a + '$ : un entier négatif, donc un entier relatif, mais pas un entier naturel.' }; }
+            a = A.entier(2, 12); return { t: '-\\sqrt{' + a * a + '}', ex: '$-\\sqrt{' + a * a + '}=-' + a + '$ : un entier négatif, donc un entier relatif, mais pas un entier naturel.' };
+        }
+        if (e === 'D') {
+            do { d = A.choix([4, 5, 8, 20, 25]); n = A.entier(1, 3 * d) * A.signe(); } while (n % d === 0 || pgcd(n, d) !== 1);
+            return { t: (n < 0 ? '-' : '') + frac(Math.abs(n), d), ex: '$' + (n < 0 ? '-' : '') + frac(Math.abs(n), d) + '=' + fr(n / d) + '$ : une écriture décimale qui s\'arrête, mais pas un entier. C\'est un décimal.' };
+        }
+        if (e === 'Q') {
+            do { d = A.choix([3, 6, 7, 9, 11, 12]); n = A.entier(1, 2 * d) * A.signe(); } while (pgcd(n, d) !== 1);
+            return { t: (n < 0 ? '-' : '') + frac(Math.abs(n), d), ex: '$' + (n < 0 ? '-' : '') + frac(Math.abs(n), d) + '$ est un quotient d\'entiers, donc un rationnel. Son dénominateur (fraction irréductible) contient un autre facteur que $2$ et $5$ : son écriture décimale ne s\'arrête pas, ce n\'est pas un décimal.' };
+        }
+        if (Math.random() < 0.25) return { t: '\\pi', ex: '$\\pi$ n\'est pas un quotient d\'entiers : c\'est un irrationnel, il appartient seulement à $\\mathbb{R}$.' };
+        r = nonCarre(2, 30);
+        return { t: '\\sqrt{' + r + '}', ex: '$' + r + '$ n\'est pas un carré parfait, donc $\\sqrt{' + r + '}$ est irrationnel : il appartient seulement à $\\mathbb{R}$.' };
+    }
+    var AFFIRMATIONS_FAUSSES = [
+        function () { var d = A.choix([3, 6, 7, 9]); return { a: 'Tout nombre rationnel est un nombre décimal.', ok: '$' + frac(1, d) + '$', non: ['$' + frac(1, 4) + '$', '$0{,}5$', '$' + frac(3, 5) + '$'],
+            ex: '$' + frac(1, d) + '$ est rationnel (quotient d\'entiers), mais son écriture décimale ne s\'arrête pas : il n\'est pas décimal. Les autres nombres sont rationnels <b>et</b> décimaux ($' + frac(1, 4) + '=0{,}25$, $' + frac(3, 5) + '=0{,}6$) : ils ne contredisent pas l\'affirmation.' }; },
+        function () { var a = A.entier(2, 9); return { a: 'Tout nombre entier relatif est un entier naturel.', ok: '$-' + a + '$', non: ['$' + a + '$', '$0$', '$' + frac(2 * a, 2) + '$'],
+            ex: '$-' + a + '$ est un entier relatif, mais pas un entier naturel (il est négatif). Les autres nombres sont des entiers naturels ($' + frac(2 * a, 2) + '=' + a + '$).' }; },
+        function () { var r = nonCarre(2, 15), c = A.entier(2, 5); return { a: 'La racine carrée d\'un entier naturel est toujours un entier.', ok: '$\\sqrt{' + r + '}$', non: ['$\\sqrt{' + c * c + '}$', '$\\sqrt{1}$', '$\\sqrt{0}$'],
+            ex: '$' + r + '$ est un entier naturel, mais $\\sqrt{' + r + '}$ n\'est pas un entier ($' + r + '$ n\'est pas un carré parfait). Les autres racines sont des entiers ($\\sqrt{' + c * c + '}=' + c + '$).' }; },
+        function () { var x = A.choix(['0{,}5', '0{,}1', '0{,}2', '0{,}25']); return { a: 'Le carré d\'un nombre est toujours plus grand que ce nombre.', ok: '$' + x + '$', non: ['$2$', '$-3$', '$10$'],
+            ex: '$' + x + '^2=' + fr(Math.pow(Number(x.replace('{,}', '.')), 2)) + '$, plus petit que $' + x + '$ : l\'affirmation est fausse. Avec $2$, $-3$ ou $10$, le carré est bien plus grand : ces nombres ne contredisent rien.' }; },
+        function () { var d = A.choix([3, 7, 9]), n = d === 3 ? 2 : A.choix([2, 4, 5]); return { a: 'Le quotient de deux entiers est toujours un nombre décimal.', ok: '$' + frac(n, d) + '$', non: ['$' + frac(3, 4) + '$', '$' + frac(6, 2) + '$', '$' + frac(1, 5) + '$'],
+            ex: '$' + frac(n, d) + '$ est un quotient d\'entiers dont l\'écriture décimale ne s\'arrête pas : ce n\'est pas un décimal. Les autres sont décimaux ($0{,}75$ ; $3$ ; $0{,}2$).' }; },
+        function () { var a = A.entier(2, 9); return { a: 'Le double d\'un nombre est toujours plus grand que ce nombre.', ok: '$-' + a + '$', non: ['$' + a + '$', '$1{,}5$', '$10$'],
+            ex: 'Le double de $-' + a + '$ est $-' + 2 * a + '$, plus petit que $-' + a + '$. Pour les nombres positifs, le double est bien plus grand : ils ne contredisent rien.' }; }
+    ];
+    var AFFIRMATIONS_ENS = {   // [texte, vrai ?, explication]
+        vraies: [
+            function () { var d = A.choix([3, 7, 9]); return ['$' + frac(1, d) + '\\in\\mathbb{Q}$', '$' + frac(1, d) + '$ est un quotient d\'entiers, donc un rationnel.']; },
+            function () { var a = A.entier(4, 12); return ['$\\sqrt{' + a * a + '}\\in\\mathbb{N}$', '$\\sqrt{' + a * a + '}=' + a + '$, un entier naturel.']; },
+            function () { var a = A.entier(2, 9), b = A.entier(2, 6); return ['$-' + frac(a * b, b) + '\\in\\mathbb{Z}$', '$-' + frac(a * b, b) + '=-' + a + '$, un entier relatif.']; },
+            function () { return ['Tout nombre décimal est un nombre rationnel.', 'Un décimal s\'écrit $' + frac('a', '10^n') + '$ : c\'est un quotient d\'entiers. Par exemple, $1{,}37=' + frac(137, 100) + '$.']; },
+            function () { var n = A.choix([3, 7, 9, 11]); return ['$' + frac(n, 4) + '\\in\\mathbb{D}$', '$' + frac(n, 4) + '=' + fr(n / 4) + '$, une écriture décimale qui s\'arrête.']; }
+        ],
+        fausses: [
+            function () { var d = A.choix([3, 7, 9]); return ['$' + frac(1, d) + '\\in\\mathbb{D}$', '$' + frac(1, d) + '$ n\'est pas décimal : son écriture décimale ne s\'arrête pas.']; },
+            function () { var r = nonCarre(2, 20); return ['$\\sqrt{' + r + '}\\in\\mathbb{Q}$', '$\\sqrt{' + r + '}$ est irrationnel ($' + r + '$ n\'est pas un carré parfait).']; },
+            function () { var a = A.entier(2, 9); return ['$-' + a + '\\in\\mathbb{N}$', '$-' + a + '$ est négatif : ce n\'est pas un entier naturel.']; },
+            function () { return ['Tout nombre rationnel est un nombre décimal.', 'Contre-exemple : $' + frac(1, 3) + '$ est rationnel, mais pas décimal.']; },
+            function () { return ['$\\pi\\in\\mathbb{Q}$', '$\\pi$ est irrationnel.']; },
+            function () { return ['$0{,}75\\notin\\mathbb{Q}$', '$0{,}75=' + frac(3, 4) + '$ est un quotient d\'entiers : il appartient à $\\mathbb{Q}$.']; }
+        ]
+    };
+    Auto.ensembles = function (niveau) {
+        var q = { niveau: niveau, objectif: 'Nombres · Ensembles de nombres' };
+        if (niveau === 1) {
+            var e = A.choix(['N', 'Z', 'D', 'D', 'Q', 'Q', 'R']), x = nombreEnsemble(e);
+            q.texte = 'Le plus petit ensemble de nombres auquel appartient $' + x.t + '$ est :';
+            q.explication = x.ex + '<br>Rappel : $\\mathbb{N}\\subset\\mathbb{Z}\\subset\\mathbb{D}\\subset\\mathbb{Q}\\subset\\mathbb{R}$ ; on donne le <b>plus petit</b> ensemble.';
+            return qcm(q, ['N', 'Z', 'D', 'Q', 'R'].map(function (k) { return { t: ENS[k], ok: k === e }; }));
+        }
+        if (niveau === 2) {
+            var f = A.choix(AFFIRMATIONS_FAUSSES)();
+            q.texte = 'L\'affirmation « ' + f.a + ' » est fausse. Quel nombre est un <b>contre-exemple</b> ?';
+            q.explication = 'Un contre-exemple est un cas qui respecte la condition de l\'affirmation, mais pas sa conclusion.<br>' + f.ex;
+            return qcm(q, [{ t: f.ok, ok: true }].concat(f.non.map(function (t) { return { t: t, ok: false }; })));
+        }
+        var v = A.choix(AFFIRMATIONS_ENS.vraies)(), fx = melanger(AFFIRMATIONS_ENS.fausses).slice(0, 3).map(function (g) { return g(); });
+        q.texte = 'Une seule de ces affirmations est vraie. Laquelle ?';
+        q.qcmLignes = true;
+        q.explication = 'Vraie : ' + v[0] + ' : ' + v[1] + '<br>' + fx.map(function (x) { return 'Fausse : ' + x[0] + ' : ' + x[1]; }).join('<br>');
+        return qcm(q, [{ t: v[0], ok: true }].concat(fx.map(function (x) { return { t: x[0], ok: false }; })));
+    };
+
+    /* ===== A10 · Ordre et inégalités (multiplier par un négatif change le sens) ===== */
+    Auto.inegaliteOrdre = function (niveau) {
+        var q = { niveau: niveau, objectif: 'A10 · Inégalités' }, k, c;
+        if (niveau === 1) {
+            k = A.entier(2, 9); c = A.entier(2, 9);
+            var t = A.choix([
+                ['-' + k + 'a', '-' + k + 'b', '>', 'On multiplie par $-' + k + '<0$ : le sens <b>change</b>.'],
+                ['a' + '+' + c, 'b+' + c, '<', 'Ajouter un même nombre ne change pas le sens.'],
+                ['a-' + c, 'b-' + c, '<', 'Soustraire un même nombre ne change pas le sens.'],
+                [k + 'a', k + 'b', '<', 'On multiplie par $' + k + '>0$ : le sens ne change pas.'],
+                [frac('a', '-' + k), frac('b', '-' + k), '>', 'Diviser par $-' + k + '$, c\'est multiplier par un nombre négatif : le sens <b>change</b>.'],
+                [c + '-a', c + '-b', '>', '$' + c + '-a=-a+' + c + '$ : on multiplie d\'abord par $-1$ (le sens <b>change</b>), puis on ajoute $' + c + '$ (le sens ne change plus).']
+            ]);
+            q.texte = 'On sait que $a<b$. Compléter avec le bon symbole : $' + t[0] + '\\ \\ldots\\ ' + t[1] + '$.';
+            q.explication = t[3] + ' Donc $' + t[0] + t[2] + t[1] + '$.';
+            return qcm(q, [{ t: '$<$', ok: t[2] === '<' }, { t: '$>$', ok: t[2] === '>' }, { t: '$=$', ok: false }, { t: 'On ne peut pas savoir', ok: false }]);
+        }
+        if (niveau === 2) {
+            var m = A.nonNul(-6, 8), s = A.choix(['<=', '>=']), inv = s === '<=' ? '>=' : '<=';
+            k = A.entier(2, 5); c = A.nonNul(-9, 9);
+            var expr = '-' + k + 'x' + (c > 0 ? '+' : '') + c, bon = c - k * m, faux = c + k * m;
+            q.texte = 'On sait que $x' + signeIneg(s) + m + '$. Que peut-on en déduire ?';
+            q.qcmLignes = true;
+            q.explication = 'On multiplie par $-' + k + '<0$ : le sens <b>change</b>, $-' + k + 'x' + signeIneg(inv) + (-k * m) + '$.<br>' +
+                'Puis on ajoute $' + c + '$ (le sens ne change pas) : $' + expr + signeIneg(inv) + bon + '$.';
+            var opts = [{ t: '$' + expr + signeIneg(inv) + bon + '$', ok: true }, { t: '$' + expr + signeIneg(s) + bon + '$', ok: false },
+                        { t: '$' + expr + signeIneg(inv) + faux + '$', ok: false }, { t: '$' + expr + signeIneg(s) + faux + '$', ok: false }];
+            if (bon === faux) opts = opts.slice(0, 2).concat([{ t: '$' + expr + signeIneg(inv) + (bon + k) + '$', ok: false }, { t: '$' + expr + signeIneg(s) + (bon - k) + '$', ok: false }]);
+            return qcm(q, opts);
+        }
+        return Auto.inequationSimple(2);
+    };
+
+    /* ===== A10 · Équations avec un carré : x² = k, a x² + b = c, (x − p)² = k ===== */
+    function optionsCarre(sols, aucune, fauxSeul, fauxDemi) {
+        return [{ t: '$x=' + sols[0] + '$ ou $x=' + sols[1] + '$', ok: !aucune }, { t: 'Aucune solution', ok: aucune },
+                { t: '$x=' + fauxSeul + '$ seulement', ok: false }, { t: '$x=' + fauxDemi + '$', ok: false }];
+    }
+    Auto.equationCarre = function (niveau) {
+        var poly = Interactif.poly, q = { niveau: niveau, objectif: 'A10 · Équations avec un carré' }, r, aucune;
+        if (niveau === 1) {
+            r = A.entier(3, 11); aucune = Math.random() < 0.4;
+            var k = aucune ? -r * r : r * r, demi = k / 2;
+            q.texte = 'L\'équation $x^2=' + k + '$ a pour solution(s) :';
+            q.qcmLignes = true;
+            q.explication = aucune ? 'Un carré n\'est <b>jamais négatif</b> : $x^2=' + k + '$ n\'a aucune solution. Piège : $(-' + r + ')^2=' + r * r + '$, pas $' + k + '$.'
+                : 'Les nombres dont le carré vaut $' + k + '$ sont $' + r + '$ et $-' + r + '$, car $(-' + r + ')^2=' + k + '$ aussi : deux solutions. Piège : diviser par $2$ ($x^2$ n\'est pas $2x$).';
+            return qcm(q, optionsCarre(['-' + r, r], aucune, r, fr(demi)));
+        }
+        if (niveau === 2) {
+            var a = A.entier(2, 5), b = A.nonNul(-20, 20);
+            r = A.entier(2, 7);
+            var c = a * r * r + b;
+            q.type = 'champs';
+            q.texte = 'Résoudre l\'équation $' + poly([a, 0, b]) + '=' + c + '$ (solutions de la plus petite à la plus grande).';
+            q.gabarit = '$x=$ [] ou $x=$ []';
+            q.attendus = [-r, r];
+            q.explication = '$' + a + 'x^2=' + c + (b > 0 ? '-' + b : '+' + -b) + '=' + a * r * r + '$, puis $x^2=' + frac(a * r * r, a) + '=' + r * r + '$.<br>Donc $x=-' + r + '$ ou $x=' + r + '$ : deux solutions, car $' + r * r + '>0$.';
+            return q;
+        }
+        var p = A.nonNul(-7, 7);
+        r = A.entier(1, 6); aucune = Math.random() < 0.35;
+        var k3 = aucune ? -r * r : r * r;
+        q.texte = 'L\'équation $(' + poly([1, -p]) + ')^2=' + k3 + '$ a pour solution(s) :';
+        q.qcmLignes = true;
+        q.explication = aucune ? 'Un carré n\'est jamais négatif : $(' + poly([1, -p]) + ')^2=' + k3 + '$ n\'a aucune solution.'
+            : 'On pose $X=' + poly([1, -p]) + '$ : $X^2=' + k3 + '$ donne $X=-' + r + '$ ou $X=' + r + '$.<br>$' + poly([1, -p]) + '=-' + r + '$ donne $x=' + (p - r) + '$ ; $' + poly([1, -p]) + '=' + r + '$ donne $x=' + (p + r) + '$.';
+        var o = optionsCarre([p - r, p + r], aucune, p + r, (-p - r) + '$ ou $x=' + (-p + r));
+        return qcm(q, o);
+    };
+
+    /* ===== Équations · Mettre en équation : deux formules de prix ===== */
+    var LIEUX_FORMULES = [
+        ['Une piscine', 'l\'entrée', 'entrées', 'une carte annuelle'],
+        ['Un cinéma', 'la place', 'places', 'une carte d\'abonnement'],
+        ['Une salle d\'escalade', 'la séance', 'séances', 'une adhésion'],
+        ['Une patinoire', 'l\'entrée', 'entrées', 'une carte de membre']
+    ];
+    Auto.miseEnEquation = function (niveau) {
+        var q = { niveau: niveau, objectif: 'Équations · Mettre en équation' }, L = A.choix(LIEUX_FORMULES), p, qq, C, red, seuil, rep;
+        var deL = (/^[aeéiou]/.test(L[2]) ? 'd\'' : 'de ') + L[2];   // « d'entrées », « de places »
+        if (niveau < 3) {
+            do { p = A.entier(5, 12); qq = A.entier(2, p - 2); C = A.entier(3, 12) * 5; } while (C % (p - qq) === 0 && Math.random() < 0.5);
+        } else {
+            do { p = A.choix([5, 6, 8, 10, 12, 15]); red = A.choix([20, 25, 40, 50]); qq = arrondi(p * (1 - red / 100)); C = A.entier(4, 16) * 5; } while (C % (p - qq) === 0);
+        }
+        var enonce = L[0] + ' propose deux formules. Formule A : $' + fr(p) + '$ € ' + L[1] + '. Formule B : ' + L[3] + ' à $' + C + '$ €, puis ' +
+            (niveau < 3 ? '$' + fr(qq) + '$ € ' + L[1] : 'une réduction de $' + red + '\\,\\%$ sur le prix de ' + L[1]) + '. ';
+        seuil = C / (p - qq); rep = Math.floor(seuil) + 1;
+        var resol = 'B est strictement plus avantageuse quand $' + C + '+' + fr(qq) + 'x<' + fr(p) + 'x$, soit $' + C + '<' + fr(arrondi(p - qq)) + 'x$, c\'est-à-dire $x>' +
+            (seuil % 1 === 0 ? seuil : fracTex(C * 100, Math.round((p - qq) * 100)) + '\\approx' + fr(Math.round(seuil * 100) / 100)) + '$.';
+        if (niveau === 1) {
+            q.texte = enonce + 'On note $x$ le nombre ' + deL + '. Quelle inéquation traduit « la formule B est <b>strictement</b> plus avantageuse que la formule A » ?';
+            q.explication = 'Prix avec A : $' + fr(p) + 'x$. Prix avec B : $' + C + '+' + fr(qq) + 'x$ (la carte est payée une seule fois).<br>' +
+                'B plus avantageuse, c\'est B <b>moins chère</b> que A, strictement : $' + C + '+' + fr(qq) + 'x<' + fr(p) + 'x$.';
+            return qcm(q, [{ t: '$' + C + '+' + fr(qq) + 'x<' + fr(p) + 'x$', ok: true }, { t: '$' + C + '+' + fr(qq) + 'x>' + fr(p) + 'x$', ok: false },
+                           { t: '$' + C + '+' + fr(qq) + 'x\\leqslant' + fr(p) + 'x$', ok: false }, { t: '$(' + C + '+' + fr(qq) + ')x<' + fr(p) + 'x$', ok: false }]);
+        }
+        q.type = 'nombre';
+        q.texte = enonce + 'À partir de combien ' + deL + ' la formule B est-elle <b>strictement</b> plus avantageuse ?';
+        q.attendu = rep;
+        q.explication = (niveau === 3 ? 'Avec B, ' + L[1] + ' coûte $' + fr(p) + '\\times(1-' + fr(red / 100) + ')=' + fr(p) + '\\times' + fr(1 - red / 100) + '=' + fr(qq) + '$ € (coefficient multiplicateur).<br>' : '') +
+            'Prix avec A : $' + fr(p) + 'x$ ; prix avec B : $' + C + '+' + fr(qq) + 'x$.<br>' + resol + '<br>' +
+            'Le plus petit entier qui convient est $' + rep + '$' + (seuil % 1 === 0 ? ' (pour $x=' + seuil + '$, les deux formules coûtent autant : B n\'est pas <b>strictement</b> plus avantageuse)' : '') + '.<br>' +
+            'Vérification : pour $' + rep + '$ ' + L[2] + ', A coûte $' + fr(p * rep) + '$ € et B coûte $' + fr(arrondi(C + qq * rep)) + '$ €.';
+        return q;
+    };
+
+    /* =====================================================================
        Rappels des questions vertes (bouton « Je ne sais pas, j'ai besoin d'un rappel ») :
        la méthode et un exemple différent de la question. Texte mixte HTML + $maths$.
        ===================================================================== */
@@ -3794,7 +3984,17 @@
         boucleAccu: 'Les lignes <b>décalées</b> sous <code>for</code> sont répétées à chaque tour ; une ligne non décalée est exécutée une seule fois, après la boucle.<br>' +
             'Exemple : <code>s = 1</code>, puis <code>for i in range(3):</code> <code>s = s + 2</code>, puis <code>print(s)</code> non décalée : <code>s</code> vaut $3$, $5$, $7$ et le script affiche seulement ' + console2(7) + '.',
         boucleFonction: '<code>f(4)</code> exécute la fonction avec <code>n = 4</code> : la boucle <code>for i in range(n)</code> fait $4$ tours. <code>return</code> renvoie la valeur de la variable <b>à la fin</b>.<br>' +
-            'Exemple : <code>def f(n):</code> <code>p = 1</code> <code>for i in range(n):</code> <code>p = p + 10</code> <code>return p</code>. <code>f(2)</code> : <code>p</code> vaut $11$, puis $21$ ; <code>f(2)</code> renvoie $21$.'
+            'Exemple : <code>def f(n):</code> <code>p = 1</code> <code>for i in range(n):</code> <code>p = p + 10</code> <code>return p</code>. <code>f(2)</code> : <code>p</code> vaut $11$, puis $21$ ; <code>f(2)</code> renvoie $21$.',
+        ensembles: '$\\mathbb{N}$ (entiers naturels) $\\subset\\mathbb{Z}$ (entiers relatifs) $\\subset\\mathbb{D}$ (décimaux : écriture décimale qui s\'arrête) $\\subset\\mathbb{Q}$ (rationnels : quotients d\'entiers) $\\subset\\mathbb{R}$.<br>' +
+            'On simplifie d\'abord l\'écriture, puis on cherche le <b>plus petit</b> ensemble. Exemple : $' + frac(15, 5) + '=3\\in\\mathbb{N}$ ; $' + frac(3, 4) + '=0{,}75\\in\\mathbb{D}$ ; $' + frac(2, 3) + '\\in\\mathbb{Q}$ ; $\\sqrt{5}\\in\\mathbb{R}$.',
+        inegaliteOrdre: 'Ajouter ou soustraire un même nombre, multiplier ou diviser par un nombre <b>positif</b> : le sens de l\'inégalité ne change pas.<br>' +
+            'Multiplier ou diviser par un nombre <b>négatif</b> : le sens <b>change</b>.<br>' +
+            'Exemple : si $a<b$, alors $a+4<b+4$ et $3a<3b$, mais $-2a>-2b$.',
+        equationCarre: 'Si $k>0$, l\'équation $x^2=k$ a <b>deux</b> solutions : $\\sqrt{k}$ et $-\\sqrt{k}$. Si $k=0$, une seule : $0$. Si $k<0$, <b>aucune</b> : un carré n\'est jamais négatif.<br>' +
+            'Exemple : $x^2=36$ donne $x=6$ ou $x=-6$ ; $x^2=-9$ n\'a aucune solution.',
+        miseEnEquation: 'On choisit l\'inconnue ($x$ = le nombre d\'entrées), on écrit le prix de chaque formule en fonction de $x$, puis on traduit la phrase.<br>' +
+            '« B est plus avantageuse » = « B coûte <b>moins cher</b> » ; « strictement » donne $<$ (et non $\\leqslant$).<br>' +
+            'Exemple : A, $6$ € l\'entrée : $6x$ ; B, carte à $20$ € puis $2$ € l\'entrée : $20+2x$. B strictement plus avantageuse : $20+2x<6x$.'
     };
     // titre de l'encadré quand ce n'est pas un « Rappel » (moteur.js : q.rappelTitre)
     var RAPPEL_TITRES = { equationNbSolutionsSimple: 'Méthode' };

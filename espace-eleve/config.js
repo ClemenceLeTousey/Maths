@@ -128,6 +128,11 @@ window.INTERACTIF_CATALOGUE = [
     { niveau: 'seconde', id: 'seconde/serie13-j2', groupe: 'Série 13 · semaine du 14 au 18 décembre', titre: 'Jour 2', court: 'S13 · J2', url: 'seconde/serie13.html?j=2', comptes: ['TEST-01', 'JIMMY'], ouverture: 'auto' },
     { niveau: 'seconde', id: 'seconde/serie13-j3', groupe: 'Série 13 · semaine du 14 au 18 décembre', titre: 'Jour 3', court: 'S13 · J3', url: 'seconde/serie13.html?j=3', comptes: ['TEST-01', 'JIMMY'], ouverture: 'auto' },
     { niveau: 'seconde', id: 'seconde/serie13-bilan', groupe: 'Facultatif · Série 13 en temps limité ⏱', titre: 'J4 facultatif · 10 questions en 12 min (5 ★ dès 8/10)', court: 'S13 · J4', etoiles: { n: 5, seuil: 8 }, url: 'seconde/serie13-bilan.html', comptes: ['TEST-01', 'JIMMY'], ouverture: 'auto' },
+    // Série 14 « remise en route » (bilan / remédiation : DS 3, évaluations S8 et S11) : publiée pour tous le 18/12/2026, à faire pendant les vacances (date limite des strikes : vendredi 8 janvier)
+    { niveau: 'seconde', id: 'seconde/serie14-j1', groupe: 'Série 14 · semaine du 4 au 8 janvier', titre: 'Jour 1', court: 'S14 · J1', url: 'seconde/serie14.html?j=1' },
+    { niveau: 'seconde', id: 'seconde/serie14-j2', groupe: 'Série 14 · semaine du 4 au 8 janvier', titre: 'Jour 2', court: 'S14 · J2', url: 'seconde/serie14.html?j=2' },
+    { niveau: 'seconde', id: 'seconde/serie14-j3', groupe: 'Série 14 · semaine du 4 au 8 janvier', titre: 'Jour 3', court: 'S14 · J3', url: 'seconde/serie14.html?j=3' },
+    { niveau: 'seconde', id: 'seconde/serie14-bilan', groupe: 'Facultatif · Série 14 en temps limité ⏱', titre: 'J4 facultatif · 10 questions en 12 min (5 ★ dès 8/10)', court: 'S14 · J4', etoiles: { n: 5, seuil: 8 }, url: 'seconde/serie14-bilan.html' },
     // DL 1 (devoir libre « Écriture décimale », exercice 3) : sans code d'accès, ouvert à tous les élèves de seconde
     { niveau: 'seconde', id: 'seconde/dl1-division', groupe: 'Devoir libre · DL 1 · Écriture décimale', titre: 'Division en Python (6 étapes)', court: 'DL1 Division', url: 'seconde/dl1-division.html', tp: true, vueProf: true },
     { niveau: 'seconde', id: 'seconde/tp-photo', groupe: 'TP Python · Photographie numérique', titre: 'Créer et modifier une image (10 étapes)', court: 'TP Photo', url: 'seconde/tp-photo.html', tp: true,
@@ -259,6 +264,10 @@ window.INTERACTIF_GROUPES = {
     'Facultatif · Série 12 en temps limité ⏱': {},
     'Série 13 · semaine du 14 au 18 décembre': {},
     'Facultatif · Série 13 en temps limité ⏱': {},
+    'Série 14 · semaine du 4 au 8 janvier': {
+        texte: 'Série de <b>remise en route</b> : un mélange des points les moins réussis au DS 3 et aux évaluations d\'automatismes (équations, ensembles de nombres, inégalités, mise en équation, proportions…). À faire pendant les vacances, pour le vendredi 8 janvier.'
+    },
+    'Facultatif · Série 14 en temps limité ⏱': {},
     'Série 8 · semaine du 9 au 13 novembre': {
         section: 'Anciennes séries', serie: 'Série 8'
     },

@@ -114,7 +114,7 @@
               co: L('Correction de F9 ex 8 (programme de calcul)|Courbe représentative, équation y = f(x)|Appartenance d\'un point à la courbe|Tracé point par point (exemples 7 et 8)'),
               cl: L('60|F9 ex 9|F9 ex 13|?18'), ap: L('F9 ex 14|49'), ma: L('F9 ex 11|F9 ex 12|20') }
         ] },
-        { d: '2027-01-04', t: '04/01 au 08/01 (rentrée)', a: 'à préciser', x: 'séances reportées par le décalage du DS 2 et de la Séquence 4', s: [
+        { d: '2027-01-04', t: '04/01 au 08/01 (rentrée)', a: 'Série 14 (remise en route)', x: 'séances reportées par le décalage du DS 2 et de la Séquence 4', s: [
             { k: 's6-4', j: 'J1', q: 6, n: 4, t: 'Lecture graphique d\'images et d\'antécédents', o: '3, 4',
               co: L('Correction de F9 ex 12 (vrai / faux sur la courbe)|Lecture graphique sur la courbe de référence (exemple 9)'),
               cl: L('27|28|F9 ex 15|31|?33|?63'), ap: L('F9 ex 17'), ma: L('F9 ex 16|14|34') },
