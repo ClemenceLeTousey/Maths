@@ -29,7 +29,7 @@
     <script src="troc-etoiles.js?v=20261206"></script>
     <script src="logique.js?v=20261206d"></script>
     <script src="suivi-logique.js?v=20261206d"></script>
-    <script src="accueil-prof.js?v=20261216date"></script>
+    <script src="accueil-prof.js?v=20261219fait"></script>
     <script src="bloc-notes.js?v=20261208fait"></script>
     <script src="groupes.js?v=20261126"></script>
     <script src="participation.js?v=20261215"></script>
@@ -513,7 +513,17 @@
         .ep-res-r { font-size: 0.78rem; font-weight: 600; color: color-mix(in srgb, var(--rc) 55%, var(--text)); }
         .ep-res-vide { padding: 8px 10px; color: var(--muted); }
         /* lignes « À traiter » : liseré de la rubrique où elles mènent */
-        .interactif .ep-ligne { border-left: 5px solid var(--rc, transparent); }
+        .ep-ligne-r { display: flex; align-items: stretch; border-left: 5px solid var(--rc, transparent); border-bottom: 1px solid var(--line); }
+        .ep-ligne-r:last-child { border-bottom: none; }
+        .interactif .ep-ligne-r .ep-ligne { flex: 1; min-width: 0; margin: 0; border: none; }
+        .ep-ligne-ok { display: flex; align-items: center; gap: 8px; padding: 0 16px; border-left: 1px solid var(--line); font-size: 0.9rem; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+        .ep-ligne-ok:hover { background: var(--bleu-doux); color: var(--text); }
+        .ep-ligne-ok input { width: 19px; height: 19px; margin: 0; accent-color: var(--ok); cursor: pointer; }
+        .ep-ligne-faite .ep-ligne-t { text-decoration: line-through; opacity: .65; }
+        .ep-tous-liste > .ep-rien { margin: 0; padding: 12px 16px; }
+        .ep-faits { border-top: 1px solid var(--line); }
+        .ep-faits summary { padding: 10px 16px; font-size: 0.9rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+        .ep-faits[open] summary { border-bottom: 1px solid var(--line); }
         .interactif .ep-alerte { border-color: color-mix(in srgb, var(--rc, var(--line)) 55%, var(--line)); }
         .ep-ouvrir { color: color-mix(in srgb, var(--rc, var(--c-seconde)) 55%, var(--text)); }
         @media (max-width: 900px) { .ep-fiche { position: static; max-width: none; } }

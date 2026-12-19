@@ -146,7 +146,9 @@ var AccueilProf = (function () {
         var eleves = elevesDe(c), codes = eleves.map(function (e) { return e.code; });
         if (strikes) {
             var colles = eleves.filter(function (e) { return strikesOuverts(e.code).length >= seuil; });
-            if (colles.length) liste.push({ ton: 'ko', titre: colles.length + ' élève' + (colles.length > 1 ? 's' : '') + ' à ' + seuil + ' strikes : colle',
+            if (colles.length) liste.push({ type: 'colle', cles: colles.map(function (e) {
+                return e.code + '/' + strikesOuverts(e.code).map(function (x) { return x.donne_le; }).sort()[0];
+            }), ton: 'ko', titre: colles.length + ' élève' + (colles.length > 1 ? 's' : '') + ' à ' + seuil + ' strikes : colle',
                 detail: colles.map(function (e) { return nomDe(e.code); }).join(', '),
                 act: colles.length === 1 ? { filtre: 'strikes', sel: colles[0].code } : { filtre: 'strikes' } });
             // série dont la date limite est passée et pour laquelle aucun strike n'a encore été donné dans la classe
@@ -155,7 +157,7 @@ var AccueilProf = (function () {
             if (passee) {
                 var incomplets = eleves.filter(function (e) { return !Strikes.etatSerie(d.resultats, e.code, passee).complet; });
                 var donnes = strikes.filter(function (x) { return x.serie === passee.nom && codes.indexOf(x.code) >= 0; });
-                if (incomplets.length && !donnes.length) liste.push({ ton: 'att', titre: 'Strikes de la ' + passee.nom + ' à valider',
+                if (incomplets.length && !donnes.length) liste.push({ type: 'strikes', cles: [passee.nom], ton: 'att', titre: 'Strikes de la ' + passee.nom + ' à valider',
                     detail: incomplets.length + ' élève' + (incomplets.length > 1 ? 's' : '') + ' n\'ont pas fini la série verte', act: { onglet: 'strikes' } });
             }
         }
@@ -165,18 +167,19 @@ var AccueilProf = (function () {
                 return joursSerie(c, e.code, s).some(function (j) { return j.etat === 'ko' || j.etat === 'retard'; });
             });
             if (enRetard.length && s.jours.some(function (j) { return p[c + '|' + j.id]; }))
-                liste.push({ ton: 'att', titre: s.nom + ' : ' + enRetard.length + ' élève' + (enRetard.length > 1 ? 's' : '') + ' en retard',
+                liste.push({ type: 'retard', cles: s.jours.filter(function (j) { return p[c + '|' + j.id]; }).map(function (j) { return j.id; }),
+                    ton: 'att', titre: s.nom + ' : ' + enRetard.length + ' élève' + (enRetard.length > 1 ? 's' : '') + ' en retard',
                     detail: 'pas fait avant le cours', act: { filtre: 'retard' } });
         }
         var nl = messages().filter(function (m) { return m.lu_prof === false && codes.indexOf(m.code) >= 0; });
-        if (nl.length) liste.push({ ton: 'info', titre: nl.length + ' message' + (nl.length > 1 ? 's' : '') + ' non lu' + (nl.length > 1 ? 's' : ''),
+        if (nl.length) liste.push({ type: 'messages', cles: nl.map(function (m) { return m.id; }), ton: 'info', titre: nl.length + ' message' + (nl.length > 1 ? 's' : '') + ' non lu' + (nl.length > 1 ? 's' : ''),
             detail: 'de ' + Array.from(new Set(nl.map(function (m) { return nomDe(m.code); }))).join(', '), act: { onglet: 'messages' } });
         var ech = (echanges || []).filter(function (x) { return x.statut === 'demande' && codes.indexOf(x.code) >= 0; });
-        if (ech.length) liste.push({ ton: 'or', titre: ech.length + ' échange' + (ech.length > 1 ? 's' : '') + ' d\'étoiles à valider',
+        if (ech.length) liste.push({ type: 'troc', cles: ech.map(function (x) { return x.id; }), ton: 'or', titre: ech.length + ' échange' + (ech.length > 1 ? 's' : '') + ' d\'étoiles à valider',
             detail: Array.from(new Set(ech.map(function (x) { return nomDe(x.code); }))).join(', '), act: { onglet: 'troc' } });
         if (window.SOUTIEN) {
             var ins = inscriptions().filter(function (i) { return i.classe === c && !SOUTIEN.passee(i.seance); });
-            if (ins.length) liste.push({ ton: 'vert', titre: ins.length + ' inscription' + (ins.length > 1 ? 's' : '') + ' au soutien',
+            if (ins.length) liste.push({ type: 'soutien', cles: ins.map(function (i) { return i.code + '@' + i.seance; }), ton: 'vert', titre: ins.length + ' inscription' + (ins.length > 1 ? 's' : '') + ' au soutien',
                 detail: 'séances à venir' + (function () {
                     var pj = prochainJour();
                     var n = ins.filter(function (i) { return String(i.seance).slice(0, 10) === pj.iso; }).length;
@@ -184,6 +187,32 @@ var AccueilProf = (function () {
                 })(), act: { onglet: 'soutien' } });
         }
         return liste;
+    }
+
+    /* ---------- « Fait » : lignes « À traiter » cochées ----------
+       Rangées dans agenda_prof comme les autres ajouts : « §traite|2B|strikes|empreintes » (retrouvées sur tous les appareils).
+       Chaque ligne a des clés (série, messages, inscriptions…) : elle revient dès qu'une clé nouvelle apparaît. */
+    var faitsOuverts = false;
+    function empreinte(t) {
+        var h = 5381, i; t = String(t);
+        for (i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) % 60466176;   // 36^5 : 5 caractères
+        return ('0000' + h.toString(36)).slice(-5);
+    }
+    function lignesFaites(c, a) {   // lignes d'agenda_prof qui couvrent au moins une clé de a
+        var debut = '§traite|' + c + '|' + a.type + '|', siennes = a.cles.map(empreinte);
+        return perso.filter(function (x) {
+            return x.texte.indexOf(debut) === 0 && x.texte.slice(debut.length).split(' ').some(function (k) { return siennes.indexOf(k) >= 0; });
+        });
+    }
+    function estFait(c, a) {
+        var vues = lignesFaites(c, a).map(function (x) { return x.texte.split('|')[3]; }).join(' ').split(' ');
+        return a.cles.every(function (k) { return vues.indexOf(empreinte(k)) >= 0; });
+    }
+    function marquerFait(c, a, fait) {
+        if (!fait) { lignesFaites(c, a).forEach(function (x) { supprimerPerso(String(x.id)); }); return; }
+        var e = a.cles.map(empreinte);
+        for (var i = 0; i < e.length; i += 40)   // texte limité à 300 caractères dans la base
+            ajouterPerso(isoJ(new Date()), '', '§traite|' + c + '|' + a.type + '|' + e.slice(i, i + 40).join(' '));
     }
 
     /* ---------- Peinture ---------- */
@@ -425,8 +454,8 @@ var AccueilProf = (function () {
     var perso = [], persoLocal = false, persoErreur = '', formJour = null, formHeure = '', formTexte = '', formType = 'rdv', semaineDecal = 0, jourVise = null;   // jourVise : jour cherché (« agenda du 12 janvier »), entouré dans la vue Semaine
     /* Les ajouts sont des lignes de agenda_prof ; le début du texte dit leur sorte (pas de colonne en plus) :
        « §faire|… » chose à faire, « §fait|… » faite (cochée), « §snt|9h|B12 » cours de SNT en salle info (salle notée),
-       sinon un RDV / une note. Cocher ou modifier = ajouter la nouvelle ligne puis supprimer l'ancienne. */
-    function sorte(x) { var m = /^§(faire|fait|snt|raye)\|/.exec(x.texte); return m ? m[1] : 'rdv'; }
+       « §traite|2B|strikes|… » ligne « À traiter » cochée « Fait » (jamais affichée dans l'agenda), sinon un RDV / une note. Cocher ou modifier = ajouter la nouvelle ligne puis supprimer l'ancienne. */
+    function sorte(x) { var m = /^§(faire|fait|snt|raye|traite)\|/.exec(x.texte); return m ? m[1] : 'rdv'; }
     // cours rayés : bouton « Rayer » de l'agenda (« §raye|10h|motif » dans agenda_prof) ou liste ci-dessous.
     // Le site est public : pas de noms de personnes dans cette liste (les mettre avec le bouton « Rayer », rangé dans la base).
     var COURS_RAYES = [];   // ex. { jour: '2026-12-08', debut: '10h', classe: '2B', motif: '…' }
@@ -441,6 +470,8 @@ var AccueilProf = (function () {
     function remplacerPerso(x, texte) { ajouterPerso(x.jour, x.heure || '', texte); supprimerPerso(String(x.id)); }
     function lireLocal() { try { return JSON.parse(localStorage.getItem(CLE_AGENDA) || '[]'); } catch (e) { return []; } }
     function ecrireLocal(l) { try { localStorage.setItem(CLE_AGENDA, JSON.stringify(l)); } catch (e) {} }
+    // les ajouts changent aussi les lignes « À traiter » et la pastille Aujourd'hui
+    function peindreAjouts() { if (donnees() && (vue === 'tous' || vue === 'agenda' || vue === 'accueil')) peindre(); else { peindreAgendas(); if (donnees() && $('ep-classes')) peindreTuiles(aTraiterPartout()); } }
     function chargerAgenda() {
         var m = mdp();
         if (!m) return;
@@ -451,35 +482,35 @@ var AccueilProf = (function () {
             if (loc.length) Promise.all(loc.map(function (x) {
                 return Interactif.rpc('prof_agenda_ajouter', { p_mdp: m, p_jour: x.jour, p_heure: x.heure || '', p_texte: x.texte });
             })).then(function () { ecrireLocal([]); chargerAgenda(); });
-            peindreAgendas();
+            peindreAjouts();
         }, function (x) {
             persoLocal = /prof_agenda/.test(x.message);
             persoErreur = persoLocal ? 'Ajouts enregistrés sur cet ordinateur seulement : lancer « 2026-12-07 agenda-prof.sql » dans Supabase pour les retrouver partout.' : 'Agenda indisponible (' + x.message + ').';
             perso = persoLocal ? lireLocal() : [];
-            peindreAgendas();
+            peindreAjouts();
         });
     }
     function ajouterPerso(jour, heure, texte) {
         if (persoLocal) {
-            var l = lireLocal(); l.push({ id: 'l' + Date.now(), jour: jour, heure: heure, texte: texte }); ecrireLocal(l);
-            perso = l; peindreAgendas(); return;
+            var l = lireLocal(); l.push({ id: 'l' + Date.now() + '-' + l.length, jour: jour, heure: heure, texte: texte }); ecrireLocal(l);
+            perso = l; peindreAjouts(); return;
         }
         Interactif.rpc('prof_agenda_ajouter', { p_mdp: mdp(), p_jour: jour, p_heure: heure, p_texte: texte }).then(function (id) {
-            perso.push({ id: id, jour: jour, heure: heure, texte: texte }); peindreAgendas();
-        }, function (x) { persoErreur = 'Non enregistré : ' + x.message; peindreAgendas(); });
+            perso.push({ id: id, jour: jour, heure: heure, texte: texte }); peindreAjouts();
+        }, function (x) { persoErreur = 'Non enregistré : ' + x.message; peindreAjouts(); });
     }
     function supprimerPerso(id) {
-        if (persoLocal) { perso = lireLocal().filter(function (x) { return String(x.id) !== id; }); ecrireLocal(perso); peindreAgendas(); return; }
+        if (persoLocal) { perso = lireLocal().filter(function (x) { return String(x.id) !== id; }); ecrireLocal(perso); peindreAjouts(); return; }
         Interactif.rpc('prof_agenda_supprimer', { p_mdp: mdp(), p_id: +id }).then(function () {
-            perso = perso.filter(function (x) { return String(x.id) !== id; }); peindreAgendas();
-        }, function (x) { persoErreur = 'Non supprimé : ' + x.message; peindreAgendas(); });
+            perso = perso.filter(function (x) { return String(x.id) !== id; }); peindreAjouts();
+        }, function (x) { persoErreur = 'Non supprimé : ' + x.message; peindreAjouts(); });
     }
 
     /* Une carte « jour » : cours, soutien, fin de série et ajouts perso, dans l'ordre des heures */
     function carteJour(d, titre, estAuj) {
         var iso = isoJ(d), ev = agendaDu(d), jour = (d.getDay() + 6) % 7, cl = classes();
         var maintenant = new Date(), hNow = maintenant.getHours() + maintenant.getMinutes() / 60;
-        perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt' && sorte(x) !== 'raye') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
+        perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt' && sorte(x) !== 'raye' && sorte(x) !== 'traite') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
         ev.sort(function (a, b) { return a.t - b.t; });
         var sem = jour <= 4 && !enVacances(d) ? ' · semaine ' + typeSemaine(d) : '';
         var corps = ev.length ? '<ol class="ep-ag">' + ev.map(function (e) {
@@ -654,7 +685,7 @@ var AccueilProf = (function () {
        s'affiche sous le nom du jour ; les fins de série (23h59) sont regroupées par série sur une ligne « 23h59 » en bas. Deux choses à la même heure se partagent la largeur. */
     function placerJour(d) {
         var iso = isoJ(d), ev = agendaDu(d), places = [], journee = [], fins = {};
-        perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt' && sorte(x) !== 'raye') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
+        perso.forEach(function (x) { if (x.jour === iso && sorte(x) !== 'snt' && sorte(x) !== 'raye' && sorte(x) !== 'traite') ev.push({ t: x.heure ? heureNum(x.heure.replace(':', 'h')) : -1, type: 'perso', x: x }); });
         ev.forEach(function (e) {
             if (e.type === 'cours') places.push({ e: e, t0: e.t, t1: heureNum(e.c.fin) });
             else if (e.type === 'soutien') {
@@ -750,20 +781,45 @@ var AccueilProf = (function () {
     function peindreAgendas() { if (vue === 'tous') peindreJours(); if (vue === 'agenda') peindreSemaine(); }
     function peindreTous(tous) {
         peindreJours();
-        var lignes = [];
-        tous.forEach(function (g) { g.items.forEach(function (a, k) { lignes.push({ c: g.c, a: a, k: k }); }); });
-        $('ep-tous-liste').innerHTML = lignes.length ? lignes.map(function (l, i) {
-            var g = groupeAct(l.a.act);
-            return '<button type="button" class="ep-ligne" data-i="' + i + '" style="--rc:' + couleur(g) + '"><span class="ep-cl">' + esc(l.c) + '</span><span class="ep-point ep-' + l.a.ton + '"></span>' +
+        var lignes = [], faits = [];
+        tous.forEach(function (g) {
+            g.items.forEach(function (a) { lignes.push({ c: g.c, a: a }); });
+            g.faits.forEach(function (a) { faits.push({ c: g.c, a: a, fait: true }); });
+        });
+        var toutes = lignes.concat(faits);
+        function ligne(l) {
+            var g = groupeAct(l.a.act), i = toutes.indexOf(l);
+            return '<div class="ep-ligne-r' + (l.fait ? ' ep-ligne-faite' : '') + '" style="--rc:' + couleur(g) + '"><button type="button" class="ep-ligne" data-i="' + i + '"><span class="ep-cl">' + esc(l.c) + '</span><span class="ep-point ep-' + l.a.ton + '"></span>' +
                 '<span class="ep-ligne-t"><b>' + esc(l.a.titre) + '</b>' + (l.a.detail ? ' <span class="ep-detail">· ' + esc(l.a.detail) + '</span>' : '') + '</span>' +
-                '<span class="ep-ouvrir">' + esc(tuile(g).nom) + ' →</span></button>';
-        }).join('') : '<p class="ep-rien">Rien à traiter dans aucune classe ✓</p>';
-        $('ep-tous-liste').onclick = function (ev) { var b = ev.target.closest('[data-i]'); if (b) { var l = lignes[+b.dataset.i]; agir(l.c, l.a.act); } };
+                '<span class="ep-ouvrir">' + esc(tuile(g).nom) + ' →</span></button>' +
+                '<label class="ep-ligne-ok"><input type="checkbox" data-fait="' + i + '"' + (l.fait ? ' checked' : '') + ' aria-label="Fait : ' + esc(l.c + ', ' + l.a.titre) + '"> Fait</label></div>';
+        }
+        var z = $('ep-tous-liste');
+        z.innerHTML = (lignes.length ? lignes.map(ligne).join('') : '<p class="ep-rien">Rien à traiter dans aucune classe ✓</p>') +
+            (faits.length ? '<details class="ep-faits"' + (faitsOuverts ? ' open' : '') + '><summary>Cochés « Fait » (' + faits.length + ')</summary>' + faits.map(ligne).join('') + '</details>' : '');
+        var det = z.querySelector('.ep-faits');
+        if (det) det.ontoggle = function () { faitsOuverts = det.open; };
+        z.onclick = function (ev) { var b = ev.target.closest('[data-i]'); if (b) { var l = toutes[+b.dataset.i]; agir(l.c, l.a.act); } };
+        z.onchange = function (ev) {
+            var t = ev.target;
+            if (!t.dataset.fait) return;
+            var l = toutes[+t.dataset.fait];
+            t.disabled = true;   // la ligne change de place une fois l'enregistrement confirmé
+            marquerFait(l.c, l.a, t.checked);
+        };
     }
 
+    // pour chaque classe : ce qui reste à traiter (items) et ce qui est coché « Fait » (faits)
+    function aTraiterPartout() {
+        return classes().map(function (c) {
+            var g = { c: c, items: [], faits: [] };
+            aTraiter(c).forEach(function (a) { (estFait(c, a) ? g.faits : g.items).push(a); });
+            return g;
+        });
+    }
     function peindre() {
         if (!donnees() || !$('ep-classes')) return;
-        var tous = classes().map(function (c) { return { c: c, items: aTraiter(c) }; });
+        var tous = aTraiterPartout();
         peindreBarre(tous);
         peindreTuiles(tous);
         var o = document.querySelector('.onglets');
