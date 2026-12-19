@@ -1,0 +1,352 @@
+/* Onglet « Apprendre » (icône cerveau, 19/12/2026) : diaporama à découvrir seul + conseils pour bien apprendre.
+   EN TEST : seuls les comptes de « comptes » (en bas du fichier) voient l'onglet ; null = tous les élèves de Seconde.
+   Idées tirées des séances d'AP « sciences cognitives » (Site - Coulisses/Ressources du site/Apprendre) ; textes et dessins refaits.
+   Rien n'est envoyé en ligne : l'univers choisi et le défi de la semaine restent sur l'appareil. */
+window.APPRENDRE = (function () {
+    'use strict';
+
+    /* ---------- Textes : univers au choix ---------- */
+    var UNIVERS = {
+        tennis: { nom: 'Tennis', ico: '🎾',
+            debut: 'Les premiers services finissent dans le filet. Il faut penser au lancer, au bras, aux jambes, à la raquette : trop de choses à la fois.',
+            gamme: 'Des paniers entiers de services, toujours le même geste.',
+            declic: 'Le geste part tout seul. En match, tu penses à <b>où</b> servir, plus à <b>comment</b> servir.' },
+        hand: { nom: 'Handball', ico: '🤾',
+            debut: 'Au poste de pivot, tu reçois la balle dos au but, avec quelqu’un sur le dos. Le temps de réfléchir, l’occasion est passée.',
+            gamme: 'Des gammes de pivot : réception, appui, rotation, tir. Et on recommence.',
+            declic: 'Tes appuis se placent tout seuls. Tu peux regarder la défense et choisir ton côté.' },
+        jeux: { nom: 'Jeux vidéo', ico: '🎮',
+            debut: 'Tu regardes la manette pour trouver le bon bouton, tu te perds sur la carte et tu rates tes combinaisons.',
+            gamme: 'Refaire le même niveau, la même combinaison, le même trajet, des dizaines de fois.',
+            declic: 'Tes doigts connaissent les touches et tu te repères sans la carte. Tu penses à ta stratégie.' },
+        guitare: { nom: 'Guitare', ico: '🎸',
+            debut: 'Les cordes font mal au bout des doigts, les accords grésillent et chaque changement prend trois secondes.',
+            gamme: 'Des gammes et des changements d’accords, lentement, un peu chaque jour.',
+            declic: 'La corne s’est formée, la main gauche se place toute seule. Tu écoutes enfin la musique que tu joues.' }
+    };
+
+    var HERBE = [
+        'Personne n’est encore passé. C’est une notion toute neuve : avancer demande un gros effort, et c’est normal.',
+        'Premier passage : quelques herbes couchées. Tu as compris en classe, mais demain, retrouveras-tu la trace ?',
+        'Deuxième passage : on devine une trace. Tu hésites encore, mais tu sais par où commencer.',
+        'Troisième passage : un sentier se dessine. Tu avances plus vite.',
+        'Quatrième passage : le sentier est net. Tu peux lever la tête et regarder autour de toi.',
+        'Le chemin est tracé ! Tu l’empruntes sans y penser : c’est devenu un automatisme.'
+    ];
+
+    var DEFIS = [
+        'Faire mes automatismes sur 3 jours différents, plutôt que tout le même jour',
+        'Refaire, cahier fermé, un exercice que j’avais raté',
+        'Réciter les formules du chapitre de mémoire, puis vérifier',
+        'Travailler 20 minutes avec le téléphone dans une autre pièce',
+        'Poser une question, en classe ou par message'
+    ];
+
+    var MYTHES = [
+        { x: 'On n’utilise que 10 % de son cerveau.', v: false, e: 'On se sert de toutes les régions de son cerveau, même en dormant.' },
+        { x: 'Dormir aide à retenir ce qu’on a appris.', v: true, e: 'Pendant le sommeil, le cerveau consolide les apprentissages de la journée.' },
+        { x: 'Il y a des gens « cerveau gauche », faits pour les maths, et des gens « cerveau droit ».', v: false, e: 'Les deux moitiés travaillent ensemble, chez tout le monde, en maths comme en dessin.' },
+        { x: 'Avec l’habitude, on travaille aussi bien en surveillant son téléphone.', v: false, e: 'L’attention saute de l’un à l’autre, et chaque aller-retour coûte du temps et des erreurs.' }
+    ];
+    var ENCRES = [['BLEU', 'r'], ['VERT', 'b'], ['ROUGE', 'v'], ['JAUNE', 'b'], ['VERT', 'r'], ['BLEU', 'j'], ['ROUGE', 'b'], ['JAUNE', 'v'], ['BLEU', 'v'], ['ROUGE', 'j']];
+
+    var CONSEILS = [
+        { i: '💡', t: 'Comprends d’abord', x: 'On retient mal ce qu’on n’a pas compris. Cherche le sens de chaque mot et de chaque symbole, surtout dans les définitions.' },
+        { i: '🙈', t: 'Cache et récite', x: 'Ferme le cahier et écris ce dont tu te souviens : une définition, une formule, une méthode. Rouvre-le ensuite pour vérifier.', o: 'reviser', l: 'Ouvrir Réviser' },
+        { i: '📅', t: 'Un peu, souvent', x: 'Trois fois 10 minutes dans la semaine valent mieux que 30 minutes la veille du devoir.', o: 'automatismes', l: 'Faire mes automatismes' },
+        { i: '🔀', t: 'Mélange', x: 'Change de type d’exercice. C’est plus difficile, mais tu apprends à reconnaître quelle méthode utiliser, comme en devoir.' },
+        { i: '🔁', t: 'Refais tes ratés', x: 'Lis la correction, cache-la, puis refais l’exercice en entier. Recommence quelques jours plus tard.', o: 'remediation', l: 'Ouvrir Remédiation' },
+        { i: '🗣️', t: 'Explique', x: 'Raconte la méthode à quelqu’un, ou à voix haute pour toi. L’endroit où tu bloques, c’est ce qu’il faut revoir.' },
+        { i: '📵', t: 'Une chose à la fois', x: 'Éloigne le téléphone, travaille 20 minutes, puis fais une vraie pause. Chaque notification te fait perdre le fil.' },
+        { i: '😴', t: 'Dors', x: 'Pendant ton sommeil, ton cerveau consolide ce que tu as appris dans la journée. Une nuit trop courte avant un devoir te dessert.' },
+        { i: '✋', t: 'Demande', x: 'Si tu bloques depuis 10 minutes, note précisément où, et pose ta question.', o: 'echange', l: 'Écrire un message' }
+    ];
+
+    /* ---------- État ---------- */
+    var zone, session, num = 0, univers = null, passages = 0, liens = 0, jours = {}, reponse = null, defi = null, chronos = {}, depart = null, encre = false, mythes = {};
+
+    function cle(n) { return 'apprendre:' + String(session && session.code || '').toUpperCase() + ':' + n; }
+    function lire(n) { try { return localStorage.getItem(cle(n)); } catch (e) { return null; } }
+    function garder(n, v) { try { localStorage.setItem(cle(n), v); } catch (e) {} }
+    function u() { return UNIVERS[univers] || UNIVERS.tennis; }
+    function lundi() {
+        var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+        return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+    }
+
+    /* ---------- Dessins ---------- */
+    // herbes hautes : tirage fixe (toujours le même pré) ; plus on passe, plus les herbes du sentier sont basses
+    var BRINS = (function () {
+        var g = 7, l = [];
+        function h() { g = (g * 16807) % 2147483647; return g / 2147483647; }
+        for (var y = 52; y <= 236; y += 7) for (var x = -4 + h() * 8; x < 404; x += 7 + h() * 4) l.push([x, y + h() * 5, h(), h()]);
+        return l;
+    })();
+    function milieu(y) { return 200 + 46 * Math.sin((y - 50) / 34); }
+    function pre(p) {
+        var s = '<rect width="400" height="240" class="ap-ciel"/><circle cx="345" cy="26" r="13" class="ap-soleil"/><rect y="44" width="400" height="196" class="ap-sol"/>', d = '', y;
+        for (y = 46; y <= 244; y += 6) d += (d ? 'L' : 'M') + milieu(y).toFixed(1) + ' ' + y;
+        s += '<path d="' + d + '" class="ap-terre" style="stroke-width:' + (10 + 5 * p) + ';opacity:' + (p / 5) + '"/>';
+        BRINS.forEach(function (b) {
+            var ecart = Math.abs(b[0] - milieu(b[1])), dans = ecart < 9 + 2.6 * p;
+            if (dans && p === 5) return;
+            var taille = (17 + 11 * b[2]) * (dans ? 1 - p * 0.18 : 1), pli = (b[3] - 0.5) * 9 + (dans ? p * 4 * (b[0] < milieu(b[1]) ? -1 : 1) : 0);
+            s += '<path d="M' + b[0].toFixed(1) + ' ' + b[1].toFixed(1) + 'q0 ' + (-taille * 0.6).toFixed(1) + ' ' + pli.toFixed(1) + ' ' + (-taille).toFixed(1) + '" class="ap-brin b' + Math.floor(b[3] * 3) + '"/>';
+        });
+        return '<svg viewBox="0 0 400 240" role="img" aria-label="Pré d’herbes hautes, sentier tracé à ' + p * 20 + ' %">' + s + '</svg>';
+    }
+
+    function neurones(n) {
+        var e = 1.2 + n * 2.2, s = '';
+        function cellule(x, y, r, nom, yNom) {
+            for (var a = 0; a < 7; a++) {
+                var t = a * 0.9 + x, c = Math.cos(t), z = Math.sin(t);
+                s += '<path d="M' + (x + c * r * .8) + ' ' + (y + z * r * .8) + 'q' + c * 12 + ' ' + z * 8 + ' ' + (c * 20 - z * 7) + ' ' + (z * 20 + c * 7) + '" class="ap-dendrite"/>';
+            }
+            s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" class="ap-cellule"/><text x="' + x + '" y="' + yNom + '" text-anchor="middle">' + nom + '</text>';
+        }
+        s += '<path d="M82 92C150 40 235 150 318 92" class="ap-axone" style="stroke-width:' + e + ';opacity:' + (0.35 + n * 0.16) + '"/>';
+        if (n) s += '<circle r="' + (4 + n) + '" class="ap-signal"><animateMotion dur="' + (3.2 - n * 0.6) + 's" repeatCount="indefinite" path="M82 92C150 40 235 150 318 92"/></circle>';
+        cellule(70, 92, 20, 'La question', 150); cellule(330, 92, 20, 'La méthode', 150);
+        return '<svg viewBox="0 0 400 165" role="img" aria-label="Deux neurones reliés ; force de la connexion : ' + n + ' sur 4">' + s + '</svg>';
+    }
+
+    // courbe de l'oubli : schéma (exponentielle avec plancher), chaque révision remonte à 100 % et ralentit l'oubli
+    var REVISIONS = [1, 3, 7, 14];
+    function courbe() {
+        function X(t) { return 44 + t * 11.3; } function Y(r) { return 200 - r * 170; }
+        function trace(liste) {
+            var d = 'M' + X(0) + ' ' + Y(1), depart = 0, force = 2.2, k = 0;
+            for (var t = 0; t <= 30.001; t += 0.25) {
+                d += 'L' + X(t).toFixed(1) + ' ' + Y(0.12 + 0.88 * Math.exp(-(t - depart) / force)).toFixed(1);
+                if (k < liste.length && t >= liste[k]) { depart = liste[k]; force *= 2.4; k++; d += 'L' + X(t).toFixed(1) + ' ' + Y(1); }
+            }
+            return d;
+        }
+        var faites = REVISIONS.filter(function (j) { return jours[j]; }), s = '';
+        s += '<path d="M44 22V200H388" class="ap-axe"/><text x="44" y="14">Ce dont je me souviens</text><text x="388" y="234" text-anchor="end">Jours après le cours</text>';
+        [0, 7, 14, 21, 30].forEach(function (t) { s += '<text x="' + X(t) + '" y="217" text-anchor="middle">' + t + '</text>'; });
+        s += '<text x="38" y="' + (Y(1) + 4) + '" text-anchor="end">tout</text><text x="38" y="204" text-anchor="end">rien</text>';
+        s += '<path d="' + trace([]) + '" class="ap-oubli"/>';
+        if (faites.length) s += '<path d="' + trace(faites) + '" class="ap-memoire"/>';
+        faites.forEach(function (j) { s += '<circle cx="' + X(j) + '" cy="' + Y(1) + '" r="5" class="ap-point"/>'; });
+        return '<svg viewBox="0 0 400 240" role="img" aria-label="Schéma de la courbe de l’oubli avec ' + faites.length + ' révision(s)">' + s + '</svg>';
+    }
+    function texteCourbe() {
+        var n = REVISIONS.filter(function (j) { return jours[j]; }).length;
+        return ['Sans réviser, on oublie vite, surtout les premiers jours. Ajoute des révisions pour voir.',
+            'Une révision : la mémoire remonte, puis redescend <b>moins vite</b> qu’avant.',
+            'Deux révisions : la pente s’adoucit encore.',
+            'Trois révisions : l’oubli ralentit nettement.',
+            'Quatre petites révisions espacées : un mois après, il reste bien plus que sans réviser.'][n];
+    }
+
+    /* ---------- Diapos ---------- */
+    function bouton(action, texte, classe, pression) {
+        return '<button type="button" class="' + (classe || 'ap-btn') + '" data-ap="' + action + '"' + (pression === undefined ? '' : ' aria-pressed="' + !!pression + '"') + '>' + texte + '</button>';
+    }
+    var DIAPOS = [
+        { t: 'Tu sais déjà apprendre', c: function () {
+            return '<p>Pense à quelque chose que tu fais bien aujourd’hui et que tu ne savais pas faire avant. Choisis l’exemple qui te parle le plus :</p><div class="ap-univers">' +
+                Object.keys(UNIVERS).map(function (k) { return bouton('univers:' + k, '<span aria-hidden="true">' + UNIVERS[k].ico + '</span>' + UNIVERS[k].nom, 'ap-carte-u', univers === k); }).join('') + '</div>' +
+                (univers ? '<p class="ap-bulle"><b>Au début…</b> ' + u().debut + '</p><p>Ça te rappelle quelque chose ? Passe à la suite.</p>' : '<p class="aide">Ton sport ou ton instrument n’y est pas ? Prends le plus proche : l’histoire est la même.</p>');
+        } },
+        { t: 'La recette est toujours la même', c: function () {
+            return '<ol class="ap-etapes"><li><b>C’est dur.</b> ' + u().debut + '</li><li><b>On fait ses gammes.</b> ' + u().gamme + '</li><li><b>Ça devient naturel.</b> ' + u().declic + '</li></ol>' +
+                '<p class="ap-retenir">Les efforts du début ne veulent pas dire que « ce n’est pas pour toi ». Ils veulent dire que tu es en train d’apprendre.</p>';
+        } },
+        { t: 'Le chemin dans les herbes hautes', c: function () {
+            return '<p>Apprendre, c’est comme traverser un pré. Essaie : passe plusieurs fois, puis laisse passer du temps.</p><div class="ap-dessin">' + pre(passages) + '</div>' +
+                '<div class="ap-actions">' + bouton('passer', '👣 Passer') + bouton('attendre', '🌱 Ne pas revenir') + '</div><p class="ap-bulle" aria-live="polite">' + HERBE[passages] + '</p>';
+        } },
+        { t: 'Dans ton cerveau, c’est pareil', c: function () {
+            return '<p>Ton cerveau contient des milliards de neurones reliés entre eux. Quand tu utilises une connaissance, des connexions s’activent. Plus elles servent, plus elles se renforcent.</p><div class="ap-dessin">' + neurones(liens) + '</div>' +
+                '<div class="ap-actions">' + bouton('activer', liens < 4 ? '⚡ S’entraîner' : '↺ Recommencer') + '</div><p class="ap-bulle" aria-live="polite">' +
+                ['La connexion est fragile : retrouver la méthode est lent.', 'Le signal passe, mais doucement.', 'La connexion se renforce : tu hésites moins.', 'Le signal passe bien : la méthode vient vite.', 'Connexion solide : tu vois la question, la méthode te vient.'][liens] +
+                '</p><p class="ap-retenir">Ce n’est pas « être bon ou mauvais en maths » : ton cerveau change quand tu t’entraînes.</p>';
+        } },
+        { t: 'Et en maths ?', c: function () {
+            return '<p>Tes gammes à toi, ce sont les <b>automatismes</b> : développer, réduire, calculer avec des fractions, lire un graphique…</p>' +
+                '<p>Ton attention est limitée : elle ne peut s’occuper que de quelques éléments à la fois. Si chaque calcul te demande toute ta concentration, il n’en reste plus pour le problème.</p>' +
+                '<div class="ap-duo"><div><b>Sans automatismes</b><div class="ap-jauge" aria-hidden="true"><i style="width:80%">calculs</i><em>problème</em></div></div><div><b>Avec automatismes</b><div class="ap-jauge" aria-hidden="true"><i style="width:28%">calculs</i><em>problème</em></div></div></div>' +
+                '<p class="ap-retenir">S’entraîner, c’est libérer de la place dans sa tête pour réfléchir.</p>';
+        } },
+        { t: 'Pourquoi j’ai tout oublié ?', c: function () {
+            return '<p>Parce que ton cerveau fonctionne normalement ! En 1885, le psychologue allemand Hermann Ebbinghaus a mesuré sur lui-même la vitesse de l’oubli. Ajoute des révisions :</p><div class="ap-dessin">' + courbe() + '</div>' +
+                '<div class="ap-actions">' + REVISIONS.map(function (j) { return bouton('jour:' + j, 'Jour ' + j, 'ap-btn ap-jour', jours[j]); }).join('') + '</div><p class="ap-bulle" aria-live="polite">' + texteCourbe() + '</p>' +
+                '<p class="aide">C’est un schéma : la vitesse réelle de l’oubli dépend de la personne et de ce qu’elle apprend.</p>';
+        } },
+        { t: 'Relire ou se tester ?', c: function () {
+            var r = '<p>Deux groupes étudient un texte aussi longtemps. Le premier le <b>relit</b> plusieurs fois. Le second le lit, puis essaie de l’écrire <b>de mémoire</b>. Une semaine après, qui s’en souvient le mieux ?</p><div class="ap-actions">' +
+                bouton('rep:relire', 'Ceux qui ont relu', 'ap-btn ap-jour', reponse === 'relire') + bouton('rep:test', 'Ceux qui se sont testés', 'ap-btn ap-jour', reponse === 'test') + '</div>';
+            if (reponse) r += '<p class="ap-bulle" aria-live="polite">' + (reponse === 'test' ? '<b>Oui !</b> ' : '<b>Eh non, et c’est une erreur très courante.</b> ') +
+                'Ceux qui se sont testés retiennent environ 56 % du texte, contre 42 % pour ceux qui ont relu.</p><p>Relire donne l’<b>impression</b> de savoir, parce que le texte devient familier. Se tester demande plus d’effort, et c’est cet effort qui renforce le chemin.</p><p class="aide">Expérience de Roediger et Karpicke, 2006, avec des étudiants.</p>';
+            return r;
+        } },
+        { t: 'Se tromper fait partie du jeu', c: function () {
+            return '<p>Un service dans le filet, une fausse note, une vie perdue : personne n’arrête pour ça. On regarde ce qui a raté, on corrige, on recommence.</p><p>En maths, une erreur est un <b>renseignement</b>. Pose-toi trois questions :</p>' +
+                '<ol class="ap-etapes"><li><b>Où</b> est-ce que ça a déraillé ? Cherche la ligne exacte.</li><li><b>Pourquoi ?</b> Étourderie, formule oubliée, énoncé mal lu ?</li><li><b>Et maintenant ?</b> Cache la correction et refais-le en entier.</li></ol>' +
+                '<p class="ap-retenir">Tu ne sais pas le faire… <b>encore</b>.</p>';
+        } },
+        { t: 'Deux choses à la fois ?', c: function () {
+            function partie(n, titre, texte) {
+                return '<div class="ap-partie"><b>' + titre + '</b><p>' + texte + '</p>' + bouton('chrono:' + n, depart && depart.n === n ? '■ J’ai fini' : chronos[n] ? '↺ Refaire' : '▶ Départ') +
+                    '<span class="ap-temps">' + (depart && depart.n === n ? 'C’est parti…' : chronos[n] ? (chronos[n] / 1000).toFixed(1).replace('.', ',') + ' s' : '') + '</span></div>';
+            }
+            var r = '<p>Fais le test, à voix haute ou dans ta tête, le plus vite possible.</p><div class="ap-parties">' +
+                partie(1, 'Partie 1', 'Compte de 1 à 10, <b>puis</b> récite les lettres de A à J.') + partie(2, 'Partie 2', 'Mélange les deux : 1, A, 2, B, 3, C… jusqu’à 10, J.') + '</div>';
+            if (chronos[1] && chronos[2]) r += '<p class="ap-bulle" aria-live="polite">' + (chronos[2] > chronos[1] ? 'Les mêmes nombres, les mêmes lettres, et pourtant la partie 2 t’a pris <b>' + (chronos[2] / chronos[1]).toFixed(1).replace('.', ',') + ' fois</b> plus de temps.' : 'Quelle vitesse ! La plupart des gens sont bien plus lents à la partie 2.') +
+                ' Passer sans arrêt d’une tâche à l’autre coûte du temps et fait faire des erreurs.</p><p class="ap-retenir">Un exercice en surveillant son téléphone, c’est la partie 2. Éloigne-le : tu finiras plus tôt.</p>';
+            return r;
+        } },
+        { t: 'Attention aux réflexes', c: function () {
+            return '<p>Dis à voix haute la <b>couleur de l’encre</b>, sans lire le mot. Le plus vite possible !</p><p class="ap-encres">' + ENCRES.map(function (e) { return '<span class="e-' + e[1] + '">' + e[0] + '</span>'; }).join(' ') + '</p>' +
+                (encre ? '<p class="ap-bulle" aria-live="polite">Difficile ? Lire est devenu si automatique que tu ne peux pas t’en empêcher. C’est la preuve que l’entraînement marche… et qu’un réflexe peut piéger.</p>' +
+                    '<p>En maths aussi. Pour (<i>x</i> + 3)², le réflexe souffle « <i>x</i>² + 9 ». Le bon résultat est <span style="white-space:nowrap"><i>x</i>² + 6<i>x</i> + 9</span>.</p><p class="ap-retenir">Entraîne-toi pour aller vite, puis prends une seconde pour vérifier.</p>'
+                    : '<div class="ap-actions">' + bouton('encre', 'J’ai essayé') + '</div>');
+        } },
+        { t: 'Vrai ou faux ?', c: function () {
+            return '<p>On raconte beaucoup de choses sur le cerveau. À ton avis ?</p><ul class="ap-mythes">' + MYTHES.map(function (m, i) {
+                var r = mythes[i];
+                return '<li><p>' + m.x + '</p><div>' + bouton('mythe:' + i + ':1', 'Vrai', 'ap-btn ap-jour', r === 1) + bouton('mythe:' + i + ':0', 'Faux', 'ap-btn ap-jour', r === 0) + '</div>' +
+                    (r === undefined ? '' : '<p class="ap-bulle" aria-live="polite"><b>' + (!!r === m.v ? 'Bien vu' : 'Eh non') + ', c’est ' + (m.v ? 'vrai' : 'faux') + '.</b> ' + m.e + '</p>') + '</li>';
+            }).join('') + '</ul>';
+        } },
+        { t: 'À toi de jouer', c: function () {
+            return '<p>Choisis <b>un seul</b> défi pour cette semaine. Petit et tenu vaut mieux que grand et abandonné.</p><div class="ap-defis">' +
+                DEFIS.map(function (d, i) { return bouton('defi:' + i, d, 'ap-defi', defi === i); }).join('') + '</div>' +
+                (defi !== null ? '<p class="ap-bulle" aria-live="polite">C’est noté ! Ton défi reste affiché en haut de cet onglet jusqu’à dimanche.</p>' : '') +
+                '<p class="aide">Ton choix reste sur cet appareil : personne d’autre ne le voit.</p>';
+        } }
+    ];
+
+    var CHAPITRES = [['Apprendre', 0], ['Retenir', 5], ['Se concentrer', 8], ['Mon défi', 11]];   // [nom, première diapo]
+
+    /* ---------- Affichage ---------- */
+    // espaces insécables devant ? ! : ; » % et après « (pas de signe seul en début de ligne)
+    function insecables(h) { return h.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+    function dessiner(focusTitre, action) {
+        var d = DIAPOS[num], bloc = zone.querySelector('.ap-diapo');
+        bloc.innerHTML = insecables('<h3 tabindex="-1">' + d.t + '</h3>' + d.c());
+        zone.querySelector('.ap-num').textContent = (num + 1) + ' / ' + DIAPOS.length;
+        zone.querySelector('.ap-barre i').style.width = 100 * (num + 1) / DIAPOS.length + '%';
+        zone.querySelectorAll('.ap-chapitres button').forEach(function (b, i) {
+            var ici = num >= CHAPITRES[i][1] && (i === CHAPITRES.length - 1 || num < CHAPITRES[i + 1][1]);
+            if (ici) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+        });
+        zone.querySelector('[data-ap="prec"]').disabled = num === 0;
+        var suiv = zone.querySelector('[data-ap="suiv"]');
+        suiv.textContent = num === DIAPOS.length - 1 ? '↺ Revoir' : 'Suivant →';
+        var rappel = zone.querySelector('.ap-rappel');
+        rappel.hidden = defi === null;
+        rappel.innerHTML = defi === null ? '' : '🎯 <b>Mon défi de la semaine :</b> ' + DEFIS[defi];
+        var cible = focusTitre ? bloc.querySelector('h3') : action && bloc.querySelector('[data-ap="' + action + '"]');
+        if (cible) cible.focus({ preventScroll: true });
+    }
+    function aller(n) {
+        depart = null;
+        num = (n + DIAPOS.length) % DIAPOS.length;
+        dessiner(true);
+        var cadre = zone.querySelector('.ap-cadre');
+        if (cadre.getBoundingClientRect().top < 0) cadre.scrollIntoView({ block: 'start' });   // téléphone : on revient en haut de la diapo
+    }
+    function agir(a) {
+        var m = a.split(':'), v = m[1];
+        if (a === 'prec') { if (num) aller(num - 1); return; }
+        if (a === 'suiv') return aller(num + 1);
+        if (m[0] === 'chap') return aller(+v);
+        if (m[0] === 'onglet') { location.hash = v; return; }
+        if (m[0] === 'univers') { univers = v; garder('univers', v); }
+        if (a === 'passer') passages = Math.min(5, passages + 1);
+        if (a === 'attendre') passages = Math.max(0, passages - 1);
+        if (a === 'activer') liens = (liens + 1) % 5;
+        if (m[0] === 'jour') jours[v] = !jours[v];
+        if (m[0] === 'rep') reponse = v;
+        if (a === 'encre') encre = true;
+        if (m[0] === 'mythe') mythes[v] = +m[2];
+        if (m[0] === 'chrono') {
+            if (depart && depart.n === +v) { chronos[v] = Math.max(100, Date.now() - depart.t); depart = null; }
+            else { delete chronos[v]; depart = { n: +v, t: Date.now() }; }
+        }
+        if (m[0] === 'defi') { defi = +v; garder('defi', lundi() + '|' + v); }
+        dessiner(false, a);
+    }
+
+    var CSS = '' +
+        '.ap-cadre { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; max-width: 760px; margin: 0 auto 32px; scroll-margin-top: 80px; }' +
+        '.ap-barre { height: 5px; background: var(--bleu-doux); } .ap-barre i { display: block; height: 100%; background: var(--c-seconde); transition: width .25s; }' +
+        '.ap-diapo { padding: 22px 26px 8px; min-height: 430px; line-height: 1.6; }' +
+        '.ap-diapo h3 { margin: 0 0 12px; font-size: 1.45rem; line-height: 1.25; color: var(--c-seconde); outline: none; } .ap-diapo p { margin: 0 0 14px; }' +
+        '.ap-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px 16px; } .ap-num { color: var(--muted); font-size: .9rem; }' +
+        '.interactif .ap-nav button, .interactif .ap-btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; font-size: 1rem; }' +
+        '.interactif .ap-nav button:disabled { visibility: hidden; }' +
+        '.ap-univers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }' +
+        '.interactif button.ap-carte-u { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 14px 6px; border-radius: 12px; background: var(--bleu-doux); color: var(--text); border: 2px solid transparent; font-size: .95rem; } .ap-carte-u span { font-size: 2rem; line-height: 1.2; }' +
+        '.interactif button.ap-carte-u:hover, .interactif button.ap-carte-u[aria-pressed="true"] { border-color: var(--c-seconde); }' +
+        '.ap-bulle { background: var(--bleu-doux); border-radius: 12px; padding: 12px 16px; } .ap-retenir { font-weight: 600; text-align: center; padding: 10px 8px; text-wrap: balance; }' +
+        '.ap-etapes { margin: 0 0 14px; padding-left: 1.4em; } .ap-etapes li { margin-bottom: 10px; } .ap-etapes li::marker { color: var(--c-seconde); font-weight: 700; }' +
+        '.ap-duo { display: grid; gap: 12px; margin: 0 0 14px; } .ap-jauge { display: flex; margin-top: 4px; height: 34px; border-radius: 8px; overflow: hidden; background: var(--bleu-doux); font-size: .88rem; } .ap-jauge i, .ap-jauge em { font-style: normal; display: grid; place-items: center; overflow: hidden; } .ap-jauge i { background: var(--c-seconde); color: var(--badge-text); } .ap-jauge em { flex: 1; }' +
+        '.ap-dessin svg { display: block; width: 100%; max-width: 540px; margin: 0 auto 12px; border-radius: 12px; } .ap-dessin text { font: 13px var(--f-texte); fill: var(--text); }' +
+        '.ap-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 14px; } .interactif .ap-actions button { margin: 0; }' +
+        '.interactif button.ap-jour { background: var(--surface); color: var(--c-seconde); border: 2px solid var(--c-seconde); } .interactif button.ap-jour[aria-pressed="true"] { background: var(--c-seconde); color: var(--badge-text); }' +
+        '.ap-ciel { fill: #cfe8fb; } .ap-soleil { fill: #ffd24d; } .ap-sol { fill: #8fbf5a; } .ap-terre { fill: none; stroke: #b98d5b; stroke-linecap: butt; } .ap-brin { fill: none; stroke-width: 2.4; stroke-linecap: round; } .ap-brin.b0 { stroke: #3f7d2c; } .ap-brin.b1 { stroke: #57993a; } .ap-brin.b2 { stroke: #74b04a; }' +
+        '.ap-dendrite { fill: none; stroke: var(--c-seconde); stroke-width: 3; stroke-linecap: round; opacity: .6; } .ap-cellule { fill: var(--c-seconde); } .ap-axone { fill: none; stroke: var(--c-seconde); stroke-linecap: round; } .ap-signal { fill: #ffb703; }' +
+        '.ap-axe { fill: none; stroke: var(--muted); stroke-width: 1.5; } .ap-oubli { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 6 5; } .ap-memoire { fill: none; stroke: var(--c-seconde); stroke-width: 3.5; stroke-linejoin: round; } .ap-point { fill: var(--orange); }' +
+        '.ap-defis { display: grid; gap: 8px; margin-bottom: 14px; } .interactif button.ap-defi { margin: 0; text-align: left; min-height: 44px; padding: 10px 14px; border-radius: 10px; background: var(--surface); color: var(--text); border: 2px solid var(--line); font-size: 1rem; font-weight: 400; } .interactif button.ap-defi:hover, .interactif button.ap-defi[aria-pressed="true"] { border-color: var(--c-seconde); } .interactif button.ap-defi[aria-pressed="true"] { background: var(--bleu-doux); font-weight: 600; }' +
+        '.ap-chapitres { display: grid; grid-template-columns: repeat(4, 1fr); } .interactif button.ap-chap { margin: 0; padding: 8px 4px; min-height: 44px; border: 0; border-radius: 0; background: var(--surface); color: var(--muted); font-size: .9rem; font-weight: 400; } .interactif button.ap-chap:hover { color: var(--c-seconde); } .interactif button.ap-chap[aria-current] { color: var(--c-seconde); font-weight: 700; }' +
+        '.ap-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; } .ap-partie { border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .ap-partie p { margin: 4px 0 10px; } .interactif .ap-partie button { margin: 0 10px 0 0; } .ap-temps { font-weight: 700; white-space: nowrap; }' +
+        '.ap-encres { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 16px; border-radius: 12px; background: #fff; font-size: 1.5rem; font-weight: 800; } .ap-encres .e-r { color: #d62828; } .ap-encres .e-b { color: #1d5fd6; } .ap-encres .e-v { color: #2b8a3e; } .ap-encres .e-j { color: #e0a800; }' +
+        '.ap-mythes { list-style: none; margin: 0; padding: 0; } .ap-mythes li { padding: 12px 0; border-top: 1px solid var(--line); } .ap-mythes li > div { display: flex; gap: 8px; } .ap-mythes p { margin: 0 0 8px; } .ap-mythes .ap-bulle { margin: 10px 0 0; } .interactif .ap-mythes button { margin: 0; }' +
+        '.ap-rappel { max-width: 760px; margin: 0 auto 14px; background: var(--bleu-doux); border-radius: 12px; padding: 10px 16px; box-sizing: border-box; }' +
+        '.ap-conseils { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; } .ap-conseils li { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; line-height: 1.5; } .ap-conseils h3 { margin: 0 0 6px; font-size: 1.08rem; } .ap-conseils p { margin: 0 0 10px; font-size: .95rem; }' +
+        '.interactif .ap-conseils button { margin: auto 0 0; align-self: flex-start; min-height: 40px; }' +
+        '.interactif .ap-zone button:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 2px; }' +
+        '@media (max-width: 600px) { .ap-parties { grid-template-columns: 1fr; } .interactif button.ap-chap { font-size: .8rem; } .ap-diapo { padding: 18px 16px 4px; min-height: 0; } .ap-univers { grid-template-columns: 1fr 1fr; } .ap-nav { padding: 10px 14px 14px; } }' +
+        '@media (prefers-reduced-motion: reduce) { .ap-barre i { transition: none; } .ap-signal { display: none; } }';
+
+    function monter() {
+        if (!document.getElementById('ap-style')) {
+            var st = document.createElement('style'); st.id = 'ap-style'; st.textContent = CSS; document.head.appendChild(st);
+        }
+        function ongletVisible(n) { var o = document.getElementById('onglet-' + n); return !!o && !o.hidden; }
+        zone.className = 'ap-zone';
+        zone.innerHTML = '<h2>Bien apprendre</h2><p class="ap-rappel" hidden></p>' +
+            '<div class="ap-cadre" role="group" aria-label="Diaporama : comment on apprend"><div class="ap-chapitres">' + CHAPITRES.map(function (c) { return bouton('chap:' + c[1], c[0], 'ap-chap'); }).join('') + '</div><div class="ap-barre" aria-hidden="true"><i></i></div><div class="ap-diapo"></div>' +
+            '<div class="ap-nav">' + bouton('prec', '← Retour', 'secondaire') + '<span class="ap-num"></span>' + bouton('suiv', 'Suivant →', '') + '</div></div>' +
+            '<h2>Les conseils à garder sous la main</h2><ul class="ap-conseils">' + CONSEILS.map(function (c) {
+                return '<li><h3><span aria-hidden="true">' + c.i + '</span> ' + c.t + '</h3><p>' + c.x + '</p>' + (c.o && ongletVisible(c.o) ? bouton('onglet:' + c.o, c.l, 'secondaire') : '') + '</li>';
+            }).join('') + '</ul>';
+        zone.onclick = function (e) { var b = e.target.closest('[data-ap]'); if (b) agir(b.dataset.ap); };
+        var cadre = zone.querySelector('.ap-cadre'), x0 = null, y0 = 0;
+        cadre.onkeydown = function (e) {
+            if (e.key === 'ArrowRight' && num < DIAPOS.length - 1) { e.preventDefault(); aller(num + 1); }
+            if (e.key === 'ArrowLeft' && num) { e.preventDefault(); aller(num - 1); }
+        };
+        // téléphone : glisser vers la gauche ou la droite change de diapo
+        cadre.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+        cadre.addEventListener('touchend', function (e) {
+            if (x0 === null) return;
+            var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+            if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+            if (dx < 0 && num < DIAPOS.length - 1) aller(num + 1); else if (dx > 0 && num) aller(num - 1);
+        }, { passive: true });
+        dessiner();
+    }
+
+    return {
+        // EN TEST (19/12/2026) : ELEVE-2NDE seulement ; null = tous les élèves de Seconde
+        comptes: ['ELEVE-2NDE'],
+        visible: function (s) { var l = this.comptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
+        eleve: function (s) {
+            zone = document.getElementById('apprendre-zone');
+            if (!zone) return;
+            session = s || null;
+            if (!s) { zone.textContent = ''; return; }
+            num = 0; passages = 0; liens = 0; jours = {}; reponse = null; defi = null; chronos = {}; depart = null; encre = false; mythes = {};
+            univers = UNIVERS[lire('univers')] ? lire('univers') : null;
+            var d = (lire('defi') || '').split('|');
+            if (d[0] === lundi() && DEFIS[+d[1]]) defi = +d[1];
+            monter();
+        }
+    };
+})();
