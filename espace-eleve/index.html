@@ -1234,6 +1234,13 @@
             });
         }
 
+        // semaine d'une séance : du lundi 0h au vendredi 18h ; ensuite elle est archivée (19/12/2026)
+        function etatSemaine(sem, maintenant) {
+            var d = sem.seances[0].date, j = d.getDay();
+            if (maintenant >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 5 - j, 18)) return 'finie';
+            return maintenant >= new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1 - j) ? 'en cours' : 'à venir';
+        }
+
         function soutien(s) {
             zoneSoutien.innerHTML = ''; etatSoutien.textContent = ''; gardes = [];
             var dispos = s && SOUTIEN.dispos(s.code);
@@ -1244,9 +1251,12 @@
                 return;
             }
             // semaines d'avant Noël masquées (19/12/2026) ; les inscriptions passées restent enregistrées (gardes)
+            var archives = document.createElement('details'); archives.className = 'archives-reviser';
+            archives.appendChild(Object.assign(document.createElement('summary'), { textContent: '📦 Semaines passées' }));
             SOUTIEN.seances(dispos).filter(function (sem) { return sem.seances[0].id >= '2027'; }).forEach(function (sem) {
+                var etat = etatSemaine(sem, new Date());
                 var bloc = document.createElement('div'); bloc.className = 'soutien-semaine';
-                bloc.appendChild(Object.assign(document.createElement('h3'), { textContent: sem.titre }));
+                bloc.appendChild(Object.assign(document.createElement('h3'), { textContent: sem.titre + (etat === 'en cours' ? ' · semaine en cours' : '') }));
                 sem.seances.forEach(function (se) {
                     var l = document.createElement('label'), cb = document.createElement('input');
                     cb.type = 'checkbox'; cb.value = se.id;
@@ -1256,8 +1266,9 @@
                     l.appendChild(cb); l.appendChild(document.createTextNode(se.texte));
                     bloc.appendChild(l);
                 });
-                zoneSoutien.appendChild(bloc);
+                (etat === 'finie' ? archives : zoneSoutien).appendChild(bloc);
             });
+            if (archives.children.length > 1) zoneSoutien.appendChild(archives);
             etatSoutien.textContent = 'Chargement de tes choix…';
             Interactif.rpc('mes_creneaux', { p_jeton: s.jeton }).then(function (ids) {
                 ids = ids || [];
