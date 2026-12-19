@@ -43,6 +43,8 @@ window.SOUTIEN = (function () {
     pour('2F-AGNESI 2F-CANTOR 2F-NAPIER 2F-HYPATIE 2F-FERMAT 2F-EUCLIDE 2F-PASCAL 2F-DEDEKIND 2F-KEPLER 2F-NEWTON', ['J12', 'J13'], DISPOS);
     // 2H — mardi 13h : seule heure de repas.
     pour('2H-FIBONACCI 2H-GALOIS 2H-NASH 2H-FOURIER 2H-BOREL 2H-LEGENDRE 2H-NOETHER 2H-POISSON 2H-TARTAGLIA 2H-RIEMANN 2H-CARDAN 2H-BERNOULLI 2H-VILLANI 2H-BOOLE 2H-CANTOR 2H-GERMAIN 2H-CAUCHY 2H-HILBERT 2H-LOVELACE 2H-LEIBNIZ 2H-TURING 2H-KEPLER 2H-DESCARTES 2H-NEWTON 2H-GAUSS 2H-PASCAL', ['L10', 'J12', 'J13'], DISPOS);
+    // ELEVE-2NDE : compte de test, tous les créneaux (19/12/2026).
+    pour('ELEVE-2NDE', ['L10', 'M13', 'J12', 'J13'], DISPOS);
 
     var JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
     var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
