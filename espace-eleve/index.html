@@ -818,7 +818,7 @@
 
         <div class="panneau" role="tabpanel" id="panneau-soutien" aria-labelledby="onglet-soutien" hidden>
         <section class="soutien">
-            <h2>Soutien en mathématiques · de la Toussaint à Noël</h2>
+            <h2>Soutien en mathématiques · de Noël aux vacances de février</h2>
             <p class="aide">Seuls les créneaux compatibles avec ton emploi du temps sont proposés, et jamais sur ta seule heure de repas. Coche ceux où tu veux venir, puis enregistre : tu peux modifier ton choix jusqu'à la veille.</p>
             <div id="soutien-semaines"></div>
             <p class="soutien-actions"><button type="button" id="soutien-enregistrer">Enregistrer mes créneaux</button> <span id="soutien-etat" class="aide" aria-live="polite"></span></p>
@@ -1243,7 +1243,8 @@
                 zoneSoutien.appendChild(Object.assign(document.createElement('p'), { textContent: 'Pas de créneau proposé pour toi pour l\'instant : parles-en à ta professeure.' }));
                 return;
             }
-            SOUTIEN.seances(dispos).forEach(function (sem) {
+            // semaines d'avant Noël masquées (19/12/2026) ; les inscriptions passées restent enregistrées (gardes)
+            SOUTIEN.seances(dispos).filter(function (sem) { return sem.seances[0].id >= '2027'; }).forEach(function (sem) {
                 var bloc = document.createElement('div'); bloc.className = 'soutien-semaine';
                 bloc.appendChild(Object.assign(document.createElement('h3'), { textContent: sem.titre }));
                 sem.seances.forEach(function (se) {
