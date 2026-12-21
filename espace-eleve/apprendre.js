@@ -183,7 +183,8 @@ window.APPRENDRE = (function () {
     ];
 
     /* ---------- État ---------- */
-    var zone, session, num = 0, univers = null, passages = 0, liens = 0, jours = {}, reponse = null, defi = null, chronos = {}, depart = null, encre = false, mythes = {};
+    var zone, session, num = 0, univers = null, passages = 0, liens = 0, jours = {}, reponse = null, defi = null, chronos = {}, depart = null, encre = false, mythes = {}, video = 0, ours = null;   // video : 0 consigne, 1 lecture, 2 réponse
+    var VIDEO = 'KB_lTKZm1Ts';
 
     function cle(n) { return 'apprendre:' + String(session && session.code || '').toUpperCase() + ':' + n; }
     function lire(n) { try { return localStorage.getItem(cle(n)); } catch (e) { return null; } }
@@ -315,6 +316,18 @@ window.APPRENDRE = (function () {
                 '<ol class="ap-etapes"><li><b>Où</b> est-ce que ça a déraillé ? Cherche la ligne exacte.</li><li><b>Pourquoi ?</b> Étourderie, formule oubliée, énoncé mal lu ?</li><li><b>Et maintenant ?</b> Cache la correction et refais-le en entier.</li></ol>' +
                 '<p class="ap-retenir">Tu ne sais pas le faire… <b>encore</b>.</p>';
         } },
+        // spot « Awareness Test » de Transport for London (2008) ; copie choisie pour son titre YouTube, qui ne dévoile pas la surprise.
+        // NE PAS parler de l'ours avant la réponse. La vidéo (YouTube, mode sans cookies) ne se charge qu'au clic.
+        { t: 'Combien de passes ?', c: function () {
+            var lien = '<a href="https://www.youtube.com/watch?v=' + VIDEO + '" target="_blank" rel="noopener">Ouvre-la sur YouTube</a>';
+            if (video === 0) return '<p>Voici un test d’attention, dans une vidéo d’une minute. Deux équipes de basket se font des passes.</p><p class="ap-bulle"><b>Ta mission :</b> compte les passes de l’équipe en <b>blanc</b>. Ne perds pas le ballon des yeux !</p>' +
+                '<div class="ap-actions">' + bouton('video:1', '▶ Lancer la vidéo') + '</div><p class="aide">La vidéo est en anglais et vient de YouTube : elle ne se charge que si tu la lances. Regarde-la jusqu’au bout.</p>';
+            if (video === 1) return '<p>Compte les passes de l’équipe en <b>blanc</b>.</p><div class="ap-video"><iframe src="https://www.youtube-nocookie.com/embed/' + VIDEO + '?autoplay=1&amp;rel=0&amp;playsinline=1" title="Test d’attention : compter les passes" allow="autoplay; encrypted-media; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>' +
+                '<div class="ap-actions">' + bouton('video:2', 'J’ai regardé jusqu’au bout') + '</div><p class="aide">Elle ne s’affiche pas ? ' + lien + '.</p>';
+            return '<p>Il y avait 13 passes. Et l’ours qui traverse en dansant, tu l’avais vu <b>la première fois</b> ?</p><div class="ap-actions">' + bouton('ours:oui', 'Oui', 'ap-btn ap-jour', ours === 'oui') + bouton('ours:non', 'Non !', 'ap-btn ap-jour', ours === 'non') + bouton('video:1', '↺ Revoir la vidéo', 'secondaire') + '</div>' +
+                (ours ? '<p class="ap-bulle" aria-live="polite">' + (ours === 'oui' ? '<b>Bien vu !</b> Beaucoup de gens le ratent.' : '<b>C’est normal</b>, et tes yeux vont très bien !') + ' Dans une expérience célèbre du même genre, avec un gorille, environ une personne sur deux n’a rien remarqué.</p>' +
+                    '<p>Ton attention est comme une lampe de poche : elle éclaire très bien un endroit, et le reste passe dans le noir.</p><p class="ap-retenir">Si la lampe est sur ton téléphone, c’est le cours qui devient l’ours.</p><p class="aide">Vidéo : campagne de sécurité routière de Transport for London. Expérience du gorille : Simons et Chabris, 1999.</p>' : '');
+        } },
         { t: 'Deux choses à la fois ?', c: function () {
             function partie(n, titre, texte) {
                 return '<div class="ap-partie"><b>' + titre + '</b><p>' + texte + '</p>' + bouton('chrono:' + n, depart && depart.n === n ? '■ J’ai fini' : chronos[n] ? '↺ Refaire' : '▶ Départ') +
@@ -347,7 +360,7 @@ window.APPRENDRE = (function () {
         } }
     ];
 
-    var CHAPITRES = [['Apprendre', 0], ['Retenir', 5], ['Se concentrer', 8], ['Mon défi', 11]];   // [nom, première diapo]
+    var CHAPITRES = [['Apprendre', 0], ['Retenir', 5], ['Se concentrer', 8], ['Mon défi', 12]];   // [nom, première diapo]
 
     /* ---------- Affichage ---------- */
     // espaces insécables devant ? ! : ; » % et après « (pas de signe seul en début de ligne)
@@ -371,7 +384,7 @@ window.APPRENDRE = (function () {
         if (cible) cible.focus({ preventScroll: true });
     }
     function aller(n) {
-        depart = null;
+        depart = null; if (video === 1) video = 0;   // quitter la diapo arrête la vidéo
         num = (n + DIAPOS.length) % DIAPOS.length;
         dessiner(true);
         var cadre = zone.querySelector('.ap-cadre');
@@ -390,6 +403,8 @@ window.APPRENDRE = (function () {
         if (m[0] === 'jour') jours[v] = !jours[v];
         if (m[0] === 'rep') reponse = v;
         if (a === 'encre') encre = true;
+        if (m[0] === 'video') video = +v;
+        if (m[0] === 'ours') ours = v;
         if (m[0] === 'mythe') mythes[v] = +m[2];
         if (m[0] === 'chrono') {
             if (depart && depart.n === +v) { chronos[v] = Math.max(100, Date.now() - depart.t); depart = null; }
@@ -423,6 +438,7 @@ window.APPRENDRE = (function () {
         '.ap-defis { display: grid; gap: 8px; margin-bottom: 14px; } .interactif button.ap-defi { margin: 0; text-align: left; min-height: 44px; padding: 10px 14px; border-radius: 10px; background: var(--surface); color: var(--text); border: 2px solid var(--line); font-size: 1rem; font-weight: 400; } .interactif button.ap-defi:hover, .interactif button.ap-defi[aria-pressed="true"] { border-color: var(--c-seconde); } .interactif button.ap-defi[aria-pressed="true"] { background: var(--bleu-doux); font-weight: 600; }' +
         '.ap-chapitres { display: grid; grid-template-columns: repeat(4, 1fr); } .interactif button.ap-chap { margin: 0; padding: 8px 4px; min-height: 44px; border: 0; border-radius: 0; background: var(--surface); color: var(--muted); font-size: .9rem; font-weight: 400; } .interactif button.ap-chap:hover { color: var(--c-seconde); } .interactif button.ap-chap[aria-current] { color: var(--c-seconde); font-weight: 700; }' +
         '.ap-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; } .ap-partie { border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .ap-partie p { margin: 4px 0 10px; } .interactif .ap-partie button { margin: 0 10px 0 0; } .ap-temps { font-weight: 700; white-space: nowrap; }' +
+        '.ap-video { aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #000; } .ap-video iframe { display: block; width: 100%; height: 100%; border: 0; }' +
         '.ap-encres { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 16px; border-radius: 12px; background: #fff; font-size: 1.5rem; font-weight: 800; } .ap-encres .e-r { color: #d62828; } .ap-encres .e-b { color: #1d5fd6; } .ap-encres .e-v { color: #2b8a3e; } .ap-encres .e-j { color: #e0a800; }' +
         '.ap-mythes { list-style: none; margin: 0; padding: 0; } .ap-mythes li { padding: 12px 0; border-top: 1px solid var(--line); } .ap-mythes li > div { display: flex; gap: 8px; } .ap-mythes p { margin: 0 0 8px; } .ap-mythes .ap-bulle { margin: 10px 0 0; } .interactif .ap-mythes button { margin: 0; }' +
         '.ap-rappel { max-width: 760px; margin: 0 auto 14px; background: var(--bleu-doux); border-radius: 12px; padding: 10px 16px; box-sizing: border-box; }' +
@@ -470,7 +486,7 @@ window.APPRENDRE = (function () {
             if (!zone) return;
             session = s || null;
             if (!s) { zone.textContent = ''; return; }
-            num = 0; passages = 0; liens = 0; jours = {}; reponse = null; defi = null; chronos = {}; depart = null; encre = false; mythes = {};
+            num = 0; passages = 0; liens = 0; jours = {}; reponse = null; defi = null; chronos = {}; depart = null; encre = false; mythes = {}; video = 0; ours = null;
             univers = UNIVERS[lire('univers')] ? lire('univers') : null;
             var d = (lire('defi') || '').split('|');
             if (d[0] === lundi() && DEFIS[+d[1]]) defi = +d[1];
