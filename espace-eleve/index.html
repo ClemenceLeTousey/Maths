@@ -19,7 +19,7 @@
     <script src="cartes.js?v=20261206a"></script>
     <script src="logique.js?v=20261221a"></script>
     <script src="execubot-tuile.js?v=20261208a"></script>
-    <script src="apprendre.js?v=20261221u"></script>
+    <script src="apprendre.js?v=20261221w"></script>
     <script src="cours-gc.js?v=20261210b"></script>
     <script src="exercices-gc.js?v=20261205b"></script>
     <script src="sondage.js?v=20261118d"></script>
@@ -1875,7 +1875,7 @@
             document.querySelectorAll('.panneau [data-niveau]').forEach(function (e) { e.hidden = !!niv && !pourNiveau(e); });
             var cartesOk = !!window.CARTES && CARTES.visible(s) && !document.getElementById('onglet-cartes').hidden;   // cartes mémoire accessibles (Secondes)
             if (!cartesOk || !CARTES.onglet(s)) document.getElementById('onglet-cartes').hidden = true;   // onglet Cartes : comptes professeure seulement (CARTES.ongletComptes) ; les élèves passent par Réviser
-            if (!window.APPRENDRE || !APPRENDRE.visible(s)) document.getElementById('onglet-apprendre').hidden = true;   // Apprendre : en test, comptes de APPRENDRE.comptes (apprendre.js)
+            if (!window.APPRENDRE || !APPRENDRE.visible(s)) document.getElementById('onglet-apprendre').hidden = true;   // Apprendre : Secondes (data-niveau) et comptes de APPRENDRE.comptes (apprendre.js)
             if (!window.EXECUBOT || !EXECUBOT.visible(s)) document.getElementById('onglet-execubot').hidden = true;   // Execubot : Secondes (data-niveau) et comptes de EXECUBOT.comptes (execubot-tuile.js)
             var logiqueOk = !!window.LOGIQUE && LOGIQUE.visible(s) && !document.getElementById('onglet-logique').hidden;   // onglet PAPL : Secondes (data-niveau) ; jeu Logique pour les comptes de LOGIQUE.comptes (logique.js)
             document.getElementById('papl-logique').hidden = !logiqueOk;

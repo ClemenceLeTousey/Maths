@@ -1,150 +1,11 @@
 /* Onglet « Apprendre » (icône cerveau, 19/12/2026) : diaporama à découvrir seul + conseils pour bien apprendre.
-   EN TEST : seuls les comptes de « comptes » (en bas du fichier) voient l'onglet ; null = tous les élèves de Seconde.
+   Ouvert à tous les élèves de Seconde depuis le 21/12/2026 (« comptes: null » en bas du fichier).
    Idées tirées des séances d'AP « sciences cognitives » (Site - Coulisses/Ressources du site/Apprendre) ; textes et dessins refaits.
-   Rien n'est envoyé en ligne : l'univers choisi et le défi de la semaine restent sur l'appareil. */
+   Rien n'est envoyé en ligne : le défi de la semaine reste sur l'appareil. */
 window.APPRENDRE = (function () {
     'use strict';
 
-    /* ---------- Textes : univers au choix ---------- */
-    var UNIVERS = {
-        // Sport
-        tennis: { nom: 'Tennis', ico: '🎾',
-            debut: 'Les premiers services finissent dans le filet. Il faut penser au lancer, au bras, aux jambes, à la raquette : trop de choses à la fois.',
-            gamme: 'Des paniers entiers de services, toujours le même geste.',
-            declic: 'Le geste part tout seul. En match, tu penses à <b>où</b> servir, plus à <b>comment</b> servir.' },
-        ping: { nom: 'Tennis de table', ico: '🏓',
-            debut: 'La balle va trop vite. Elle finit dans le filet ou loin derrière la table, et les effets d’en face te piègent à chaque fois.',
-            gamme: 'Des échanges réguliers, coup droit puis revers, des centaines de balles avec le même geste.',
-            declic: 'Tu lis l’effet avant que la balle arrive et ton poignet s’adapte. Tu penses à <b>où</b> la placer.' },
-        hand: { nom: 'Handball', ico: '🤾',
-            debut: 'Au poste de pivot, tu reçois la balle dos au but, avec quelqu’un sur le dos. Le temps de réfléchir, l’occasion est passée.',
-            gamme: 'Des gammes de pivot : réception, appui, rotation, tir. Et on recommence.',
-            declic: 'Tes appuis se placent tout seuls. Tu peux regarder la défense et choisir ton côté.' },
-        foot: { nom: 'Football', ico: '⚽',
-            debut: 'Tu regardes tes pieds, la balle t’échappe, et quand tu lèves la tête, tout le monde a bougé.',
-            gamme: 'Des conduites de balle entre les plots, des passes contre un mur, pied droit et pied gauche.',
-            declic: 'La balle reste près de toi sans que tu la regardes. Tu vois enfin les appels de ton équipe.' },
-        basket: { nom: 'Basket', ico: '🏀',
-            debut: 'Tu dribbles en fixant le ballon et tes tirs touchent à peine l’arceau.',
-            gamme: 'Des séries de lancers francs, toujours la même routine, et des dribbles des deux mains.',
-            declic: 'Le geste part tout seul, même avec la fatigue. Tu penses à la défense, plus à ton coude.' },
-        escalade: { nom: 'Escalade', ico: '🧗',
-            debut: 'Tu serres les prises beaucoup trop fort. Tes avant-bras brûlent et tu bloques à trois mètres du sol.',
-            gamme: 'Des voies faciles pour bien poser ses pieds, et le même passage difficile essayé dix fois.',
-            declic: 'Tu pousses sur tes jambes sans y penser. Tu lis la voie d’en bas et tu prévois tes mouvements.' },
-        natation: { nom: 'Natation', ico: '🏊',
-            debut: 'Bras, jambes, respiration : impossible de tout coordonner. Tu bois la tasse et une longueur t’épuise.',
-            gamme: 'Des longueurs avec une planche, juste les jambes, puis juste les bras, puis tout ensemble.',
-            declic: 'Ta respiration s’est calée toute seule. Tu penses à ton allure et tu enchaînes les longueurs.' },
-        danse: { nom: 'Danse', ico: '💃',
-            debut: 'Tu comptes les temps dans ta tête, tu pars du mauvais pied et tes bras oublient de suivre.',
-            gamme: 'Le même enchaînement, lentement, puis au bon tempo, encore et encore devant le miroir.',
-            declic: 'Ton corps connaît la suite. Tu écoutes la musique et tu peux enfin y mettre ton style.' },
-        skate: { nom: 'Skate', ico: '🛹',
-            debut: 'La planche part sans toi. Pour réussir un seul ollie, il faut des dizaines d’essais et quelques bleus.',
-            gamme: 'Le même mouvement de pied, à l’arrêt, puis en roulant, session après session.',
-            declic: 'Tes pieds savent quoi faire. Tu regardes l’obstacle, plus ta planche.' },
-        cheval: { nom: 'Équitation', ico: '🐴',
-            debut: 'Tu rebondis sur la selle, tes jambes bougent dans tous les sens et le cheval décide à ta place.',
-            gamme: 'Des tours de manège au trot, parfois sans étriers, pour trouver l’équilibre.',
-            declic: 'Tu accompagnes le mouvement sans y penser. Tu te concentres sur ton parcours et sur ton cheval.' },
-        voile: { nom: 'Voile', ico: '⛵',
-            debut: 'Tu pousses la barre du mauvais côté, la voile claque, la bôme te frôle la tête et le bateau s’arrête face au vent.',
-            gamme: 'Des virements de bord entre deux bouées, encore et encore, par tous les vents.',
-            declic: 'Tu sens le vent sur ton visage et ta main règle la voile. Tu penses à ta trajectoire.' },
-        // Musique
-        guitare: { nom: 'Guitare', ico: '🎸',
-            debut: 'Les cordes font mal au bout des doigts, les accords grésillent et chaque changement prend trois secondes.',
-            gamme: 'Des gammes et des changements d’accords, lentement, un peu chaque jour.',
-            declic: 'La corne s’est formée, la main gauche se place toute seule. Tu écoutes enfin la musique que tu joues.' },
-        piano: { nom: 'Piano', ico: '🎹',
-            debut: 'La main droite y arrive, la gauche aussi. Mais les deux ensemble, c’est la panne générale.',
-            gamme: 'Des gammes, puis chaque main séparément, lentement, avant de les réunir.',
-            declic: 'Tes mains sont devenues indépendantes. Tu penses aux nuances, plus aux touches.' },
-        flute: { nom: 'Flûte traversière', ico: '🎶',
-            debut: 'Tu souffles… et il ne sort que de l’air. Il faut chercher longtemps la position des lèvres pour obtenir une seule note, et la tête tourne.',
-            gamme: 'Des sons tenus, longs et réguliers, un peu chaque jour, puis des gammes.',
-            declic: 'Tes lèvres trouvent leur place toutes seules. Tu penses à la mélodie et à ton souffle.' },
-        violon: { nom: 'Violon', ico: '🎻',
-            debut: 'Ça grince. Aucun repère sur le manche : un millimètre d’écart et la note est fausse.',
-            gamme: 'Des cordes à vide pour l’archet, des gammes lentes pour la justesse.',
-            declic: 'Tes doigts tombent au bon endroit et ton oreille corrige aussitôt. Le son devient beau.' },
-        batterie: { nom: 'Batterie', ico: '🥁',
-            debut: 'Dès que le pied bouge, les mains se trompent. Tes bras et tes jambes refusent de faire des choses différentes.',
-            gamme: 'Le même rythme au métronome, très lentement, puis un peu plus vite chaque jour.',
-            declic: 'Chaque membre fait sa partie tout seul. Tu écoutes le reste du groupe.' },
-        chant: { nom: 'Chant', ico: '🎤',
-            debut: 'Tu manques de souffle avant la fin de la phrase et les notes aiguës t’échappent.',
-            gamme: 'Des vocalises et des exercices de respiration, avant chaque chanson.',
-            declic: 'Ton souffle se place de lui-même. Tu penses aux paroles et à l’émotion.' },
-        // Créer
-        dessin: { nom: 'Dessin', ico: '✏️',
-            debut: 'Dans ta tête, c’était un visage. Sur la feuille, les yeux ne sont pas à la même hauteur et la main ressemble à une fourchette.',
-            gamme: 'Des carnets de croquis : des mains, des yeux, des cubes en perspective, par dizaines.',
-            declic: 'Ton œil repère les proportions et ta main suit. Tu choisis ce que tu veux raconter.' },
-        cuisine: { nom: 'Cuisine', ico: '🍳',
-            debut: 'Tu relis la recette à chaque ligne, les pâtes débordent et les oignons brûlent pendant ce temps.',
-            gamme: 'Refaire les mêmes bases : couper, saisir, assaisonner, monter une sauce.',
-            declic: 'Tu surveilles trois casseroles à l’oreille et à l’odeur. Tu inventes tes propres recettes.' },
-        couture: { nom: 'Couture', ico: '🧵',
-            debut: 'Le fil casse, la couture zigzague et il faut tout découdre.',
-            gamme: 'Des lignes droites sur des chutes de tissu, puis des courbes, puis des ourlets.',
-            declic: 'Tes mains guident le tissu sans à-coups. Tu imagines tes propres modèles.' },
-        cartes: { nom: 'Tours de cartes', ico: '🃏',
-            debut: 'Les cartes tombent par terre et tout le monde a vu le truc.',
-            gamme: 'La même manipulation des centaines de fois, devant un miroir.',
-            declic: 'Tes doigts travaillent en secret. Toi, tu regardes ton public et tu racontes une histoire.' },
-        // Technique et jeux
-        meca: { nom: 'Mécanique', ico: '🔧',
-            debut: 'Trop de pièces, trop de vis, et il en reste toujours une à la fin. Tu ne sais pas par où commencer.',
-            gamme: 'Démonter, nettoyer, remonter. Puis recommencer sur un autre moteur.',
-            declic: 'Tu reconnais une panne au bruit. Tes mains trouvent le bon outil et tu réfléchis à la cause.' },
-        brico: { nom: 'Bricolage', ico: '🔨',
-            debut: 'Le clou se tord, la planche est coupée de travers et l’étagère penche.',
-            gamme: 'Mesurer, tracer, couper, visser : les mêmes gestes à chaque projet.',
-            declic: 'Tes coupes sont droites du premier coup. Tu conçois tes meubles au lieu de suivre la notice.' },
-        code: { nom: 'Coder', ico: '💻',
-            debut: 'Vingt lignes de programme, douze messages d’erreur, et une heure perdue pour deux points oubliés.',
-            gamme: 'Des petits programmes, beaucoup de bugs, et des boucles écrites encore et encore.',
-            declic: 'Tu écris une boucle sans réfléchir à sa syntaxe et tu comprends les messages d’erreur. Tu penses à ton idée.' },
-        jeux: { nom: 'Jeux vidéo', ico: '🎮',
-            debut: 'Tu regardes la manette pour trouver le bon bouton, tu te perds sur la carte et tu rates tes combinaisons.',
-            gamme: 'Refaire le même niveau, la même combinaison, le même trajet, des dizaines de fois.',
-            declic: 'Tes doigts connaissent les touches et tu te repères sans la carte. Tu penses à ta stratégie.' },
-        echecs: { nom: 'Échecs', ico: '♟️',
-            debut: 'Tu calcules le trajet de chaque pièce et tu perds ta dame sans l’avoir vu venir.',
-            gamme: 'Des petits problèmes d’échecs, tous les jours, et l’analyse de ses parties perdues.',
-            declic: 'Tu reconnais les situations d’un coup d’œil. Tu construis un plan plusieurs coups à l’avance.' },
-        cube: { nom: 'Rubik’s Cube', ico: '🧩',
-            debut: 'Tu finis une face… et tu détruis tout en essayant la deuxième.',
-            gamme: 'Les mêmes suites de mouvements, répétées jusqu’à ce que les doigts les connaissent.',
-            declic: 'Tes doigts enchaînent tout seuls. Pendant ce temps, tes yeux préparent la suite.' },
-        // Tous les jours
-        marcher: { nom: 'Marcher', ico: '👣',
-            debut: 'Tu ne t’en souviens pas, mais il y a eu des centaines de chutes. Et personne n’a dit : « La marche, ce n’est pas pour toi. »',
-            gamme: 'Se lever, faire deux pas, tomber, se relever. Toute la journée, pendant des mois.',
-            declic: 'Tu marches en parlant, en rêvant, en montant un escalier. Tu n’y penses même plus.' },
-        conduire: { nom: 'Conduire', ico: '🚗',
-            debut: 'Embrayage, vitesses, rétroviseurs, panneaux, piétons : tout arrive en même temps, et la voiture cale au feu vert.',
-            gamme: 'Des heures de conduite : démarrages en côte, créneaux, ronds-points.',
-            declic: 'Tes pieds et tes mains passent les vitesses tout seuls. Ton attention reste sur la route.' },
-        velo: { nom: 'Vélo', ico: '🚲',
-            debut: 'Pédaler, tenir le guidon, regarder devant, freiner : trop d’un coup. Et tu tombes.',
-            gamme: 'Des allers-retours sur un parking, avec quelqu’un qui tient la selle, puis qui la lâche.',
-            declic: 'Tu ne penses plus à ton équilibre depuis des années. Tu regardes la route.' },
-        langue: { nom: 'Parler une langue', ico: '💬',
-            debut: 'Tu traduis chaque mot dans ta tête et, quand ta phrase est prête, la conversation est déjà loin.',
-            gamme: 'Écouter, répéter, réviser son vocabulaire, oser parler avec des fautes.',
-            declic: 'Les mots viennent sans traduire. Tu penses à ce que tu veux dire, plus à la grammaire.' }
-    };
-    var FAMILLES = [   // ordre d'affichage
-        ['Sport', 'tennis ping hand foot basket escalade natation voile danse skate cheval'],
-        ['Musique', 'guitare piano flute violon batterie chant'],
-        ['Créer', 'dessin cuisine couture cartes'],
-        ['Technique et jeux', 'meca brico code jeux echecs cube'],
-        ['Tous les jours', 'marcher velo conduire langue']
-    ];
-
+    /* ---------- Textes ---------- */
     var HERBE = [
         'Personne n’est encore passé. C’est une notion toute neuve : avancer demande un gros effort, et c’est normal.',
         'Premier passage : quelques herbes couchées. Tu as compris en classe, mais demain, retrouveras-tu la trace ?',
@@ -208,13 +69,12 @@ window.APPRENDRE = (function () {
     ];
 
     /* ---------- État ---------- */
-    var zone, session, num = 0, univers = null, passages = 0, liens = 0, jours = {}, reponse = null, defi = null, chronos = {}, depart = null, encre = false, mythes = {}, conseils = false, bulle = false, duo = 0, numSuite = 0, chif = 0, minuterie = null, video = 0, ours = null;   // chif : 0 consigne, 1 chiffres affichés, 2 rappel, 3 réponse ; video : 0 consigne, 1 lecture, 2 réponse
+    var zone, session, num = 0, passages = 0, liens = 0, jours = {}, reponse = null, defi = null, chronos = {}, depart = null, encre = false, mythes = {}, conseils = false, duo = 0, numSuite = 0, chif = 0, minuterie = null, video = 0, ours = null;   // chif : 0 consigne, 1 chiffres affichés, 2 rappel, 3 réponse ; video : 0 consigne, 1 lecture, 2 réponse
     var VIDEO = 'KB_lTKZm1Ts';
 
     function cle(n) { return 'apprendre:' + String(session && session.code || '').toUpperCase() + ':' + n; }
     function lire(n) { try { return localStorage.getItem(cle(n)); } catch (e) { return null; } }
     function garder(n, v) { try { localStorage.setItem(cle(n), v); } catch (e) {} }
-    function u() { return UNIVERS[univers] || UNIVERS.tennis; }
     function lundi() {
         var d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
         return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -299,17 +159,11 @@ window.APPRENDRE = (function () {
     }
     var DIAPOS = [
         { t: 'Tu sais déjà apprendre', c: function () {
-            return '<p>Pense à quelque chose que tu fais bien aujourd’hui et que tu ne savais pas faire avant. Choisis l’exemple qui te parle le plus :</p>' +
-                FAMILLES.map(function (f) {
-                    return '<div class="ap-famille"><b>' + f[0] + '</b><div class="ap-univers">' + f[1].split(' ').map(function (k) {
-                        return bouton('univers:' + k, '<span aria-hidden="true">' + UNIVERS[k].ico + '</span>' + UNIVERS[k].nom, 'ap-carte-u', univers === k);
-                    }).join('') + '</div></div>';
-                }).join('') +
-                (univers ? (bulle ? '<div class="ap-parole" role="status"><b>' + u().ico + ' ' + u().nom + ', au début…</b> ' + u().debut + '<i></i></div>' : '') + '<p>Ça te rappelle quelque chose ? Passe à la suite.</p>' : '<p class="aide">Ta passion n’y est pas ? Prends la plus proche : l’histoire est la même.</p>');
-        } },
-        { t: 'La recette est toujours la même', c: function () {
-            return '<ol class="ap-etapes"><li><b>C’est dur.</b> ' + u().debut + '</li><li><b>On fait ses gammes.</b> ' + u().gamme + '</li><li><b>Ça devient naturel.</b> ' + u().declic + '</li></ol>' +
-                '<p class="ap-retenir">Les efforts du début ne veulent pas dire que « ce n’est pas pour toi ». Ils veulent dire que tu es en train d’apprendre.</p>';
+            return '<p>Tu as appris à marcher en tombant, et à faire du vélo en t’écorchant les genoux. En voiture, presque tout le monde cale au premier démarrage.</p>' +
+                '<p>Au tennis, on fait ses gammes au service : des paniers entiers de balles, dont beaucoup finissent dans le filet. Au hand, on répète le une-deux jusqu’à le faire sans réfléchir. Au basket, on enchaîne les lancers francs.</p>' +
+                '<p>À la guitare, l’arpège accroche et le bend sonne faux. Au piano, la pédale arrive trop tard. À la batterie, la main suit le pied alors qu’on ne lui a rien demandé.</p>' +
+                '<p>En jeu vidéo, tu perds dix fois contre un boss. La onzième, tu sais quand il va frapper.</p>' +
+                '<p class="ap-retenir">Apprendre, c’est un chemin semé de chutes, d’erreurs et de recommencements. En maths aussi.</p>';
         } },
         { t: 'Le chemin dans les herbes hautes', c: function () {
             return '<p>Apprendre, c’est comme traverser un pré. Essaie : passe plusieurs fois, puis laisse passer du temps.</p><div class="ap-dessin">' + pre(passages) + '</div>' +
@@ -435,7 +289,7 @@ window.APPRENDRE = (function () {
         [['1889', 'l’inauguration de la tour Eiffel'], ['2024', 'les Jeux olympiques de Paris'], ['1944', 'le débarquement en Normandie']],
         [['1804', 'le sacre de Napoléon'], ['2018', 'la deuxième étoile des Bleus'], ['1936', 'les premiers congés payés']]
     ];
-    var CHAPITRES = [['Apprendre', 0], ['Retenir', 8], ['Se concentrer', 11], ['Mon défi', 15]];   // [nom, première diapo]
+    var CHAPITRES = [['Apprendre', 0], ['Retenir', 7], ['Se concentrer', 10], ['Mon défi', 14]];   // [nom, première diapo]
 
     /* ---------- Affichage ---------- */
     // espaces insécables devant ? ! : ; » % et après « (pas de signe seul en début de ligne)
@@ -470,7 +324,6 @@ window.APPRENDRE = (function () {
     function aller(n, versConseils) {
         conseils = !!versConseils;
         clearTimeout(minuterie); if (chif < 3) chif = 0;
-        bulle = false;
         depart = null; if (video === 1) video = 0;   // quitter la diapo arrête la vidéo
         num = (n + DIAPOS.length) % DIAPOS.length;
         dessiner(true);
@@ -479,18 +332,6 @@ window.APPRENDRE = (function () {
         cadre.style.scrollMarginTop = bas + 12 + 'px';
         if (cadre.getBoundingClientRect().top < bas) cadre.scrollIntoView({ block: 'start' });   // téléphone : on revient en haut de la diapo
     }
-    // bulle au-dessus du bouton choisi (en dessous s'il n'y a pas la place), flèche pointée vers lui
-    function placerBulle() {
-        var b = zone && zone.querySelector('.ap-parole'), c = b && zone.querySelector('.ap-carte-u[aria-pressed="true"]');
-        if (!c) return;
-        var cadre = zone.querySelector('.ap-diapo'), centre = c.offsetLeft + c.offsetWidth / 2;
-        var x = Math.max(10, Math.min(centre - b.offsetWidth / 2, cadre.clientWidth - b.offsetWidth - 10)), y = c.offsetTop - b.offsetHeight - 12;
-        b.classList.toggle('dessous', y < 4);
-        if (y < 4) y = c.offsetTop + c.offsetHeight + 12;
-        b.style.left = x + 'px'; b.style.top = y + 'px';
-        b.lastChild.style.left = centre - x + 'px';
-    }
-    window.addEventListener('resize', placerBulle);
     function agir(a) {
         var m = a.split(':'), v = m[1];
         if (a === 'prec') { if (num) aller(num - 1); return; }
@@ -498,7 +339,6 @@ window.APPRENDRE = (function () {
         if (a === 'conseils') return aller(num, true);
         if (m[0] === 'chap' || m[0] === 'page') return aller(+v);
         if (m[0] === 'onglet') { location.hash = v; return; }
-        if (m[0] === 'univers') { bulle = !(bulle && univers === v); univers = v; garder('univers', v); }   // second clic : la bulle se referme
         if (a === 'passer') passages = Math.min(5, passages + 1);
         if (a === 'attendre') passages = Math.max(0, passages - 1);
         if (a === 'duo') duo = (duo + 1) % 6;
@@ -520,7 +360,6 @@ window.APPRENDRE = (function () {
         }
         if (m[0] === 'defi') { defi = +v; garder('defi', lundi() + '|' + v); }
         dessiner(false, a);
-        if (bulle) { placerBulle(); zone.querySelector('.ap-parole').scrollIntoView({ block: 'nearest' }); }
     }
 
     var CSS = '' +
@@ -531,11 +370,7 @@ window.APPRENDRE = (function () {
         '.ap-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 20px 16px; } .ap-num { color: var(--muted); font-size: .9rem; }' +
         '.interactif .ap-nav button, .interactif .ap-btn { min-height: 44px; padding: 8px 18px; border-radius: 10px; font-size: 1rem; }' +
         '.interactif .ap-nav button:disabled { visibility: hidden; }' +
-        '.ap-famille { margin-bottom: 14px; } .ap-famille > b { display: block; margin-bottom: 6px; font-size: .9rem; color: var(--muted); } .ap-univers { display: flex; flex-wrap: wrap; gap: 8px; }' +
-        '.interactif button.ap-carte-u { display: inline-flex; align-items: center; gap: 7px; margin: 0; min-height: 44px; padding: 6px 13px; border-radius: 999px; background: var(--bleu-doux); color: var(--text); border: 2px solid transparent; font-size: .95rem; font-weight: 400; } .ap-carte-u span { font-size: 1.3rem; line-height: 1; }' +
-        '.ap-diapo { position: relative; } .ap-parole { position: absolute; z-index: 3; box-sizing: border-box; width: min(340px, calc(100% - 20px)); padding: 12px 16px; border-radius: 14px; background: var(--c-seconde); color: var(--badge-text); line-height: 1.5; box-shadow: 0 6px 20px rgba(0, 0, 0, .28); cursor: pointer; scroll-margin: 90px 0; animation: ap-pop .16s ease-out; }' +
-        '.ap-parole i { position: absolute; bottom: -7px; width: 14px; height: 14px; margin-left: -7px; background: inherit; transform: rotate(45deg); } .ap-parole.dessous i { bottom: auto; top: -7px; } @keyframes ap-pop { from { opacity: 0; transform: translateY(6px); } }' +
-        '.interactif button.ap-carte-u:hover, .interactif button.ap-carte-u[aria-pressed="true"] { border-color: var(--c-seconde); }' +
+        '.ap-diapo { position: relative; }' +
         '.ap-bulle { background: var(--bleu-doux); border-radius: 12px; padding: 12px 16px; } .ap-retenir { font-weight: 600; text-align: center; padding: 10px 8px; text-wrap: balance; }' +
         '.ap-etapes { margin: 0 0 14px; padding-left: 1.4em; } .ap-etapes li { margin-bottom: 10px; } .ap-etapes li::marker { color: var(--c-seconde); font-weight: 700; }' +
         '.ap-duo { display: grid; gap: 12px; margin: 0 0 14px; } .ap-jauge { display: flex; margin-top: 4px; height: 34px; border-radius: 8px; overflow: hidden; background: var(--bleu-doux); font-size: .88rem; } .ap-jauge i, .ap-jauge em { font-style: normal; display: grid; place-items: center; overflow: hidden; } .ap-jauge i { background: var(--c-seconde); color: var(--badge-text); } .ap-jauge em { flex: 1; }' +
@@ -565,7 +400,7 @@ window.APPRENDRE = (function () {
         '.interactif .ap-conseils button { margin: auto 0 0; align-self: flex-start; min-height: 40px; }' +
         '.interactif .ap-zone button:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 2px; }' +
         '@media (max-width: 600px) { .ap-pas { gap: 5px; padding: 12px 6px 0; } .interactif .ap-pas button { width: 34px; height: 34px; } .ap-diapo .ap-graphe p { position: static; margin: 0 0 14px; } .ap-parties { grid-template-columns: 1fr; } .interactif button.ap-chap { font-size: .75rem; padding: 8px 3px; } .ap-onglet-conseils { padding: 18px 16px 20px; } .ap-diapo { padding: 18px 16px 4px; min-height: 0; } .interactif button.ap-carte-u { padding: 6px 11px; font-size: .9rem; } .ap-nav { padding: 10px 14px 14px; } }' +
-        '@media (prefers-reduced-motion: reduce) { .ap-barre i { transition: none; } .ap-signal { display: none; } .ap-parole { animation: none; } }';
+        '@media (prefers-reduced-motion: reduce) { .ap-barre i { transition: none; } .ap-signal { display: none; } }';
 
     function monter() {
         if (!document.getElementById('ap-style')) {
@@ -579,7 +414,7 @@ window.APPRENDRE = (function () {
             '<div class="ap-onglet-conseils" hidden><h3 tabindex="-1">Les conseils à garder sous la main</h3><ul class="ap-conseils">' + CONSEILS.map(function (c) {
                 return '<li><h4><span aria-hidden="true">' + c.i + '</span> ' + c.t + '</h4><p>' + c.x + '</p>' + (c.o && ongletVisible(c.o) ? bouton('onglet:' + c.o, c.l, 'secondaire') : '') + '</li>';
             }).join('') + '</ul></div></div>';
-        zone.onclick = function (e) { var b = e.target.closest('[data-ap]'); if (b) agir(b.dataset.ap); else if (bulle) { bulle = false; dessiner(); } };   // clic ailleurs : ferme la bulle
+        zone.onclick = function (e) { var b = e.target.closest('[data-ap]'); if (b) agir(b.dataset.ap); };
         var cadre = zone.querySelector('.ap-cadre'), x0 = null, y0 = 0;
         cadre.onkeydown = function (e) {
             if (conseils) return;
@@ -598,16 +433,15 @@ window.APPRENDRE = (function () {
     }
 
     return {
-        // EN TEST (19/12/2026) : ELEVE-2NDE seulement ; null = tous les élèves de Seconde
-        comptes: ['ELEVE-2NDE'],
+        // ouvert à toutes les Secondes le 21/12/2026 (null) ; pour refermer : ['ELEVE-2NDE'] ; les autres niveaux sont exclus par data-niveau (index.html)
+        comptes: null,
         visible: function (s) { var l = this.comptes; return !!s && (!l || l.indexOf(String(s.code || '').toUpperCase()) >= 0); },
         eleve: function (s) {
             zone = document.getElementById('apprendre-zone');
             if (!zone) return;
             session = s || null;
             if (!s) { zone.textContent = ''; return; }
-            num = 0; passages = 0; liens = 0; jours = {}; reponse = null; defi = null; chronos = {}; depart = null; encre = false; mythes = {}; conseils = false; bulle = false; duo = 0; numSuite = 0; chif = 0; clearTimeout(minuterie); video = 0; ours = null;
-            univers = UNIVERS[lire('univers')] ? lire('univers') : null;
+            num = 0; passages = 0; liens = 0; jours = {}; reponse = null; defi = null; chronos = {}; depart = null; encre = false; mythes = {}; conseils = false; duo = 0; numSuite = 0; chif = 0; clearTimeout(minuterie); video = 0; ours = null;
             var d = (lire('defi') || '').split('|');
             if (d[0] === lundi() && DEFIS[+d[1]]) defi = +d[1];
             monter();
