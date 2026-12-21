@@ -14,7 +14,7 @@ window.SuiviLogique = (function () {
     function etoilesDe(r) {
         if (r.details && typeof r.details.etoiles === 'number') return r.details.etoiles;
         var e = r.total - r.score;
-        return e === 0 ? 3 : e === 1 ? 2 : e <= Math.max(2, Math.floor(r.total / 3)) ? 1 : 0;
+        return e === 0 ? 3 : e <= Math.max(1, Math.floor(r.total / 10)) ? 2 : e <= Math.max(2, Math.floor(r.total / 3)) ? 1 : 0;
     }
     function dateCourte(d) { return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
     function seconde(c) { return window.Interactif && Interactif.niveauClasse ? Interactif.niveauClasse(c) === 'seconde' : /^2/.test(c); }
@@ -68,7 +68,7 @@ window.SuiviLogique = (function () {
                 h += '<td class="lg-et lg-' + c.et + '" title="' + esc(x.niveau.titre) + ' : ' + c.et + ' ★ · ' + c.essais + ' essai' + (c.essais > 1 ? 's' : '') + ' · ' + dateCourte(c.dernier) + '">' +
                      (c.et ? '★'.repeat(c.et) : '✗') + '</td>';
             });
-            var finis = mondes().filter(function (m) { return m.niveaux.every(function (n) { return r[n.id] && r[n.id].et >= 1; }); }).length;
+            var finis = mondes().filter(function (m) { return m.niveaux.every(function (n) { return r[n.id] && r[n.id].et >= (m.defi ? 2 : 1); }); }).length;
             h += '<td><b>' + total + '</b></td><td>' + finis + '/' + mondes().length + '</td><td>' + (dernier ? dateCourte(dernier) : '—') + '</td></tr>';
         });
         table.innerHTML = h + '</tbody>';

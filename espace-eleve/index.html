@@ -17,7 +17,7 @@
     <script src="soutien.js?v=20261219"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
-    <script src="logique.js?v=20261221a"></script>
+    <script src="logique.js?v=20261221b"></script>
     <script src="execubot-tuile.js?v=20261208a"></script>
     <script src="apprendre.js?v=20261221w"></script>
     <script src="cours-gc.js?v=20261210b"></script>
@@ -364,6 +364,17 @@
         .logique-monde.defi { border: 3px solid var(--c-seconde); background: color-mix(in srgb, var(--c-seconde) 8%, var(--surface, #fff)); }
         .logique-monde.defi h3 { font-size: 1.35rem; }
         .logique-monde.defi .logique-icone { font-size: 2.2em; line-height: 1; animation: coupe-clignote 1.1s ease-in-out infinite; }
+        /* podium : 2e à gauche, 1re au centre (la plus haute), 3e à droite */
+        .logique-chemin.podium { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; max-width: 600px; margin: 18px auto 0; gap: 8px; }
+        .podium li:nth-child(1) { order: 3; } .podium li:nth-child(2) { order: 1; } .podium li:nth-child(3) { order: 2; }
+        .interactif .podium button.logique-niveau { align-items: center; text-align: center; border-radius: 12px 12px 4px 4px; padding: 10px 6px; }
+        .interactif .podium li:nth-child(1) button.logique-niveau { min-height: 150px; }
+        .interactif .podium li:nth-child(2) button.logique-niveau { min-height: 185px; }
+        .interactif .podium li:nth-child(3) button.logique-niveau { min-height: 225px; }
+        .podium .logique-num { width: auto; height: auto; background: none; font-size: 2.3rem; line-height: 1; }
+        .podium .logique-place { font-size: .8rem; }
+        .podium .logique-nom { overflow-wrap: anywhere; }
+        .podium .ferme .logique-etoiles { letter-spacing: 0; font-size: .78rem; }
         @keyframes coupe-clignote { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .25; transform: scale(1.12); } }
         @media (prefers-reduced-motion: reduce) { .logique-monde.defi .logique-icone { animation: none; } }
         .logique-monde h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }

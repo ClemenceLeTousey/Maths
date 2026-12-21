@@ -6,7 +6,7 @@
    AJOUTER UNE QUESTION : un bloc dans la liste « questions » d'un niveau.
      contexte : (facultatif) la règle ou la situation, affichée en encadré au-dessus de la question
      q        : la question
-     rep      : jeu de réponses prédéfini (ONP, VF, PROP, SYMB, ENS, CM, THEO) ou liste de réponses (mélangées)
+     rep      : jeu de réponses prédéfini (ONP, VF, PROP, SYMB, ENS, CM, THEO, NB, COFFRE, L3, L4) ou liste de réponses (mélangées)
      bonne    : le texte exact de la bonne réponse
      expl     : l'explication affichée après la réponse
      th       : (facultatif) thème : deux questions qui se suivent n'ont pas le même thème
@@ -22,6 +22,10 @@ window.LOGIQUE = (function () {
         SYMB: ['$\\Longrightarrow$', '$\\Longleftarrow$', '$\\Longleftrightarrow$'],
         ENS: ['$\\mathbb{N}$', '$\\mathbb{Z}$', '$\\mathbb{D}$', '$\\mathbb{Q}$', '$\\mathbb{R}$'],
         THEO: ['Théorème de Pythagore', 'Théorème de Thalès', 'Réciproque de Pythagore', 'Réciproque de Thalès', 'Contraposée de Pythagore', 'Contraposée de Thalès'],
+        NB: ['$0$', '$1$', '$2$', '$3$'],
+        COFFRE: ['Dans A', 'Dans B', 'Dans C', 'On ne peut pas savoir'],
+        L3: ['Ligne 1', 'Ligne 2', 'Ligne 3', 'Aucune erreur'],
+        L4: ['Ligne 1', 'Ligne 2', 'Ligne 3', 'Ligne 4', 'Aucune erreur'],
         CM: ['Chevalier', 'Menteur', 'On ne peut pas savoir', 'Impossible']
     };
     var IMP = '$\\Longrightarrow$', REC = '$\\Longleftarrow$', EQU = '$\\Longleftrightarrow$';
@@ -698,10 +702,22 @@ window.LOGIQUE = (function () {
             ]
         },
 
-        /* ================= Le super défi (en tête de l'onglet, ouvert dès le début : « defi ») ================= */
+        /* ================= Le grand mélange (en bas, toujours ouvert) : questions des mondes 1 à 4 ================= */
         {
-            id: 'm5', icone: '🏆', titre: 'Le super défi', defi: true,
-            intro: 'Tout ce que tu as appris, mélangé.',
+            id: 'm6', icone: '🎲', titre: 'Le grand mélange', libre: true,
+            intro: 'Des questions tirées au hasard dans tous les mondes. Choisis ta distance !',
+            niveaux: [
+                { id: 'm5-melange', titre: '10 questions', melange: 10, intro: '$10$ questions tirées au hasard dans les quatre mondes.' },
+                { id: 'm6-melange20', titre: '20 questions', melange: 20, intro: '$20$ questions tirées au hasard dans les quatre mondes.' },
+                { id: 'm6-melange30', titre: '30 questions', melange: 30, intro: '$30$ questions tirées au hasard dans les quatre mondes. Garde ta concentration jusqu\'au bout !' }
+            ]
+        },
+
+        /* ================= Le super défi (en tête de l'onglet, ouvert dès le début) : un podium =================
+           « defi » : pour ouvrir la marche suivante, il faut au moins 90 % (2 étoiles : 1 erreur au plus sur 10) */
+        {
+            id: 'm5', icone: '🏆', titre: 'Le super défi', defi: true, libre: true,
+            intro: 'Trois épreuves, trois marches. Il faut au moins **90 %** de bonnes réponses pour monter sur la marche suivante.',
             carte: { titre: 'Démontrer', texte: 'Une démonstration part de ce qu\'on **sait** (les hypothèses), utilise une **propriété** du cours, puis **conclut**.\n« On sait que… Or… Donc… »' },
             niveaux: [
                 {
@@ -719,10 +735,69 @@ window.LOGIQUE = (function () {
                         { contexte: 'Camille dit : « **Au moins l\'un** de nous deux, Dylan ou moi, est un menteur. »', q: 'Qui est Camille ?', rep: 'CM', bonne: 'Chevalier',
                           expl: 'Si Camille mentait, la phrase serait fausse : aucun des deux ne serait menteur… donc Camille non plus. Contradiction : Camille dit vrai.' },
                         { contexte: 'Camille dit : « **Au moins l\'un** de nous deux, Dylan ou moi, est un menteur. »', q: 'Qui est Dylan ?', rep: 'CM', bonne: 'Menteur',
-                          expl: 'Camille est chevalière et dit vrai : l\'un des deux ment, et ce n\'est pas elle.' }
+                          expl: 'Camille est chevalière et dit vrai : l\'un des deux ment, et ce n\'est pas elle.' },
+                        { contexte: 'Élise dit : « **Si** je suis une chevalière, **alors** Fatou est une chevalière. »', q: 'Qui est Fatou ?', rep: 'CM', bonne: 'Chevalier',
+                          expl: 'Si Élise mentait, « je suis une chevalière » serait faux et sa phrase « Si… alors… » serait vraie : impossible pour une menteuse. Élise dit donc vrai, et Fatou est chevalière.' },
+                        { contexte: 'Gabriel dit : « Hugo et moi sommes **du même type**. »', q: 'Qui est Hugo ?', rep: 'CM', bonne: 'Chevalier',
+                          expl: 'Si Gabriel dit vrai, Hugo est chevalier comme lui. Si Gabriel ment, ils sont de types différents : Hugo est encore chevalier !' },
+                        { contexte: 'Gabriel dit : « Hugo et moi sommes **du même type**. »', q: 'Qui est Gabriel ?', rep: 'CM', bonne: 'On ne peut pas savoir',
+                          expl: 'Hugo est forcément chevalier, mais Gabriel peut être chevalier (phrase vraie) ou menteur (phrase fausse).' },
+                        { contexte: 'Inès dit : « Nous sommes **tous les trois** des menteurs. »\nJules dit : « **Exactement un** de nous trois est un chevalier. »\nKarim ne dit rien.', q: 'Qui est Karim ?', rep: 'CM', bonne: 'Menteur',
+                          expl: 'Inès ne peut pas dire vrai : elle est menteuse, donc il y a au moins un chevalier. Si Jules mentait, ce serait Karim, seul chevalier… et Jules dirait vrai : contradiction. Jules est donc le seul chevalier.' }
                     ]
                 },
-                { id: 'm5-melange', titre: 'Le grand mélange', melange: 10, intro: '$10$ questions tirées au hasard dans tous les mondes. Pas le droit à l\'erreur pour trois étoiles !' }
+                {
+                    id: 'm5-coffre', titre: 'Le coffre-fort',
+                    intro: 'Des codes, des indices, des étiquettes qui mentent. Prends un brouillon : ici, on élimine les possibilités une par une.',
+                    questions: [
+                        { contexte: 'Un code a trois chiffres.\n$682$ : un seul chiffre juste, et bien placé.\n$614$ : un seul chiffre juste, mais mal placé.\n$206$ : deux chiffres justes, mais mal placés.\n$738$ : aucun chiffre juste.\n$780$ : un seul chiffre juste, mais mal placé.', q: 'Quel est le code ?', rep: ['$042$', '$062$', '$402$', '$012$'], bonne: '$042$',
+                          expl: '$738$ élimine $7$, $3$ et $8$ : avec $780$, il y a un $0$. $6$ serait bien placé dans $682$ et mal placé dans $614$ : impossible. Donc $2$ est en dernier. $0$ n\'est ni au milieu ni à la fin : il est en premier. Dans $614$, $1$ serait bien placé : c\'est donc $4$, au milieu.' },
+                        { contexte: 'Un code est un nombre à deux chiffres. C\'est un multiple de $7$ et la somme de ses chiffres vaut $10$.', q: 'Combien de codes sont possibles ?', rep: 'NB', bonne: '$2$',
+                          expl: 'Parmi $14, 21, 28, 35, 42, 49, 56, 63, 70, 77, 84, 91, 98$, seuls $28$ et $91$ ont une somme de chiffres égale à $10$.' },
+                        { contexte: 'Un code est un nombre à deux chiffres **identiques**, multiple de $3$. On te donne un nouvel indice : « Le code est un multiple de $11$. »', q: 'Que t\'apprend ce nouvel indice ?', rep: ['Rien du tout', 'Il reste un seul code', 'Il reste deux codes', 'Il est impossible'], bonne: 'Rien du tout',
+                          expl: 'Les codes possibles sont $33$, $66$ et $99$ : ils sont déjà tous multiples de $11$. L\'indice est une condition **nécessaire** déjà connue.' },
+                        { contexte: 'Un trésor est dans l\'un des trois coffres A, B ou C. **Une seule** étiquette dit vrai.\nCoffre A : « Le trésor est ici. »\nCoffre B : « Le trésor n\'est pas ici. »\nCoffre C : « Le trésor n\'est pas dans A. »', q: 'Où est le trésor ?', rep: 'COFFRE', bonne: 'Dans B',
+                          expl: 'Dans A : A et B disent vrai (deux). Dans C : B et C disent vrai (deux). Dans B : seule l\'étiquette C dit vrai.' },
+                        { contexte: 'Un trésor est dans l\'un des trois coffres A, B ou C. **Une seule** étiquette dit vrai.\nCoffre A : « Le trésor n\'est pas dans C. »\nCoffre B : « Le trésor est dans A. »\nCoffre C : « Le trésor est ici. »', q: 'Où est le trésor ?', rep: 'COFFRE', bonne: 'On ne peut pas savoir',
+                          expl: 'Dans A : deux étiquettes vraies, impossible. Dans B : seule A dit vrai. Dans C : seule C dit vrai. Il reste donc **deux** possibilités.' },
+                        { contexte: 'Le code est l\'un de ces nombres : $15, 16, 19, 27, 28, 34, 36, 44, 45, 47$.\nLina connaît seulement le chiffre des dizaines, Malo seulement celui des unités. Chacun le sait.\nLina : « Je ne connais pas le code, et je suis sûre que Malo non plus. »\nMalo : « Au début je ne savais pas, mais maintenant je sais. »\nLina : « Alors moi aussi ! »', q: 'Quel est le code ?', rep: ['$16$', '$34$', '$36$', '$45$'], bonne: '$36$',
+                          expl: '$9$ et $8$ n\'apparaissent qu\'une fois comme unités : Lina est sûre que Malo ne sait pas, donc la dizaine n\'est ni $1$ ni $2$. Il reste $34, 36, 44, 45, 47$. Malo sait : ce n\'est pas l\'unité $4$. Il reste $36, 45, 47$. Lina sait : la dizaine est $3$.' },
+                        { contexte: 'Un code est un nombre à trois chiffres. C\'est **à la fois** le carré d\'un entier et le cube d\'un entier.', q: 'Combien de codes sont possibles ?', rep: 'NB', bonne: '$1$',
+                          expl: 'Les cubes à trois chiffres sont $125, 216, 343, 512, 729$. Un seul est un carré : $729=27^2=9^3$.' },
+                        { contexte: 'Un coffre a trois manettes : rouge, bleue et verte.\nSi la rouge est levée, alors la bleue est levée.\nSi la bleue est levée, alors la verte est baissée.\nLa rouge ou la verte est levée.', q: 'Que peut-on affirmer à coup sûr ?', rep: ['La rouge est levée', 'La bleue est levée', 'La rouge et la verte ne sont pas levées toutes les deux', 'La bleue et la verte sont levées toutes les deux'], bonne: 'La rouge et la verte ne sont pas levées toutes les deux',
+                          expl: 'Il y a deux possibilités : rouge et bleue levées, verte baissée ; ou verte levée, les deux autres baissées. Rouge levée entraîne bleue levée, donc verte baissée.' },
+                        { contexte: 'Un code est un nombre à deux chiffres. Quand on le divise par $2$, par $3$, par $4$ ou par $5$, il reste toujours $1$.', q: 'Quel est le code ?', rep: ['$31$', '$41$', '$61$', '$91$'], bonne: '$61$',
+                          expl: 'Le code moins $1$ est un multiple de $2$, $3$, $4$ et $5$, donc de $60$. À deux chiffres, il n\'y a que $60+1=61$.' },
+                        { contexte: 'Tu as trois clés et trois coffres. Chaque clé ouvre un seul coffre. Un essai, c\'est tester une clé dans un coffre.', q: 'Combien d\'essais suffisent, **même si tu n\'as pas de chance**, pour savoir quelle clé ouvre quel coffre ?', rep: ['$2$', '$3$', '$6$', '$9$'], bonne: '$3$',
+                          expl: 'Première clé : deux essais au plus (si elle rate deux coffres, c\'est le troisième). Deuxième clé : un seul essai sur les deux coffres restants. La dernière se déduit. $2+1=3$.' }
+                    ]
+                },
+                {
+                    id: 'm5-truquees', titre: 'Démonstrations truquées',
+                    intro: 'Chaque démonstration a l\'air parfaite. Trouve la **première ligne fausse**… s\'il y en a une. Attention : une conclusion vraie peut avoir une démonstration fausse !',
+                    questions: [
+                        { contexte: '« Démontrons que $2=1$. » Soit $a$ et $b$ deux réels non nuls tels que $a=b$.\nLigne 1 : $a^2=ab$\nLigne 2 : $a^2-b^2=ab-b^2$\nLigne 3 : $(a-b)(a+b)=b(a-b)$\nLigne 4 : $a+b=b$, donc $2b=b$ et $2=1$', q: 'Où est l\'erreur ?', rep: 'L4', bonne: 'Ligne 4',
+                          expl: 'On a divisé par $a-b$. Or $a=b$, donc $a-b=0$ : on ne divise jamais par zéro !' },
+                        { contexte: '« Démontrons que tous les réels sont nuls. » Soit $x$ un réel.\nLigne 1 : $x^2=(-x)^2$\nLigne 2 : $\\sqrt{x^2}=\\sqrt{(-x)^2}$\nLigne 3 : $x=-x$\nLigne 4 : $2x=0$, donc $x=0$', q: 'Où est l\'erreur ?', rep: 'L4', bonne: 'Ligne 3',
+                          expl: '$\\sqrt{x^2}$ n\'est pas toujours $x$ : c\'est $x$ si $x$ est positif, et $-x$ sinon. Par exemple $\\sqrt{(-3)^2}=3$.' },
+                        { contexte: '« Démontrons que le carré d\'un nombre impair est impair. »\nLigne 1 : soit $n$ impair, $n=2k+1$ avec $k$ entier\nLigne 2 : $n^2=4k^2+4k+1$\nLigne 3 : $n^2=2(2k^2+2k)+1$\nLigne 4 : $2k^2+2k$ est un entier, donc $n^2$ est impair', q: 'Où est l\'erreur ?', rep: 'L4', bonne: 'Aucune erreur',
+                          expl: 'Tout est juste : on a bien écrit $n^2$ sous la forme $2\\times\\text{entier}+1$.' },
+                        { contexte: '« Démontrons que la somme de deux nombres impairs est paire. »\nLigne 1 : soit $n$ et $m$ impairs, $n=2k+1$ et $m=2k+1$ avec $k$ entier\nLigne 2 : $n+m=4k+2$\nLigne 3 : $n+m=2(2k+1)$\nLigne 4 : donc $n+m$ est pair', q: 'Où est l\'erreur ?', rep: 'L4', bonne: 'Ligne 1',
+                          expl: 'Avec le même $k$, on a pris $n=m$ : on ne traite pas $3+7$, par exemple. Il faut $n=2k+1$ et $m=2k\'+1$. La conclusion est vraie, mais la démonstration est fausse.' },
+                        { contexte: '« Démontrons que si $n^2$ est un multiple de $4$, alors $n$ aussi. » Soit $n$ un entier.\nLigne 1 : $n^2=4k$ avec $k$ entier, donc $n^2$ est pair\nLigne 2 : $n^2$ est pair, donc $n$ est pair\nLigne 3 : $n=2p$ avec $p$ entier\nLigne 4 : donc $n$ est un multiple de $4$', q: 'Où est l\'erreur ?', rep: 'L4', bonne: 'Ligne 4',
+                          expl: 'Être pair est **nécessaire** pour être multiple de $4$, mais pas **suffisant**. Contre-exemple : $n=2$, car $n^2=4$.' },
+                        { contexte: 'Le quadrilatère $ABCD$ vérifie $AC=BD$.\nLigne 1 : les diagonales de $ABCD$ ont la même longueur\nLigne 2 : or, les diagonales d\'un rectangle ont la même longueur\nLigne 3 : donc $ABCD$ est un rectangle', q: 'Où est l\'erreur ?', rep: 'L3', bonne: 'Ligne 3',
+                          expl: 'La ligne 2 est vraie, mais on utilise sa **réciproque**, qui est fausse : un trapèze isocèle a aussi des diagonales de même longueur.' },
+                        { contexte: 'Un triangle $ABC$ vérifie $AB=5$, $AC=12$ et $BC=13$. « Démontrons qu\'il est rectangle en $A$. »\nLigne 1 : d\'après le théorème de Pythagore, $BC^2=AB^2+AC^2$\nLigne 2 : $13^2=169$ et $5^2+12^2=169$\nLigne 3 : donc $ABC$ est rectangle en $A$', q: 'Où est l\'erreur ?', rep: 'L3', bonne: 'Ligne 1',
+                          expl: 'Le théorème de Pythagore ne s\'applique que si l\'on **sait déjà** que le triangle est rectangle : c\'est ce qu\'on veut démontrer ! Il faut calculer d\'abord, puis utiliser la **réciproque**.' },
+                        { contexte: 'Soit $x$ un réel.\nLigne 1 : on suppose $x<3$\nLigne 2 : donc $x^2<9$\nLigne 3 : donc $-3<x<3$', q: 'Où est l\'erreur ?', rep: 'L3', bonne: 'Ligne 2',
+                          expl: 'Contre-exemple : $x=-5$. On a bien $-5<3$, mais $(-5)^2=25>9$.' },
+                        { contexte: 'Résoudre $\\dfrac{1}{x}<2$, avec $x\\neq 0$.\nLigne 1 : on multiplie les deux membres par $x$ : $1<2x$\nLigne 2 : on divise les deux membres par $2$ : $\\dfrac{1}{2}<x$\nLigne 3 : les solutions sont les réels $x>\\dfrac{1}{2}$', q: 'Où est l\'erreur ?', rep: 'L3', bonne: 'Ligne 1',
+                          expl: 'On ne connaît pas le signe de $x$ : s\'il est négatif, l\'inégalité change de sens. On a perdu des solutions, par exemple $x=-1$, car $\\dfrac{1}{-1}=-1<2$.' },
+                        { contexte: '« Démontrons que $\\sqrt{2}$ n\'est pas rationnel. »\nLigne 1 : supposons que $\\sqrt{2}=\\dfrac{p}{q}$, fraction irréductible avec $p$ et $q$ entiers non nuls\nLigne 2 : alors $p^2=2q^2$, donc $p^2$ est pair, donc $p$ est pair : $p=2k$\nLigne 3 : alors $4k^2=2q^2$, donc $q^2=2k^2$ et $q$ est pair\nLigne 4 : $p$ et $q$ sont pairs : la fraction n\'est pas irréductible, contradiction', q: 'Où est l\'erreur ?', rep: 'L4', bonne: 'Aucune erreur',
+                          expl: 'C\'est une **démonstration par l\'absurde** : on suppose le contraire, et on arrive à une contradiction. Elle a plus de $2\\,000$ ans !' }
+                    ]
+                }
             ]
         }
     ];
@@ -737,16 +812,17 @@ window.LOGIQUE = (function () {
 
     function etoiles(erreurs, total) {
         if (erreurs === 0) return 3;
-        if (erreurs === 1) return 2;
+        if (erreurs <= Math.max(1, Math.floor(total / 10))) return 2;   // 90 % ou plus (1 erreur sur 10, 2 sur 20, 3 sur 30)
         if (erreurs <= Math.max(2, Math.floor(total / 3))) return 1;
         return 0;
     }
     var MENTIONS = ['Pas encore… retente le niveau !', 'Assez bien', 'Bien', 'Très bien'];
 
     function tousNiveaux() { var t = []; MONDES.forEach(function (m) { m.niveaux.forEach(function (n) { t.push({ monde: m, niveau: n }); }); }); return t; }
-    function mondeFini(m) { return m.niveaux.every(function (n) { return meilleures[n.id] >= 1; }); }
-    function mondeOuvert(i) { return toutOuvert || i === 0 || MONDES[i].defi || mondeFini(MONDES[i - 1]); }
-    function niveauOuvert(m, j) { return toutOuvert || (mondeOuvert(MONDES.indexOf(m)) && (m.defi || j === 0 || meilleures[m.niveaux[j - 1].id] >= 1)); }
+    function seuil(m) { return m.defi ? 2 : 1; }   // étoiles pour ouvrir le niveau suivant : au super défi, 2 (90 %)
+    function mondeFini(m) { return m.niveaux.every(function (n) { return meilleures[n.id] >= seuil(m); }); }
+    function mondeOuvert(i) { return toutOuvert || i === 0 || MONDES[i].libre || mondeFini(MONDES[i - 1]); }
+    function niveauOuvert(m, j) { return toutOuvert || (mondeOuvert(MONDES.indexOf(m)) && ((m.libre && !m.defi) || j === 0 || meilleures[m.niveaux[j - 1].id] >= seuil(m))); }
     function totalEtoiles() { return tousNiveaux().reduce(function (s, x) { return s + (meilleures[x.niveau.id] || 0); }, 0); }
 
     /* ---------- Rendu ---------- */
@@ -776,7 +852,7 @@ window.LOGIQUE = (function () {
         el('h2', '', tete).textContent = 'Logique';
         var total = tousNiveaux().length * 3;
         el('p', 'logique-score', tete).textContent = '★ ' + totalEtoiles() + ' / ' + total;
-        texte(el('p', 'aide', zone), 'Avance de niveau en niveau : chaque niveau réussi (au moins **une étoile**) ouvre le suivant, et chaque monde terminé ouvre le monde suivant et te fait gagner une carte. Le **super défi** est ouvert tout de suite.');
+        texte(el('p', 'aide', zone), 'Avance de niveau en niveau : chaque niveau réussi (au moins **une étoile**) ouvre le suivant, et chaque monde terminé ouvre le monde suivant et te fait gagner une carte. Le **super défi** et le **grand mélange** sont ouverts tout de suite.');
         if (session && COMPTES_PROF.indexOf(code) >= 0) {
             var p = el('p', 'logique-prof', zone);
             bouton(p, 'secondaire', toutOuvert ? '🔒 Revenir au déblocage normal' : '🔓 Tout débloquer (aperçu professeure)', function () { toutOuvert = !toutOuvert; carte(); });
@@ -787,17 +863,18 @@ window.LOGIQUE = (function () {
             var sec = el('section', 'logique-monde' + (m.defi ? ' defi' : '') + (ouvert ? '' : ' ferme'), zone);
             var h = el('h3', '', sec);
             el('span', 'logique-icone', h).textContent = ouvert ? m.icone : '🔒';
-            texte(el('span', '', h), (m.defi ? '' : 'Monde ' + (i + 1) + ' · ') + m.titre);
+            texte(el('span', '', h), (m.libre ? '' : 'Monde ' + (i + 1) + ' · ') + m.titre);
             if (!ouvert) { el('p', 'aide', sec).textContent = 'Termine le monde ' + i + ' pour ouvrir celui-ci.'; return; }
             if (m.intro) texte(el('p', 'aide', sec), m.intro);
-            var chemin = el('ol', 'logique-chemin', sec);
+            var chemin = el('ol', 'logique-chemin' + (m.defi ? ' podium' : ''), sec);
             m.niveaux.forEach(function (n, j) {
                 var li = el('li', '', chemin), ok = niveauOuvert(m, j), et = meilleures[n.id] || 0;
-                var b = el('button', 'logique-niveau' + (ok ? '' : ' ferme') + (et ? ' fait' : ''), li);
+                var b = el('button', 'logique-niveau' + (ok ? '' : ' ferme') + (et >= seuil(m) ? ' fait' : ''), li);
                 b.type = 'button'; b.disabled = !ok;
-                el('span', 'logique-num', b).textContent = ok ? (j + 1) : '🔒';
+                el('span', 'logique-num', b).textContent = m.defi ? ['🥉', '🥈', '🥇'][j] : ok ? (j + 1) : '🔒';
+                if (m.defi) el('span', 'logique-place', b).textContent = ['Troisième place', 'Deuxième place', 'Première place'][j];
                 texte(el('span', 'logique-nom', b), n.titre);
-                el('span', 'logique-etoiles', b).textContent = rangee(et, 3);
+                el('span', 'logique-etoiles', b).textContent = ok || !m.defi ? rangee(et, 3) : '🔒 90 % à la marche d\'avant';
                 b.setAttribute('aria-label', 'Niveau ' + (j + 1) + ' : ' + n.titre + (ok ? ', ' + et + ' étoile' + (et > 1 ? 's' : '') + ' sur 3' : ', verrouillé'));
                 if (ok) b.onclick = function () { jouer(m, n); };
             });
@@ -831,7 +908,7 @@ window.LOGIQUE = (function () {
     function questionsDe(n) {
         if (n.melange) {
             var toutes = [];
-            MONDES.forEach(function (m) { m.niveaux.forEach(function (x) { (x.questions || x.banque || []).forEach(function (q) { if (q.type !== 'ordre') toutes.push({ q: q, bonne: q.bonne, monde: m.id }); }); }); });
+            MONDES.forEach(function (m) { if (m.libre) return; m.niveaux.forEach(function (x) { (x.questions || x.banque || []).forEach(function (q) { if (q.type !== 'ordre') toutes.push({ q: q, bonne: q.bonne, monde: m.id }); }); }); });
             return alterner(toutes, n.melange, function (x) { return x.monde; }).map(function (x) { return x.q; });   // on change de monde à chaque question
         }
         var l = n.questions || n.banque || [];
@@ -945,7 +1022,12 @@ window.LOGIQUE = (function () {
             el('strong', 'logique-carte-titre', c).textContent = p.monde.carte.titre;
             texte(el('p', '', c), p.monde.carte.texte);
             var i = MONDES.indexOf(p.monde);
-            if (MONDES[i + 1] && !MONDES[i + 1].defi && !p.monde.defi) el('p', '', bilan).textContent = '🔓 Le monde ' + (i + 2) + ' est ouvert : ' + MONDES[i + 1].titre + '.';
+            if (MONDES[i + 1] && !MONDES[i + 1].libre) el('p', '', bilan).textContent = '🔓 Le monde ' + (i + 2) + ' est ouvert : ' + MONDES[i + 1].titre + '.';
+        }
+        if (p.monde.defi) {
+            var marche = p.monde.niveaux.indexOf(p.niveau), haut = marche === p.monde.niveaux.length - 1;
+            texte(el('p', '', bilan), et < 2 ? 'Il faut au moins **90 %** de bonnes réponses pour ' + (haut ? 'gagner la première place.' : 'monter sur la marche suivante.') :
+                ['🥉 Troisième place gagnée ! La deuxième marche est ouverte.', '🥈 Deuxième place gagnée ! La plus haute marche est ouverte.', '🥇 Première place : tu es en haut du podium !'][marche]);
         }
         var act = el('div', 'logique-actions', bilan);
         bouton(act, 'secondaire', '↻ Rejouer ce niveau', function () { jouer(p.monde, p.niveau); });
