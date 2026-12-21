@@ -183,7 +183,7 @@ window.APPRENDRE = (function () {
     ];
 
     /* ---------- État ---------- */
-    var zone, session, num = 0, univers = null, passages = 0, liens = 0, jours = {}, reponse = null, defi = null, chronos = {}, depart = null, encre = false, mythes = {}, bulle = false, chif = 0, minuterie = null, video = 0, ours = null;   // chif : 0 consigne, 1 chiffres affichés, 2 rappel, 3 réponse ; video : 0 consigne, 1 lecture, 2 réponse
+    var zone, session, num = 0, univers = null, passages = 0, liens = 0, jours = {}, reponse = null, defi = null, chronos = {}, depart = null, encre = false, mythes = {}, conseils = false, bulle = false, chif = 0, minuterie = null, video = 0, ours = null;   // chif : 0 consigne, 1 chiffres affichés, 2 rappel, 3 réponse ; video : 0 consigne, 1 lecture, 2 réponse
     var VIDEO = 'KB_lTKZm1Ts';
 
     function cle(n) { return 'apprendre:' + String(session && session.code || '').toUpperCase() + ':' + n; }
@@ -384,9 +384,11 @@ window.APPRENDRE = (function () {
         var d = DIAPOS[num], bloc = zone.querySelector('.ap-diapo');
         bloc.innerHTML = insecables('<h3 tabindex="-1">' + d.t + '</h3>' + d.c());
         zone.querySelector('.ap-num').textContent = (num + 1) + ' / ' + DIAPOS.length;
-        zone.querySelector('.ap-barre i').style.width = 100 * (num + 1) / DIAPOS.length + '%';
+        bloc.hidden = zone.querySelector('.ap-nav').hidden = conseils;
+        zone.querySelector('.ap-onglet-conseils').hidden = !conseils;
+        zone.querySelector('.ap-barre i').style.width = conseils ? 0 : 100 * (num + 1) / DIAPOS.length + '%';
         zone.querySelectorAll('.ap-chapitres button').forEach(function (b, i) {
-            var ici = num >= CHAPITRES[i][1] && (i === CHAPITRES.length - 1 || num < CHAPITRES[i + 1][1]);
+            var ici = i === CHAPITRES.length ? conseils : !conseils && num >= CHAPITRES[i][1] && (i === CHAPITRES.length - 1 || num < CHAPITRES[i + 1][1]);   // dernier bouton : Conseils
             if (ici) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
         });
         zone.querySelector('[data-ap="prec"]').disabled = num === 0;
@@ -395,17 +397,20 @@ window.APPRENDRE = (function () {
         var rappel = zone.querySelector('.ap-rappel');
         rappel.hidden = defi === null;
         rappel.innerHTML = defi === null ? '' : '🎯 <b>Mon défi de la semaine :</b> ' + DEFIS[defi];
-        var cible = focusTitre ? bloc.querySelector('h3') : action && bloc.querySelector('[data-ap="' + action + '"]');
+        var cible = focusTitre ? (conseils ? zone.querySelector('.ap-onglet-conseils h3') : bloc.querySelector('h3')) : action && bloc.querySelector('[data-ap="' + action + '"]');
         if (cible) cible.focus({ preventScroll: true });
     }
-    function aller(n) {
+    function aller(n, versConseils) {
+        conseils = !!versConseils;
         clearTimeout(minuterie); if (chif < 3) chif = 0;
         bulle = false;
         depart = null; if (video === 1) video = 0;   // quitter la diapo arrête la vidéo
         num = (n + DIAPOS.length) % DIAPOS.length;
         dessiner(true);
         var cadre = zone.querySelector('.ap-cadre');
-        if (cadre.getBoundingClientRect().top < 0) cadre.scrollIntoView({ block: 'start' });   // téléphone : on revient en haut de la diapo
+        var barre = document.querySelector('.navbar'), bas = barre ? Math.max(0, barre.getBoundingClientRect().bottom) : 0;   // barre du site, haute sur téléphone
+        cadre.style.scrollMarginTop = bas + 12 + 'px';
+        if (cadre.getBoundingClientRect().top < bas) cadre.scrollIntoView({ block: 'start' });   // téléphone : on revient en haut de la diapo
     }
     // bulle au-dessus du bouton choisi (en dessous s'il n'y a pas la place), flèche pointée vers lui
     function placerBulle() {
@@ -423,6 +428,7 @@ window.APPRENDRE = (function () {
         var m = a.split(':'), v = m[1];
         if (a === 'prec') { if (num) aller(num - 1); return; }
         if (a === 'suiv') return aller(num + 1);
+        if (a === 'conseils') return aller(num, true);
         if (m[0] === 'chap') return aller(+v);
         if (m[0] === 'onglet') { location.hash = v; return; }
         if (m[0] === 'univers') { bulle = !(bulle && univers === v); univers = v; garder('univers', v); }   // second clic : la bulle se referme
@@ -471,17 +477,17 @@ window.APPRENDRE = (function () {
         '.ap-dendrite { fill: none; stroke: var(--c-seconde); stroke-width: 3; stroke-linecap: round; opacity: .6; } .ap-cellule { fill: var(--c-seconde); } .ap-axone { fill: none; stroke: var(--c-seconde); stroke-linecap: round; } .ap-signal { fill: #ffb703; }' +
         '.ap-axe { fill: none; stroke: var(--muted); stroke-width: 1.5; } .ap-oubli { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 6 5; } .ap-memoire { fill: none; stroke: var(--c-seconde); stroke-width: 3.5; stroke-linejoin: round; } .ap-point { fill: var(--orange); } .ap-dessin .ap-nom-oubli { fill: var(--muted); } .ap-dessin .ap-nom-memoire { fill: var(--c-seconde); font-weight: 700; }' +
         '.ap-defis { display: grid; gap: 8px; margin-bottom: 14px; } .interactif button.ap-defi { margin: 0; text-align: left; min-height: 44px; padding: 10px 14px; border-radius: 10px; background: var(--surface); color: var(--text); border: 2px solid var(--line); font-size: 1rem; font-weight: 400; } .interactif button.ap-defi:hover, .interactif button.ap-defi[aria-pressed="true"] { border-color: var(--c-seconde); } .interactif button.ap-defi[aria-pressed="true"] { background: var(--bleu-doux); font-weight: 600; }' +
-        '.ap-chapitres { display: grid; grid-template-columns: repeat(4, 1fr); } .interactif button.ap-chap { margin: 0; padding: 8px 4px; min-height: 44px; border: 0; border-radius: 0; background: var(--surface); color: var(--muted); font-size: .9rem; font-weight: 400; } .interactif button.ap-chap:hover { color: var(--c-seconde); } .interactif button.ap-chap[aria-current] { color: var(--c-seconde); font-weight: 700; }' +
+        '.ap-chapitres { display: flex; } .ap-diapo[hidden], .ap-nav[hidden] { display: none; } .ap-onglet-conseils { padding: 22px 26px 26px; } .ap-onglet-conseils > h3 { margin: 0 0 16px; font-size: 1.45rem; line-height: 1.25; color: var(--c-seconde); outline: none; } .interactif button.ap-chap { flex: 1 1 auto; margin: 0; padding: 8px 4px; min-height: 44px; border: 0; border-radius: 0; background: var(--surface); color: var(--muted); font-size: .9rem; font-weight: 400; } .interactif button.ap-chap:hover { color: var(--c-seconde); } .interactif button.ap-chap[aria-current] { color: var(--c-seconde); font-weight: 700; }' +
         '.ap-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; } .ap-partie { border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .ap-partie p { margin: 4px 0 10px; } .interactif .ap-partie button { margin: 0 10px 0 0; } .ap-temps { font-weight: 700; white-space: nowrap; }' +
         '.ap-diapo .ap-chiffres { text-align: center; font: 700 1.7rem/1.4 var(--f-mono); color: var(--c-seconde); margin: 16px 0; }' +
         '.ap-video { aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #000; } .ap-video iframe { display: block; width: 100%; height: 100%; border: 0; }' +
         '.ap-encres { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 16px; border-radius: 12px; background: #fff; font-size: 1.5rem; font-weight: 800; } .ap-encres .e-r { color: #d62828; } .ap-encres .e-b { color: #1d5fd6; } .ap-encres .e-v { color: #2b8a3e; } .ap-encres .e-j { color: #e0a800; }' +
         '.ap-mythes { list-style: none; margin: 0; padding: 0; } .ap-mythes li { padding: 12px 0; border-top: 1px solid var(--line); } .ap-mythes li > div { display: flex; gap: 8px; } .ap-mythes p { margin: 0 0 8px; } .ap-mythes .ap-bulle { margin: 10px 0 0; } .interactif .ap-mythes button { margin: 0; }' +
         '.ap-rappel { max-width: 760px; margin: 0 auto 14px; background: var(--bleu-doux); border-radius: 12px; padding: 10px 16px; box-sizing: border-box; }' +
-        '.ap-conseils { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; } .ap-conseils li { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; line-height: 1.5; } .ap-conseils h3 { margin: 0 0 6px; font-size: 1.08rem; } .ap-conseils p { margin: 0 0 10px; font-size: .95rem; }' +
+        '.ap-conseils { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; } .ap-conseils li { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; line-height: 1.5; } .ap-conseils h4 { margin: 0 0 6px; font-size: 1.08rem; } .ap-conseils p { margin: 0 0 10px; font-size: .95rem; }' +
         '.interactif .ap-conseils button { margin: auto 0 0; align-self: flex-start; min-height: 40px; }' +
         '.interactif .ap-zone button:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 2px; }' +
-        '@media (max-width: 600px) { .ap-parties { grid-template-columns: 1fr; } .interactif button.ap-chap { font-size: .8rem; } .ap-diapo { padding: 18px 16px 4px; min-height: 0; } .interactif button.ap-carte-u { padding: 6px 11px; font-size: .9rem; } .ap-nav { padding: 10px 14px 14px; } }' +
+        '@media (max-width: 600px) { .ap-parties { grid-template-columns: 1fr; } .interactif button.ap-chap { font-size: .75rem; padding: 8px 3px; } .ap-onglet-conseils { padding: 18px 16px 20px; } .ap-diapo { padding: 18px 16px 4px; min-height: 0; } .interactif button.ap-carte-u { padding: 6px 11px; font-size: .9rem; } .ap-nav { padding: 10px 14px 14px; } }' +
         '@media (prefers-reduced-motion: reduce) { .ap-barre i { transition: none; } .ap-signal { display: none; } .ap-parole { animation: none; } }';
 
     function monter() {
@@ -491,21 +497,22 @@ window.APPRENDRE = (function () {
         function ongletVisible(n) { var o = document.getElementById('onglet-' + n); return !!o && !o.hidden; }
         zone.className = 'ap-zone';
         zone.innerHTML = '<h2>Bien apprendre</h2><p class="ap-rappel" hidden></p>' +
-            '<div class="ap-cadre" role="group" aria-label="Diaporama : comment on apprend"><div class="ap-chapitres">' + CHAPITRES.map(function (c) { return bouton('chap:' + c[1], c[0], 'ap-chap'); }).join('') + '</div><div class="ap-barre" aria-hidden="true"><i></i></div><div class="ap-diapo"></div>' +
-            '<div class="ap-nav">' + bouton('prec', '← Retour', 'secondaire') + '<span class="ap-num"></span>' + bouton('suiv', 'Suivant →', '') + '</div></div>' +
-            '<h2>Les conseils à garder sous la main</h2><ul class="ap-conseils">' + CONSEILS.map(function (c) {
-                return '<li><h3><span aria-hidden="true">' + c.i + '</span> ' + c.t + '</h3><p>' + c.x + '</p>' + (c.o && ongletVisible(c.o) ? bouton('onglet:' + c.o, c.l, 'secondaire') : '') + '</li>';
-            }).join('') + '</ul>';
+            '<div class="ap-cadre" role="group" aria-label="Diaporama : comment on apprend"><div class="ap-chapitres">' + CHAPITRES.map(function (c) { return bouton('chap:' + c[1], c[0], 'ap-chap'); }).join('') + bouton('conseils', 'Conseils', 'ap-chap') + '</div><div class="ap-barre" aria-hidden="true"><i></i></div><div class="ap-diapo"></div>' +
+            '<div class="ap-nav">' + bouton('prec', '← Retour', 'secondaire') + '<span class="ap-num"></span>' + bouton('suiv', 'Suivant →', '') + '</div>' +
+            '<div class="ap-onglet-conseils" hidden><h3 tabindex="-1">Les conseils à garder sous la main</h3><ul class="ap-conseils">' + CONSEILS.map(function (c) {
+                return '<li><h4><span aria-hidden="true">' + c.i + '</span> ' + c.t + '</h4><p>' + c.x + '</p>' + (c.o && ongletVisible(c.o) ? bouton('onglet:' + c.o, c.l, 'secondaire') : '') + '</li>';
+            }).join('') + '</ul></div></div>';
         zone.onclick = function (e) { var b = e.target.closest('[data-ap]'); if (b) agir(b.dataset.ap); else if (bulle) { bulle = false; dessiner(); } };   // clic ailleurs : ferme la bulle
         var cadre = zone.querySelector('.ap-cadre'), x0 = null, y0 = 0;
         cadre.onkeydown = function (e) {
+            if (conseils) return;
             if (e.key === 'ArrowRight' && num < DIAPOS.length - 1) { e.preventDefault(); aller(num + 1); }
             if (e.key === 'ArrowLeft' && num) { e.preventDefault(); aller(num - 1); }
         };
         // téléphone : glisser vers la gauche ou la droite change de diapo
         cadre.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
         cadre.addEventListener('touchend', function (e) {
-            if (x0 === null) return;
+            if (x0 === null || conseils) return;
             var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
             if (Math.abs(dx) < 60 || Math.abs(dx) < 2 * Math.abs(dy)) return;
             if (dx < 0 && num < DIAPOS.length - 1) aller(num + 1); else if (dx > 0 && num) aller(num - 1);
@@ -522,7 +529,7 @@ window.APPRENDRE = (function () {
             if (!zone) return;
             session = s || null;
             if (!s) { zone.textContent = ''; return; }
-            num = 0; passages = 0; liens = 0; jours = {}; reponse = null; defi = null; chronos = {}; depart = null; encre = false; mythes = {}; bulle = false; chif = 0; clearTimeout(minuterie); video = 0; ours = null;
+            num = 0; passages = 0; liens = 0; jours = {}; reponse = null; defi = null; chronos = {}; depart = null; encre = false; mythes = {}; conseils = false; bulle = false; chif = 0; clearTimeout(minuterie); video = 0; ours = null;
             univers = UNIVERS[lire('univers')] ? lire('univers') : null;
             var d = (lire('defi') || '').split('|');
             if (d[0] === lundi() && DEFIS[+d[1]]) defi = +d[1];
