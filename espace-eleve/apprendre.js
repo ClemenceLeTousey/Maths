@@ -203,7 +203,7 @@ window.APPRENDRE = (function () {
         { i: '🔁', t: 'Refais tes ratés', x: 'Lis la correction, cache-la, puis refais l’exercice en entier. Recommence quelques jours plus tard.', o: 'remediation', l: 'Ouvrir Remédiation' },
         { i: '🗣️', t: 'Explique', x: 'Raconte la méthode à quelqu’un, ou à voix haute pour toi. L’endroit où tu bloques, c’est ce qu’il faut revoir.' },
         { i: '📵', t: 'Une chose à la fois', x: 'Éloigne le téléphone, travaille 20 minutes, puis fais une vraie pause. Chaque notification te fait perdre le fil.' },
-        { i: '😴', t: 'Dors', x: 'Pendant ton sommeil, ton cerveau consolide ce que tu as appris dans la journée. Une nuit trop courte avant un devoir te dessert.' },
+        { i: '😴', t: 'Dors', x: 'Pendant ton sommeil, ton cerveau consolide ce que tu as appris dans la journée. Et quand on est fatigué, on fonctionne moins bien : en devoir, en cours, et toute la journée en général.' },
         { i: '✋', t: 'Demande', x: 'Si tu bloques depuis 10 minutes, note précisément où, et pose ta question.', o: 'echange', l: 'Écrire un message' }
     ];
 
