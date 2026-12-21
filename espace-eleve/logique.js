@@ -6,9 +6,10 @@
    AJOUTER UNE QUESTION : un bloc dans la liste « questions » d'un niveau.
      contexte : (facultatif) la règle ou la situation, affichée en encadré au-dessus de la question
      q        : la question
-     rep      : jeu de réponses prédéfini (ONP, VF, PROP, SYMB, ENS, CM) ou liste de réponses (mélangées)
+     rep      : jeu de réponses prédéfini (ONP, VF, PROP, SYMB, ENS, CM, THEO) ou liste de réponses (mélangées)
      bonne    : le texte exact de la bonne réponse
      expl     : l'explication affichée après la réponse
+     th       : (facultatif) thème : deux questions qui se suivent n'ont pas le même thème
    Question « ordre » : { type: 'ordre', q, etapes: [dans le bon ordre], expl } : l'élève remet les étapes dans l'ordre.
    Ne jamais changer l'id d'un niveau en ligne (il sert à retrouver les résultats). Maths entre $…$, gras entre **…**. */
 window.LOGIQUE = (function () {
@@ -20,9 +21,11 @@ window.LOGIQUE = (function () {
         PROP: ['Proposition vraie', 'Proposition fausse', 'Pas une proposition'],
         SYMB: ['$\\Longrightarrow$', '$\\Longleftarrow$', '$\\Longleftrightarrow$'],
         ENS: ['$\\mathbb{N}$', '$\\mathbb{Z}$', '$\\mathbb{D}$', '$\\mathbb{Q}$', '$\\mathbb{R}$'],
+        THEO: ['Théorème de Pythagore', 'Théorème de Thalès', 'Réciproque de Pythagore', 'Réciproque de Thalès', 'Contraposée de Pythagore', 'Contraposée de Thalès'],
         CM: ['Chevalier', 'Menteur', 'On ne peut pas savoir', 'Impossible']
     };
     var IMP = '$\\Longrightarrow$', REC = '$\\Longleftarrow$', EQU = '$\\Longleftrightarrow$';
+    var NS = ['nécessaire mais pas suffisante', 'suffisante mais pas nécessaire', 'nécessaire et suffisante'];
 
     /* ---------- Figures (SVG) ----------
        fig({ pts: {A: [x, y]…}  (un nom commençant par _ n'est pas écrit),
@@ -74,12 +77,20 @@ window.LOGIQUE = (function () {
         function sur(Q, r) { return [+(A[0] + r * (Q[0] - A[0])).toFixed(1), +(A[1] + r * (Q[1] - A[1])).toFixed(1)]; }
         return fig({ pts: { A: A, B: B, C: C, M: sur(B, k), N: sur(C, l) }, segs: ['AB', 'AC', 'BC', 'MN'], points: 'MN', alt: alt });
     }
+    // triangle ABC coupé par (MN) : la même figure sert pour Pythagore et pour Thalès ; droit : angle droit codé en A
+    function figMixte(droit) {
+        return fig({ h: 215, pts: { A: [60, 180], B: [60, 30], C: [260, 180], M: [60, 130], N: [126.7, 180] }, segs: ['AB', 'AC', 'BC', 'MN'], droit: droit ? 'BAC' : [], points: 'MN',
+            lab: { A: [-14, 14], M: [-18, 0], N: [0, 20] }, alt: 'Triangle ABC' + (droit ? ' rectangle en A' : '') + ', M sur le segment AB, N sur le segment AC, droite MN' });
+    }
     // figures du niveau « Le milieu » et « Quadrilatères » (montrées avec la correction : elles donneraient la réponse)
     var SOUS = { A: [0, 18], B: [0, 18], K: [0, -18], I: [0, 18] };
     var F_MILIEU = fig({ h: 110, pts: { A: [40, 55], K: [160, 55], B: [280, 55] }, segs: ['AB'], egaux: [['AK', 'KB']], points: 'K', lab: SOUS, alt: 'K milieu du segment AB : KA = KB' });
     var F_MEDIATRICE = fig({ pts: { A: [50, 150], I: [160, 150], B: [270, 150], K: [160, 45], _1: [160, 195], _2: [160, 15] }, segs: ['AB', 'KA', 'KB'], tirets: [['_1', '_2']], egaux: [['KA', 'KB'], ['AI', 'IB']], droit: 'BIK', points: 'KI', lab: { A: [-14, 0], B: [14, 0], I: [-12, 16], K: [16, -10] }, alt: 'K sur la médiatrice de AB, au-dessus du segment : KA = KB mais K n’est pas le milieu I' });
     var F_SUR_SEGMENT = fig({ h: 110, pts: { A: [40, 55], K: [105, 55], B: [280, 55] }, segs: ['AB'], points: 'K', lab: SOUS, alt: 'K sur le segment AB, mais pas au milieu' });
     var F_DETOUR = fig({ pts: { A: [40, 150], B: [280, 150], K: [125, 45] }, segs: ['AB'], tirets: ['KA', 'KB'], points: 'K', alt: 'K hors du segment AB : le trajet A, K, B est plus long que AB' });
+    var F_DEHORS = fig({ h: 110, pts: { K: [40, 55], A: [120, 55], B: [280, 55] }, segs: ['AB'], tirets: ['KA'], points: 'KA', lab: SOUS, alt: 'K, A, B alignés dans cet ordre avec AB = 2 AK : K est hors du segment AB' });
+    var F_CERCLE = fig({ pts: { A: [110, 105], B: [270, 105], K: [150, 35.7] }, segs: ['AB', 'AK'], points: 'KA', lab: { A: [-6, 18], B: [0, 18], K: [12, -12] }, alt: 'K sur le cercle de centre A et de rayon la moitié de AB, hors du segment AB' })
+        .replace('</svg>', '<circle cx="110" cy="105" r="80" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 5"/></svg>');
     var CARRE = { pts: { A: [100, 170], B: [220, 170], C: [220, 50], D: [100, 50] }, segs: ['AB', 'BC', 'CD', 'DA'] };
     function plus(base, x) { var o = {}; [base, x].forEach(function (s) { for (var k in s) o[k] = s[k]; }); return fig(o); }
     var LOSANGE = { pts: { A: [60, 100], B: [160, 170], C: [260, 100], D: [160, 30] }, segs: ['AB', 'BC', 'CD', 'DA'], egaux: [['AB', 'BC', 'CD', 'DA']] };
@@ -557,17 +568,31 @@ window.LOGIQUE = (function () {
             carte: { titre: 'La contraposée', texte: 'La **contraposée** de « Si P alors Q » est « Si (non Q) alors (non P) ».\nElle est **toujours** vraie quand l\'implication est vraie.\nExemple : si $BC^2\\neq AB^2+AC^2$, alors $ABC$ n\'est pas rectangle en $A$.' },
             niveaux: [
                 {
-                    id: 'm4-milieu', titre: 'Le milieu',
-                    intro: '$A$ et $B$ sont deux points distincts, $K$ est un point du plan.',
-                    questions: [
-                        { q: 'Si $K$ est le milieu de $[AB]$, alors $KA=KB$.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est la définition du milieu.', figureExpl: F_MILIEU },
-                        { q: 'Si $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: 'Tout point de la **médiatrice** de $[AB]$ vérifie $KA=KB$, mais un seul est le milieu.', figureExpl: F_MEDIATRICE },
-                        { q: 'Si $K$ est le milieu de $[AB]$, alors $KA+KB=AB$.', rep: 'VF', bonne: 'Vrai', expl: 'Le milieu est sur le segment $[AB]$.', figureExpl: F_MILIEU },
-                        { q: 'Si $KA+KB=AB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: '$KA+KB=AB$ signifie seulement que $K\\in[AB]$ : $K$ peut être n\'importe où sur le segment.', figureExpl: F_SUR_SEGMENT },
-                        { q: 'Si $K\\in[AB]$, alors $KA+KB=AB$.', rep: 'VF', bonne: 'Vrai', expl: 'Sur le segment, les deux longueurs s\'ajoutent.', figureExpl: F_SUR_SEGMENT },
-                        { q: 'Si $KA+KB=AB$, alors $K\\in[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Hors du segment, on fait un détour : $KA+KB>AB$ (inégalité triangulaire).', figureExpl: F_DETOUR },
-                        { q: 'Si $K\\in[AB]$ **et** $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Il faut les **deux** conditions : sur le segment, et à égale distance.', figureExpl: F_MILIEU }
-                    ]
+                    id: 'm4-milieu', titre: 'Le milieu', tirage: 10, banque: avec('$A$ et $B$ sont deux points distincts, $K$ est un point du plan.', [
+                        // th : thème ; deux questions qui se suivent n'ont pas le même (voir « alterner »)
+                        { th: 'egal', q: 'Si $K$ est le milieu de $[AB]$, alors $KA=KB$.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est la définition du milieu.', figureExpl: F_MILIEU },
+                        { th: 'egal', q: 'Si $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: 'Tout point de la **médiatrice** de $[AB]$ vérifie $KA=KB$, mais un seul est le milieu.', figureExpl: F_MEDIATRICE },
+                        { th: 'egal', q: 'Si $KA\\neq KB$, alors $K$ n\'est pas le milieu de $[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'C\'est la **contraposée** de « si $K$ est le milieu de $[AB]$, alors $KA=KB$ » : elle est vraie aussi.', figureExpl: F_SUR_SEGMENT },
+                        { th: 'egal', q: 'Si $K$ n\'est pas le milieu de $[AB]$, alors $KA\\neq KB$.', rep: 'VF', bonne: 'Faux', expl: 'Un point de la **médiatrice** peut vérifier $KA=KB$ sans être le milieu.', figureExpl: F_MEDIATRICE },
+                        { th: 'egal', q: 'Quel symbole mettre ?\n$KA=KB$ … $K$ est le milieu de $[AB]$', rep: 'SYMB', bonne: REC, expl: 'Le milieu donne $KA=KB$, mais $KA=KB$ ne donne pas le milieu : seule la flèche vers la gauche est vraie.', figureExpl: F_MEDIATRICE },
+                        { th: 'somme', q: 'Si $K$ est le milieu de $[AB]$, alors $KA+KB=AB$.', rep: 'VF', bonne: 'Vrai', expl: 'Le milieu est sur le segment $[AB]$.', figureExpl: F_MILIEU },
+                        { th: 'somme', q: 'Si $KA+KB=AB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: '$KA+KB=AB$ signifie seulement que $K\\in[AB]$ : $K$ peut être n\'importe où sur le segment.', figureExpl: F_SUR_SEGMENT },
+                        { th: 'somme', q: 'Si $KA+KB=AB$, alors $K\\in[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Hors du segment, on fait un détour : $KA+KB>AB$ (inégalité triangulaire).', figureExpl: F_DETOUR },
+                        { th: 'somme', q: 'Quel symbole mettre ?\n$K\\in[AB]$ … $KA+KB=AB$', rep: 'SYMB', bonne: EQU, expl: 'Sur le segment, les longueurs s\'ajoutent ; hors du segment, on fait un détour. Les deux sens sont vrais.', figureExpl: F_DETOUR },
+                        { th: 'condition', q: 'Pour que $K$ soit le milieu de $[AB]$, avoir $KA=KB$ est une condition…', rep: NS, bonne: 'nécessaire mais pas suffisante', expl: 'Le milieu vérifie toujours $KA=KB$, mais les autres points de la médiatrice aussi.', figureExpl: F_MEDIATRICE },
+                        { th: 'condition', q: 'Pour que $K$ soit le milieu de $[AB]$, avoir $K\\in[AB]$ **et** $KA=KB$ est une condition…', rep: NS, bonne: 'nécessaire et suffisante', expl: 'Sur le segment **et** à égale distance : seul le milieu convient.', figureExpl: F_MILIEU },
+                        { th: 'condition', q: 'Pour que $K$ appartienne à $[AB]$, être le milieu de $[AB]$ est une condition…', rep: NS, bonne: 'suffisante mais pas nécessaire', expl: 'Le milieu est sur le segment, mais un point du segment n\'est pas forcément le milieu.', figureExpl: F_SUR_SEGMENT },
+                        { th: 'moitie', q: 'Si $AB=2\\,AK$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: '$K$ peut être n\'importe où sur le cercle de centre $A$ et de rayon $\\dfrac{AB}{2}$.', figureExpl: F_CERCLE },
+                        { th: 'moitie', q: 'Si $A$, $B$, $K$ sont alignés et $AB=2\\,AK$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: '$K$ peut être de l\'autre côté de $A$, **hors** du segment $[AB]$.', figureExpl: F_DEHORS },
+                        { th: 'moitie', q: 'Si $A$, $B$, $K$ sont alignés et $KA=KB$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Vrai', expl: 'Sur la droite $(AB)$, un seul point est à égale distance de $A$ et de $B$ : le milieu.', figureExpl: F_MILIEU },
+                        { th: 'valeurs', q: '$AB=10$ et $KA=5$. $K$ est-il le milieu de $[AB]$ ?', rep: 'ONP', bonne: 'On ne peut pas savoir', expl: 'On ne connaît pas $KB$ : $K$ peut être n\'importe où sur le cercle de centre $A$ et de rayon $5$.', figureExpl: F_CERCLE },
+                        { th: 'valeurs', q: '$AB=10$, $KA=5$ et $KB=5$. $K$ est-il le milieu de $[AB]$ ?', rep: 'ONP', bonne: 'Oui', expl: '$KA+KB=10=AB$, donc $K\\in[AB]$. De plus $KA=KB$ : $K$ est le milieu.', figureExpl: F_MILIEU },
+                        { th: 'valeurs', q: '$AB=10$, $KA=6$ et $KB=6$. $K$ est-il le milieu de $[AB]$ ?', rep: 'ONP', bonne: 'Non', expl: '$KA+KB=12\\neq 10$ : $K$ n\'est pas sur $[AB]$. Il est seulement sur la médiatrice.', figureExpl: F_MEDIATRICE },
+                        { th: 'valeurs', q: '$KA=5$ et $KB=5$. $K$ est-il le milieu de $[AB]$ ?', rep: 'ONP', bonne: 'On ne peut pas savoir', expl: 'Tout dépend de $AB$ : c\'est le milieu si $AB=10$, pas si $AB=8$.', figureExpl: F_MEDIATRICE },
+                        { th: 'autre', q: 'Quel symbole mettre ?\n$B$ est le symétrique de $A$ par rapport à $K$ … $K$ est le milieu de $[AB]$', rep: 'SYMB', bonne: EQU, expl: 'C\'est la définition de la symétrie centrale : les deux phrases disent la même chose.', figureExpl: F_MILIEU },
+                        { th: 'autre', q: 'Si $A$ et $B$ sont sur un même cercle de centre $K$, alors $K$ est le milieu de $[AB]$.', rep: 'VF', bonne: 'Faux', expl: 'On sait seulement que $KA=KB$ (deux rayons). Il faudrait que $[AB]$ soit un **diamètre**.', figureExpl: F_MEDIATRICE },
+                        { th: 'autre', q: 'Quel symbole mettre ?\n$K$ est sur la médiatrice de $[AB]$ … $KA=KB$', rep: 'SYMB', bonne: EQU, expl: 'La médiatrice est l\'ensemble de **tous** les points à égale distance de $A$ et de $B$.', figureExpl: F_MEDIATRICE }
+                    ])
                 },
                 {
                     id: 'm4-quadrilateres', titre: 'Quadrilatères',
@@ -590,24 +615,50 @@ window.LOGIQUE = (function () {
                     ]
                 },
                 {
-                    id: 'm4-theoreme', titre: 'Quel théorème ?',
-                    questions: [
-                        { q: '$ABC$ est rectangle en $A$, $AB=3$ et $AC=4$. On veut calculer $BC$.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Théorème de Pythagore',
-                          figure: fig({ pts: { A: [70, 170], B: [70, 50], C: [230, 170] }, segs: ['AB', 'AC', 'BC'], droit: 'BAC', cotes: [['AB', '3'], ['AC', '4'], ['BC', '?']], alt: 'Triangle ABC rectangle en A, AB = 3, AC = 4, BC inconnu' }),
-                          expl: 'On **sait** que le triangle est rectangle et on cherche une longueur.' },
-                        { q: 'On connaît les trois longueurs du triangle $EFG$ et on trouve que le carré du plus grand côté est égal à la somme des carrés des deux autres.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Réciproque de Pythagore',
+                    id: 'm4-theoreme', titre: 'Quel théorème ?', tirage: 10,
+                    intro: 'Pythagore ou Thalès ? Théorème, réciproque ou contraposée ? Attention : une même figure peut servir à tout, et certaines informations sont inutiles.',
+                    banque: [
+                        /* --- une seule figure (triangle rectangle coupé par une parallèle), six situations --- */
+                        { th: 'P', q: '$ABC$ est rectangle en $A$ et $(MN)\\mathrel{/\\!/}(BC)$. On connaît $AM=3$ et $AN=4$. On veut calculer $MN$.', rep: 'THEO', bonne: 'Théorème de Pythagore', figure: figMixte(true),
+                          expl: 'Le triangle $AMN$ est rectangle en $A$ et on connaît deux de ses côtés : $MN^2=3^2+4^2$. Le parallélisme ne sert à rien ici.' },
+                        { th: 'T', q: '$ABC$ est rectangle en $A$ et $(MN)\\mathrel{/\\!/}(BC)$. On connaît $AM=3$, $AB=9$ et $BC=15$. On veut calculer $MN$ en une seule étape.', rep: 'THEO', bonne: 'Théorème de Thalès', figure: figMixte(true),
+                          expl: 'Dans $AMN$, on ne connaît qu\'un seul côté : pas de Pythagore direct. Les droites sont parallèles : $\\dfrac{AM}{AB}=\\dfrac{MN}{BC}$.' },
+                        { th: 'P', q: '$(MN)\\mathrel{/\\!/}(BC)$, $AB=9$, $AC=12$ et $BC=15$. On veut savoir si $(AB)$ et $(AC)$ sont perpendiculaires.', rep: 'THEO', bonne: 'Réciproque de Pythagore', figure: figMixte(false),
+                          expl: '$BC^2=225$ et $AB^2+AC^2=81+144=225$ : égalité, donc $ABC$ est rectangle en $A$. Le parallélisme ne sert à rien.' },
+                        { th: 'T', q: '$ABC$ est rectangle en $A$, $AM=3$, $AB=9$, $AN=4$ et $AC=12$. On veut savoir si $(MN)$ et $(BC)$ sont parallèles.', rep: 'THEO', bonne: 'Réciproque de Thalès', figure: figMixte(true),
+                          expl: '$\\dfrac{3}{9}=\\dfrac{4}{12}$ : les rapports sont égaux, donc les droites sont parallèles. L\'angle droit ne sert à rien.' },
+                        { th: 'P', q: '$AM=3$, $AN=4$ et $MN=5{,}1$. On veut savoir si le triangle $AMN$ est rectangle.', rep: 'THEO', bonne: 'Contraposée de Pythagore', figure: figMixte(false),
+                          expl: '$MN^2=26{,}01$ mais $AM^2+AN^2=25$ : pas d\'égalité, donc $AMN$ n\'est **pas** rectangle, même si ça y ressemble.' },
+                        { th: 'T', q: '$ABC$ est rectangle en $A$, $AM=3$, $AB=9$, $AN=4$ et $AC=12{,}1$. On veut savoir si $(MN)$ et $(BC)$ sont parallèles.', rep: 'THEO', bonne: 'Contraposée de Thalès', figure: figMixte(true),
+                          expl: '$3\\times 12{,}1=36{,}3$ mais $9\\times 4=36$ : les rapports sont différents, donc les droites ne sont **pas** parallèles.' },
+                        /* --- à trancher par le calcul : rien ne dit d'avance si l'égalité est vraie --- */
+                        { th: 'P', q: '$DE=5$, $EF=12$ et $DF=13$. Le triangle $DEF$ est-il rectangle ? Fais le calcul, puis choisis.', rep: 'THEO', bonne: 'Réciproque de Pythagore',
+                          expl: '$13^2=169$ et $5^2+12^2=25+144=169$ : égalité, le triangle est rectangle en $E$.' },
+                        { th: 'P', q: '$DE=6$, $EF=7$ et $DF=9$. Le triangle $DEF$ est-il rectangle ? Fais le calcul, puis choisis.', rep: 'THEO', bonne: 'Contraposée de Pythagore',
+                          expl: '$9^2=81$ mais $6^2+7^2=36+49=85$ : pas d\'égalité, le triangle n\'est **pas** rectangle.' },
+                        { th: 'T', q: '$M\\in[AB]$ et $N\\in[AC]$, avec $AM=2$, $AB=5$, $AN=3$ et $AC=7{,}5$. Les droites $(MN)$ et $(BC)$ sont-elles parallèles ? Fais le calcul, puis choisis.', rep: 'THEO', bonne: 'Réciproque de Thalès',
+                          figure: figThales(0.4, 0.4, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
+                          expl: '$\\dfrac{2}{5}=0{,}4$ et $\\dfrac{3}{7{,}5}=0{,}4$ : rapports égaux, les droites sont parallèles.' },
+                        { th: 'T', q: '$M\\in[AB]$ et $N\\in[AC]$, avec $AM=2$, $AB=5$, $AN=3$ et $AC=8$. Les droites $(MN)$ et $(BC)$ sont-elles parallèles ? Fais le calcul, puis choisis.', rep: 'THEO', bonne: 'Contraposée de Thalès',
+                          figure: figThales(0.4, 0.375, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
+                          expl: '$\\dfrac{2}{5}=0{,}4$ mais $\\dfrac{3}{8}=0{,}375$ : rapports différents, les droites ne sont **pas** parallèles.' },
+                        /* --- questions d'origine --- */
+                        { th: 'P', q: '$ABC$ est rectangle en $A$, $BC=10$ et $AC=8$. On veut calculer $AB$.', rep: 'THEO', bonne: 'Théorème de Pythagore',
+                          figure: fig({ pts: { A: [70, 170], B: [70, 50], C: [230, 170] }, segs: ['AB', 'AC', 'BC'], droit: 'BAC', cotes: [['AB', '?'], ['AC', '8'], ['BC', '10']], alt: 'Triangle ABC rectangle en A, AC = 8, BC = 10, AB inconnu' }),
+                          expl: 'On **sait** que le triangle est rectangle et on cherche une longueur : $AB^2=BC^2-AC^2$.' },
+                        { th: 'P', q: 'On connaît les trois longueurs du triangle $EFG$ et on trouve que le carré du plus grand côté est égal à la somme des carrés des deux autres.', rep: 'THEO', bonne: 'Réciproque de Pythagore',
                           figure: fig({ pts: { E: [138, 40], F: [48, 160], G: [298, 160] }, segs: ['EF', 'EG', 'FG'], cotes: [['EF', '6'], ['EG', '8'], ['FG', '10']], alt: 'Triangle EFG avec EF = 6, EG = 8, FG = 10, sans codage d’angle droit' }),
                           expl: 'On **conclut** que le triangle est rectangle.' },
-                        { q: 'On connaît les trois longueurs du triangle $RST$ et on trouve que le carré du plus grand côté n\'est **pas** égal à la somme des carrés des deux autres.', rep: ['Théorème de Pythagore', 'Réciproque de Pythagore', 'Contraposée de Pythagore'], bonne: 'Contraposée de Pythagore',
+                        { th: 'P', q: 'On connaît les trois longueurs du triangle $RST$ et on trouve que le carré du plus grand côté n\'est **pas** égal à la somme des carrés des deux autres.', rep: 'THEO', bonne: 'Contraposée de Pythagore',
                           figure: fig({ pts: { R: [127, 63], S: [48, 160], T: [273, 160] }, segs: ['RS', 'RT', 'ST'], cotes: [['RS', '5'], ['RT', '7'], ['ST', '9']], alt: 'Triangle RST avec RS = 5, RT = 7, ST = 9' }),
                           expl: 'On conclut que le triangle **n\'est pas** rectangle.' },
-                        { q: 'On sait que $(MN)$ et $(BC)$ sont parallèles et on veut calculer $AM$.', rep: ['Théorème de Thalès', 'Réciproque de Thalès', 'Contraposée de Thalès'], bonne: 'Théorème de Thalès',
+                        { th: 'T', q: 'On sait que $(MN)$ et $(BC)$ sont parallèles. On connaît $AB$, $AN$ et $AC$, et on veut calculer $AM$.', rep: 'THEO', bonne: 'Théorème de Thalès',
                           figure: figThales(0.4, 0.4, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
                           expl: 'Les droites sont **connues** parallèles : on calcule une longueur.' },
-                        { q: 'On a calculé $\\dfrac{AM}{AB}=\\dfrac{AN}{AC}$, les points sont dans le même ordre, et on veut montrer que $(MN)$ et $(BC)$ sont parallèles.', rep: ['Théorème de Thalès', 'Réciproque de Thalès', 'Contraposée de Thalès'], bonne: 'Réciproque de Thalès',
+                        { th: 'T', q: 'On a calculé $\\dfrac{AM}{AB}=\\dfrac{AN}{AC}$, les points sont dans le même ordre, et on veut montrer que $(MN)$ et $(BC)$ sont parallèles.', rep: 'THEO', bonne: 'Réciproque de Thalès',
                           figure: figThales(0.4, 0.4, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
                           expl: 'Les rapports égaux permettent de **conclure** au parallélisme.' },
-                        { q: 'On a calculé $\\dfrac{AM}{AB}=0{,}34$ et $\\dfrac{AN}{AC}=0{,}35$.', rep: ['Théorème de Thalès', 'Réciproque de Thalès', 'Contraposée de Thalès'], bonne: 'Contraposée de Thalès',
+                        { th: 'T', q: 'On a calculé $\\dfrac{AM}{AB}=0{,}34$ et $\\dfrac{AN}{AC}=0{,}35$.', rep: 'THEO', bonne: 'Contraposée de Thalès',
                           figure: figThales(0.34, 0.35, 'Triangle ABC, M sur le segment AB, N sur le segment AC, droite MN'),
                           expl: 'Les rapports sont différents : les droites **ne sont pas** parallèles… même si, sur la figure, elles ont l\'air de l\'être !' }
                     ]
@@ -629,16 +680,7 @@ window.LOGIQUE = (function () {
                         { q: 'Un énoncé mathématique peut-il être vrai pour certains élèves et faux pour d\'autres ?', rep: ['Oui', 'Non'], bonne: 'Non',
                           expl: 'Un énoncé mathématique est soit vrai, soit faux, pour tout le monde.' }
                     ]
-                }
-            ]
-        },
-
-        /* ================= Monde 5 ================= */
-        {
-            id: 'm5', icone: '🏆', titre: 'Le défi final',
-            intro: 'Tout ce que tu as appris, mélangé.',
-            carte: { titre: 'Démontrer', texte: 'Une démonstration part de ce qu\'on **sait** (les hypothèses), utilise une **propriété** du cours, puis **conclut**.\n« On sait que… Or… Donc… »' },
-            niveaux: [
+                },
                 {
                     id: 'm5-ordre', titre: 'Démonstrations en désordre',
                     questions: [
@@ -648,11 +690,20 @@ window.LOGIQUE = (function () {
                         { type: 'ordre', q: 'Les diagonales $[AC]$ et $[BD]$ du quadrilatère $ABCD$ ont le même milieu $I$. Remets la démonstration dans l\'ordre.',
                           etapes: ['On sait que $I$ est le milieu de $[AC]$ et de $[BD]$.', 'Donc les diagonales de $ABCD$ se coupent en leur milieu.', 'Or, un quadrilatère dont les diagonales se coupent en leur milieu est un parallélogramme.', 'Donc $ABCD$ est un parallélogramme.'],
                           expl: 'On sait… Or (la propriété)… Donc…' },
-                        { type: 'ordre', q: '$(AC)$ et $(BD)$ sont sécantes en $O$, $(AB)\\parallel(CD)$, $OB=5$, $OD=6$, $OC=9$. On cherche $OA$.',
-                          etapes: ['Les points $A$, $O$, $C$ sont alignés ainsi que $B$, $O$, $D$, et $(AB)\\parallel(CD)$.', 'Donc, d\'après le théorème de Thalès, $\\dfrac{OA}{OC}=\\dfrac{OB}{OD}=\\dfrac{AB}{CD}$.', 'En remplaçant : $\\dfrac{OA}{9}=\\dfrac{5}{6}$.', 'Donc $OA=9\\times\\dfrac{5}{6}=7{,}5$ cm.'],
+                        { type: 'ordre', q: '$(AC)$ et $(BD)$ sont sécantes en $O$, $(AB)\\mathrel{/\\!/}(CD)$, $OB=5$, $OD=6$, $OC=9$. On cherche $OA$.',
+                          etapes: ['Les points $A$, $O$, $C$ sont alignés ainsi que $B$, $O$, $D$, et $(AB)\\mathrel{/\\!/}(CD)$.', 'Donc, d\'après le théorème de Thalès, $\\dfrac{OA}{OC}=\\dfrac{OB}{OD}=\\dfrac{AB}{CD}$.', 'En remplaçant : $\\dfrac{OA}{9}=\\dfrac{5}{6}$.', 'Donc $OA=9\\times\\dfrac{5}{6}=7{,}5$ cm.'],
                           expl: 'Hypothèses, théorème, remplacement par les valeurs, calcul.' }
                     ]
-                },
+                }
+            ]
+        },
+
+        /* ================= Le super défi (en tête de l'onglet, ouvert dès le début : « defi ») ================= */
+        {
+            id: 'm5', icone: '🏆', titre: 'Le super défi', defi: true,
+            intro: 'Tout ce que tu as appris, mélangé.',
+            carte: { titre: 'Démontrer', texte: 'Une démonstration part de ce qu\'on **sait** (les hypothèses), utilise une **propriété** du cours, puis **conclut**.\n« On sait que… Or… Donc… »' },
+            niveaux: [
                 {
                     id: 'm5-chevaliers', titre: 'Chevaliers et menteurs',
                     intro: 'Sur une île vivent des **chevaliers**, qui disent toujours la vérité, et des **menteurs**, qui mentent toujours.',
@@ -694,8 +745,8 @@ window.LOGIQUE = (function () {
 
     function tousNiveaux() { var t = []; MONDES.forEach(function (m) { m.niveaux.forEach(function (n) { t.push({ monde: m, niveau: n }); }); }); return t; }
     function mondeFini(m) { return m.niveaux.every(function (n) { return meilleures[n.id] >= 1; }); }
-    function mondeOuvert(i) { return toutOuvert || i === 0 || mondeFini(MONDES[i - 1]); }
-    function niveauOuvert(m, j) { return toutOuvert || (mondeOuvert(MONDES.indexOf(m)) && (j === 0 || meilleures[m.niveaux[j - 1].id] >= 1)); }
+    function mondeOuvert(i) { return toutOuvert || i === 0 || MONDES[i].defi || mondeFini(MONDES[i - 1]); }
+    function niveauOuvert(m, j) { return toutOuvert || (mondeOuvert(MONDES.indexOf(m)) && (m.defi || j === 0 || meilleures[m.niveaux[j - 1].id] >= 1)); }
     function totalEtoiles() { return tousNiveaux().reduce(function (s, x) { return s + (meilleures[x.niveau.id] || 0); }, 0); }
 
     /* ---------- Rendu ---------- */
@@ -725,17 +776,18 @@ window.LOGIQUE = (function () {
         el('h2', '', tete).textContent = 'Logique';
         var total = tousNiveaux().length * 3;
         el('p', 'logique-score', tete).textContent = '★ ' + totalEtoiles() + ' / ' + total;
-        texte(el('p', 'aide', zone), 'Avance de niveau en niveau : chaque niveau réussi (au moins **une étoile**) ouvre le suivant, et chaque monde terminé ouvre le monde suivant et te fait gagner une carte.');
+        texte(el('p', 'aide', zone), 'Avance de niveau en niveau : chaque niveau réussi (au moins **une étoile**) ouvre le suivant, et chaque monde terminé ouvre le monde suivant et te fait gagner une carte. Le **super défi** est ouvert tout de suite.');
         if (session && COMPTES_PROF.indexOf(code) >= 0) {
             var p = el('p', 'logique-prof', zone);
             bouton(p, 'secondaire', toutOuvert ? '🔒 Revenir au déblocage normal' : '🔓 Tout débloquer (aperçu professeure)', function () { toutOuvert = !toutOuvert; carte(); });
         }
-        MONDES.forEach(function (m, i) {
-            var ouvert = mondeOuvert(i);
-            var sec = el('section', 'logique-monde' + (ouvert ? '' : ' ferme'), zone);
+        var defis = MONDES.filter(function (m) { return m.defi; });
+        defis.concat(MONDES.filter(function (m) { return !m.defi; })).forEach(function (m) {   // le super défi en premier
+            var i = MONDES.indexOf(m), ouvert = mondeOuvert(i);
+            var sec = el('section', 'logique-monde' + (m.defi ? ' defi' : '') + (ouvert ? '' : ' ferme'), zone);
             var h = el('h3', '', sec);
             el('span', 'logique-icone', h).textContent = ouvert ? m.icone : '🔒';
-            texte(el('span', '', h), 'Monde ' + (i + 1) + ' · ' + m.titre);
+            texte(el('span', '', h), (m.defi ? '' : 'Monde ' + (i + 1) + ' · ') + m.titre);
             if (!ouvert) { el('p', 'aide', sec).textContent = 'Termine le monde ' + i + ' pour ouvrir celui-ci.'; return; }
             if (m.intro) texte(el('p', 'aide', sec), m.intro);
             var chemin = el('ol', 'logique-chemin', sec);
@@ -760,15 +812,30 @@ window.LOGIQUE = (function () {
         el('p', 'aide', zone).textContent = 'Données enregistrées : ton identifiant, tes réponses, ton score, la date et la durée de chaque niveau. Seule ta professeure les consulte ; elles sont effacées en fin d\'année scolaire.';
     }
 
+    // ordre « qui embrouille » : parmi 80 mélanges, on garde celui où deux questions qui se suivent changent le plus souvent
+    // de thème (th), où la même bonne réponse ne revient pas trois fois de suite, et où les réponses sont variées
+    function alterner(liste, k, theme) {
+        var mieux = null, min = Infinity;
+        for (var e = 0; e < 80 && min > 0; e++) {
+            var l = melanger(liste).slice(0, k), p = 0, vus = {};
+            l.forEach(function (q, i) {
+                if (i && theme(q) && theme(q) === theme(l[i - 1])) p += 3;
+                if (i > 1 && q.bonne && q.bonne === l[i - 1].bonne && q.bonne === l[i - 2].bonne) p += 3;
+                if (q.bonne) { vus[q.bonne] = (vus[q.bonne] || 0) + 1; if (vus[q.bonne] > Math.ceil(k / 2)) p += 2; }
+            });
+            if (p < min) { min = p; mieux = l; }
+        }
+        return mieux || [];
+    }
     // toutes les questions sont mélangées ; « tirage » : n questions au hasard dans la banque du niveau
     function questionsDe(n) {
         if (n.melange) {
             var toutes = [];
-            MONDES.forEach(function (m) { m.niveaux.forEach(function (x) { (x.questions || x.banque || []).forEach(function (q) { if (q.type !== 'ordre') toutes.push(q); }); }); });
-            return melanger(toutes).slice(0, n.melange);
+            MONDES.forEach(function (m) { m.niveaux.forEach(function (x) { (x.questions || x.banque || []).forEach(function (q) { if (q.type !== 'ordre') toutes.push({ q: q, bonne: q.bonne, monde: m.id }); }); }); });
+            return alterner(toutes, n.melange, function (x) { return x.monde; }).map(function (x) { return x.q; });   // on change de monde à chaque question
         }
-        var l = melanger(n.questions || n.banque || []);
-        return n.tirage ? l.slice(0, n.tirage) : l;
+        var l = n.questions || n.banque || [];
+        return alterner(l, n.tirage || l.length, function (q) { return q.th; });
     }
 
     function jouer(m, n) {
@@ -795,7 +862,7 @@ window.LOGIQUE = (function () {
         texte(el('p', 'logique-enonce', boite), q.q);
         if (q.type === 'ordre') return questionOrdre(boite, q);
         var jeu = typeof q.rep === 'string' ? JEUX[q.rep] : melanger(q.rep);
-        var choix = el('div', 'logique-choix' + (jeu.length > 3 ? ' quatre' : ''), boite);
+        var choix = el('div', 'logique-choix' + (jeu.length > 3 ? ' quatre' : '') + (q.rep === 'THEO' ? ' deux' : ''), boite);
         jeu.forEach(function (r) {
             var b = el('button', 'logique-rep', choix); b.type = 'button';
             texte(b, r);
@@ -878,7 +945,7 @@ window.LOGIQUE = (function () {
             el('strong', 'logique-carte-titre', c).textContent = p.monde.carte.titre;
             texte(el('p', '', c), p.monde.carte.texte);
             var i = MONDES.indexOf(p.monde);
-            if (MONDES[i + 1]) el('p', '', bilan).textContent = '🔓 Le monde ' + (i + 2) + ' est ouvert : ' + MONDES[i + 1].titre + '.';
+            if (MONDES[i + 1] && !MONDES[i + 1].defi && !p.monde.defi) el('p', '', bilan).textContent = '🔓 Le monde ' + (i + 2) + ' est ouvert : ' + MONDES[i + 1].titre + '.';
         }
         var act = el('div', 'logique-actions', bilan);
         bouton(act, 'secondaire', '↻ Rejouer ce niveau', function () { jouer(p.monde, p.niveau); });

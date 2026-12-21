@@ -17,7 +17,7 @@
     <script src="soutien.js?v=20261219"></script>
     <script src="cours-extraits.js?v=20261205b"></script>
     <script src="cartes.js?v=20261206a"></script>
-    <script src="logique.js?v=20261206d"></script>
+    <script src="logique.js?v=20261221a"></script>
     <script src="execubot-tuile.js?v=20261208a"></script>
     <script src="apprendre.js?v=20261221u"></script>
     <script src="cours-gc.js?v=20261210b"></script>
@@ -360,6 +360,12 @@
         .logique-prof { margin: 6px 0 14px; }
         .logique-monde { margin: 18px 0 26px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); max-width: 760px; }
         .logique-monde.ferme { opacity: .6; }
+        /* le super défi, en tête : coupe qui clignote (comme l'évaluation du jour de la Série 12) */
+        .logique-monde.defi { border: 3px solid var(--c-seconde); background: color-mix(in srgb, var(--c-seconde) 8%, var(--surface, #fff)); }
+        .logique-monde.defi h3 { font-size: 1.35rem; }
+        .logique-monde.defi .logique-icone { font-size: 2.2em; line-height: 1; animation: coupe-clignote 1.1s ease-in-out infinite; }
+        @keyframes coupe-clignote { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .25; transform: scale(1.12); } }
+        @media (prefers-reduced-motion: reduce) { .logique-monde.defi .logique-icone { animation: none; } }
         .logique-monde h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
         .logique-icone { font-size: 1.5rem; }
         .logique-chemin { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -389,6 +395,7 @@
         .logique-figure .cote { font: 15px system-ui, sans-serif; }
         .logique-enonce { font-size: 1.15rem; line-height: 1.5; margin: 0 0 14px; }
         .logique-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+        .logique-choix.deux { grid-template-columns: 1fr 1fr; }
         .interactif button.logique-rep { background: var(--surface); color: var(--text); border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; font-weight: 600; min-height: 48px; }
         .interactif button.logique-rep:hover:not(:disabled) { border-color: var(--c-seconde); }
         .interactif button.logique-rep:disabled { cursor: default; opacity: .65; }
