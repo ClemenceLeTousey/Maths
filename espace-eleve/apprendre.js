@@ -430,7 +430,7 @@ window.APPRENDRE = (function () {
     // 2011 = année de naissance de la plupart des élèves de Seconde en 2026-2027 : à avancer d'un an à chaque rentrée
     var SUITES = [
         [['2026', 'l’année de ta rentrée en Seconde'], ['1789', 'la Révolution française'], ['1492', 'Christophe Colomb en Amérique']],
-        [['2011', 'l’année de naissance de beaucoup d’élèves de Seconde'], ['1515', 'la bataille de Marignan'], ['1969', 'les premiers pas sur la Lune']],
+        [['2011', 'l’année de naissance de beaucoup d’élèves de Seconde'], ['1515', 'la bataille de Marignan'], ['1968', 'les grèves et manifestations de Mai 68']],
         [['1998', 'la première Coupe du monde de football gagnée par les Bleus'], ['1066', 'Guillaume le Conquérant, duc de Normandie, devient roi d’Angleterre'], ['1914', 'le début de la Première Guerre mondiale']],
         [['1889', 'l’inauguration de la tour Eiffel'], ['2024', 'les Jeux olympiques de Paris'], ['1944', 'le débarquement en Normandie']],
         [['1804', 'le sacre de Napoléon'], ['2018', 'la deuxième étoile des Bleus'], ['1936', 'les premiers congés payés']]
