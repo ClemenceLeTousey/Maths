@@ -159,11 +159,17 @@ window.APPRENDRE = (function () {
         'Refaire, cahier fermé, un exercice que j’avais raté',
         'Réciter les formules du chapitre de mémoire, puis vérifier',
         'Travailler 20 minutes avec le téléphone dans une autre pièce',
-        'Poser une question, en classe ou par message'
-    ];
+        'Poser une question, en classe ou par message',
+        // à partir d'ici : « Tu fais déjà tout ça ? » (NB_DEFIS_BASE ; ajouter à la fin, le choix est retenu par son numéro)
+        'Chercher un exercice rouge de la feuille en cours',
+        'Faire un devoir « Pour aller plus loin »',
+        'Rester 20 minutes sur un problème qui me résiste, sans regarder la correction',
+        'Résoudre un même exercice de deux façons différentes',
+        'Expliquer une méthode à quelqu’un, sans donner la réponse'
+    ], NB_DEFIS_BASE = 5;
 
     var MYTHES = [
-        { x: 'On n’utilise que 10 % de son cerveau.', v: false, e: 'On se sert de toutes les régions de son cerveau, même en dormant.' },
+        { x: 'On n’utilise que 10 % de son cerveau.', v: false, e: 'On se sert de toutes les régions de son cerveau, même en dormant. Alors, d’où sort ce chiffre ? D’aucune mesure. Vers 1900, le psychologue William James écrit que nous n’exploitons qu’une petite partie de nos capacités, sans donner de nombre. En 1936, la préface d’un livre à succès transforme l’idée en « 10 % ». La publicité et le cinéma, comme le film <i>Lucy</i>, ont fait le reste.' },
         { x: 'Dormir aide à retenir ce qu’on a appris.', v: true, e: 'Pendant le sommeil, le cerveau consolide les apprentissages de la journée.' },
         { x: 'Il y a des gens « cerveau gauche », faits pour les maths, et des gens « cerveau droit ».', v: false, e: 'Les deux moitiés travaillent ensemble, chez tout le monde, en maths comme en dessin.' },
         { x: 'Avec l’habitude, on travaille aussi bien en surveillant son téléphone.', v: false, e: 'L’attention saute de l’un à l’autre, et chaque aller-retour coûte du temps et des erreurs.' }
@@ -387,8 +393,13 @@ window.APPRENDRE = (function () {
             }).join('') + '</ul>';
         } },
         { t: 'À toi de jouer', c: function () {
-            return '<p>Choisis <b>un seul</b> défi pour cette semaine. Petit et tenu vaut mieux que grand et abandonné.</p><div class="ap-defis">' +
-                DEFIS.map(function (d, i) { return bouton('defi:' + i, d, 'ap-defi', defi === i); }).join('') + '</div>' +
+            function liste(debut, fin) {
+                return '<div class="ap-defis">' + DEFIS.slice(debut, fin).map(function (d, i) { return bouton('defi:' + (debut + i), d, 'ap-defi', defi === debut + i); }).join('') + '</div>';
+            }
+            var papl = document.getElementById('onglet-logique');
+            return '<p>Choisis <b>un seul</b> défi pour cette semaine. Petit et tenu vaut mieux que grand et abandonné.</p>' + liste(0, NB_DEFIS_BASE) +
+                '<h4 class="ap-plus-loin">Tu fais déjà tout ça ?</h4><p>Alors va te heurter à plus difficile. Ne pas réussir du premier coup, c’est déstabilisant, surtout quand on n’en a pas l’habitude. C’est pourtant là qu’on progresse : devant un problème qu’on ne sait pas faire, il faut sortir <b>toute la caisse à outils</b>, essayer, se tromper, changer d’outil.</p>' +
+                liste(NB_DEFIS_BASE) + (papl && !papl.hidden ? '<div class="ap-actions">' + bouton('onglet:logique', '🚀 Ouvrir PAPL', 'secondaire') + '</div>' : '') +
                 (defi !== null ? '<p class="ap-bulle" aria-live="polite">C’est noté ! Ton défi reste affiché en haut de cet onglet jusqu’à dimanche.</p>' : '') +
                 '<p class="aide">Ton choix reste sur cet appareil : personne d’autre ne le voit.</p>';
         } }
@@ -513,6 +524,7 @@ window.APPRENDRE = (function () {
         '.ap-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 540px; margin: 0 auto 14px; border-radius: 12px; overflow: hidden; } .ap-duel figure { margin: 0; } .ap-duel figcaption { padding: 6px; text-align: center; font-weight: 700; background: var(--bleu-doux); } .ap-duel svg { display: block; width: 100%; }' +
         '.ap-jour small { display: block; font-size: .72rem; font-weight: 400; line-height: 1.3; }' +
         '.ap-diapo .ap-sous-titre { margin: -8px 0 12px; font-size: .82rem; color: var(--muted); }' +
+        '.ap-plus-loin { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 1.15rem; color: var(--c-seconde); }' +
         '.ap-dates { list-style: none; width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 0; } .ap-dates li { margin-bottom: 4px; }' +
         '.ap-video { aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #000; } .ap-video iframe { display: block; width: 100%; height: 100%; border: 0; }' +
         '.ap-encres { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 16px; border-radius: 12px; background: #fff; font-size: 1.5rem; font-weight: 800; } .ap-encres .e-r { color: #d62828; } .ap-encres .e-b { color: #1d5fd6; } .ap-encres .e-v { color: #2b8a3e; } .ap-encres .e-j { color: #e0a800; }' +
