@@ -197,7 +197,7 @@ window.APPRENDRE = (function () {
 
     var CONSEILS = [
         { i: '💡', t: 'Comprends d’abord', x: 'On retient mal ce qu’on n’a pas compris. Cherche le sens de chaque mot et de chaque symbole, surtout dans les définitions.' },
-        { i: '🙈', t: 'Cache et récite', x: 'Ferme le cahier et écris ce dont tu te souviens : une définition, une formule, une méthode. Rouvre-le ensuite pour vérifier.', o: 'reviser', l: 'Ouvrir Réviser' },
+        { i: '📕', t: 'Cache et récite', x: 'Ferme le cahier et écris ce dont tu te souviens : une définition, une formule, une méthode. Rouvre-le ensuite pour vérifier.', o: 'reviser', l: 'Ouvrir Réviser' },
         { i: '📅', t: 'Un peu, souvent', x: 'Trois fois 10 minutes dans la semaine valent mieux que 30 minutes la veille du devoir.', o: 'automatismes', l: 'Faire mes automatismes' },
         { i: '🔀', t: 'Mélange', x: 'Change de type d’exercice. C’est plus difficile, mais tu apprends à reconnaître quelle méthode utiliser, comme en devoir.' },
         { i: '🔁', t: 'Refais tes ratés', x: 'Lis la correction, cache-la, puis refais l’exercice en entier. Recommence quelques jours plus tard.', o: 'remediation', l: 'Ouvrir Remédiation' },
