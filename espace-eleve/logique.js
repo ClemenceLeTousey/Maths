@@ -822,7 +822,7 @@ window.LOGIQUE = (function () {
     function seuil(m) { return m.defi ? 2 : 1; }   // étoiles pour ouvrir le niveau suivant : au super défi, 2 (90 %)
     function mondeFini(m) { return m.niveaux.every(function (n) { return meilleures[n.id] >= seuil(m); }); }
     function mondeOuvert(i) { return toutOuvert || i === 0 || MONDES[i].libre || mondeFini(MONDES[i - 1]); }
-    function niveauOuvert(m, j) { return toutOuvert || (mondeOuvert(MONDES.indexOf(m)) && ((m.libre && !m.defi) || j === 0 || meilleures[m.niveaux[j - 1].id] >= seuil(m))); }
+    function niveauOuvert(m, j) { return toutOuvert || (m.defi && COMPTES_PROF.indexOf(code) >= 0) || (mondeOuvert(MONDES.indexOf(m)) && ((m.libre && !m.defi) || j === 0 || meilleures[m.niveaux[j - 1].id] >= seuil(m))); }
     function totalEtoiles() { return tousNiveaux().reduce(function (s, x) { return s + (meilleures[x.niveau.id] || 0); }, 0); }
 
     /* ---------- Rendu ---------- */
