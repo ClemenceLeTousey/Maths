@@ -168,11 +168,30 @@ window.APPRENDRE = (function () {
         'Expliquer une méthode à quelqu’un, sans donner la réponse'
     ], NB_DEFIS_BASE = 5;
 
+    // sources vérifiées le 21/12/2026 ; lien(texte, adresse) ; doi : études originales, en anglais
+    function lien(t, a) { return '<a href="' + a + '" target="_blank" rel="noopener">' + t + '</a>'; }
+    function doi(t, d) { return lien(t, 'https://doi.org/' + d); }
+    var JEUNES = lien('Les neuromythes à l’école, article écrit pour les jeunes', 'https://kids.frontiersin.org/fr/articles/10.3389/frym.2020.00049-fr');
+
+    // x : affirmation ; v : vraie ou non ; e : réponse ; p : preuve ; s : sources
     var MYTHES = [
-        { x: 'On n’utilise que 10 % de son cerveau.', v: false, e: 'On se sert de toutes les régions de son cerveau, même en dormant. Alors, d’où sort ce chiffre ? D’aucune mesure. Vers 1900, le psychologue William James écrit que nous n’exploitons qu’une petite partie de nos capacités, sans donner de nombre. En 1936, la préface d’un livre à succès transforme l’idée en « 10 % ». La publicité et le cinéma, comme le film <i>Lucy</i>, ont fait le reste.' },
-        { x: 'Dormir aide à retenir ce qu’on a appris.', v: true, e: 'Pendant le sommeil, le cerveau consolide les apprentissages de la journée.' },
-        { x: 'Il y a des gens « cerveau gauche », faits pour les maths, et des gens « cerveau droit ».', v: false, e: 'Les deux moitiés travaillent ensemble, chez tout le monde, en maths comme en dessin.' },
-        { x: 'Avec l’habitude, on travaille aussi bien en surveillant son téléphone.', v: false, e: 'L’attention saute de l’un à l’autre, et chaque aller-retour coûte du temps et des erreurs.' }
+        { x: 'On n’utilise que 10 % de son cerveau.', v: false,
+            e: 'On se sert de toutes les régions de son cerveau, même en dormant. D’où sort ce chiffre ? D’aucune mesure. Au début du XXe siècle, le psychologue William James écrit que nous n’exploitons qu’une petite partie de nos capacités, sans donner de nombre. En 1936, la préface d’un livre à succès transforme l’idée en « 10 % ». Le cinéma, avec <i>Lucy</i> par exemple, a fait le reste.',
+            p: 'l’imagerie cérébrale ne montre aucune région éteinte en permanence. Et ton cerveau pèse environ 2 % de ton poids, mais consomme environ 20 % de ton énergie : ce serait cher payé pour 90 % d’inutile.',
+            s: [JEUNES, lien('Santé.fr', 'https://www.sante.fr/decryptage/nos-reponses/utilise-t-vraiment-seulement-10-de-notre-cerveau')] },
+        { x: 'Dormir aide à retenir ce qu’on a appris.', v: true,
+            e: 'Pendant que tu dors, ton cerveau réactive une partie de ce que tu as appris et le range dans la mémoire à long terme. Comme s’il repassait sur le chemin sans toi. Mais il faut avoir travaillé avant : on n’apprend pas une leçon en dormant dessus !',
+            p: 'des chercheurs <b>de Caen</b> et de Liège ont fait apprendre des mots à 26 jeunes adultes. La moitié a dormi la nuit suivante, l’autre non. Trois jours plus tard, les tests et l’IRM ont montré le rôle essentiel du sommeil pour retenir ce qui est important.',
+            c: 'réviser un peu le soir puis dormir vaut mieux que réviser jusqu’à 2 h du matin. Entre 13 et 18 ans, il est recommandé de dormir 8 à 10 heures.',
+            s: [lien('Inserm, 2011', 'https://presse.inserm.fr/wp-content/uploads/2011/02/cp_hippocampe_sommeil_150211.pdf'), doi('Rasch et Born, 2013', '10.1152/physrev.00032.2012'), doi('durée de sommeil recommandée', '10.5664/jcsm.5866')] },
+        { x: 'Il y a des gens « cerveau gauche », faits pour les maths, et des gens « cerveau droit ».', v: false,
+            e: 'Il y a une part de vérité : certaines tâches s’appuient davantage sur un côté, comme le langage, plutôt à gauche chez la plupart des gens. Mais les deux moitiés travaillent presque toujours ensemble, en maths comme en dessin.',
+            p: 'en 2013, des chercheurs américains ont comparé les IRM de 1 011 personnes de 7 à 29 ans. Ils n’ont trouvé aucun profil global « cerveau gauche » ou « cerveau droit ».',
+            s: [JEUNES, doi('Nielsen et ses collègues, 2013', '10.1371/journal.pone.0071275')] },
+        { x: 'Avec l’habitude, on travaille aussi bien en surveillant son téléphone.', v: false,
+            e: 'L’attention ne fait pas deux choses à la fois : elle saute de l’une à l’autre, et chaque aller-retour coûte du temps et des erreurs. Une simple notification suffit, même si tu n’y réponds pas.',
+            p: 'en 2015, des étudiants ont fait un test d’attention pendant que les chercheurs appelaient certains d’entre eux ou leur envoyaient un message. Ceux dont le téléphone s’est manifesté ont fait nettement plus d’erreurs, sans même l’avoir touché.',
+            s: [doi('Stothart et ses collègues, 2015', '10.1037/xhp0000100'), doi('Rubinstein et ses collègues, 2001', '10.1037/0096-1523.27.4.763')] }
     ];
     var ENCRES = [['BLEU', 'r'], ['VERT', 'b'], ['ROUGE', 'v'], ['JAUNE', 'b'], ['VERT', 'r'], ['BLEU', 'j'], ['ROUGE', 'b'], ['JAUNE', 'v'], ['BLEU', 'v'], ['ROUGE', 'j']];
 
@@ -312,7 +331,7 @@ window.APPRENDRE = (function () {
             return '<p>Ton cerveau contient des milliards de neurones reliés entre eux. Quand tu utilises une connaissance, des connexions s’activent. Plus elles servent, plus elles se renforcent.</p><div class="ap-dessin">' + neurones(liens) + '</div>' +
                 '<div class="ap-actions">' + bouton('activer', liens < 4 ? '⚡ S’entraîner' : '↺ Recommencer') + '</div><p class="ap-bulle" aria-live="polite">' +
                 ['La connexion est fragile : retrouver la méthode est lent.', 'Le signal passe, mais doucement.', 'La connexion se renforce : tu hésites moins.', 'Le signal passe bien : la méthode vient vite.', 'Connexion solide : tu vois la question, la méthode te vient.'][liens] +
-                '</p><p class="ap-retenir">Ce n’est pas « être bon ou mauvais en maths » : ton cerveau change quand tu t’entraînes.</p>';
+                '</p><p class="ap-retenir">Ce n’est pas « être bon ou mauvais en maths » : ton cerveau change quand tu t’entraînes.</p><p class="ap-preuve"><b>🔬 La preuve :</b> en 2004, des chercheurs ont fait passer des IRM à des adultes avant et après trois mois d’entraînement au jonglage. Des zones de leur cerveau qui servent à percevoir le mouvement avaient grossi. Après trois mois sans jongler, elles avaient en partie diminué : l’herbe repousse !</p><p class="aide">Pour vérifier : ' + doi('Draganski et ses collègues, 2004', '10.1038/427311a') + '.</p>';
         } },
         // empan : 12 chiffres isolés (trop pour la mémoire de travail), puis les mêmes en 3 dates connues
         { t: 'Combien de choses en tête ?', c: function () {
@@ -326,7 +345,7 @@ window.APPRENDRE = (function () {
             if (deja) return suite + '<p>Et regroupés :</p>' + listeDates + '<p class="ap-bulle">Tu en as retrouvé plus que la première fois ? Ta mémoire de travail n’a pas grandi : tu as utilisé ce que tu <b>savais déjà</b>. Et une date que tu ne connais pas reste 4 chiffres à retenir.</p>' + autre;
             return suite + '<p>Tu n’as pas tout retrouvé ? C’est normal. Ta <b>mémoire de travail</b>, celle qui garde les informations pendant que tu réfléchis, est toute petite : environ 7 chiffres, et plutôt 4 ou 5 éléments quand on ne peut pas les regrouper.</p>' +
                 '<p>Maintenant, regarde la même suite autrement :</p>' + listeDates + '<p class="ap-bulle">Il n’y a plus 12 choses à retenir, mais <b>3</b>.</p><p class="ap-retenir">Plus tu connais de choses, plus tu peux en garder en tête.</p>' +
-                autre + '<p class="aide">Le célèbre « 7, plus ou moins 2 » vient du psychologue George Miller (1956). Les recherches plus récentes de Nelson Cowan (2001) parlent plutôt d’environ 4 éléments.</p>';
+                autre + '<p class="aide">Le célèbre « 7, plus ou moins 2 » vient du psychologue ' + doi('George Miller (1956)', '10.1037/h0043158') + '. Les recherches plus récentes de ' + doi('Nelson Cowan (2001)', '10.1017/S0140525X01003922') + ' parlent plutôt d’environ 4 éléments.</p>';
         } },
         { t: 'La table et la bibliothèque', c: function () {
             return '<p>Pour réfléchir, ton cerveau fait travailler ensemble deux mémoires.</p><div class="ap-parties"><div class="ap-partie"><b>🗒️ La mémoire de travail</b><p>C’est ta <b>table</b>. Tu y poses ce dont tu as besoin tout de suite : l’énoncé, une retenue, l’étape en cours.</p><p>Elle est petite et se vide en quelques secondes.</p></div>' +
@@ -339,16 +358,16 @@ window.APPRENDRE = (function () {
                 '<div class="ap-duo"><div><b>Sans automatismes</b><div class="ap-jauge" aria-hidden="true"><i style="width:80%">calculs</i><em>problème</em></div></div><div><b>Avec automatismes</b><div class="ap-jauge" aria-hidden="true"><i style="width:28%">calculs</i><em>problème</em></div></div></div>' +
                 '<p class="ap-retenir">S’entraîner, c’est libérer de la place dans sa tête pour réfléchir.</p>';
         } },
-        { t: 'Pourquoi j’ai tout oublié ?', s: '🎵 Quand tu m’as oublié…', c: function () {
+        { t: 'Pourquoi j’ai tout oublié ?', c: function () {
             return '<p>Parce que ton cerveau fonctionne normalement ! En 1885, le psychologue allemand Hermann Ebbinghaus a mesuré sur lui-même la vitesse de l’oubli. Ajoute des révisions :</p><div class="ap-dessin">' + courbe() + '</div>' +
                 '<div class="ap-actions">' + REVISIONS.map(function (j) { return bouton('jour:' + j, 'Jour ' + j + (j === 1 ? '<small>🎵 Celui qu’on retient</small>' : ''), 'ap-btn ap-jour', jours[j]); }).join('') + '</div><p class="ap-bulle" aria-live="polite">' + texteCourbe() + '</p>' +
-                '<p class="aide">C’est un schéma : la vitesse réelle de l’oubli dépend de la personne et de ce qu’elle apprend.</p>';
+                '<p class="aide">C’est un schéma : la vitesse réelle de l’oubli dépend de la personne et de ce qu’elle apprend. L’expérience d’Ebbinghaus a été ' + doi('refaite en 2015', '10.1371/journal.pone.0120644') + ', avec des résultats semblables.</p>';
         } },
         { t: 'Relire ou se tester ?', c: function () {
             var r = '<p>Deux groupes étudient un texte aussi longtemps. Le premier le <b>relit</b> plusieurs fois. Le second le lit, puis essaie de l’écrire <b>de mémoire</b>. Une semaine après, qui s’en souvient le mieux ?</p><div class="ap-actions">' +
                 bouton('rep:relire', 'Ceux qui ont relu', 'ap-btn ap-jour', reponse === 'relire') + bouton('rep:test', 'Ceux qui se sont testés', 'ap-btn ap-jour', reponse === 'test') + '</div>';
             if (reponse) r += '<p class="ap-bulle" aria-live="polite">' + (reponse === 'test' ? '<b>Oui !</b> ' : '<b>Eh non, et c’est une erreur très courante.</b> ') +
-                'Ceux qui se sont testés retiennent environ 56 % du texte, contre 42 % pour ceux qui ont relu.</p><p>Relire donne l’<b>impression</b> de savoir, parce que le texte devient familier. Se tester demande plus d’effort, et c’est cet effort qui renforce le chemin.</p><p class="aide">Expérience de Roediger et Karpicke, 2006, avec des étudiants.</p>';
+                'Ceux qui se sont testés retiennent environ 56 % du texte, contre 42 % pour ceux qui ont relu.</p><p>Relire donne l’<b>impression</b> de savoir, parce que le texte devient familier. Se tester demande plus d’effort, et c’est cet effort qui renforce le chemin.</p><p class="aide">Pour vérifier : ' + doi('expérience de Roediger et Karpicke, 2006', '10.1111/j.1467-9280.2006.01693.x') + ', avec des étudiants.</p>';
             return r;
         } },
         { t: 'Se tromper fait partie du jeu', c: function () {
@@ -366,7 +385,7 @@ window.APPRENDRE = (function () {
                 '<div class="ap-actions">' + bouton('video:2', 'J’ai regardé jusqu’au bout') + '</div><p class="aide">Elle ne s’affiche pas ? ' + lien + '.</p>';
             return '<p>Il y avait 13 passes. Et l’ours qui traverse en dansant, tu l’avais vu <b>la première fois</b> ?</p><div class="ap-actions">' + bouton('ours:oui', 'Oui', 'ap-btn ap-jour', ours === 'oui') + bouton('ours:non', 'Non !', 'ap-btn ap-jour', ours === 'non') + bouton('video:1', '↺ Revoir la vidéo', 'secondaire') + '</div>' +
                 (ours ? '<p class="ap-bulle" aria-live="polite">' + (ours === 'oui' ? '<b>Bien vu !</b> Beaucoup de gens le ratent.' : '<b>C’est normal</b>, et tes yeux vont très bien !') + ' Dans une expérience célèbre du même genre, avec un gorille, environ une personne sur deux n’a rien remarqué.</p>' +
-                    '<p>Ton attention est comme une lampe de poche : elle éclaire très bien un endroit, et le reste passe dans le noir.</p><p class="ap-retenir">Si la lampe est sur ton téléphone, c’est le cours qui devient l’ours.</p><p class="aide">Vidéo : campagne de sécurité routière de Transport for London. Expérience du gorille : Simons et Chabris, 1999.</p>' : '');
+                    '<p>Ton attention est comme une lampe de poche : elle éclaire très bien un endroit, et le reste passe dans le noir.</p><p class="ap-retenir">Si la lampe est sur ton téléphone, c’est le cours qui devient l’ours.</p><p class="aide">Vidéo : campagne de sécurité routière de Transport for London. Pour vérifier : ' + doi('expérience du gorille, Simons et Chabris, 1999', '10.1068/p281059') + '.</p>' : '');
         } },
         { t: 'Deux choses à la fois ?', c: function () {
             function partie(n, titre, texte) {
@@ -376,20 +395,20 @@ window.APPRENDRE = (function () {
             var r = '<p>Fais le test, à voix haute ou dans ta tête, le plus vite possible.</p><div class="ap-parties">' +
                 partie(1, 'Partie 1', 'Compte de 1 à 10, <b>puis</b> récite les lettres de A à J.') + partie(2, 'Partie 2', 'Mélange les deux : 1, A, 2, B, 3, C… jusqu’à 10, J.') + '</div>';
             if (chronos[1] && chronos[2]) r += '<p class="ap-bulle" aria-live="polite">' + (chronos[2] > chronos[1] ? 'Les mêmes nombres, les mêmes lettres, et pourtant la partie 2 t’a pris <b>' + (chronos[2] / chronos[1]).toFixed(1).replace('.', ',') + ' fois</b> plus de temps.' : 'Quelle vitesse ! La plupart des gens sont bien plus lents à la partie 2.') +
-                ' Passer sans arrêt d’une tâche à l’autre coûte du temps et fait faire des erreurs.</p><p class="ap-retenir">Un exercice en surveillant son téléphone, c’est la partie 2. Éloigne-le : tu finiras plus tôt.</p>';
+                ' Passer sans arrêt d’une tâche à l’autre coûte du temps et fait faire des erreurs.</p><p class="ap-retenir">Un exercice en surveillant son téléphone, c’est la partie 2. Éloigne-le : tu finiras plus tôt.</p><p class="aide">Pour vérifier : ' + doi('Rubinstein et ses collègues, 2001', '10.1037/0096-1523.27.4.763') + ', sur le coût des allers-retours entre deux tâches.</p>';
             return r;
         } },
         { t: 'Attention aux réflexes', c: function () {
             return '<p>Dis à voix haute la <b>couleur de l’encre</b>, sans lire le mot. Le plus vite possible !</p><p class="ap-encres">' + ENCRES.map(function (e) { return '<span class="e-' + e[1] + '">' + e[0] + '</span>'; }).join(' ') + '</p>' +
                 (encre ? '<p class="ap-bulle" aria-live="polite">Difficile ? Lire est devenu si automatique que tu ne peux pas t’en empêcher. C’est la preuve que l’entraînement marche… et qu’un réflexe peut piéger.</p>' +
-                    '<p>En maths aussi. Pour (<i>x</i> + 3)², le réflexe souffle « <i>x</i>² + 9 ». Le bon résultat est <span style="white-space:nowrap"><i>x</i>² + 6<i>x</i> + 9</span>.</p><p class="ap-retenir">Entraîne-toi pour aller vite, puis prends une seconde pour vérifier.</p>'
+                    '<p>En maths aussi. Pour (<i>x</i> + 3)², le réflexe souffle « <i>x</i>² + 9 ». Le bon résultat est <span style="white-space:nowrap"><i>x</i>² + 6<i>x</i> + 9</span>.</p><p class="ap-retenir">Entraîne-toi pour aller vite, puis prends une seconde pour vérifier.</p><p class="aide">Ce test s’appelle l’effet Stroop, d’après ' + doi('John Ridley Stroop, 1935', '10.1037/h0054651') + '.</p>'
                     : '<div class="ap-actions">' + bouton('encre', 'J’ai essayé') + '</div>');
         } },
         { t: 'Vrai ou faux ?', c: function () {
             return '<p>On raconte beaucoup de choses sur le cerveau. À ton avis ?</p><ul class="ap-mythes">' + MYTHES.map(function (m, i) {
                 var r = mythes[i];
                 return '<li><p>' + m.x + '</p><div>' + bouton('mythe:' + i + ':1', 'Vrai', 'ap-btn ap-jour', r === 1) + bouton('mythe:' + i + ':0', 'Faux', 'ap-btn ap-jour', r === 0) + '</div>' +
-                    (r === undefined ? '' : '<p class="ap-bulle" aria-live="polite"><b>' + (!!r === m.v ? 'Bien vu' : 'Eh non') + ', c’est ' + (m.v ? 'vrai' : 'faux') + '.</b> ' + m.e + '</p>') + '</li>';
+                    (r === undefined ? '' : '<p class="ap-bulle" aria-live="polite"><b>' + (!!r === m.v ? 'Bien vu' : 'Eh non') + ', c’est ' + (m.v ? 'vrai' : 'faux') + '.</b> ' + m.e + '</p><p class="ap-preuve"><b>🔬 La preuve :</b> ' + m.p + '</p>' + (m.c ? '<p class="ap-preuve"><b>En pratique :</b> ' + m.c + '</p>' : '') + '<p class="aide ap-preuve">Pour vérifier : ' + m.s.join(' · ') + '</p>') + '</li>';
             }).join('') + '</ul>';
         } },
         { t: 'À toi de jouer', c: function () {
@@ -421,7 +440,7 @@ window.APPRENDRE = (function () {
     function insecables(h) { return h.replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
     function dessiner(focusTitre, action) {
         var d = DIAPOS[num], bloc = zone.querySelector('.ap-diapo');
-        bloc.innerHTML = insecables('<h3 tabindex="-1">' + d.t + '</h3>' + (d.s ? '<p class="ap-sous-titre">' + d.s + '</p>' : '') + d.c());
+        bloc.innerHTML = insecables('<h3 tabindex="-1">' + d.t + '</h3>' + d.c());
         zone.querySelector('.ap-num').textContent = (num + 1) + ' / ' + DIAPOS.length;
         bloc.hidden = zone.querySelector('.ap-nav').hidden = conseils;
         zone.querySelector('.ap-onglet-conseils').hidden = !conseils;
@@ -523,8 +542,8 @@ window.APPRENDRE = (function () {
         '.ap-diapo .ap-chiffres { text-align: center; font: 700 1.7rem/1.4 var(--f-mono); color: var(--c-seconde); margin: 16px 0; }' +
         '.ap-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 540px; margin: 0 auto 14px; border-radius: 12px; overflow: hidden; } .ap-duel figure { margin: 0; } .ap-duel figcaption { padding: 6px; text-align: center; font-weight: 700; background: var(--bleu-doux); } .ap-duel svg { display: block; width: 100%; }' +
         '.ap-jour small { display: block; font-size: .72rem; font-weight: 400; line-height: 1.3; }' +
-        '.ap-diapo .ap-sous-titre { margin: -8px 0 12px; font-size: .82rem; color: var(--muted); }' +
         '.ap-plus-loin { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 1.15rem; color: var(--c-seconde); }' +
+        '.ap-diapo .ap-preuve { margin: 8px 0 0; padding: 0 16px; } .ap-diapo a { color: var(--c-seconde); }' +
         '.ap-dates { list-style: none; width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 0; } .ap-dates li { margin-bottom: 4px; }' +
         '.ap-video { aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #000; } .ap-video iframe { display: block; width: 100%; height: 100%; border: 0; }' +
         '.ap-encres { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 16px; border-radius: 12px; background: #fff; font-size: 1.5rem; font-weight: 800; } .ap-encres .e-r { color: #d62828; } .ap-encres .e-b { color: #1d5fd6; } .ap-encres .e-v { color: #2b8a3e; } .ap-encres .e-j { color: #e0a800; }' +
