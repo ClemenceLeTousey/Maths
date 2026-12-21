@@ -286,7 +286,7 @@ window.APPRENDRE = (function () {
     }
     function texteCourbe() {
         var n = REVISIONS.filter(function (j) { return jours[j]; }).length;
-        return ['<b>La courbe en pointillés</b>, c’est ce qu’il te reste d’un cours que tu ne rouvres jamais. Tout est là en sortant de classe, puis une grande partie s’efface dès les premiers jours. Ensuite l’oubli ralentit, mais il ne reste plus grand-chose. Appuie sur un jour pour ajouter une révision.',
+        return ['Appuie sur un jour pour ajouter une révision.',
             'Une révision : la mémoire remonte, pas tout à fait jusqu’en haut, mais elle redescend <b>moins vite</b> qu’avant.',
             'Deux révisions : la pente s’adoucit encore.',
             'Trois révisions : l’oubli ralentit nettement.',
@@ -359,7 +359,9 @@ window.APPRENDRE = (function () {
                 '<p class="ap-retenir">S’entraîner, c’est libérer de la place dans sa tête pour réfléchir.</p>';
         } },
         { t: 'Pourquoi j’ai tout oublié ?', c: function () {
-            return '<p>Parce que ton cerveau fonctionne normalement ! En 1885, le psychologue allemand Hermann Ebbinghaus a mesuré sur lui-même la vitesse de l’oubli. Ajoute des révisions :</p><div class="ap-dessin">' + courbe() + '</div>' +
+            return '<p>Parce que ton cerveau fonctionne normalement ! En 1885, le psychologue allemand Hermann Ebbinghaus a mesuré sur lui-même la vitesse de l’oubli. Ajoute des révisions :</p><div class="ap-dessin ap-graphe">' + courbe() +
+                // sans révision : explication écrite dans la zone vide du graphique (sous le graphique sur téléphone)
+                (REVISIONS.some(function (j) { return jours[j]; }) ? '' : '<p><b>La courbe en pointillés</b>, c’est ce qu’il te reste d’un cours, ou d’une information complexe, si tu n’y reviens jamais. Tout est là en sortant de classe, puis une grande partie s’efface dès les premiers jours. Ensuite l’oubli ralentit, mais il ne reste plus grand-chose.</p>') + '</div>' +
                 '<div class="ap-actions">' + REVISIONS.map(function (j) { return bouton('jour:' + j, 'Jour ' + j + (j === 1 ? '<small>🎵 Celui qu’on retient</small>' : ''), 'ap-btn ap-jour', jours[j]); }).join('') + '</div><p class="ap-bulle" aria-live="polite">' + texteCourbe() + '</p>' +
                 '<p class="aide">C’est un schéma : la vitesse réelle de l’oubli dépend de la personne et de ce qu’elle apprend. L’expérience d’Ebbinghaus a été ' + doi('refaite en 2015', '10.1371/journal.pone.0120644') + ', avec des résultats semblables.</p>';
         } },
@@ -443,6 +445,13 @@ window.APPRENDRE = (function () {
         bloc.innerHTML = insecables('<h3 tabindex="-1">' + d.t + '</h3>' + d.c());
         zone.querySelector('.ap-num').textContent = (num + 1) + ' / ' + DIAPOS.length;
         bloc.hidden = zone.querySelector('.ap-nav').hidden = conseils;
+        // numéros 1, 2, 3… : accès direct aux diapos de la partie en cours (rien s'il n'y en a qu'une)
+        var partie = CHAPITRES.filter(function (c) { return c[1] <= num; }).length - 1, debut = CHAPITRES[partie][1];
+        var fin = partie + 1 < CHAPITRES.length ? CHAPITRES[partie + 1][1] : DIAPOS.length, pas = zone.querySelector('.ap-pas');
+        pas.hidden = conseils || fin - debut < 2;
+        pas.innerHTML = DIAPOS.slice(debut, fin).map(function (x, i) {
+            return '<button type="button" data-ap="page:' + (debut + i) + '" title="' + x.t + '" aria-label="' + (i + 1) + ' : ' + x.t + '"' + (debut + i === num ? ' aria-current="page"' : '') + '>' + (i + 1) + '</button>';
+        }).join('');
         zone.querySelector('.ap-onglet-conseils').hidden = !conseils;
         zone.querySelector('.ap-barre i').style.width = conseils ? 0 : 100 * (num + 1) / DIAPOS.length + '%';
         zone.querySelectorAll('.ap-chapitres button').forEach(function (b, i) {
@@ -487,7 +496,7 @@ window.APPRENDRE = (function () {
         if (a === 'prec') { if (num) aller(num - 1); return; }
         if (a === 'suiv') return aller(num + 1);
         if (a === 'conseils') return aller(num, true);
-        if (m[0] === 'chap') return aller(+v);
+        if (m[0] === 'chap' || m[0] === 'page') return aller(+v);
         if (m[0] === 'onglet') { location.hash = v; return; }
         if (m[0] === 'univers') { bulle = !(bulle && univers === v); univers = v; garder('univers', v); }   // second clic : la bulle se referme
         if (a === 'passer') passages = Math.min(5, passages + 1);
@@ -544,6 +553,9 @@ window.APPRENDRE = (function () {
         '.ap-jour small { display: block; font-size: .72rem; font-weight: 400; line-height: 1.3; }' +
         '.ap-plus-loin { margin: 22px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 1.15rem; color: var(--c-seconde); }' +
         '.ap-diapo .ap-preuve { margin: 8px 0 0; padding: 0 16px; } .ap-diapo a { color: var(--c-seconde); }' +
+        '.ap-graphe { position: relative; max-width: 540px; margin: 0 auto; } .ap-diapo .ap-graphe p { position: absolute; left: 33%; right: 3%; top: 11%; margin: 0; font-size: .95rem; line-height: 1.5; }' +
+        '.ap-pas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 12px 0; } .ap-pas[hidden] { display: none; }' +
+        '.interactif .ap-pas button { width: 36px; height: 36px; margin: 0; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: .95rem; font-weight: 600; } .interactif .ap-pas button:hover { border-color: var(--c-seconde); color: var(--c-seconde); } .interactif .ap-pas button[aria-current] { border-color: var(--c-seconde); background: var(--c-seconde); color: var(--badge-text); }' +
         '.ap-dates { list-style: none; width: fit-content; max-width: 100%; margin: 0 auto 14px; padding: 0; } .ap-dates li { margin-bottom: 4px; }' +
         '.ap-video { aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: 12px; overflow: hidden; background: #000; } .ap-video iframe { display: block; width: 100%; height: 100%; border: 0; }' +
         '.ap-encres { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; padding: 16px; border-radius: 12px; background: #fff; font-size: 1.5rem; font-weight: 800; } .ap-encres .e-r { color: #d62828; } .ap-encres .e-b { color: #1d5fd6; } .ap-encres .e-v { color: #2b8a3e; } .ap-encres .e-j { color: #e0a800; }' +
@@ -552,7 +564,7 @@ window.APPRENDRE = (function () {
         '.ap-conseils { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; } .ap-conseils li { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; line-height: 1.5; } .ap-conseils h4 { margin: 0 0 6px; font-size: 1.08rem; } .ap-conseils p { margin: 0 0 10px; font-size: .95rem; }' +
         '.interactif .ap-conseils button { margin: auto 0 0; align-self: flex-start; min-height: 40px; }' +
         '.interactif .ap-zone button:focus-visible { outline: 3px solid var(--c-seconde); outline-offset: 2px; }' +
-        '@media (max-width: 600px) { .ap-parties { grid-template-columns: 1fr; } .interactif button.ap-chap { font-size: .75rem; padding: 8px 3px; } .ap-onglet-conseils { padding: 18px 16px 20px; } .ap-diapo { padding: 18px 16px 4px; min-height: 0; } .interactif button.ap-carte-u { padding: 6px 11px; font-size: .9rem; } .ap-nav { padding: 10px 14px 14px; } }' +
+        '@media (max-width: 600px) { .ap-pas { gap: 5px; padding: 12px 6px 0; } .interactif .ap-pas button { width: 34px; height: 34px; } .ap-diapo .ap-graphe p { position: static; margin: 0 0 14px; } .ap-parties { grid-template-columns: 1fr; } .interactif button.ap-chap { font-size: .75rem; padding: 8px 3px; } .ap-onglet-conseils { padding: 18px 16px 20px; } .ap-diapo { padding: 18px 16px 4px; min-height: 0; } .interactif button.ap-carte-u { padding: 6px 11px; font-size: .9rem; } .ap-nav { padding: 10px 14px 14px; } }' +
         '@media (prefers-reduced-motion: reduce) { .ap-barre i { transition: none; } .ap-signal { display: none; } .ap-parole { animation: none; } }';
 
     function monter() {
@@ -562,7 +574,7 @@ window.APPRENDRE = (function () {
         function ongletVisible(n) { var o = document.getElementById('onglet-' + n); return !!o && !o.hidden; }
         zone.className = 'ap-zone';
         zone.innerHTML = '<h2>Bien apprendre</h2><p class="ap-rappel" hidden></p>' +
-            '<div class="ap-cadre" role="group" aria-label="Diaporama : comment on apprend"><div class="ap-chapitres">' + CHAPITRES.map(function (c) { return bouton('chap:' + c[1], c[0], 'ap-chap'); }).join('') + bouton('conseils', 'Conseils', 'ap-chap') + '</div><div class="ap-barre" aria-hidden="true"><i></i></div><div class="ap-diapo"></div>' +
+            '<div class="ap-cadre" role="group" aria-label="Diaporama : comment on apprend"><div class="ap-chapitres">' + CHAPITRES.map(function (c) { return bouton('chap:' + c[1], c[0], 'ap-chap'); }).join('') + bouton('conseils', 'Conseils', 'ap-chap') + '</div><div class="ap-barre" aria-hidden="true"><i></i></div><div class="ap-pas" role="group" aria-label="Diapos de cette partie"></div><div class="ap-diapo"></div>' +
             '<div class="ap-nav">' + bouton('prec', '← Retour', 'secondaire') + '<span class="ap-num"></span>' + bouton('suiv', 'Suivant →', '') + '</div>' +
             '<div class="ap-onglet-conseils" hidden><h3 tabindex="-1">Les conseils à garder sous la main</h3><ul class="ap-conseils">' + CONSEILS.map(function (c) {
                 return '<li><h4><span aria-hidden="true">' + c.i + '</span> ' + c.t + '</h4><p>' + c.x + '</p>' + (c.o && ongletVisible(c.o) ? bouton('onglet:' + c.o, c.l, 'secondaire') : '') + '</li>';
