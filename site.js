@@ -1,3 +1,59 @@
+/* Mode démonstration (23/12/2026) : compte prof fictif pour qu'un collègue teste le site (espace-eleve/demo.js).
+   On y entre avec le mot de passe prof « Gibbs » (espace-eleve/prof.html) ou le compte élève 2A-GIBBS / Gibbs :
+   ces identifiants ne partent jamais vers la base, ils basculent ce navigateur en mode démo et rechargent la page.
+   En mode démo (localStorage « site-demo » = '1') :
+     - le stockage du navigateur est séparé : toute clé est lue et écrite sous « demo:… » (sauf le thème),
+       la vraie session et les données de la professeure restent intactes ;
+     - aucun appel à Supabase : demo.js répond à la place de la base, avec des classes et des élèves fictifs.
+   Ce bloc doit rester le PREMIER de site.js (avant toute lecture du stockage ou appel à la base). */
+(function () {
+    var MDP_PROF = 'Gibbs', ELEVE = '2A-GIBBS', MDP_ELEVE = 'Gibbs';
+    var src = document.currentScript ? document.currentScript.src : '';
+    var racine = src.replace(/site\.js(\?.*)?$/, '');
+    var S = Storage.prototype, brut = { getItem: S.getItem, setItem: S.setItem, removeItem: S.removeItem };
+    var demo = false;
+    try { demo = brut.getItem.call(localStorage, 'site-demo') === '1'; } catch (e) {}
+    var origine = window.fetch;
+    if (!demo) {
+        if (!origine) return;
+        window.fetch = function (url, o) {
+            try {
+                var u = String(url && url.url || url);
+                if (/\/rest\/v1\/rpc\//.test(u) && o && typeof o.body === 'string') {
+                    var a = JSON.parse(o.body), nom = u.split('/rpc/')[1];
+                    var prof = /^prof_/.test(nom) && a.p_mdp === MDP_PROF;
+                    var eleve = nom === 'connexion' && String(a.p_code || '').trim().toUpperCase() === ELEVE && a.p_mdp === MDP_ELEVE;
+                    if (prof || eleve) {
+                        brut.setItem.call(localStorage, 'site-demo', '1');
+                        if (prof) brut.setItem.call(sessionStorage, 'demo:interactif-prof', MDP_PROF);
+                        else brut.setItem.call(localStorage, 'demo:interactif-session', JSON.stringify({ jeton: 'demo-eleve', code: ELEVE, classe: '2A', genre: null }));
+                        location.reload();
+                        return new Promise(function () {});
+                    }
+                }
+            } catch (e) {}
+            return origine.apply(this, arguments);
+        };
+        return;
+    }
+    // Mode démo : stockage séparé…
+    var LIBRES = { 'site-demo': 1, 'site-maths-theme': 1 };
+    function cle(k) { k = String(k); return LIBRES[k] || k.indexOf('demo:') === 0 ? k : 'demo:' + k; }
+    S.getItem = function (k) { return brut.getItem.call(this, cle(k)); };
+    S.setItem = function (k, v) { return brut.setItem.call(this, cle(k), v); };
+    S.removeItem = function (k) { return brut.removeItem.call(this, cle(k)); };
+    window.SITE_DEMO_STOCKAGE = brut;
+    // … et aucun appel à Supabase : demo.js répond (chargé juste après ce script)
+    window.fetch = function (url, o) {
+        var u = String(url && url.url || url);
+        if (!/supabase\.co\//.test(u)) return origine.apply(this, arguments);
+        return new Promise(function (ok) {
+            (function attendre() { if (window.SITE_DEMO_RPC) ok(window.SITE_DEMO_RPC(u, o)); else setTimeout(attendre, 20); })();
+        });
+    };
+    if (racine) document.write('<script src="' + racine + 'espace-eleve/demo.js?v=20261223"><\/script>');
+})();
+
 /* Raccourci caché : Maj + clic sur l'étiquette « Cours » ouvre la version élève du cours
    (adresse dans l'attribut data-eleve). Le lien visible mène à la version complète. */
 document.addEventListener('click', function (e) {

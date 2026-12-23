@@ -45,8 +45,10 @@
 
     /* ---------- Destinataires ---------- */
     // Menu « Classes » : valeur = motif de classe, ou « code:XXX » pour un seul compte (élève simulé)
-    var CLASSES = [['2%', 'Toutes les Secondes'], ['2B', '2B'], ['2F', '2F'], ['2H', '2H'],
-                   ['code:PROF-2NDE', 'PROF-2NDE (élève simulé, pour tester)']];
+    var CLASSES = window.SITE_DEMO   // mode démo (demo.js) : classes fictives et élève de démo
+        ? [['2%', 'Toutes les Secondes']].concat(SITE_DEMO.classes.map(function (c) { return [c, c]; }), [['code:' + SITE_DEMO.eleve, SITE_DEMO.eleve + ' (élève de démo)']])
+        : [['2%', 'Toutes les Secondes'], ['2B', '2B'], ['2F', '2F'], ['2H', '2H'],
+           ['code:PROF-2NDE', 'PROF-2NDE (élève simulé, pour tester)']];
     function remplirClasses() {
         var sel = $('nt-classe'), avant = sel.value;
         sel.innerHTML = CLASSES.map(function (c) { return '<option value="' + esc(c[0]) + '">' + esc(c[1]) + '</option>'; }).join('');

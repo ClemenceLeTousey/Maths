@@ -178,7 +178,7 @@
     Object.keys(GRILLES).forEach(function (g) { if (EVALUATIONS.indexOf(GRILLES[g].evaluation) < 0) EVALUATIONS.push(GRILLES[g].evaluation); });
 
     var CLE = 'suivi-eval-fichiers';
-    var CLASSES_EN_TETE = ['2B', '2F', '2H'];
+    var CLASSES_EN_TETE = (window.SITE_DEMO && SITE_DEMO.classes) || ['2B', '2F', '2H'];   // SITE_DEMO : mode démo (demo.js)
     var fichiers = {};   // 'grille|classe' -> { nom, texte }
     var $ = function (id) { return document.getElementById(id); };
     var lance = false;

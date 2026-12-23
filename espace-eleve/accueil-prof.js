@@ -43,7 +43,7 @@ var AccueilProf = (function () {
         ['tous', 'Tous'], ['surveiller', 'À surveiller'], ['retard', 'Série pas faite'],
         ['strikes', 'Strikes en cours'], ['messages', 'Messages non lus']
     ];
-    var CLASSES_EN_TETE = ['2B', '2F', '2H'];
+    var CLASSES_EN_TETE = (window.SITE_DEMO && SITE_DEMO.classes) || ['2B', '2F', '2H'];   // SITE_DEMO : mode démo (demo.js)
     var CLE_CLASSE = 'prof-accueil-classe';
 
     var classe = '', filtre = 'tous', sel = null, vue = 'tous', groupe = 'jour';
@@ -377,7 +377,7 @@ var AccueilProf = (function () {
        Cours de la professeure : emploi du temps annuel Pronote 2026-2027.
        jour : 0 = lundi … 4 = vendredi ; semaine : 'A' ou 'B' si une semaine sur deux.
        Pour ajouter une classe (1TC, TST2S…) : une ligne de plus. */
-    var EDT = [
+    var EDT = (window.SITE_DEMO && SITE_DEMO.edt) || [   // mode démo : emploi du temps fictif (demo.js)
         { jour: 0, debut: '8h', fin: '9h', classe: '2F', matiere: 'Maths', salle: 'A 203' },
         { jour: 0, debut: '9h', fin: '10h', classe: '2H', matiere: 'Maths', salle: 'A 203' },
         { jour: 0, debut: '13h', fin: '14h', classe: 'TST2S', matiere: 'Maths', salle: 'A 203' },

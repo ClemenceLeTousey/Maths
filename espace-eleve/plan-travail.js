@@ -6,7 +6,7 @@
    maj-plan-travail.sql), recopié dans ce navigateur en secours.
    ========================================================================== */
 (function () {
-    var CLASSES = ['2B', '2H', '2F'];
+    var CLASSES = (window.SITE_DEMO && SITE_DEMO.classes) || ['2B', '2H', '2F'];   // SITE_DEMO : mode démo (demo.js)
     var SEQ = { 3: 'Calcul littéral et premier degré', 4: 'Information chiffrée', 5: 'Ensembles de nombres', 6: 'Fonctions, généralités' };
     var CLE_LOCAL = 'plan-travail-p2', CLE_FILTRE = 'plan-travail-p2-filtre', CLE_MASQUER = 'plan-travail-p2-masquer';
     function L(s) { return s ? s.split('|') : []; }

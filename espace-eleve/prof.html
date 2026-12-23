@@ -1160,6 +1160,9 @@
         window.interactifMessages = function () { return messages; };
         window.interactifInscriptions = function () { return inscriptions; };
         window.interactifPasses = function () { return passes; };
+        // pour le changement d'onglet (second script, plus bas) : ces fonctions vivent dans ce bloc-ci
+        window.interactifMarquerMessagesLus = function () { marquerMessagesLus(); };
+        window.interactifAfficherEvalsLigne = function () { if (donnees) afficherEvalsLigne(); };
 
         var form = document.getElementById('f-prof');
         form.onsubmit = function (e) { e.preventDefault(); mdp = form.mdp.value; charger(); };
@@ -1461,7 +1464,7 @@
 
         /* ---------- Ordre d'affichage ---------- */
         // classes : 2B (par défaut), 2F, 2H, puis les autres (2-DEMO…) par ordre alphabétique
-        var CLASSES_EN_TETE = ['2B', '2F', '2H'];
+        var CLASSES_EN_TETE = (window.SITE_DEMO && SITE_DEMO.classes) || ['2B', '2F', '2H'];   // SITE_DEMO : mode démo (demo.js)
         function ordreClasses(a, b) {
             var ia = CLASSES_EN_TETE.indexOf(a), ib = CLASSES_EN_TETE.indexOf(b);
             if (ia < 0) ia = CLASSES_EN_TETE.length;
@@ -2134,10 +2137,10 @@
             if (nom === 'plan' && !document.getElementById('vue').hidden) PlanTravail.demarrer();
             if (nom === 'suivi-eval') SuiviEval.demarrer();
             if (nom === 'notifs' && !document.getElementById('vue').hidden) NotifProf.demarrer();
-            if (nom === 'messages') marquerMessagesLus();
+            if (nom === 'messages') window.interactifMarquerMessagesLus();
             if (nom === 'en-ligne' && !document.getElementById('vue').hidden) EnLigne.demarrer();
             if (nom === 'remediation' && !document.getElementById('vue').hidden) SuiviRemed.demarrer();
-            if (nom === 'evals-ligne' && donnees) afficherEvalsLigne();
+            if (nom === 'evals-ligne') window.interactifAfficherEvalsLigne();
             if (nom === 'sondage' && !document.getElementById('vue').hidden) SONDAGE.demarrer();
             if (nom === 'reunion-pp' && !document.getElementById('vue').hidden) ReunionPP.demarrer();
             if (nom === 'strikes' && !document.getElementById('vue').hidden) Strikes.demarrer();
