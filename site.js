@@ -2116,7 +2116,7 @@ document.addEventListener('click', function (e) {
    l'ouvrir les marque comme lues et efface la pastille de l'icône de l'appli.
    CLOCHE_COMPTES : mêmes comptes que NOTIF_CONFIG.comptes dans espace-eleve/config.js (null = tous). */
 (function () {
-    var CLOCHE_COMPTES = ['PROF-2NDE'];
+    var CLOCHE_COMPTES = null;   // ouverte à tous les élèves le 23/12/2026 (essai PROF-2NDE terminé)
     var BASE = 'https://cxpupcwsafrfxdlgytwh.supabase.co', CLE = 'sb_publishable_ryT5LKm_TWnjc9u1fxqShA_s-jmtT34';
     var script = document.currentScript;
     var racine = script ? script.src.replace(/site\.js(\?.*)?$/, '') : '';

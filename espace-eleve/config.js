@@ -10,7 +10,7 @@ window.INTERACTIF_CONFIG = {
    comptes : seuls ces comptes voient le bouton d'activation (null = tous les élèves).
    cle : clé publique VAPID (la clé privée est dans le fichier local cles-notifications-push.txt). */
 window.NOTIF_CONFIG = {
-    comptes: ['PROF-2NDE'],
+    comptes: null,   // ouvert à tous les élèves le 23/12/2026 (essai PROF-2NDE terminé)
     cle: 'BFIKG36b9xdoHXRqkVH6JkwC7Iw8ayZt1g9LDL7unT7wYYMZNhFHQxdJzyh-OGjwsb8Aeixkd16f0APFZt6sOA8'
 };
 
