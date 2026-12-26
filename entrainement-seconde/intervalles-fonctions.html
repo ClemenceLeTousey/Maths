@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Intervalles et fonctions : préparer l'interrogation 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../barre.js"></script>
+<!--
+  Séquences 5 et 6 : entraînement interactif pour préparer l'interrogation n°7 (intervalles, encadrement,
+  vocabulaire des fonctions ; évaluation formative 7). Même moteur que evolutions.html, avec un contrôle en plus :
+  « interv » (écrire un intervalle, une réunion, ∅ ou ℝ). Un onglet par objectif, puis une interro blanche sur 10,
+  valeurs tirées au hasard. Rien n'est enregistré. Les nombres ne reprennent pas ceux des vrais sujets A et B.
+-->
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e4e2dc;
+    --accent: #2f6fdf; --accent-doux: #edf3ff;
+    --ok: #2b8a3e; --ok-fond: #ebfbee; --ko: #c92a2a; --ko-fond: #fff5f5; --warn: #b35c00;
+    --ex: #0c8599; --ex-fond: #e6f6f8; --cours: #7048e8; --cours-fond: #f3f0ff;
+    --vert: #2b8a3e; --bleu: #1c7ed6; --rouge: #c92a2a;
+    --encre: #1f3aa6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+         font-weight: 400; font-size: 19px; line-height: 1.5; }
+  @media (max-width: 600px) { body { font-size: 17px; } }
+  .katex { font-size: 1.05em; }
+  header, main, nav.onglets { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 20px; }
+  .lien-retour { display: inline-block; margin: 0 0 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px;
+                 background: var(--panel); color: var(--accent); font-weight: 600; text-decoration: none; }
+  .lien-retour:hover, .lien-retour:focus-visible { background: var(--accent-doux); }
+  h1 { font-size: 30px; font-weight: 500; margin: 0 0 2px; }
+  .sous-titre { color: var(--muted); margin: 0 0 6px; }
+  .intro { color: var(--muted); font-size: 0.92em; margin: 6px 0 14px; }
+
+  nav.onglets { display: flex; gap: 8px; flex-wrap: wrap; position: sticky; top: 0; z-index: 5;
+                background: var(--bg); padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  nav.onglets button { font: inherit; font-size: 0.95em; border: 1px solid var(--line); background: var(--panel);
+                       color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  nav.onglets button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav.onglets .compte { font-size: 0.8em; opacity: 0.8; margin-left: 4px; }
+
+  main { padding-bottom: 60px; }
+  section.theme[hidden] { display: none; }
+  h2 { font-size: 24px; font-weight: 500; margin: 22px 0 4px; }
+  .objectif { color: var(--muted); margin: 0 0 10px; font-size: 0.92em; }
+  h3 { font-size: 20px; font-weight: 500; margin: 30px 0 10px; color: var(--accent); }
+  h3.appro { color: var(--rouge); }
+  .bloc-titre { font-size: 0.82em; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 22px 0 8px; }
+
+  details.rappel { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+                   border-radius: 8px; padding: 10px 16px; margin: 8px 0 16px; }
+  details.rappel summary { cursor: pointer; color: var(--accent); font-weight: 500; list-style: none;
+                           display: flex; align-items: center; gap: 10px; user-select: none; }
+  details.rappel summary::-webkit-details-marker { display: none; }
+  details.rappel summary::before { content: "+"; flex: none; width: 26px; height: 26px; border-radius: 50%;
+                           background: var(--accent); color: #fff; font-size: 20px; line-height: 25px; text-align: center;
+                           font-weight: 600; transition: transform .2s; }
+  details.rappel[open] summary::before { content: "\2212"; }
+  details.rappel summary::after { content: "Afficher"; margin-left: auto; font-size: 0.8em; font-weight: 400;
+                           color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+  details.rappel[open] summary::after { content: "Masquer"; }
+  details.rappel summary:hover::after { border-color: var(--accent); color: var(--accent); }
+  details.rappel[open] summary { margin-bottom: 8px; }
+  .encadre { border: 1px solid var(--accent); border-radius: 6px; padding: 8px 12px; margin: 8px 0; background: var(--accent-doux); }
+  .attention { border-left: 4px solid var(--warn); background: #fff4e6; padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+  .rappel-flex { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .rappel-flex > div:first-child { flex: 1 1 320px; }
+  .deux-boites { display: flex; gap: 10px; flex-wrap: wrap; }
+  .deux-boites .encadre { flex: 1 1 240px; text-align: center; }
+
+  .carte { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .carte.exemple { border-left: 4px solid var(--ex); }
+  .carte.exo { border-left: 4px solid var(--accent); }
+  .carte.exo.appro { border-left: 4px solid var(--rouge); }
+  .carte.exo.cours { border-left: 4px solid var(--cours); }
+  .carte.fini { border-color: var(--ok); }
+  .entete { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pill { color: #fff; font-weight: 600; font-size: 0.85em; padding: 2px 10px; border-radius: 6px; background: var(--accent); }
+  .exemple .pill { background: var(--ex); }
+  .appro .pill { background: var(--rouge); }
+  .cours .pill { background: var(--cours); }
+  .etoiles { letter-spacing: 1px; }
+  .etoiles.n1 { color: var(--vert); } .etoiles.n2 { color: var(--bleu); } .etoiles.n3 { color: var(--rouge); }
+  .etoiles .vide { color: #c9c9c9; }
+  .tag { font-size: 0.8em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; }
+  .statut { margin-left: auto; font-size: 0.85em; }
+  .statut.ok { color: var(--ok); } .statut.aide { color: var(--warn); }
+  .enonce { margin: 4px 0 8px; }
+  .partie-titre { margin: 14px 0 4px; color: var(--muted); }
+
+  .etape { border-top: 1px dashed var(--line); padding: 10px 0 6px; }
+  .etape-titre { display: flex; gap: 8px; align-items: baseline; color: var(--ink); }
+  .num { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 1.5em; height: 1.5em;
+         border-radius: 50%; border: 1.5px solid var(--ok); background: var(--ok-fond); color: var(--ok);
+         font-size: 0.8em; font-weight: 600; }
+  .etape-corps { margin: 8px 0 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  button.btn { font: inherit; font-size: 0.92em; padding: 6px 16px; border-radius: 8px; cursor: pointer;
+               border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+  button.btn.secondaire { background: var(--panel); color: var(--accent); }
+  button.btn.ex { border-color: var(--ex); background: var(--ex); }
+  button.btn:disabled { opacity: 0.5; cursor: default; }
+  .retour { min-height: 0; margin-top: 6px; font-size: 0.95em; }
+  .retour.ok { color: var(--ok); } .retour.ko { color: var(--ko); } .retour.warn { color: var(--warn); }
+  button.btn.pouce { background: #fff8db; border-color: #e0b400; color: #7a5a00; }
+  .coup-de-pouce { margin: 8px 0 2px; padding: 8px 12px; background: #fff8db; border-left: 4px solid #e0b400; border-radius: 6px; }
+  .coup-de-pouce .cdp-titre { display: block; font-size: 0.82em; color: #7a5a00; margin-bottom: 2px; }
+  .coup-de-pouce svg { display: block; margin: 6px auto 0; }
+  .modele { margin-top: 6px; padding: 6px 10px; background: var(--ok-fond); border-radius: 6px; color: var(--ink); }
+  /* Du coefficient multiplicateur au taux : trois méthodes (comme le corrigé de la Feuille 7) */
+  .meth3 { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 8px; margin: 6px 0 2px; }
+  .meth3 > div { min-width: 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px 6px; background: var(--panel); line-height: 1.6; }
+  .meth3 .mt { font-weight: 600; font-size: 0.72em; text-transform: uppercase; letter-spacing: .04em; color: #6741D9; }
+  .meth3 svg.barre2 { display: block; width: 100%; max-width: 20em; height: auto; margin: 2px auto; }
+  .nb { white-space: nowrap; }
+  details.meth { margin-top: 6px; }
+  details.meth > summary { cursor: pointer; color: var(--accent); }
+  @media (max-width: 760px) { .meth3 { grid-template-columns: 1fr; } }
+
+  .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+  .opts.lignes { grid-template-columns: 1fr; }
+  button.opt { font: inherit; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+               border-radius: 8px; padding: 8px 12px 8px 36px; cursor: pointer; position: relative; }
+  button.opt::before { content: ""; position: absolute; left: 11px; top: 0.85em; width: 14px; height: 14px;
+                       border: 1.5px solid var(--muted); border-radius: 3px; background: #fff; }
+  button.opt.choisie { border-color: var(--accent); outline: 2px solid var(--accent); }
+  button.opt.choisie::before { background: var(--accent); border-color: var(--accent); }
+  button.opt.ko { border-color: var(--ko); outline: 2px solid var(--ko); }
+  button.opt.bonne { border-color: var(--ok); outline: 2px solid var(--ok); }
+  button.opt.bonne::before { background: var(--ok); border-color: var(--ok); }
+  button.opt:disabled { cursor: default; }
+
+  .ligne-sel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .ligne-sel label { min-width: 15em; }
+  select { font: inherit; font-size: 0.95em; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px;
+           background: #fff; color: var(--ink); max-width: 100%; }
+  .gabarit { line-height: 2.6; }
+  input.champ { font: inherit; width: 6.5em; padding: 3px 6px; border: 1.5px solid #9db6e8; border-radius: 6px;
+                background: #f3f7ff; text-align: center; color: var(--encre); }
+  input.champ:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  input.champ.ok { border-color: var(--ok); background: var(--ok-fond); color: var(--ok); }
+  input.champ.ko { border-color: var(--ko); background: var(--ko-fond); }
+  input.champ:disabled { opacity: 1; }
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.2; margin: 0 2px; }
+  .frac input.champ { margin: 2px 0; }
+  .frac .barre { align-self: stretch; border-top: 1.6px solid var(--ink); }
+  .defile { overflow-x: auto; max-width: 100%; }
+  table.tab { border-collapse: collapse; line-height: 1.6; margin: 4px 0; }
+  table.tab th, table.tab td { border: 1px solid #b9b6ad; padding: 6px 10px; text-align: center; }
+  table.tab th { font-weight: 500; text-align: left; background: #f6f5f1; }
+  .note-bas { font-size: 0.85em; color: var(--muted); line-height: 1.4; }
+
+  .copie { margin-top: 12px; border: 1px solid #c8d6f5; background: #fbfcff; border-radius: 8px; padding: 10px 14px; }
+  .copie-titre { font-size: 0.82em; color: var(--muted); margin-bottom: 4px; }
+  .copie .ligne { margin: 4px 0; color: var(--encre); }
+  .copie .num { margin-right: 6px; }
+
+  .ex-ligne { margin: 6px 0; }
+  .ex-ligne[hidden] { display: none; }
+
+  .schema-defile { overflow-x: auto; max-width: 100%; margin: 10px 0; padding: 10px 6px 4px; }
+  .schema { display: inline-grid; align-items: center; column-gap: 4px; }
+  .boite { border: 1.5px solid var(--ink); border-radius: 6px; padding: 4px 10px; text-align: center; background: #fff; min-width: 4.5em; }
+  .boite small { display: block; color: var(--muted); font-size: 0.78em; line-height: 1.2; }
+  .fleche { display: flex; flex-direction: column; align-items: center; color: var(--ink); font-size: 0.9em; padding: 0 2px; }
+  .global { position: relative; margin-top: 2px; border: 2px solid var(--accent); border-top: none; border-radius: 0 0 14px 14px;
+            height: 18px; }
+  .global::after { content: ""; position: absolute; right: -5px; top: -8px; border: 6px solid transparent; border-bottom: 9px solid var(--accent); }
+  .global-label { text-align: center; color: var(--accent); padding-top: 2px; }
+
+  /* Interro blanche */
+  .consignes-interro { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--bleu); border-radius: 8px; padding: 10px 16px; margin: 8px 0 12px; }
+  .score { position: sticky; bottom: 0; z-index: 4; display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+           background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-top: 14px;
+           box-shadow: 0 -3px 10px rgba(0,0,0,0.06); }
+  .score .note { font-size: 1.15em; font-weight: 500; color: var(--encre); }
+  .score .avance { color: var(--muted); font-size: 0.9em; }
+  .bilan { background: var(--panel); border: 2px solid var(--ok); border-radius: 10px; padding: 12px 16px; margin: 14px 0; }
+  .bilan h4 { margin: 0 0 6px; font-size: 1.1em; font-weight: 500; }
+  .bilan ul { margin: 6px 0; padding-left: 1.2em; }
+  .bilan button.lien { font: inherit; background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; padding: 0; }
+
+  @media (max-width: 600px) { nav.onglets { flex-wrap: nowrap; overflow-x: auto; } nav.onglets button { flex: none; } }
+  .ligne-ens, .zone-ens, .un-interv { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .un-interv { flex-wrap: nowrap; } .un-interv input.champ { width: 4em; }
+  select.crochet { width: 3.1em; font-weight: 600; }
+  .infinis { display: flex; gap: 6px; margin-top: 8px; } .infinis[hidden] { display: none; }
+  .infinis button { font: inherit; font-size: 0.9em; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  /* Dessiner les intervalles (repris des feuilles à compléter de l'espace élève) */
+  .dessin { margin: 10px 0 12px; }
+  .dessin-zone { margin-top: 8px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; }
+  .dessin-lettres, .dessin-crochets { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+  .dessin-crochets { justify-content: center; }
+  .dessin-zone button.lettre, .dessin-zone button.cro { font: inherit; background: var(--panel); color: var(--ink); border: 2px solid #8a94a8; border-radius: 8px; padding: 4px 14px; cursor: pointer; }
+  .dessin-zone button.cro { min-width: 44px; min-height: 42px; font-size: 1.3em; font-weight: 600; line-height: 1; margin-left: 6px; }
+  .dessin-zone button.cro[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-doux); }
+  .dessin-zone button.lettre.bleu { border-color: #1c7ed6; } .dessin-zone button.lettre.rouge { border-color: #c92a2a; }
+  .dessin-zone button.lettre.bleu[aria-pressed="true"] { background: #1c7ed6; color: #fff; } .dessin-zone button.lettre.rouge[aria-pressed="true"] { background: #c92a2a; color: #fff; }
+  .dessin-zone button.gomme { font: inherit; font-size: 0.88em; margin-left: auto; background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
+  .dessin-zone svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 4px auto; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .ecran { width: max-content; max-width: 100%; margin: 10px 0; padding: 8px 14px; border: 2px solid #55606b; border-radius: 8px; background: #eef3ea; }
+  .ecran .res { text-align: right; font-family: ui-monospace, Menlo, Consolas, monospace; padding-left: 3em; }
+
+  footer { max-width: 900px; margin: 0 auto; padding: 0 16px 30px; color: var(--muted); font-size: 0.8em; }
+</style>
+</head>
+<body>
+<header>
+  <a class="lien-retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
+  <h1>Intervalles, encadrement, fonctions</h1>
+  <p class="sous-titre">Seconde · Séquences 5 et 6 · Préparer l'interrogation n°7</p>
+  <p class="intro">Un onglet par objectif de l'interrogation : un rappel du cours, des questions de cours, les exemples du cours pas à pas, puis des exercices guidés.
+  À la fin de chaque exercice, ta rédaction complète est prête à être recopiée dans ton cahier.
+  Quand tu te sens à l'aise, fais l'interro blanche (dernier onglet) : elle est notée sur 10, comme la vraie, et change à chaque nouveau sujet.</p>
+</header>
+<nav class="onglets" id="onglets" role="tablist"></nav>
+<main id="app"></main>
+<footer>Lycée Lebrun 2026-27 · Clémence Le Tousey · CC BY-NC-SA 4.0</footer>
+
+<script>
+(function () {
+'use strict';
+var T = String.raw;
+var PAGE_PRETE = false;   // pas de mise au point automatique pendant la construction de la page
+
+/* ================= Outils ================= */
+var MACROS = { '\\CM': '\\textsf{CM}' };
+function M(s) {
+  return String(s).replace(/\$([^$]+?)\$/g, function (t, x) {
+    return window.katex ? katex.renderToString(x, { throwOnError: false, macros: MACROS }) : x;
+  });
+}
+function h(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+function bouton(txt, cls) { var b = h('button', 'btn' + (cls ? ' ' + cls : ''), txt); b.type = 'button'; return b; }
+function melange(a) {
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function net(x) { return +(+x).toFixed(10); }
+function arr(a, dec) { var f = Math.pow(10, dec); return net(Math.round(a * f + (a >= 0 ? 1e-9 : -1e-9)) / f); }
+function proche(u, v, tol) { return Math.abs(u - v) <= (tol || 1e-9) * Math.max(1, Math.abs(v)); }
+// nombre au format TeX français : 21\,050 ; 0{,}95
+function fr(x) {
+  var s = String(net(x)), neg = s[0] === '-';
+  if (neg) s = s.slice(1);
+  var p = s.split('.');
+  var e = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+  return (neg ? '-' : '') + e + (p[1] ? '{,}' + p[1] : '');
+}
+// même chose en texte simple (pour remplir une case)
+function frT(x) { return fr(x).replace(/\\,/g, ' ').replace('{,}', ',').replace('-', '−'); }
+// lecture d'une saisie : 0,35 ; −12 ; 35 % ; 7/15 ; 21 050
+function lire(s) {
+  s = s.replace(/[\s  ]/g, '').replace(/,/g, '.').replace(/[−–]/g, '-');
+  var pct = false;
+  if (/%$/.test(s)) { pct = true; s = s.slice(0, -1); }
+  if (/^\d*\.?\d+\/\d*\.?\d+$/.test(s)) {
+    var q = s.split('/').map(Number);
+    return q[1] ? { v: q[0] / q[1], pct: pct } : null;
+  }
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+  return { v: parseFloat(s), pct: pct };
+}
+/* Vérifie une case. sp = { a: valeur attendue, mode: 'val' | 'pct' (pourcentage),
+   dec: arrondi (nombre de décimales), mot: 'au centième', alt: [autres valeurs], tolAbs, voir, pieges: [{v, msg}], msg } */
+function verifierCase(sp, brut) {
+  if (!brut.trim()) return { vide: true };
+  var r = lire(brut);
+  if (!r) return { ok: false, msg: '« ' + brut + ' » n\'est pas un nombre : écris par exemple 1,15 ou −12.' };
+  var v = r.v;
+  if (sp.mode === 'pct') {
+    if (!r.pct && Math.abs(sp.a) > 1 && proche(v * 100, sp.dec == null ? sp.a : arr(sp.a, sp.dec), 5e-3))
+      return { ok: false, msg: 'Tu as donné l\'écriture décimale. Pour l\'écrire en pourcentage, on la multiplie par 100.' };
+  }
+  var cibles = [sp.a].concat(sp.alt || []);
+  var bon = cibles.some(function (c) {
+    if (sp.tolAbs != null) return Math.abs(v - c) <= sp.tolAbs;
+    return sp.dec == null ? proche(v, c) : proche(v, arr(c, sp.dec));
+  });
+  if (bon) return { ok: true };
+  var pieges = sp.pieges || [];
+  // un piège ne s'applique que si la réponse est plus proche du piège que de la bonne valeur
+  // (sinon c'est une erreur d'arrondi : ex. 0,04 pour t ≈ 0,0408, piège ≈ 0,0392)
+  var ecartBon = Math.min.apply(null, cibles.map(function (c) { return Math.abs(v - (sp.dec == null ? c : arr(c, sp.dec))); }));
+  for (var i = 0; i < pieges.length; i++)
+    if (proche(v, pieges[i].v, 5e-3) && Math.abs(v - pieges[i].v) < ecartBon) return { ok: false, msg: pieges[i].msg };
+  if (sp.tolAbs != null && cibles.some(function (c) { return Math.abs(v - c) < 0.01; }))
+    return { ok: false, msg: 'Presque ! Garde au moins 4 chiffres après la virgule.' };
+  if (sp.dec != null && cibles.some(function (c) { return Math.abs(v - c) < Math.pow(10, 1 - sp.dec); }))
+    return { ok: false, msg: 'Presque ! Arrondis ' + sp.mot + '.' };
+  return { ok: false, msg: sp.msg || 'Ce n\'est pas ça : vérifie ce nombre.' };
+}
+function valeurMontree(sp) {
+  if (sp.voir) return sp.voir;
+  return frT(sp.dec == null ? sp.a : arr(sp.a, sp.dec));
+}
+
+/* ================= Contrôles d'une étape ================= */
+// QCM : options = [{ t, ok, fb }] ; pas de lettres, une case devant chaque proposition
+function ctrlQcm(corps, s) {
+  var opts = s.fixe ? s.options.slice() : melange(s.options);
+  var g = h('div', 'opts' + (s.lignes ? ' lignes' : '')), choix = -1, bts = [];
+  opts.forEach(function (o, k) {
+    var b = h('button', 'opt', M(o.t)); b.type = 'button';
+    b.onclick = function () {
+      if (b.disabled) return;
+      choix = k;
+      bts.forEach(function (x) { x.classList.remove('choisie', 'ko'); });
+      b.classList.add('choisie');
+    };
+    bts.push(b); g.appendChild(b);
+  });
+  corps.appendChild(g);
+  return {
+    verifier: function () {
+      if (choix < 0) return { vide: true, msg: 'Choisis une réponse.' };
+      if (opts[choix].ok) return { ok: true };
+      bts[choix].classList.add('ko');
+      return { ok: false, msg: opts[choix].fb || 'Ce n\'est pas ça, réessaie.' };
+    },
+    montrer: function () { },
+    figer: function () {
+      bts.forEach(function (b, k) { b.disabled = true; b.classList.remove('choisie', 'ko'); if (opts[k].ok) b.classList.add('bonne'); });
+    }
+  };
+}
+// Listes déroulantes : lignes = [{ label, bonne }], options = textes ; inverse : message si les deux premières sont échangées
+function ctrlSelects(corps, s) {
+  var sels = s.lignes.map(function (l) {
+    var d = h('div', 'ligne-sel');
+    var lab = h('label', null, M(l.label));
+    var sel = document.createElement('select');
+    sel.appendChild(new Option('— choisir —', ''));
+    s.options.forEach(function (o) { sel.appendChild(new Option(o, o)); });
+    sel.addEventListener('change', function () { sel.style.borderColor = ''; });
+    d.appendChild(lab); d.appendChild(sel); corps.appendChild(d);
+    return sel;
+  });
+  return {
+    verifier: function () {
+      if (sels.some(function (x) { return !x.value; })) return { vide: true, msg: 'Choisis une réponse sur chaque ligne.' };
+      var faux = [];
+      sels.forEach(function (x, k) {
+        var ok = x.value === s.lignes[k].bonne;
+        x.style.borderColor = ok ? 'var(--ok)' : 'var(--ko)';
+        if (!ok) faux.push(k);
+      });
+      if (!faux.length) return { ok: true };
+      if (s.inverse && sels[0].value === s.lignes[1].bonne && sels[1].value === s.lignes[0].bonne)
+        return { ok: false, msg: s.inverse };
+      return { ok: false, msg: s.msg || 'Les réponses entourées de rouge ne conviennent pas.' };
+    },
+    montrer: function () { sels.forEach(function (x, k) { x.value = s.lignes[k].bonne; }); },
+    figer: function () { sels.forEach(function (x) { x.disabled = true; x.style.borderColor = 'var(--ok)'; }); }
+  };
+}
+// Cases à remplir : gabarit avec {0}, {1}… et {f:0:1} (fraction de deux cases)
+function ctrlChamps(corps, s) {
+  var champs = [];
+  var html = s.gabarit
+    .replace(/\{f:(\d+):(\d+)\}/g, '<span class="frac"><span data-c="$1"></span><span class="barre"></span><span data-c="$2"></span></span>')
+    .replace(/\{(\d+)\}/g, '<span data-c="$1"></span>');
+  var zone = h('div', 'gabarit', M(html));
+  zone.querySelectorAll('[data-c]').forEach(function (place) {
+    var k = +place.getAttribute('data-c');
+    var c = document.createElement('input');
+    c.className = 'champ'; c.type = 'text'; c.autocomplete = 'off'; c.spellcheck = false;
+    c.setAttribute('inputmode', 'decimal');
+    c.setAttribute('aria-label', 'case ' + (k + 1));
+    if (s.specs[k].w) c.style.width = s.specs[k].w + 'em';
+    c.addEventListener('input', function () { c.classList.remove('ok', 'ko'); });
+    champs[k] = c;
+    place.replaceWith(c);
+  });
+  corps.appendChild(zone);
+  return {
+    verifier: function () {
+      if (champs.some(function (c) { return !c.value.trim(); })) return { vide: true, msg: 'Complète toutes les cases.' };
+      var msg = null;
+      champs.forEach(function (c, k) {
+        var r = verifierCase(s.specs[k], c.value);
+        c.classList.remove('ok', 'ko');
+        c.classList.add(r.ok ? 'ok' : 'ko');
+        if (!r.ok && !msg) msg = r.msg;
+      });
+      return msg ? { ok: false, msg: msg } : { ok: true };
+    },
+    montrer: function () { champs.forEach(function (c, k) { c.value = valeurMontree(s.specs[k]); }); },
+    figer: function () { champs.forEach(function (c) { c.disabled = true; c.classList.remove('ko'); c.classList.add('ok'); }); }
+  };
+}
+
+/* Une étape : titre, contrôle, bouton Valider ; après 2 erreurs, « Voir la réponse ».
+   o = { num, titre, kind: 'qcm'|'selects'|'champs', …, modele, copie, aide, pts (interro blanche) } */
+function etape(parent, o, fini) {
+  var box = h('div', 'etape');
+  if (o.titre) box.appendChild(h('div', 'etape-titre', (o.num ? '<span class="num">' + o.num + '</span>' : '') + '<span>' + M(o.titre) + '</span>'));
+  var corps = h('div', 'etape-corps'); box.appendChild(corps);
+  var ctrl = o.kind === 'qcm' ? ctrlQcm(corps, o) : o.kind === 'selects' ? ctrlSelects(corps, o) : o.kind === 'interv' ? ctrlInterv(corps, o) : ctrlChamps(corps, o);
+  var actions = h('div', 'actions'), ret = h('div', 'retour');
+  var bV = bouton('Valider'), bR = bouton('Voir la réponse', 'secondaire');
+  bR.hidden = true;
+  actions.appendChild(bV);
+  var pouce = false, bP = null;
+  if (o.aide) {
+    bP = bouton('💡 J\'ai besoin d\'un coup de pouce', 'pouce');
+    bP.onclick = function () {
+      pouce = true;
+      var d = h('div', 'coup-de-pouce', '<span class="cdp-titre">💡 Coup de pouce</span>' + M(o.aide));
+      corps.parentNode.insertBefore(d, actions);
+      bP.remove();
+      var c0 = corps.querySelector('input:not([disabled]), select:not([disabled])');
+      if (c0) c0.focus({ preventScroll: true });
+    };
+    actions.appendChild(bP);
+  }
+  actions.appendChild(bR);
+  box.appendChild(actions); box.appendChild(ret);
+  parent.appendChild(box);
+  var essais = 0, aide = false;
+  bV.onclick = function () {
+    var r = ctrl.verifier();
+    if (r.vide) { ret.className = 'retour warn'; ret.innerHTML = M(r.msg || 'Complète toutes les cases.'); return; }
+    if (r.ok) return terminer();
+    essais++;
+    ret.className = 'retour ko'; ret.innerHTML = '✗ ' + M(r.msg || 'Ce n\'est pas ça, réessaie.');
+    if (essais >= 2) bR.hidden = false;
+  };
+  bR.onclick = function () { aide = true; ctrl.montrer(); terminer(); };
+  corps.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); bV.click(); } });
+  var premier = corps.querySelector('input, select');
+  if (premier && PAGE_PRETE) premier.focus({ preventScroll: true });
+  function terminer() {
+    ctrl.figer(); actions.remove();
+    // interro blanche : tous les points du premier coup, la moitié au deuxième essai (pas pour un QCM), 0 sinon
+    var gain = null;
+    if (o.pts != null) gain = aide ? 0 : essais === 0 ? o.pts : (essais === 1 && o.kind !== 'qcm') ? o.pts / 2 : 0;
+    ret.className = 'retour ' + (aide || gain === 0 ? 'warn' : 'ok');
+    ret.textContent = aide ? 'Voici la réponse : relis-la bien avant de continuer.' : gain === 0 ? '✓ Trouvé, mais après plusieurs essais.' : '✓ Bravo !';
+    if (gain != null) ret.textContent += '   (' + frT(gain) + ' point' + (gain > 1 ? 's' : '') + ' sur ' + frT(o.pts) + ')';
+    if (o.modele) box.appendChild(h('div', 'modele', M(o.modele)));
+    fini(aide, o.copie, pouce, gain);
+  }
+}
+
+/* ================= Intervalles ================= */
+// intervalle { a, b, fa, fb } (fa, fb : borne comprise) ; un ensemble = liste d'intervalles ([] = ensemble vide)
+function I(txt) {
+  var m = txt.match(/^([\[\]])(.+);(.+)([\[\]])$/), n = function (s) { return s === '-inf' ? -Infinity : s === '+inf' ? Infinity : +s; };
+  return { a: n(m[2]), b: n(m[3]), fa: m[1] === '[', fb: m[4] === ']' };
+}
+function inter(p, q) {
+  var a = Math.max(p.a, q.a), b = Math.min(p.b, q.b);
+  var fa = (p.a < a || p.fa) && (q.a < a || q.fa), fb = (p.b > b || p.fb) && (q.b > b || q.fb);
+  return a < b || (a === b && fa && fb) ? [{ a: a, b: b, fa: fa, fb: fb }] : [];
+}
+function reunion(p, q) {
+  if (q.a < p.a) { var t = p; p = q; q = t; }
+  if (q.a > p.b || (q.a === p.b && !p.fb && !q.fa)) return [p, q];
+  var a = p.a, b = Math.max(p.b, q.b);
+  return [{ a: a, b: b, fa: (p.a === a && p.fa) || (q.a === a && q.fa), fb: (p.b === b && p.fb) || (q.b === b && q.fb) }];
+}
+function estR(E) { return E.length === 1 && E[0].a === -Infinity && E[0].b === Infinity; }
+function borne(x) { return x === Infinity ? '+\\infty' : x === -Infinity ? '-\\infty' : fr(x); }
+function iv(p) { return '\\mathopen{' + (p.fa ? '[' : ']') + '}' + borne(p.a) + '\\,;\\,' + borne(p.b) + '\\mathclose{' + (p.fb ? ']' : '[') + '}'; }
+function ens(E) { return !E.length ? '\\emptyset' : estR(E) ? '\\R' : E.map(iv).join('\\cup'); }
+function memeBornes(E, F) { return E.length === F.length && E.every(function (p, k) { return p.a === F[k].a && p.b === F[k].b; }); }
+function memeEns(E, F) { return memeBornes(E, F) && E.every(function (p, k) { return p.fa === F[k].fa && p.fb === F[k].fb; }); }
+
+// Droite graduée : I en bleu, J en rouge, chacun sur sa ligne
+function droite(p, q) {
+  var L = [p, q].filter(Boolean), bornes = [];
+  L.forEach(function (x) { [x.a, x.b].forEach(function (v) { if (isFinite(v) && bornes.indexOf(v) < 0) bornes.push(v); }); });
+  var min = Math.min.apply(null, bornes) - 2, max = Math.max.apply(null, bornes) + 2, W = 440, k = (W - 60) / (max - min);
+  var X = function (v) { return v === -Infinity ? 30 : v === Infinity ? W - 30 : 30 + (v - min) * k; };
+  var yA = 18 + 24 * L.length, s = '<svg viewBox="0 0 ' + W + ' ' + (yA + 26) + '" width="' + W + '" style="max-width:100%;height:auto;display:block;margin:6px auto" role="img" aria-label="Intervalles représentés sur une droite graduée">' +
+    '<path d="M12 ' + yA + 'H' + (W - 10) + 'm-7 -4l7 4l-7 4" fill="none" stroke="#1f2328" stroke-width="1.4"/>';
+  for (var v = Math.ceil(min); v <= max; v++) s += '<path d="M' + X(v).toFixed(1) + ' ' + (yA - 3) + 'v6" stroke="#1f2328" stroke-width="1"/>';
+  bornes.forEach(function (v) { s += '<text x="' + X(v).toFixed(1) + '" y="' + (yA + 19) + '" text-anchor="middle" font-size="14" fill="#1f2328">' + frT(v) + '</text>'; });
+  L.forEach(function (x, i) {
+    var y = 16 + 24 * i, c = i ? '#c92a2a' : '#1c7ed6';
+    var cro = function (v, versDroite) { var d = versDroite ? 6 : -6; return 'M' + (X(v) + d).toFixed(1) + ' ' + (y - 8) + 'h' + (-d) + 'v16h' + d; };
+    s += '<path d="M' + X(x.a).toFixed(1) + ' ' + y + 'H' + X(x.b).toFixed(1) + (isFinite(x.a) ? cro(x.a, x.fa) : '') + (isFinite(x.b) ? cro(x.b, !x.fb) : '') +
+      '" fill="none" stroke="' + c + '" stroke-width="2.6"/><text x="' + (W - 12) + '" y="' + (y + 5) + '" text-anchor="middle" font-size="15" font-style="italic" font-weight="600" fill="' + c + '">' + (i ? 'J' : 'I') + '</text>';
+  });
+  return s + '</svg>';
+}
+
+/* « Dessiner les intervalles » : l'élève colorie I puis J sur la même droite (glisser, ou toucher les deux bornes ;
+   jusqu'au bout = ±∞), puis choisit les crochets. Même geste que dans les feuilles à compléter (espace-eleve/cours-gc.js). */
+function outilDessin(p, q) {
+  var bornes = [p.a, p.b, q.a, q.b].filter(isFinite), min = Math.min.apply(null, bornes) - 2, max = Math.max.apply(null, bornes) + 2;
+  var L = 560, m = 50, y0 = 48;
+  var items = [{ nom: 'I', coul: 'bleu', hex: '#1c7ed6', rep: p, dy: -8 }, { nom: 'J', coul: 'rouge', hex: '#c92a2a', rep: q, dy: 8 }];
+  items.forEach(vider);
+  function vider(x) { x.a = x.b = null; x.ca = x.cb = ''; }
+  var it = items[0], debut = null, v0 = null, glisse = false;
+  var boite = h('div', 'dessin'), b = bouton('✏️ Dessiner les intervalles', 'secondaire'), zone = h('div', 'dessin-zone');
+  var lettres = h('div', 'dessin-lettres'), hote = h('div'), crochets = h('div', 'dessin-crochets'), ret = h('div', 'retour');
+  zone.hidden = true; b.setAttribute('aria-expanded', 'false'); ret.setAttribute('aria-live', 'polite');
+  b.onclick = function () { zone.hidden = !zone.hidden; b.textContent = zone.hidden ? '✏️ Dessiner les intervalles' : 'Masquer le dessin'; b.setAttribute('aria-expanded', String(!zone.hidden)); };
+  [lettres, hote, crochets, ret].forEach(function (x) { zone.appendChild(x); });
+  boite.appendChild(b); boite.appendChild(zone);
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + L + ' 118'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Droite graduée à colorier');
+  hote.appendChild(svg);
+  function X(v) { return v === -Infinity ? 8 : v === Infinity ? L - 16 : m + (v - min) / (max - min) * (L - 2 * m); }
+  function tracer(provisoire) {
+    var s = '<path d="M6 ' + y0 + 'H' + (L - 6) + '" stroke="#1f2328" stroke-width="2"/><path d="M' + (L - 4) + ' ' + y0 + 'l-12 -6v12z" fill="#1f2328"/>';
+    for (var v = min; v <= max; v++) s += '<path d="M' + X(v) + ' ' + (y0 - 8) + 'v16" stroke="#1f2328" stroke-width="1.6"/><text x="' + X(v) + '" y="' + (y0 + 56) + '" text-anchor="middle" font-size="21" fill="#1f2328">' + frT(v) + '</text>';
+    items.forEach(function (x) {
+      var t = x === it && provisoire ? provisoire : x, y = y0 + x.dy;
+      if (t.a == null) return;
+      var cro = function (v, c) {
+        if (!isFinite(v)) return '';
+        if (!c) return 'M' + X(v) + ' ' + (y - 14) + 'v28';
+        var d = c === '[' ? 11 : -11; return 'M' + (X(v) + d) + ' ' + (y - 20) + 'H' + X(v) + 'v40h' + d;
+      };
+      s += '<path d="M' + X(t.a) + ' ' + y + 'H' + X(t.b) + cro(t.a, t.ca) + cro(t.b, t.cb) + '" fill="none" stroke="' + x.hex + '" stroke-width="5"/>';
+    });
+    if (debut !== null && !provisoire) s += '<circle cx="' + X(debut) + '" cy="' + y0 + '" r="7" fill="' + it.hex + '"/>';
+    svg.innerHTML = s;
+  }
+  function complet(x) { return x.a !== null && (!isFinite(x.a) || x.ca) && (!isFinite(x.b) || x.cb); }
+  function erreurs(x) {
+    var L = [];
+    [['a', 'ca', 'gauche', '−∞', x.rep.fa ? '[' : ']'], ['b', 'cb', 'droite', '+∞', x.rep.fb ? ']' : '[']].forEach(function (k) {
+      var att = x.rep[k[0]], v = x[k[0]];
+      if (att === v) { if (isFinite(v) && x[k[1]] !== k[4]) L.push('Vérifie le crochet en ' + frT(v) + ' : ce nombre fait-il partie de l\'intervalle ?'); }
+      else if (!isFinite(att)) L.push('À ' + k[2] + ', l\'intervalle n\'est pas limité : colorie jusqu\'au bout de la droite (' + k[3] + ').');
+      else if (!isFinite(v)) L.push('À ' + k[2] + ', l\'intervalle s\'arrête : il ne va pas jusqu\'à ' + k[3] + '.');
+      else L.push('La borne de ' + k[2] + ' n\'est pas la bonne.');
+    });
+    return L;
+  }
+  function juste(x) { return complet(x) && !erreurs(x).length; }
+  function maj() {
+    tracer();
+    lettres.innerHTML = ''; crochets.innerHTML = '';
+    items.forEach(function (x) {
+      var t = h('button', 'lettre ' + x.coul, M('$' + x.nom + '$') + ' en ' + x.coul + (juste(x) ? ' ✓' : '')); t.type = 'button';
+      t.setAttribute('aria-pressed', String(x === it));
+      t.onclick = function () { it = x; debut = null; maj(); };
+      lettres.appendChild(t);
+    });
+    var g = h('button', 'gomme', 'Effacer ' + it.nom); g.type = 'button';
+    g.onclick = function () { vider(it); debut = null; maj(); }; lettres.appendChild(g);
+    [['a', 'ca'], ['b', 'cb']].forEach(function (k) {
+      var v = it[k[0]]; if (v === null || !isFinite(v)) return;
+      var d = h('span', null, 'En ' + frT(v) + ' :');
+      ['[', ']'].forEach(function (c) {
+        var t = h('button', 'cro', c); t.type = 'button'; t.setAttribute('aria-pressed', String(it[k[1]] === c)); t.setAttribute('aria-label', 'Crochet ' + c + ' en ' + frT(v));
+        t.onclick = function () { it[k[1]] = c; maj(); }; d.appendChild(t);
+      });
+      crochets.appendChild(d);
+    });
+    var cl = '', msg;
+    if (it.a === null) msg = debut === null ? 'Colorie ' + it.nom + ' en ' + it.coul + ' : glisse d\'une borne à l\'autre (ou touche une borne, puis l\'autre). Va jusqu\'au bout de la droite pour −∞ ou +∞.' : 'Touche maintenant l\'autre borne.';
+    else if (!complet(it)) msg = 'Choisis maintenant le sens des crochets.';
+    else if (!juste(it)) { cl = ' ko'; msg = '✗ ' + erreurs(it).join(' '); }
+    else { cl = ' ok'; var reste = items.filter(function (x) { return !juste(x); })[0]; msg = '✓ ' + (reste ? it.nom + ' est bien dessiné. Choisis maintenant ' + reste.nom + '.' : 'Les deux intervalles sont bien dessinés. Sers-toi du dessin pour répondre.'); }
+    ret.className = 'retour' + cl; ret.textContent = msg;
+  }
+  function valeur(ev) {
+    var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * L;
+    if (x < m * 0.55) return -Infinity;
+    if (x > L - m * 0.55) return Infinity;
+    return Math.max(min, Math.min(max, Math.round(min + (x - m) / (L - 2 * m) * (max - min))));
+  }
+  function poser(u, v) { it.a = Math.min(u, v); it.b = Math.max(u, v); it.ca = it.cb = ''; debut = null; }
+  svg.addEventListener('pointerdown', function (ev) { ev.preventDefault(); v0 = valeur(ev); glisse = false; try { svg.setPointerCapture(ev.pointerId); } catch (e) {} });
+  svg.addEventListener('pointermove', function (ev) {
+    if (v0 === null) return;
+    var v = valeur(ev); if (v === v0 && !glisse) return;
+    glisse = true; tracer({ a: Math.min(v0, v), b: Math.max(v0, v), ca: '', cb: '' });
+  });
+  svg.addEventListener('pointerup', function (ev) {
+    if (v0 === null) return;
+    var v = valeur(ev), d = v0; v0 = null;
+    if (v !== d) poser(d, v);
+    else if (debut === null || it.a !== null) { vider(it); debut = d; }
+    else if (d !== debut) poser(debut, d);
+    maj();
+  });
+  svg.addEventListener('pointercancel', function () { v0 = null; maj(); });
+  maj();
+  return boite;
+}
+
+/* Contrôle « écrire un ensemble » : forme (un intervalle, deux intervalles, ∅, ℝ), crochets et bornes.
+   s = { label, rep: ensemble attendu, autre: l'ensemble qu'on obtient si on confond ∩ et ∪, confusion: message } */
+function lireBorne(t) {
+  t = t.replace(/\s/g, '').replace(/[−–]/g, '-');
+  if (/^\+?(∞|inf|infini|oo)$/i.test(t)) return Infinity;
+  if (/^-(∞|inf|infini|oo)$/i.test(t)) return -Infinity;
+  var r = lire(t); return r && !r.pct ? r.v : null;
+}
+function ctrlInterv(corps, s) {
+  var ligne = h('div', 'ligne-ens', '<span>' + M(s.label) + '</span>'), forme = document.createElement('select'), zone = h('span', 'zone-ens'), dernier = null;
+  [['', '— choisir —'], ['1', 'un intervalle'], ['2', 'deux intervalles (∪)'], ['0', '∅ (ensemble vide)'], ['R', 'ℝ']].forEach(function (o) { forme.appendChild(new Option(o[1], o[0])); });
+  forme.setAttribute('aria-label', 'forme de la réponse');
+  var inf = h('div', 'infinis');
+  [['−∞', '−∞'], ['+∞', '+∞']].forEach(function (o) {
+    var b = h('button', null, o[0]); b.type = 'button'; b.title = 'Écrire ' + o[1] + ' dans la case';
+    b.onclick = function () { if (dernier) { dernier.value = o[1]; dernier.classList.remove('ko'); dernier.focus({ preventScroll: true }); } };
+    inf.appendChild(b);
+  });
+  ligne.appendChild(forme); ligne.appendChild(zone); corps.appendChild(ligne); corps.appendChild(inf);
+  function crochet() {
+    var c = document.createElement('select'); c.className = 'crochet'; c.setAttribute('aria-label', 'crochet');
+    ['', '[', ']'].forEach(function (x) { c.appendChild(new Option(x || '?', x)); });
+    return c;
+  }
+  function construire() {
+    zone.innerHTML = ''; dernier = null;
+    var n = +forme.value || 0; if (forme.value === 'R') n = 0;
+    inf.hidden = !n;
+    for (var i = 0; i < n; i++) {
+      if (i) zone.appendChild(h('span', 'signe-ens', '∪'));
+      var g = h('span', 'un-interv');
+      g.appendChild(crochet());
+      for (var j = 0; j < 2; j++) {
+        if (j) g.appendChild(h('span', null, ';'));
+        var c = document.createElement('input'); c.className = 'champ'; c.type = 'text'; c.autocomplete = 'off'; c.setAttribute('aria-label', j ? 'borne de droite' : 'borne de gauche');
+        c.onfocus = function () { dernier = this; };
+        if (!dernier) dernier = c;
+        g.appendChild(c);
+      }
+      g.appendChild(crochet()); zone.appendChild(g);
+    }
+  }
+  forme.onchange = construire; construire();
+  return {
+    verifier: function () {
+      if (!forme.value) return { vide: true, msg: 'Choisis d\'abord la forme de la réponse.' };
+      var E = [], pb = null;
+      if (forme.value === 'R') E = [{ a: -Infinity, b: Infinity, fa: false, fb: false }];
+      zone.querySelectorAll('.un-interv').forEach(function (g) {
+        var c = g.querySelectorAll('input'), k = g.querySelectorAll('select');
+        if (!c[0].value.trim() || !c[1].value.trim() || !k[0].value || !k[1].value) { pb = pb || { vide: true, msg: 'Complète les crochets et les bornes.' }; return; }
+        var a = lireBorne(c[0].value), b = lireBorne(c[1].value);
+        if (a === null || b === null) { pb = pb || { ok: false, msg: 'Une borne est un nombre, $-\\infty$ ou $+\\infty$.' }; return; }
+        if (a >= b) { pb = pb || { ok: false, msg: 'Dans un intervalle, la plus petite borne s\'écrit à gauche.' }; return; }
+        if ((a === -Infinity && k[0].value === '[') || (b === Infinity && k[1].value === ']')) { pb = pb || { ok: false, msg: 'Du côté de l\'infini, le crochet est toujours ouvert.' }; return; }
+        E.push({ a: a, b: b, fa: k[0].value === '[', fb: k[1].value === ']' });
+      });
+      if (pb) return pb;
+      E.sort(function (p, q) { return p.a - q.a; });
+      if (memeEns(E, s.rep)) return { ok: true };
+      if (s.autre && memeEns(E, s.autre)) return { ok: false, msg: s.confusion };
+      if (memeBornes(E, s.rep)) return { ok: false, msg: 'Les bornes sont justes, mais vérifie les crochets : le nombre au bord est-il compris ?' };
+      if (!s.rep.length) return { ok: false, msg: 'Y a-t-il vraiment des nombres qui appartiennent aux deux intervalles ?' };
+      if (!E.length) return { ok: false, msg: 'Il y a des nombres qui conviennent : cherche-les sur la droite.' };
+      if (E.length === 2 && s.rep.length === 1) return { ok: false, msg: 'Les deux intervalles se touchent ou se chevauchent : on peut écrire un seul ensemble.' };
+      return { ok: false, msg: s.msg || 'Ce n\'est pas ça : représente les deux intervalles sur une droite, avec deux couleurs.' };
+    },
+    montrer: function () {
+      forme.value = !s.rep.length ? '0' : estR(s.rep) ? 'R' : String(s.rep.length); construire();
+      zone.querySelectorAll('.un-interv').forEach(function (g, i) {
+        var c = g.querySelectorAll('input'), k = g.querySelectorAll('select'), p = s.rep[i], t = function (x) { return x === Infinity ? '+∞' : x === -Infinity ? '−∞' : frT(x); };
+        c[0].value = t(p.a); c[1].value = t(p.b); k[0].value = p.fa ? '[' : ']'; k[1].value = p.fb ? ']' : '[';
+      });
+    },
+    figer: function () {
+      inf.remove(); forme.disabled = true;
+      zone.querySelectorAll('input, select').forEach(function (x) { x.disabled = true; if (x.tagName === 'INPUT') x.classList.add('ok'); });
+    }
+  };
+}
+function etapeInter(p, q, plus) {
+  return Object.assign({ kind: 'interv', label: '$I\\cap J=$', rep: inter(p, q), autre: reunion(p, q),
+    confusion: 'Ça, c\'est la réunion. Pour $\\cap$, on garde seulement la zone qui a <b>les deux couleurs</b>.',
+    copie: '$I\\cap J=' + ens(inter(p, q)) + '$' + (inter(p, q).length ? '' : ' (aucun nombre commun)') }, plus || {});
+}
+function etapeReunion(p, q, plus) {
+  return Object.assign({ kind: 'interv', label: '$I\\cup J=$', rep: reunion(p, q), autre: inter(p, q),
+    confusion: 'Ça, c\'est l\'intersection. Pour $\\cup$, on garde toute la zone qui a <b>au moins une couleur</b>.',
+    copie: '$I\\cup J=' + ens(reunion(p, q)) + '$' }, plus || {});
+}
+function etapesEnsembles(s) {
+  var p = I(s.I), q = I(s.J), aide = 'On représente $I$ en bleu et $J$ en rouge :' + droite(p, q);
+  return [etapeInter(p, q, { aide: aide + 'On garde la zone qui a les deux couleurs.' }),
+          etapeReunion(p, q, { aide: aide + 'On garde la zone qui a au moins une couleur.' })];
+}
+
+/* ================= Encadrement et arrondi ================= */
+var RANG = { 0: 'à l\'unité', 1: 'au dixième', 2: 'au centième', 3: 'au millième' };
+function ecran(calcul, v) {
+  return '<div class="ecran"><div>' + M('$' + calcul + '$') + '</div><div class="res">' + v.toFixed(9).replace('-', '−') + '</div></div>';
+}
+function plancher(v, d) { var f = Math.pow(10, d); return net(Math.floor(v * f) / f); }
+function plafond(v, d) { var f = Math.pow(10, d); return net(Math.ceil(v * f) / f); }
+function arrondi(v, d) { var f = Math.pow(10, d); return net(Math.round(v * f) / f); }
+function dc(x, d) { return x.toFixed(d).replace('.', '{,}'); }
+function etapeEncadrer(s, d, plus) {
+  var b = plancher(s.v, d), H = plafond(s.v, d);
+  return Object.assign({ kind: 'champs', titre: 'Encadrer $' + s.n + '$ ' + RANG[d] + ' :', gabarit: '{0} $<' + s.n + '<$ {1}',
+    specs: [{ a: b, w: 5.5, msg: 'À gauche : un nombre plus petit, avec ' + d + ' chiffre' + (d > 1 ? 's' : '') + ' après la virgule.', pieges: [{ v: H, msg: 'À gauche, il faut un nombre plus petit.' }] },
+            { a: H, w: 5.5, msg: 'À droite : on avance d\'un seul cran.', pieges: [{ v: b, msg: 'À droite, il faut un nombre plus grand.' }] }],
+    copie: '$' + dc(b, d) + '<' + s.n + '<' + dc(H, d) + '$', modele: '$' + dc(b, d) + '<' + s.n + '<' + dc(H, d) + '$.' }, plus || {});
+}
+function etapeArrondir(s, d, plus) {
+  var r = arrondi(s.v, d), autre = r === plancher(s.v, d) ? plafond(s.v, d) : plancher(s.v, d);
+  var chiffre = Math.floor(net(Math.abs(s.v) * Math.pow(10, d + 1))) % 10;
+  return Object.assign({ kind: 'champs', titre: 'Arrondi de $' + s.n + '$ ' + RANG[d] + ' :', gabarit: '$' + s.n + '\\approx$ {0}',
+    specs: [{ a: r, w: 5.5, msg: 'Garde ' + d + ' chiffre' + (d > 1 ? 's' : '') + ' après la virgule.', pieges: [{ v: autre, msg: 'Regarde le chiffre suivant : est-il plus petit que $5$, ou au moins égal à $5$ ?' }] }],
+    copie: '$' + s.n + '\\approx' + dc(r, d) + '$ (arrondi ' + RANG[d] + ')',
+    modele: 'Le chiffre suivant est $' + chiffre + '$ : ' + (chiffre >= 5 ? 'il est supérieur ou égal à $5$' : 'il est strictement inférieur à $5$') + ', donc $' + s.n + '\\approx' + dc(r, d) + '$.' }, plus || {});
+}
+function etapesEncadrement(s) {
+  return [etapeEncadrer(s, s.enc, { num: 1, aide: 'Un encadrement ' + RANG[s.enc] + ' a pour amplitude $' + fr(Math.pow(10, -s.enc)) + '$. On coupe l\'écriture affichée après ' + s.enc + ' chiffre' + (s.enc > 1 ? 's' : '') + ' : ' + (s.v < 0 ? 'attention, le nombre est négatif, l\'ordre est inversé !' : 'c\'est la borne de gauche. Puis on avance d\'un cran.') }),
+          etapeArrondir(s, s.arr, { num: 2, aide: 'L\'arrondi est la borne la plus proche. On regarde le chiffre juste après : $0$ à $4$, on garde ; $5$ à $9$, on avance d\'un cran.' })];
+}
+
+/* ================= Fonctions ================= */
+// polynôme [a, b, c] = ax² + bx + c
+function val(P, x) { return net(P[0] * x * x + P[1] * x + P[2]); }
+function par(x) { return x < 0 ? '(' + fr(x) + ')' : fr(x); }
+function coef(k, premier) { return (k < 0 ? '-' : premier ? '' : '+') + (Math.abs(k) === 1 ? '' : fr(Math.abs(k))); }
+function pol(P) {
+  var s = '';
+  if (P[0]) s += coef(P[0], true) + 'x^2';
+  if (P[1]) s += coef(P[1], !s) + 'x';
+  if (P[2]) s += (P[2] > 0 && s ? '+' : '') + fr(P[2]);
+  return s;
+}
+function remplace(P, x) {
+  var s = '', X = par(x), f = function (k, premier) { var c = coef(k, premier); return Math.abs(k) === 1 ? c : c + '\\times'; };
+  if (P[0]) s += f(P[0], true) + X + '^2';
+  if (P[1]) s += f(P[1], !s) + X;
+  if (P[2]) s += (P[2] > 0 && s ? '+' : '') + fr(P[2]);
+  return s;
+}
+function piegesImage(P, x) {
+  var L = [];
+  if (P[0] && x < 0) {
+    L.push({ v: net(-P[0] * x * x + P[1] * x + P[2]), msg: 'Attention au carré : $' + par(x) + '^2=' + fr(x * x) + '$.' });
+    if (P[1]) L.push({ v: net(P[0] * x * x - P[1] * x + P[2]), msg: 'Attention au signe de $' + fr(P[1]) + '\\times' + par(x) + '$.' });
+  }
+  return L;
+}
+function detail(P, x) {
+  var a = net(P[0] * x * x), b = net(P[1] * x), s = '';
+  if (P[0]) s += fr(a);
+  if (P[1]) s += (b >= 0 && s ? '+' : '') + fr(b);
+  if (P[2]) s += (P[2] > 0 ? '+' : '') + fr(P[2]);
+  return s;
+}
+function calcul(f, P, x) { return f + '(' + fr(x) + ')=' + remplace(P, x) + '=' + detail(P, x) + '=' + fr(val(P, x)); }
+function etapesImage(s) {
+  var x = s.x, f = s.f || 'f';
+  var ligne = '$' + calcul(f, s.P, x) + '$';
+  return [
+    { num: 1, kind: 'qcm', titre: 'Chercher l\'image de $' + fr(x) + '$ par $' + f + '$, c\'est :', lignes: true,
+      options: [bon('remplacer $x$ par $' + fr(x) + '$ dans l\'expression, donc calculer $' + f + '(' + fr(x) + ')$'), non('résoudre l\'équation $' + f + '(x)=' + fr(x) + '$', 'Ça, c\'est chercher les antécédents de $' + fr(x) + '$.')] },
+    { num: 2, kind: 'champs', titre: 'Calcul au brouillon, puis résultat :', gabarit: '$' + f + '(' + fr(x) + ')=$ {0}', aide: '$' + f + '(' + fr(x) + ')=' + remplace(s.P, x) + '$' + (x < 0 ? '<br>Le nombre est négatif : on le met entre parenthèses.' : ''),
+      specs: [{ a: val(s.P, x), w: 6, pieges: piegesImage(s.P, x), msg: 'Reprends le calcul : d\'abord le carré, puis les multiplications, puis les additions.' }], copie: ligne + '. L\'image de $' + fr(x) + '$ par $' + f + '$ est $' + fr(val(s.P, x)) + '$.', modele: ligne + '.' }
+  ];
+}
+function resolution(f, P, y) {
+  var d = net(y - P[2]), x = net(d / P[1]);
+  return '$' + f + '(x)=' + fr(y) + ' \\iff ' + pol(P) + '=' + fr(y) + ' \\iff ' + coef(P[1], true) + 'x=' + fr(d) + ' \\iff x=' + fr(x) + '$';
+}
+function etapesAntecedent(s) {     // fonction [0, b, c]
+  var f = s.f || 'g', y = s.y, x = net((y - s.P[2]) / s.P[1]);
+  return [
+    { num: 1, kind: 'qcm', titre: 'Chercher l\'antécédent de $' + fr(y) + '$ par $' + f + '$, c\'est :', lignes: true,
+      options: [bon('résoudre l\'équation $' + f + '(x)=' + fr(y) + '$, soit $' + pol(s.P) + '=' + fr(y) + '$'), non('calculer $' + f + '(' + fr(y) + ')$', 'Ça, c\'est calculer l\'image de $' + fr(y) + '$.')] },
+    { num: 2, kind: 'champs', titre: 'Résous l\'équation au brouillon, puis donne la solution :', gabarit: '$x=$ {0}', aide: '$' + pol(s.P) + '=' + fr(y) + ' \\iff ' + coef(s.P[1], true) + 'x=' + fr(net(y - s.P[2])) + '$',
+      specs: [{ a: x, w: 6, pieges: [{ v: val(s.P, y), msg: 'Tu as calculé l\'image de $' + fr(y) + '$. On cherche le nombre $x$ dont l\'image est $' + fr(y) + '$.' }, { v: -x, msg: 'Vérifie le signe.' }] }],
+      copie: resolution(f, s.P, y) + '. L\'antécédent de $' + fr(y) + '$ par $' + f + '$ est $' + fr(x) + '$.', modele: resolution(f, s.P, y) + '.<br>Vérification : $' + calcul(f, s.P, x) + '$.' }
+  ];
+}
+function conclusionPoint(s) {
+  var f = s.f || 'f', v = val(s.P, s.x), oui = v === s.y;
+  return '$' + calcul(f, s.P, s.x) + (oui ? '' : '\\neq' + fr(s.y)) + '$, donc $' + s.A + '$ ' + (oui ? 'appartient' : 'n\'appartient pas') + ' à $\\mathscr{C}_' + f + '$.';
+}
+function etapesPoint(s) {
+  var f = s.f || 'f', v = val(s.P, s.x), oui = v === s.y;
+  return [
+    { num: 1, kind: 'champs', titre: 'On calcule l\'image de l\'abscisse de $' + s.A + '$ :', gabarit: '$' + f + '(' + fr(s.x) + ')=$ {0}', aide: '$' + f + '(' + fr(s.x) + ')=' + remplace(s.P, s.x) + '$',
+      specs: [{ a: v, w: 6, pieges: piegesImage(s.P, s.x), msg: 'Remplace $x$ par l\'abscisse du point, $' + fr(s.x) + '$, et reprends le calcul.' }] },
+    { num: 2, kind: 'qcm', titre: 'Le point $' + s.A + '(' + fr(s.x) + '\\,;\\,' + fr(s.y) + ')$ appartient-il à $\\mathscr{C}_' + f + '$ ?', lignes: true, fixe: true,
+      aide: 'On compare $' + f + '(' + fr(s.x) + ')$ avec l\'ordonnée du point, $' + fr(s.y) + '$.',
+      options: [{ t: 'Oui : $' + f + '(' + fr(s.x) + ')$ est égal à l\'ordonnée de $' + s.A + '$.', ok: oui, fb: 'Compare $' + fr(v) + '$ et $' + fr(s.y) + '$.' }, { t: 'Non : $' + f + '(' + fr(s.x) + ')$ n\'est pas égal à l\'ordonnée de $' + s.A + '$.', ok: !oui, fb: 'Compare $' + fr(v) + '$ et $' + fr(s.y) + '$.' }],
+      copie: conclusionPoint(s), modele: conclusionPoint(s) }
+  ];
+}
+
+/* ================= Cartes ================= */
+var ETAT = {};   // id du thème -> { total, faits }
+function majCompteurs() {
+  THEMES.forEach(function (t) {
+    var b = document.querySelector('[data-onglet="' + t.id + '"] .compte');
+    if (b && ETAT[t.id].total) b.textContent = ETAT[t.id].faits + '/' + ETAT[t.id].total;
+  });
+}
+function etoiles(n) {
+  return '<span class="etoiles n' + n + '">' + '★★★'.slice(0, n) + '<span class="vide">' + '☆☆☆'.slice(0, 3 - n) + '</span></span>';
+}
+function exemple(parent, ex) {
+  var c = h('div', 'carte exemple');
+  c.appendChild(h('div', 'entete', '<span class="pill">Exemple</span>' + (ex.source ? '<span class="tag">' + ex.source + '</span>' : '')));
+  c.appendChild(h('div', 'enonce', M(ex.enonce)));
+  var lignes = ex.etapes.map(function (t) { var d = h('div', 'ex-ligne', M(t)); d.hidden = true; c.appendChild(d); return d; });
+  var actions = h('div', 'actions');
+  var b1 = bouton('Étape suivante', 'ex'), b2 = bouton('Tout afficher', 'secondaire');
+  actions.appendChild(b1); actions.appendChild(b2); c.appendChild(actions);
+  var k = 0;
+  b1.onclick = function () { if (k < lignes.length) lignes[k++].hidden = false; if (k >= lignes.length) actions.remove(); };
+  b2.onclick = function () { lignes.forEach(function (l) { l.hidden = false; }); actions.remove(); };
+  parent.appendChild(c);
+}
+var BUILDERS = { ensembles: etapesEnsembles, encadrement: etapesEncadrement, image: etapesImage, antecedent: etapesAntecedent, point: etapesPoint };
+/* ex = { num, pill, niv, comp, appro, cours, enonce, parts: [{ type?, titre?, etapes? , … }], onGain, sansRecommencer } */
+function exercice(parent, ex, themeId) {
+  if (themeId) ETAT[themeId].total++;
+  var c = h('div', 'carte exo' + (ex.appro ? ' appro' : '') + (ex.cours ? ' cours' : ''));
+  parent.appendChild(c);
+  var dejaFait = false;
+  function lancer() {
+    c.innerHTML = ''; c.classList.remove('fini');
+    var ent = h('div', 'entete', '<span class="pill">' + (ex.pill || 'Exercice ' + ex.num) + '</span>' +
+      (ex.niv ? etoiles(ex.niv) : '') + (ex.comp ? '<span class="tag">' + ex.comp + '</span>' : '') + (ex.bareme ? '<span class="tag">' + ex.bareme + '</span>' : ''));
+    var statut = h('span', 'statut'); ent.appendChild(statut);
+    c.appendChild(ent);
+    if (ex.enonce) c.appendChild(h('div', 'enonce', M(ex.enonce)));
+    var aideTotale = false, pouceTotal = false, ip = 0;
+    function partie() {
+      if (ip >= ex.parts.length) return finir();
+      var p = ex.parts[ip++];
+      var zone = h('div', 'partie'); c.appendChild(zone);
+      if (p.titre) zone.appendChild(h('div', 'partie-titre', M(p.titre)));
+      var etapes = p.type ? BUILDERS[p.type](p) : p.etapes;
+      var copie = null;
+      if (p.type) {
+        copie = h('div', 'copie'); copie.hidden = true;
+        copie.appendChild(h('div', 'copie-titre', 'Ma rédaction (à recopier dans le cahier)'));
+      }
+      var j = 0, zEt = h('div'); zone.appendChild(zEt); if (copie) zone.appendChild(copie);
+      // intersection et réunion : les deux questions sont affichées ensemble, dans l'ordre que l'élève veut ;
+      // le schéma n'apparaît qu'à la fin, pour ne pas donner l'autre réponse
+      if (p.type === 'ensembles') {
+        var reste = etapes.length, textes = [];
+        zone.insertBefore(outilDessin(I(p.I), I(p.J)), zEt);
+        etapes.forEach(function (o, k) {
+          etape(zEt, o, function (aide, texteCopie, pouce) {
+            if (aide) aideTotale = true;
+            if (pouce) pouceTotal = true;
+            textes[k] = texteCopie;
+            if (--reste) return;
+            zEt.appendChild(h('div', 'modele', droite(I(p.I), I(p.J))));
+            textes.forEach(function (t) { copie.appendChild(h('div', 'ligne', M(t))); });
+            copie.hidden = false;
+            partie();
+          });
+        });
+        var c0 = zEt.querySelector('select');
+        if (c0 && PAGE_PRETE) c0.focus({ preventScroll: true });
+        return;
+      }
+      (function suivante() {
+        if (j >= etapes.length) return partie();
+        etape(zEt, etapes[j++], function (aide, texteCopie, pouce, gain) {
+          if (aide) aideTotale = true;
+          if (pouce) pouceTotal = true;
+          if (gain != null && ex.onGain) ex.onGain(gain);
+          if (copie && texteCopie) { copie.hidden = false; copie.appendChild(h('div', 'ligne', M(texteCopie))); }
+          suivante();
+        });
+      })();
+    }
+    function finir() {
+      c.classList.add('fini');
+      statut.className = 'statut ' + (aideTotale ? 'aide' : 'ok');
+      statut.textContent = aideTotale ? '✓ terminé avec de l\'aide' : pouceTotal ? '✓ réussi avec un coup de pouce' : '✓ réussi';
+      if (!ex.sansRecommencer) {
+        var a = h('div', 'actions'), r = bouton('↻ Recommencer', 'secondaire');
+        r.onclick = lancer; a.appendChild(r); c.appendChild(a);
+      }
+      if (!dejaFait && themeId) { dejaFait = true; ETAT[themeId].faits++; majCompteurs(); }
+    }
+    partie();
+  }
+  lancer();
+}
+
+/* ================= Contenu ================= */
+function qc(titre, options, modele, aide) {
+  return { kind: 'qcm', titre: titre, lignes: options.some(function (o) { return o.t.length > 40; }), options: options, modele: modele, aide: aide };
+}
+function bon(t) { return { t: t, ok: true }; }
+function non(t, fb) { return { t: t, fb: fb }; }
+function cours(questions) { return { exo: { pill: 'Questions de cours', cours: true, parts: [{ etapes: questions }] } }; }
+
+function etapeVocabulaire(f, a, b, plus) {
+  return Object.assign({ kind: 'selects', titre: 'Traduire cette égalité par deux phrases :', options: ['l\'image', 'un antécédent'],
+    lignes: [{ label: 'Par $' + f + '$, $' + fr(b) + '$ est … de $' + fr(a) + '$ :', bonne: 'l\'image' }, { label: 'Par $' + f + '$, $' + fr(a) + '$ est … de $' + fr(b) + '$ :', bonne: 'un antécédent' }],
+    inverse: 'C\'est l\'inverse : le nombre entre parenthèses est celui qu\'on entre dans la machine, donc l\'antécédent.', modele: '$' + fr(b) + '$ est l\'image de $' + fr(a) + '$ par $' + f + '$ ; $' + fr(a) + '$ est un antécédent de $' + fr(b) + '$ par $' + f + '$.' }, plus || {});
+}
+function exoInter(num, niv, p, q) { return { exo: { num: num, niv: niv, comp: 'Représenter', enonce: 'Déterminer $I\\cap J$ et $I\\cup J$ avec $I=' + iv(I(p)) + '$ et $J=' + iv(I(q)) + '$.', parts: [{ type: 'ensembles', I: p, J: q }] } }; }
+function exoEnc(num, niv, n, v, enc, arr) { return { exo: { num: num, niv: niv, comp: 'Calculer', enonce: 'À l\'aide de l\'écran, encadrer $' + n + '$ ' + RANG[enc] + ', puis donner son arrondi ' + RANG[arr] + '.' + ecran(n, v), parts: [{ type: 'encadrement', n: n, v: v, enc: enc, arr: arr }] } }; }
+function exoPoint(num, niv, A, P, x, y) { return { exo: { num: num, niv: niv, comp: 'Raisonner', enonce: 'Soit $f$ la fonction définie sur $\\R$ par $f(x)=' + pol(P) + '$. Le point $' + A + '(' + fr(x) + '\\,;\\,' + fr(y) + ')$ appartient-il à la courbe représentative de $f$ ?', parts: [{ type: 'point', A: A, P: P, x: x, y: y }] } }; }
+
+var THEMES = [
+/* ---------------------------------------------------------------- */
+{ id: 'intervalles', onglet: '1. Intersection, réunion', titre: 'Intersection et réunion d\'intervalles', obj: 'Séquence 5, objectif 5 : déterminer l\'intersection et la réunion d\'intervalles (exercice 1 de l\'interro).',
+  rappel: T`<div class="encadre">• L'<i>intersection</i> $I\cap J$ (« $I$ inter $J$ ») est l'ensemble des nombres qui appartiennent à $I$ <b>et</b> à $J$ (aux deux à la fois).<br>
+  • La <i>réunion</i> $I\cup J$ (« $I$ union $J$ ») est l'ensemble des nombres qui appartiennent à $I$ <b>ou</b> à $J$ (à au moins l'un des deux).</div>
+  <p><b>Méthode :</b> on représente les deux intervalles sur une même droite avec deux couleurs, puis on lit : <b>les deux couleurs</b> pour $\cap$, <b>au moins une couleur</b> pour $\cup$.</p>
+  <div class="attention">S'il n'y a aucun nombre commun, $I\cap J=\emptyset$ (l'ensemble vide). Si toute la droite est coloriée, $I\cup J=\R$.</div>`,
+  blocs: [
+  cours([
+    qc(T`$I\cap J$ est l'ensemble des nombres qui appartiennent :`, [bon('à $I$ <b>et</b> à $J$'), non('à $I$ <b>ou</b> à $J$', 'Ça, c\'est la réunion $I\\cup J$.')], T`$I\cap J$ : dans $I$ <b>et</b> dans $J$, les deux à la fois.`),
+    qc(T`Le nombre $2$ appartient-il à l'intervalle $]2\,;\,7]$ ?`, [bon('Non : le crochet est ouvert en $2$.'), non('Oui : $2$ est une borne de l\'intervalle.', 'Le crochet $]$ tourne le dos à $2$ : la borne n\'est pas comprise.')], T`$]2\,;\,7]$ est l'ensemble des réels $x$ tels que $2<x\leqslant7$ : $2$ n'y est pas, $7$ y est.`),
+    qc('Deux intervalles n\'ont aucun nombre en commun. On écrit :', [bon(T`$I\cap J=\emptyset$`), non(T`$I\cap J=0$`, '$0$ est un nombre, pas un ensemble. L\'ensemble qui ne contient rien se note $\\emptyset$.'), non(T`$I\cup J=\emptyset$`, 'La réunion contient tous les nombres de $I$ et tous ceux de $J$ : elle n\'est pas vide.')], T`L'intersection est vide : $I\cap J=\emptyset$.`),
+    qc(T`Du côté de $+\infty$ ou de $-\infty$, le crochet est :`, [bon('toujours ouvert'), non('toujours fermé', 'L\'infini n\'est pas un nombre : il ne peut pas appartenir à l\'intervalle.'), non('ouvert ou fermé, selon les cas', 'L\'infini n\'est pas un nombre : on ne peut jamais l\'atteindre.')], T`Par exemple $[3\,;\,+\infty[$ : le crochet est ouvert du côté de l'infini.`)
+  ]),
+  { titre: 'Exemples du cours' },
+  { exemple: { source: 'Cours', enonce: T`$I=[-3\,;\,5]$ et $J=[-2\,;\,7[$.`, etapes: [droite(I('[-3;5]'), I('[-2;7[')), T`Les deux couleurs : $I\cap J=[-2\,;\,5]$.`, T`Au moins une couleur : $I\cup J=[-3\,;\,7[$.`] } },
+  { exemple: { source: 'Cours', enonce: T`$I=\,]-\infty\,;\,2]$ et $J=\,]0\,;\,+\infty[$.`, etapes: [droite(I(']-inf;2]'), I(']0;+inf[')), T`Les deux couleurs : $I\cap J=\,]0\,;\,2]$.`, T`Toute la droite est coloriée : $I\cup J=\,]-\infty\,;\,+\infty[\,=\R$.`] } },
+  { exemple: { source: 'Cours', enonce: T`$I=[-4\,;\,-1[$ et $J=[1\,;\,3]$.`, etapes: [droite(I('[-4;-1['), I('[1;3]')), T`Aucune zone commune : $I\cap J=\emptyset$.`, T`Deux morceaux séparés : $I\cup J=[-4\,;\,-1[\,\cup\,[1\,;\,3]$.`] } },
+  { titre: 'Exercices' },
+  exoInter(1, 1, '[-4;3]', ']1;6]'), exoInter(2, 1, ']-2;4]', '[0;7['), exoInter(3, 2, ']-inf;3]', ']6;+inf['),
+  exoInter(4, 2, ']-inf;5]', ']-3;+inf['), exoInter(5, 2, '[-5;4]', '[-1;2['), exoInter(6, 2, '[-1;7]', ']-inf;2['),
+  { appro: 'Pour aller plus loin' },
+  { exo: { num: 7, niv: 3, appro: true, comp: 'Chercher', enonce: T`On donne $I=[-2\,;\,4]$. On sait que $I\cap J=[1\,;\,4]$ et $I\cup J=[-2\,;\,9[$. Retrouver l'intervalle $J$.`,
+    parts: [{ etapes: [{ kind: 'interv', titre: 'L\'intervalle $J$ :', label: '$J=$', rep: [I('[1;9[')], aide: 'Dans $I$, seuls les nombres de $1$ à $4$ sont aussi dans $J$ : où commence $J$ ? La réunion va jusqu\'à $9$, mais $I$ s\'arrête à $4$ : où finit $J$ ?',
+      msg: 'Trace $I$ en bleu, puis place $J$ en rouge : vérifie qu\'on retrouve bien $I\\cap J$ et $I\\cup J$.', modele: droite(I('[-2;4]'), I('[1;9[')) + T`$J=[1\,;\,9[$.` }] }] } }
+] },
+/* ---------------------------------------------------------------- */
+{ id: 'encadrement', onglet: '2. Encadrer, arrondir', titre: 'Encadrer et arrondir un nombre réel', obj: 'Séquence 5, objectif 8 : encadrer et arrondir un nombre réel (exercice 2 de l\'interro).',
+  rappel: T`<div class="encadre">Un <i>encadrement décimal</i> d'un réel $x$ est une écriture $d_1\leqslant x\leqslant d_2$ (ou avec $<$), où $d_1$ et $d_2$ sont des nombres décimaux. Son <i>amplitude</i> est $d_2-d_1$.</div>
+  <p>Encadrer <b>au dixième</b> : amplitude $0{,}1$. <b>Au centième</b> : amplitude $0{,}01$. <b>Au millième</b> : amplitude $0{,}001$.</p>
+  <p><b>Arrondir</b>, c'est prendre la borne la plus proche. On regarde le chiffre suivant : de $0$ à $4$, on garde ; de $5$ à $9$, on avance d'un cran.</p>
+  <div class="attention">Le jour de l'interro, la calculatrice est interdite : l'affichage de l'écran est donné dans l'énoncé.</div>`,
+  blocs: [
+  cours([
+    qc(T`L'amplitude de l'encadrement $1{,}41<\sqrt2<1{,}42$ est :`, [bon('$0{,}01$'), non('$0{,}1$', T`On calcule $1{,}42-1{,}41$.`), non('$2{,}83$', 'L\'amplitude est la différence des bornes, pas leur somme.')], T`$1{,}42-1{,}41=0{,}01$ : c'est un encadrement au centième.`),
+    qc(T`La calculatrice affiche $1.414213562$ pour $\sqrt2$. Peut-on écrire $\sqrt2=1{,}414213562$ ?`, [bon(T`Non : c'est une valeur approchée, on écrit $\sqrt2\approx1{,}414213562$.`), non('Oui : la calculatrice donne la valeur exacte.', T`$\sqrt2$ est irrationnel : son écriture décimale ne s'arrête jamais.`)], T`$\sqrt2$ est irrationnel. L'écran n'affiche que les premiers chiffres : on utilise $\approx$.`),
+    qc(T`Pour arrondir au centième, on regarde :`, [bon('le troisième chiffre après la virgule'), non('le deuxième chiffre après la virgule', 'Celui-là, c\'est celui des centièmes : on regarde le suivant.'), non('le dernier chiffre affiché', 'Seul le chiffre juste après les centièmes compte.')], 'On regarde le chiffre juste après celui des centièmes : celui des millièmes.')
+  ]),
+  { titre: 'Exemple du cours' },
+  { exemple: { source: 'Cours', enonce: T`Encadrer $\sqrt2$ au dixième, puis au millième, et donner son arrondi au centième.` + ecran('\\sqrt2', Math.SQRT2),
+    etapes: [T`Au dixième : $1{,}4<\sqrt2<1{,}5$.`, T`Au millième : $1{,}414<\sqrt2<1{,}415$.`, T`Arrondi au centième : le chiffre suivant est $4$, donc $\sqrt2\approx1{,}41$.`] } },
+  { titre: 'Exercices' },
+  exoEnc(1, 1, '\\sqrt{11}', Math.sqrt(11), 1, 2), exoEnc(2, 1, '\\sqrt{19}', Math.sqrt(19), 2, 1), exoEnc(3, 2, '\\dfrac{22}{7}', 22 / 7, 3, 3), exoEnc(4, 2, '-\\sqrt6', -Math.sqrt(6), 1, 2),
+  { exo: { num: 5, niv: 2, comp: 'Modéliser', enonce: T`Le rayon d'un disque mesure $3{,}6$ cm (deux chiffres significatifs). Pour l'aire en cm², la calculatrice affiche :` + ecran('\\pi\\times3{,}6^2', Math.PI * 12.96),
+    parts: [{ etapes: [{ kind: 'champs', titre: 'Donner l\'aire avec une précision adaptée aux données :', gabarit: T`Aire $\approx$ {0} cm²`, aide: 'Le résultat ne doit pas avoir plus de chiffres significatifs que la mesure de départ : ici, deux.',
+      specs: [{ a: 41, w: 5, pieges: [{ v: 40.72, msg: 'Le calcul est juste, mais c\'est trop précis : garde deux chiffres significatifs.' }, { v: 40.7, msg: 'C\'est encore trop précis : garde deux chiffres significatifs.' }, { v: 40, msg: 'Regarde le chiffre des dixièmes pour arrondir à l\'unité.' }] }],
+      modele: T`La mesure a deux chiffres significatifs : on donne une aire d'environ $41$ cm².` }] }] } },
+  { appro: 'Pour aller plus loin' },
+  { exo: { num: 6, niv: 3, appro: true, comp: 'Raisonner', enonce: T`On sait seulement que $4{,}24<x<4{,}25$.`,
+    parts: [{ etapes: [
+      { kind: 'champs', titre: 'Arrondi de $x$ au dixième :', gabarit: T`$x\approx$ {0}`, specs: [{ a: 4.2, w: 5, pieges: [{ v: 4.3, msg: 'Le chiffre des centièmes de $x$ est $4$.' }] }], modele: T`Le chiffre des centièmes de $x$ est $4$, donc $x\approx4{,}2$ au dixième.` },
+      qc('Peut-on donner l\'arrondi de $x$ au centième ?', [bon('Non : on ne sait pas si $x$ est plus proche de $4{,}24$ ou de $4{,}25$.'), non('Oui : c\'est $4{,}24$.', 'Et si $x$ valait $4{,}248$ ?'), non('Oui : c\'est $4{,}25$.', 'Et si $x$ valait $4{,}241$ ?')], T`Il manque le chiffre des millièmes : avec $4{,}241$ on trouve $4{,}24$, avec $4{,}248$ on trouve $4{,}25$.`)
+    ] }] } }
+] },
+/* ---------------------------------------------------------------- */
+{ id: 'images', onglet: '3. Images, antécédents', titre: 'Images et antécédents', obj: 'Séquence 6, objectif 2 : calculer des images et des antécédents, utiliser le vocabulaire (exercice 3 de l\'interro).',
+  rappel: T`<div class="encadre">Si $f(a)=b$, alors :<br>• $b$ est <b>l'image</b> de $a$ par $f$. L'image d'un nombre est <i>unique</i>.<br>
+  • $a$ est <b>un antécédent</b> de $b$ par $f$. Un nombre peut avoir <i>plusieurs</i> antécédents, un seul, ou <i>aucun</i>.</div>
+  <p>Pour retenir : on <b>entre</b> l'antécédent dans la machine, il en <b>sort</b> l'image.</p>
+  <div class="attention">Calculer une image, c'est calculer $f(a)$. Chercher les antécédents de $b$, c'est <b>résoudre l'équation</b> $f(x)=b$.</div>`,
+  blocs: [
+  cours([
+    qc(T`$f(3)=10$ signifie :`, [bon('$10$ est l\'image de $3$ par $f$'), non('$3$ est l\'image de $10$ par $f$', 'On entre $3$ dans la machine, il en sort $10$ : l\'image, c\'est ce qui sort.'), non('$10$ est un antécédent de $3$ par $f$', 'L\'antécédent, c\'est le nombre qu\'on entre : $3$.')], T`$10$ est l'image de $3$, et $3$ est un antécédent de $10$.`),
+    qc('Par une fonction, un nombre peut avoir :', [bon('plusieurs antécédents, mais une seule image'), non('plusieurs images, mais un seul antécédent', 'C\'est l\'inverse !'), non('plusieurs images et plusieurs antécédents', 'Chaque nombre a une image unique.')], T`Avec $f(x)=x^2$ : $9$ a deux antécédents, $3$ et $-3$. Mais $3$ n'a qu'une image, $9$.`),
+    qc(T`Avec $f(x)=x^2$, l'image de $-5$ est :`, [bon('$25$'), non('$-25$', T`$(-5)^2=(-5)\times(-5)=25$. N'oublie pas les parenthèses.`), non('$-10$', T`$(-5)^2$, c'est $(-5)\times(-5)$, pas $2\times(-5)$.`)], T`$f(-5)=(-5)^2=25$.`)
+  ]),
+  { titre: 'Exemples du cours' },
+  { exemple: { source: 'Cours', enonce: T`Soit $g$ la fonction définie sur $\R$ par $g(x)=4x^2-5$. Calculer l'image de $-6$ par $g$.`, etapes: [T`$g(-6)=4\times(-6)^2-5$`, T`$g(-6)=4\times36-5=144-5=139$. L'image de $-6$ par $g$ est $139$.`] } },
+  { exemple: { source: 'Cours', enonce: T`Avec la même fonction $g$, déterminer les antécédents de $11$.`, etapes: [T`On résout $g(x)=11 \iff 4x^2-5=11$`, T`$\iff 4x^2=16 \iff x^2=4 \iff x=2$ ou $x=-2$.`, T`Les antécédents de $11$ par $g$ sont $-2$ et $2$.`] } },
+  { titre: 'Exercices' },
+  { exo: { num: 1, niv: 1, comp: 'Communiquer', enonce: T`On sait que $f(4)=-3$. Compléter les deux phrases.`, parts: [{ etapes: [etapeVocabulaire('f', 4, -3)] }] } },
+  { exo: { num: 2, niv: 1, comp: 'Calculer', enonce: T`Soit $f$ la fonction définie sur $\R$ par $f(x)=x^2-4x+2$. Calculer l'image de $-3$ par $f$.`, parts: [{ type: 'image', P: [1, -4, 2], x: -3 }] } },
+  { exo: { num: 3, niv: 1, comp: 'Calculer', enonce: T`Soit $g$ la fonction définie sur $\R$ par $g(x)=3x-8$. Déterminer l'antécédent de $7$ par $g$.`, parts: [{ type: 'antecedent', P: [0, 3, -8], y: 7 }] } },
+  { exo: { num: 4, niv: 2, comp: 'Calculer', enonce: T`Soit $h$ la fonction définie sur $\R$ par $h(x)=-2x+9$.`, parts: [
+    { titre: 'a) Calculer l\'image de $-4$ par $h$.', type: 'image', f: 'h', P: [0, -2, 9], x: -4 }, { titre: 'b) Déterminer l\'antécédent de $15$ par $h$.', type: 'antecedent', f: 'h', P: [0, -2, 9], y: 15 }] } },
+  { exo: { num: 5, niv: 2, comp: 'Calculer', enonce: T`Soit $k$ la fonction définie sur $\R$ par $k(x)=-x^2+5x-1$. Calculer l'image de $-2$ par $k$.`, parts: [{ type: 'image', f: 'k', P: [-1, 5, -1], x: -2 }] } },
+  { exo: { num: 6, niv: 2, comp: 'Représenter', enonce: T`Voici un tableau de valeurs d'une fonction $u$.<div class="defile"><table class="tab"><tr><th>$x$</th><td>$-3$</td><td>$-1$</td><td>$0$</td><td>$2$</td><td>$4$</td></tr><tr><th>$u(x)$</th><td>$2$</td><td>$0$</td><td>$4$</td><td>$-1$</td><td>$2$</td></tr></table></div>`,
+    parts: [{ etapes: [{ kind: 'champs', titre: 'Compléter à l\'aide du tableau :', gabarit: T`L'image de $2$ par $u$ est {0}.<br>Un antécédent de $0$ par $u$ est {1}.<br>Les antécédents de $2$ dans le tableau sont {2} (le plus petit) et {3}.`,
+      aide: 'Les nombres qu\'on entre sont sur la première ligne, leurs images juste en dessous.',
+      specs: [{ a: -1, w: 4, msg: 'On cherche $2$ sur la <b>première</b> ligne, puis on lit en dessous.' }, { a: -1, w: 4, pieges: [{ v: 4, msg: 'Tu as lu l\'image de $0$. On cherche $0$ sur la <b>deuxième</b> ligne.' }], msg: 'On cherche $0$ sur la deuxième ligne, puis on lit au-dessus.' }, { a: -3, w: 4, msg: 'On cherche $2$ sur la deuxième ligne, puis on lit au-dessus.' }, { a: 4, w: 4, msg: 'Il y a deux fois $2$ sur la deuxième ligne.' }],
+      modele: T`$u(2)=-1$ ; $u(-1)=0$ ; $u(-3)=2$ et $u(4)=2$.` }] }] } },
+  { appro: 'Pour aller plus loin' },
+  { exo: { num: 7, niv: 3, appro: true, comp: 'Raisonner', enonce: T`Soit $f$ la fonction définie sur $\R$ par $f(x)=x^2-7$.`, parts: [{ etapes: [
+      { kind: 'champs', titre: 'Déterminer les antécédents de $9$ par $f$ (le plus petit d\'abord) :', gabarit: '{0} et {1}', aide: T`$x^2-7=9 \iff x^2=16$`, specs: [{ a: -4, w: 4, msg: T`$x^2=16$ a deux solutions, dont une négative.` }, { a: 4, w: 4, msg: T`Quel nombre positif a pour carré $16$ ?` }], modele: T`$f(x)=9 \iff x^2-7=9 \iff x^2=16 \iff x=-4$ ou $x=4$.` },
+      qc('Combien le nombre $-10$ a-t-il d\'antécédents par $f$ ?', [bon('aucun'), non('un', T`Résous $x^2-7=-10$.`), non('deux', T`$x^2-7=-10 \iff x^2=-3$ : un carré peut-il être négatif ?`)], T`$x^2-7=-10 \iff x^2=-3$ : impossible, un carré est toujours positif ou nul. $-10$ n'a aucun antécédent.`)
+    ] }] } }
+] },
+/* ---------------------------------------------------------------- */
+{ id: 'courbe', onglet: '4. Point sur une courbe', titre: 'Un point appartient-il à la courbe ?', obj: 'Séquence 6, objectif 3 : exploiter la courbe d\'équation $y=f(x)$ (dernière question de l\'interro).',
+  rappel: T`<div class="encadre">La courbe représentative $\mathscr{C}_f$ de la fonction $f$ est l'ensemble des points de coordonnées $\big(x\,;\,f(x)\big)$. Elle a pour <i>équation</i> $y=f(x)$.</div>
+  <p>Un point est sur la courbe de $f$ quand <b>son ordonnée est égale à l'image de son abscisse</b>.</p>
+  <p><b>Méthode :</b> on calcule l'image de l'abscisse, on la compare à l'ordonnée, puis on conclut par une phrase.</p>`,
+  blocs: [
+  cours([
+    qc(T`Le point $M(2\,;\,5)$ est sur la courbe de $f$. Cela signifie :`, [bon('$f(2)=5$'), non('$f(5)=2$', 'L\'abscisse est écrite en premier : c\'est elle qu\'on met dans la fonction.'), non('$f(2)=f(5)$', 'On compare l\'image de l\'abscisse avec l\'ordonnée.')], T`Ordonnée $=$ image de l'abscisse : $5=f(2)$.`),
+    qc(T`Pour savoir si $A(-1\,;\,6)$ est sur la courbe de $f$, on commence par calculer :`, [bon('$f(-1)$'), non('$f(6)$', '$6$ est l\'ordonnée. On remplace $x$ par l\'abscisse.'), non('$-1+6$', 'On utilise la fonction : on calcule l\'image de l\'abscisse.')], T`On calcule $f(-1)$, puis on compare le résultat à $6$.`)
+  ]),
+  { titre: 'Exemple' },
+  { exemple: { enonce: T`Soit $f(x)=x^2$. Les points $(3\,;\,9)$ et $(3\,;\,5)$ sont-ils sur la courbe de $f$ ?`, etapes: [T`$f(3)=3^2=9$.`, T`$(3\,;\,9)$ est sur la courbe, car $9=f(3)$.`, T`$(3\,;\,5)$ n'y est pas, car $5\neq f(3)$.`] } },
+  { titre: 'Exercices' },
+  exoPoint(1, 1, 'A', [1, -2, 3], 4, 11), exoPoint(2, 1, 'B', [1, 1, -5], -3, 2), exoPoint(3, 2, 'C', [2, -3, 1], -1, 6),
+  { exo: { num: 4, niv: 2, comp: 'Calculer', enonce: T`Soit $g$ la fonction définie sur $\R$ par $g(x)=-3x+4$. Les points $D$ et $E$ sont sur la courbe de $g$.`, parts: [{ etapes: [
+      { kind: 'champs', titre: '$D$ a pour abscisse $5$. Son ordonnée est :', gabarit: '{0}', aide: 'L\'ordonnée est l\'image de l\'abscisse : $g(5)$.', specs: [{ a: -11, w: 5, pieges: [{ v: 19, msg: 'Attention au signe : $-3\\times5=-15$.' }] }], modele: T`$g(5)=-3\times5+4=-15+4=-11$, donc $D(5\,;\,-11)$.` },
+      { kind: 'champs', titre: '$E$ a pour ordonnée $10$. Son abscisse est :', gabarit: '{0}', aide: 'On connaît l\'image et on cherche l\'antécédent : on résout $-3x+4=10$.', specs: [{ a: -2, w: 5, pieges: [{ v: -26, msg: 'Tu as calculé $g(10)$. Ici, $10$ est l\'ordonnée, donc l\'image.' }, { v: 2, msg: 'Vérifie le signe : $-3x=6$.' }] }], modele: T`$-3x+4=10 \iff -3x=6 \iff x=-2$, donc $E(-2\,;\,10)$.` }] }] } },
+  { appro: 'Pour aller plus loin' },
+  { exo: { num: 5, niv: 3, appro: true, comp: 'Chercher', enonce: T`Soit $f$ la fonction définie sur $\R$ par $f(x)=x^2+kx+1$, où $k$ est un nombre inconnu. Sa courbe passe par le point $(2\,;\,11)$.`, parts: [{ etapes: [
+      { kind: 'champs', titre: 'Trouver le nombre $k$ :', gabarit: '$k=$ {0}', aide: T`La courbe passe par $(2\,;\,11)$, donc $f(2)=11$.`, specs: [{ a: 3, w: 5, msg: T`$f(2)=2^2+k\times2+1=5+2k$. Pour quelle valeur de $k$ est-ce égal à $11$ ?` }], modele: T`$f(2)=11 \iff 4+2k+1=11 \iff 2k=6 \iff k=3$.` }] }] } }
+] },
+/* ---------------------------------------------------------------- */
+{ id: 'interro', onglet: '5. Interro blanche', titre: 'Interro blanche', interro: true,
+  obj: 'Le format de l\'interrogation n°7 : 15 minutes, sans calculatrice, noté sur 10.' }
+];
+
+/* ================= Interro blanche : sujet tiré au hasard ================= */
+var OBJECTIFS = [
+  { num: 1, nom: 'Intersection et réunion d\'intervalles', onglet: 'intervalles' },
+  { num: 2, nom: 'Encadrer et arrondir un nombre réel', onglet: 'encadrement' },
+  { num: 3, nom: 'Images, antécédents et vocabulaire', onglet: 'images' },
+  { num: 4, nom: 'Point sur une courbe', onglet: 'courbe' }
+];
+function ent(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function crochets() { return Math.random() < 0.5; }
+function sujetAleatoire() {
+  var E = [], INF = Infinity;
+  // Exercice 1 (3 points) : intervalles qui se chevauchent ; intersection vide ; réunion égale à ℝ
+  var a = ent(-5, -2), c = ent(a + 1, 0), b = ent(c + 1, 3), d = ent(b + 1, 7), g = ent(-3, 1), H = g + ent(2, 4), u = ent(-4, 0), v = u + ent(3, 6);
+  var cas = [[{ a: a, b: b, fa: crochets(), fb: crochets() }, { a: c, b: d, fa: crochets(), fb: crochets() }],
+             [{ a: -INF, b: g, fa: false, fb: crochets() }, { a: H, b: INF, fa: crochets(), fb: false }],
+             [{ a: -INF, b: v, fa: false, fb: crochets() }, { a: u, b: INF, fa: crochets(), fb: false }]];
+  E.push({ obj: 1, pts: 3, niv: 1, comp: 'Représenter', enonce: 'Déterminer $I\\cap J$ et $I\\cup J$. Trace une droite graduée au brouillon.', parts: cas.map(function (k, i) {
+    var p = k[0], q = k[1];
+    return { titre: '<span class="num">' + (i + 1) + '</span> $I=' + iv(p) + '$ et $J=' + iv(q) + '$', etapes: [etapeInter(p, q, { titre: 'Intersection :', pts: 0.5 }), etapeReunion(p, q, { titre: 'Réunion :', pts: 0.5, modele: droite(p, q) + '$I\\cap J=' + ens(inter(p, q)) + '$ et $I\\cup J=' + ens(reunion(p, q)) + '$.' })] };
+  }) });
+  // Exercice 2 (2 points) : lecture d'un écran de calculatrice
+  var n = pick([2, 3, 6, 8, 10, 11, 14, 15, 18, 19, 21, 22, 23]), r = { n: '\\sqrt{' + n + '}', v: Math.sqrt(n) }, dE = pick([1, 2]);
+  E.push({ obj: 2, pts: 2, niv: 1, comp: 'Calculer', enonce: 'Voici ce qu\'affiche une calculatrice lorsqu\'on lui demande $' + r.n + '$.' + ecran(r.n, r.v), parts: [{ etapes: [etapeEncadrer(r, dE, { pts: 1 }), etapeArrondir(r, 3 - dE, { pts: 1 })] }] });
+  // Exercice 3 (3 points) : vocabulaire, image, antécédent
+  var p = ent(2, 9), q = -ent(1, 9), P = [1, pick([-5, -4, -3, -2, 2, 4, 5]), pick([-6, -4, -3, -2, 1, 2, 3, 5])], x = -ent(2, 4);
+  var G = [0, pick([2, 3, 4, 5, -2, -3]), pick([-9, -7, -5, -4, 1, 3, 4, 7])], y = val(G, pick([-4, -3, -2, 2, 3, 4, 5]));
+  E.push({ obj: 3, pts: 3, niv: 1, comp: 'Calculer', parts: [
+    { titre: '<span class="num">1</span> On sait que $h(' + p + ')=' + q + '$.', etapes: [etapeVocabulaire('h', p, q, { pts: 1 })] },
+    { titre: '<span class="num">2</span> Soit $f$ la fonction définie sur $\\R$ par $f(x)=' + pol(P) + '$.', etapes: [Object.assign(etapesImage({ P: P, x: x })[1], { num: null, aide: null, titre: 'Image de $' + x + '$ par $f$ :', pts: 1 })] },
+    { titre: '<span class="num">3</span> Soit $g$ la fonction définie sur $\\R$ par $g(x)=' + pol(G) + '$.', etapes: [Object.assign(etapesAntecedent({ P: G, y: y })[1], { num: null, aide: null, titre: 'Antécédent de $' + fr(y) + '$ par $g$ :', gabarit: '{0}', pts: 1 })] }
+  ] });
+  // Exercice 4 (2 points) : appartenance d'un point à la courbe
+  var Q = [1, pick([-3, -2, 2, 3, 4]), pick([-5, -4, -1, 1, 2, 4])], xa = pick([-3, -2, 3, 4, 5]), ya = val(Q, xa);
+  if (Math.random() < 0.5) ya += pick([-2, -1, 1, 2]);
+  var pt = etapesPoint({ A: 'A', P: Q, x: xa, y: ya });
+  E.push({ obj: 4, pts: 2, niv: 2, comp: 'Raisonner', enonce: 'Soit $f$ la fonction définie sur $\\R$ par $f(x)=' + pol(Q) + '$. Le point $A(' + xa + '\\,;\\,' + fr(ya) + ')$ appartient-il à la courbe représentative de $f$ ?',
+    parts: [{ etapes: [Object.assign(pt[0], { num: null, aide: null, titre: 'Calcul utile :', pts: 1 }), Object.assign(pt[1], { num: null, aide: null, titre: 'Conclusion :', pts: 1 })] }] });
+  E.forEach(function (e, i) { e.num = i + 1; });
+  return E;
+}
+function construireInterro(section) {
+  section.appendChild(h('div', 'consignes-interro', M(T`<p style="margin:0 0 4px">Réponds comme le jour de l'interro, <i>sans coup de pouce</i> et sans calculatrice. Fais les calculs au brouillon, puis écris les résultats dans les cases.</p>
+    <p style="margin:0">Barème : tous les points d'une question si ta première réponse est juste, la moitié au deuxième essai (sauf pour une question à choix), $0$ ensuite ou avec « Voir la réponse ». Après chaque question, la rédaction attendue s'affiche : compare-la avec la tienne.</p>`)));
+  var zone = h('div'); section.appendChild(zone);
+  function nouveau() {
+    zone.innerHTML = '';
+    var exos = sujetAleatoire();
+    var nbEtapes = 0, faites = 0, total = 0, parObj = {};
+    exos.forEach(function (e) {
+      parObj[e.obj] = { gagne: 0, sur: e.pts };
+      e.parts.forEach(function (p) { nbEtapes += p.etapes.length; });
+    });
+    exos.forEach(function (e) {
+      e.bareme = e.pts + ' points';
+      e.sansRecommencer = true;
+      e.onGain = function (g) {
+        total += g; parObj[e.obj].gagne += g; faites++;
+        maj();
+      };
+      exercice(zone, e, null);
+    });
+    var score = h('div', 'score'), bilan = h('div');
+    var bN = bouton('↻ Nouveau sujet', 'secondaire');
+    bN.onclick = function () { nouveau(); window.scrollTo(0, zone.getBoundingClientRect().top + window.scrollY - 80); };
+    zone.appendChild(bilan); zone.appendChild(score);
+    function maj() {
+      score.innerHTML = '<span class="note">' + frT(total) + ' / 10</span><span class="avance">' + faites + ' question' + (faites > 1 ? 's' : '') + ' sur ' + nbEtapes + '</span>';
+      score.appendChild(bN);
+      if (faites < nbEtapes) return;
+      var msg = total >= 9 ? 'Excellent : tu as tout ce qu\'il faut pour l\'interrogation !' : total >= 7 ? 'C\'est bien ! Revois les objectifs ci-dessous où tu as perdu des points.'
+              : total >= 5 ? 'C\'est en bonne voie. Retravaille les onglets indiqués, puis refais un nouveau sujet.' : 'Reprends les onglets indiqués (rappel, questions de cours, exercices guidés), puis refais un nouveau sujet.';
+      var html = '<h4>Note : ' + frT(total) + ' / 10</h4><p style="margin:0 0 4px">' + msg + '</p><ul>';
+      OBJECTIFS.forEach(function (o) {
+        var r = parObj[o.num];
+        html += '<li>Objectif ' + o.num + ' (' + o.nom + ') : ' + frT(r.gagne) + ' / ' + r.sur +
+          (r.gagne < r.sur ? ' — <button type="button" class="lien" data-va="' + o.onglet + '">revoir l\'onglet</button>' : ' ✓') + '</li>';
+      });
+      bilan.className = 'bilan'; bilan.innerHTML = html + '</ul>';
+      bilan.querySelectorAll('[data-va]').forEach(function (b) { b.onclick = function () { aller(b.getAttribute('data-va')); }; });
+    }
+    maj();
+  }
+  nouveau();
+}
+
+/* ================= Construction de la page ================= */
+var nav = document.getElementById('onglets'), app = document.getElementById('app');
+function aller(id) { montrer(id); history.replaceState(null, '', '#' + id); window.scrollTo(0, 0); }
+THEMES.forEach(function (t) {
+  ETAT[t.id] = { total: 0, faits: 0 };
+  var b = h('button', null, t.onglet + ' <span class="compte"></span>'); b.type = 'button';
+  b.setAttribute('role', 'tab'); b.dataset.onglet = t.id;
+  b.onclick = function () { aller(t.id); };
+  nav.appendChild(b);
+  var s = h('section', 'theme'); s.id = 'theme-' + t.id;
+  s.appendChild(h('h2', null, t.titre));
+  if (t.obj) s.appendChild(h('p', 'objectif', M(t.obj)));
+  if (t.interro) { construireInterro(s); app.appendChild(s); return; }
+  var d = h('details', 'rappel');
+  d.appendChild(h('summary', null, 'Rappel du cours'));
+  d.appendChild(h('div', null, M(t.rappel)));
+  s.appendChild(d);
+  t.blocs.forEach(function (bl) {
+    if (bl.exemple) exemple(s, bl.exemple);
+    else if (bl.exo) exercice(s, bl.exo, t.id);
+    else if (bl.titre) s.appendChild(h('div', 'bloc-titre', bl.titre));
+    else if (bl.appro) s.appendChild(h('h3', 'appro', bl.appro));
+  });
+  app.appendChild(s);
+});
+function montrer(id) {
+  THEMES.forEach(function (t) {
+    document.getElementById('theme-' + t.id).hidden = t.id !== id;
+    nav.querySelector('[data-onglet="' + t.id + '"]').setAttribute('aria-selected', String(t.id === id));
+  });
+}
+majCompteurs();
+var dep = (location.hash || '').slice(1);
+montrer(ETAT[dep] ? dep : THEMES[0].id);
+PAGE_PRETE = true;
+})();
+</script>
+</body>
+</html>

@@ -98,9 +98,12 @@
         /* Prochaines évaluations à venir (onglet Réviser) */
         .rp-avenir { background: var(--surface); border: 2px solid var(--c-seconde); border-radius: 16px; padding: 20px 24px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
         .rp-avenir h2 { font-size: clamp(1.3rem, 3.4vw, 1.8rem); line-height: 1.15; margin: 0 0 14px; }
-        .rp-avenir ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-        .rp-avenir li { background: var(--bleu-doux); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0; }
-        .rp-avenir li strong { display: block; color: var(--c-seconde); font-size: 1.1rem; }
+        .rp-avenir ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+        .rp-avenir li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 2px 20px; align-items: center; background: var(--bleu-doux); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0; }
+        .rp-avenir li strong { color: var(--c-seconde); font-size: 1.1rem; }
+        .rp-avenir .rp-date { grid-row: 2; grid-column: 1; color: var(--muted); font-size: .95rem; }
+        .rp-avenir .rp-themes { grid-row: 1 / span 2; grid-column: 2; font-weight: 500; }
+        @media (max-width: 600px) { .rp-avenir li { grid-template-columns: minmax(0, 1fr); } .rp-avenir .rp-themes { grid-row: 3; grid-column: 1; } }
         .tuiles-preparer { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch; margin-bottom: 18px; }
         .tuiles-preparer > .menu-bouton > summary.tuile { height: 100%; }
         .interactif .tuiles-preparer a.tuile, .interactif .tuiles-preparer button.tuile, .interactif .tuiles-preparer summary.tuile { flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; text-align: center; padding: 14px 10px; }
@@ -493,11 +496,17 @@
         <section class="rp-avenir">
             <h2>Prochaines évaluations à venir</h2>
             <ul>
-                <li><strong>Interrogation 7</strong><span>Aux alentours du 11, 12, 13 janvier</span></li>
-                <li><strong>Devoir surveillé 4</strong><span>Jeudi 21 janvier</span></li>
-                <li><strong>Interrogation 8</strong><span>Début février</span></li>
+                <li><strong>Interrogation 7</strong><span class="rp-date">Aux alentours du 11, 12, 13 janvier</span><span class="rp-themes">Intervalles, encadrement, vocabulaire des fonctions</span></li>
+                <li><strong>Devoir surveillé 4</strong><span class="rp-date">Jeudi 21 janvier</span><span class="rp-themes">Intervalles, encadrement, généralités sur les fonctions</span></li>
+                <li><strong>Interrogation 8</strong><span class="rp-date">Début février</span><span class="rp-themes">Repérage dans le plan</span></li>
             </ul>
         </section>
+        <details class="soutien preparer" id="preparer-interro7" open>
+            <summary><h2 class="preparer-titre">Préparer l'interrogation 7 <span class="aide">· Intervalles, encadrement, fonctions</span></h2></summary>
+            <div class="tuiles-preparer tuile-contrat">
+                <a class="tuile" href="../entrainement-seconde/intervalles-fonctions.html"><svg class="tuile-icone" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#fff" stroke="#55555f" stroke-width="2"/><g transform="rotate(-45 24 24)" stroke="#55555f" stroke-width="2" stroke-linejoin="round"><rect x="11" y="20" width="20" height="8" rx="1.5"/><path d="M31 20 L38 24 L31 28 Z"/><path d="M15 20 V28"/></g></svg><span class="tuile-texte"><span class="tuile-titre">Exercices d'entraînement</span><span class="tuile-desc">avec les corrections et une interro blanche</span></span></a>
+            </div>
+        </details>
         <details class="archives-reviser">
             <summary>📦 Révisions archivées <span class="aide">· les évaluations déjà passées</span></summary>
             <details class="soutien preparer">
