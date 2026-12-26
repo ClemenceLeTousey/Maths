@@ -230,7 +230,8 @@
                 '.compte-nav > button svg { width: 20px; height: 20px; overflow: visible; }' +
                 ':root:not(.accessibilite) .navbar.avec-compte:not(.deux-lignes) > .compte-nav { margin-left: -16px; }' +   /* même écart que entre les autres icônes */
                 '.compte-nav .bonnet { display: none; }' +
-                '.avec-noel .compte-nav .bonnet { display: inline; }' +   /* bonnet de Noël pendant la période du mode Noël */
+                '.avec-noel .compte-nav .bonnet { display: inline; }' +
+            '.avec-noel .compte-nav .chapeau { display: none; }' +   /* bonnet de Noël pendant la période du mode Noël */
                 '.compte-nav > button .point { position: absolute; right: 6px; bottom: 6px; width: 10px; height: 10px; border-radius: 50%; background: #2b8a3e; border: 2px solid var(--surface); }' +
                 '.compte-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 1100; min-width: 230px; max-width: calc(100vw - 24px);' +
                 ' background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 6px 0; }' +
@@ -274,7 +275,8 @@
         c.ouvrir(false);
         c.bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>' +
-            '<g class="bonnet" stroke-width="1"><path d="M7.9 6.2C8 2.9 10 1.2 12.6 1.2 15.1 1.2 17.4 2.6 19.2 5.2L16.1 6.2Z" fill="#e5383b" stroke="#b3202a"/>' +
+            '<g class="chapeau" stroke-width="1" stroke="#1d3f8f"><path d="M8.3 4.6V7C9.6 8.2 14.4 8.2 15.7 7V4.6Z" fill="#2f6fdf"/><path d="M12 .6 20 3.9 12 7.2 4 3.9Z" fill="#2f6fdf"/><path d="M12 3.9 18.6 4.6V8" fill="none" stroke="#f2b705" stroke-width="1.3"/><circle cx="18.6" cy="8.8" r="1.1" fill="#f2b705" stroke="#b98600" stroke-width=".6"/></g>' +
+                '<g class="bonnet" stroke-width="1"><path d="M7.9 6.2C8 2.9 10 1.2 12.6 1.2 15.1 1.2 17.4 2.6 19.2 5.2L16.1 6.2Z" fill="#e5383b" stroke="#b3202a"/>' +
             '<rect x="7" y="5.4" width="10" height="2.5" rx="1.25" fill="#fff"/><circle cx="19.4" cy="5.9" r="1.5" fill="#fff"/></g></svg>' + (s ? '<span class="point" aria-hidden="true"></span>' : '');
         c.bt.title = s ? 'Compte : ' + s.code : 'Compte : non connecté(e)';
         c.bt.setAttribute('aria-label', c.bt.title);

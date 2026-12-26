@@ -13,8 +13,10 @@
     var CLE_THEME = 'site-maths-theme', CLE_MODE = 'site-maths-mode';
     var HALLOWEEN_EN_LIGNE = false;   // comme dans site.js : true pour remettre le mode Halloween (prévu le 31 octobre)
     // Mode Noël, comme dans site.js : 'auto' = du 28 novembre au 6 janvier ; true = toujours ; false = jamais (aperçu : ?noel dans l'adresse)
-    var NOEL_EN_LIGNE = 'auto';
+    // Coupé le 26/12/2026 : remettre 'auto' (ici et dans site.js) pour Noël 2027
+    var NOEL_EN_LIGNE = false;
     var NOEL = !HALLOWEEN_EN_LIGNE && (function () {
+        if (NOEL_EN_LIGNE === false) return false;
         try {
             var q = location.search.match(/[?&]noel(=([^&]*))?/);
             if (q) localStorage.setItem('site-maths-apercu-noel', q[2] === '0' ? '' : '1');

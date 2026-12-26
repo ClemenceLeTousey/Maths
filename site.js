@@ -327,10 +327,13 @@ document.addEventListener('click', function (e) {
 
     /* Mode Noël (boule de Noël à la place de la citrouille, quand le mode Halloween est hors ligne).
        NOEL_EN_LIGNE : 'auto' = en ligne tout seul du 28 novembre au 6 janvier ; true = toujours ; false = jamais.
-       Aperçu avant la date : ajouter ?noel à l'adresse d'une page (retenu sur cet appareil, ?noel=0 pour l'oublier).
+       Coupé le 26/12/2026 : remettre 'auto' (ici et dans barre.js) pour Noël 2027 ; tout le code reste en place.
+       Ce réglage commande aussi le lien et la page du calendrier de l'Avent.
+       Aperçu avant la date (sauf si false) : ajouter ?noel à l'adresse d'une page (retenu sur cet appareil, ?noel=0 pour l'oublier).
        Même réglage dans barre.js. */
-    var NOEL_EN_LIGNE = 'auto';
+    var NOEL_EN_LIGNE = false;
     function noelEnLigne() {
+        if (NOEL_EN_LIGNE === false) return false;
         try {
             var q = location.search.match(/[?&]noel(=([^&]*))?/);
             if (q) localStorage.setItem('site-maths-apercu-noel', q[2] === '0' ? '' : '1');
@@ -341,6 +344,7 @@ document.addEventListener('click', function (e) {
         return (d.getMonth() === 10 && d.getDate() >= 28) || d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
     }
     var NOEL = !HALLOWEEN_EN_LIGNE && noelEnLigne();
+    window.noelEnLigne = noelEnLigne();       // lu plus bas (lien du calendrier) et par calendrier-avent.html
 
     if (!HALLOWEEN_EN_LIGNE) {
         document.documentElement.classList.add(NOEL ? 'avec-noel' : 'sans-halloween');
@@ -1799,10 +1803,8 @@ document.addEventListener('click', function (e) {
         (document.head || document.documentElement).appendChild(css);
     }
     // « Espace professeure » n'est plus un lien du menu : cadenas 🔒 à gauche de la cloche (voir plus bas)
-    // Calendrier de l'Avent : lien affiché pendant la période du mode Noël (28 novembre - 6 janvier, ou aperçu ?noel)
-    var jour = new Date(), apercuNoel = '';
-    try { apercuNoel = localStorage.getItem('site-maths-apercu-noel') || ''; } catch (e) {}
-    if ((jour.getMonth() === 10 && jour.getDate() >= 28) || jour.getMonth() === 11 || (jour.getMonth() === 0 && jour.getDate() <= 6) || apercuNoel || /calendrier-avent\.html$/.test(location.pathname)) {
+    // Calendrier de l'Avent : lien affiché quand le mode Noël est en ligne (réglage NOEL_EN_LIGNE plus haut)
+    if (window.noelEnLigne) {
         LIENS.splice(1, 0, { texte: 'Calendrier de l’Avent', href: 'calendrier-avent.html', actif: /calendrier-avent\.html$/, icone: iconeCalendrier });
     }
     // Icône du calendrier de l'Avent (06/12/2026) : au trait comme les autres icônes de la barre, bandeau rouge, nœud de Noël vert, jour du jour
@@ -1915,7 +1917,7 @@ document.addEventListener('click', function (e) {
     });
 })();
 
-/* Rond « compte » 👤 (bonnet de Noël pendant le mode Noël) en haut à droite de la barre, sur TOUTES les pages (06/12/2026),
+/* Rond « compte » 👤 (toque de diplômé ; couronne sur l'espace professeure ; bonnet de Noël pendant le mode Noël) en haut à droite de la barre, sur TOUTES les pages (06/12/2026),
    pour que la barre soit la même partout. Point vert = élève connecté·e. Menu : compte, « Mon espace élève »,
    « Se déconnecter » ou « Se connecter » (→ espace élève). Les pages qui chargent espace-eleve/moteur.js
    ont leur propre rond (même dessin, connexion sur place) : rien n'est ajouté ici. */
@@ -1944,6 +1946,7 @@ document.addEventListener('click', function (e) {
             ':root:not(.accessibilite) .navbar.avec-compte:not(.deux-lignes) > .compte-nav { margin-left: -16px; }' +
             '.compte-nav .bonnet { display: none; }' +
             '.avec-noel .compte-nav .bonnet { display: inline; }' +
+            '.avec-noel .compte-nav .chapeau { display: none; }' +
             '.compte-nav > button .baguette { position: absolute; right: 1px; bottom: 1px; width: 17px; height: 17px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; }' +
             '.compte-nav > button .baguette svg { width: 15px; height: 15px; }' +
             '.compte-nav > button .baguette .etincelle { transform-origin: 11.5px 4.5px; animation: baguette-scintille 2.4s ease-in-out infinite; }' +
@@ -1997,6 +2000,7 @@ document.addEventListener('click', function (e) {
             ouvrir(false);
             bt.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
                 '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>' +
+                '<g class="chapeau" stroke-width="1" stroke="#1d3f8f"><path d="M8.3 4.6V7C9.6 8.2 14.4 8.2 15.7 7V4.6Z" fill="#2f6fdf"/><path d="M12 .6 20 3.9 12 7.2 4 3.9Z" fill="#2f6fdf"/><path d="M12 3.9 18.6 4.6V8" fill="none" stroke="#f2b705" stroke-width="1.3"/><circle cx="18.6" cy="8.8" r="1.1" fill="#f2b705" stroke="#b98600" stroke-width=".6"/></g>' +
                 '<g class="bonnet" stroke-width="1"><path d="M7.9 6.2C8 2.9 10 1.2 12.6 1.2 15.1 1.2 17.4 2.6 19.2 5.2L16.1 6.2Z" fill="#e5383b" stroke="#b3202a"/>' +
                 '<rect x="7" y="5.4" width="10" height="2.5" rx="1.25" fill="#fff"/><circle cx="19.4" cy="5.9" r="1.5" fill="#fff"/></g></svg>' + (s ? '<span class="point" aria-hidden="true"></span>' : '');
             bt.title = s ? 'Compte : ' + s.code : 'Compte : non connecté(e)';
@@ -2024,6 +2028,7 @@ document.addEventListener('click', function (e) {
         function iconeCompte() {
             return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
                 '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>' +
+                '<g class="chapeau" stroke-width="1" stroke="#b98600"><path d="M7.4 6.6 6.6 .9 9.6 3.4 12 .2 14.4 3.4 17.4 .9 16.6 6.6Z" fill="#f9c80e"/><circle cx="12" cy="4.6" r=".95" fill="#e5383b" stroke="none"/><circle cx="9.2" cy="5" r=".7" fill="#2f6fdf" stroke="none"/><circle cx="14.8" cy="5" r=".7" fill="#1fa35a" stroke="none"/></g>' +
                 '<g class="bonnet" stroke-width="1"><path d="M7.9 6.2C8 2.9 10 1.2 12.6 1.2 15.1 1.2 17.4 2.6 19.2 5.2L16.1 6.2Z" fill="#e5383b" stroke="#b3202a"/>' +
                 '<rect x="7" y="5.4" width="10" height="2.5" rx="1.25" fill="#fff"/><circle cx="19.4" cy="5.9" r="1.5" fill="#fff"/></g></svg>';
         }
