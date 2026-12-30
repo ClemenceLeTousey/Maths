@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Alerte inégalités</title>
+<!--
+  Jeu de remédiation (Seconde) : choisir <, >, ⩽ ou ⩾ pour détruire les envahisseurs.
+  Page autonome, ouverte depuis l'onglet Réviser (Préparer l'interrogation 7). Rien n'est envoyé ;
+  les médailles sont gardées dans le navigateur (localStorage).
+  Niveaux 1 et 2 : seulement < et >, car « 3 ⩽ 5 » est vrai aussi (deux bonnes réponses sinon).
+  Pour modifier les questions : chercher « LES NIVEAUX ». Pour la vitesse : chercher « VITESSES ».
+-->
+<style>
+  :root { --nuit: #17203d; --nuit2: #0f162c; --creme: #fdf8ea; --encre: #1b2340; --doux: #b9c3e2;
+          --jaune: #ffd15c; --menthe: #7fe0b0; --corail: #ff8f78; --ok: #1d7a46; --ko: #b3301c; --trait: #3a4873; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--nuit2); color: var(--creme); }
+  body { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif; font-size: 19px; line-height: 1.45; }
+  button { font: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--jaune); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  .sym { width: .95em; height: .95em; vertical-align: -.13em; margin: 0 .28em; }
+  i.v { font-family: "Times New Roman", Times, serif; font-size: 1.08em; }
+  .nb { white-space: nowrap; }
+  .fr { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.12; font-size: .85em; }
+  .fr span:first-child { border-bottom: 2px solid currentColor; padding: 0 .2em .06em; }
+  .fr span:last-child { padding: .06em .2em 0; }
+
+  /* Accueil */
+  #menu { max-width: 980px; margin: 0 auto; padding: 32px 20px 48px; }
+  .lien-retour { display: inline-block; margin: 0 0 16px; padding: 6px 14px; border: 1px solid var(--trait); border-radius: 10px; color: var(--creme); font-weight: 600; text-decoration: none; }
+  .lien-retour:hover, .lien-retour:focus-visible { border-color: var(--jaune); color: var(--jaune); }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 8px; font-weight: 700; }
+  .chapo { margin: 0 0 22px; color: var(--doux); max-width: 38em; }
+  .reglages { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 22px; }
+  .choix { display: inline-flex; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden; }
+  .choix button { background: transparent; color: var(--creme); border: 0; padding: 8px 16px; }
+  .choix button + button { border-left: 1px solid var(--trait); }
+  .choix button[aria-pressed="true"] { background: var(--jaune); color: var(--encre); font-weight: 600; }
+  .choix button:focus-visible { outline-offset: -4px; outline-color: var(--creme); }
+  .aide-vitesse { color: var(--doux); font-size: .9em; }
+  .niveaux { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+  .niveau { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; align-items: center; align-content: center; text-align: left; padding: 14px 16px;
+            background: var(--nuit); color: var(--creme); border: 1px solid var(--trait); border-radius: 12px; }
+  .niveau:hover { border-color: var(--jaune); }
+  .niveau canvas { grid-row: 1 / 4; width: 52px; height: 40px; image-rendering: pixelated; }
+  .niveau b { font-weight: 600; }
+  .niveau small { color: var(--doux); font-size: .84em; }
+  .niveau .med { color: var(--jaune); }
+
+  /* Partie */
+  #jeu { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  .bandeau { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; padding: 8px 16px; background: var(--nuit2); }
+  .bandeau .titre { font-weight: 600; margin-right: auto; }
+  .bandeau button, .petit { background: transparent; color: var(--creme); border: 1px solid var(--trait); border-radius: 8px; padding: 4px 12px; font-size: .9em; }
+  .bandeau button:hover, .petit:hover { border-color: var(--jaune); }
+  #vies { display: inline-flex; gap: 5px; align-items: center; }
+  #vies svg { width: 20px; height: 22px; }
+  #scene { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--nuit); }
+  #ciel { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #plaque { position: absolute; left: 0; top: 0; width: max-content; max-width: min(620px, calc(100% - 24px)); padding: 10px 24px 14px;
+            text-align: center; background: var(--creme); color: var(--encre); border-radius: 12px; border: 3px solid var(--creme); }
+  #plaque.juste { border-color: #2f9e5f; background: #e9f9ef; }
+  #plaque.faux { border-color: #d64a33; background: #fff0ec; }
+  #plaque .ctx { font-size: 21px; line-height: 1.35; text-wrap: balance; }
+  #plaque .ctx + .rel { margin-top: 6px; }
+  .rel { font-size: 34px; font-weight: 600; white-space: nowrap; line-height: 1.3; }
+  .trou { display: inline-flex; align-items: center; justify-content: center; width: 1.45em; height: 1.3em; margin: 0 .22em; vertical-align: middle;
+          border: 3px dashed #7a86ab; border-radius: 8px; }
+  .juste .trou { border: 3px solid var(--ok); color: var(--ok); }
+  .faux .trou { border: 3px solid var(--ko); color: var(--ko); }
+  .trou .sym { margin: 0; }
+  svg.droite { display: block; width: 400px; max-width: 100%; height: auto; margin: 4px auto 0; }
+  #tir { display: flex; justify-content: center; gap: 14px; padding: 12px 14px 14px; background: var(--nuit2); }
+  #tir button { flex: 0 1 170px; min-height: 76px; background: var(--creme); color: var(--encre); border: 0; border-bottom: 6px solid #c9bf9f;
+                border-radius: 12px; padding: 6px 4px; line-height: 1.2; }
+  #tir button:hover { background: var(--jaune); border-bottom-color: #c5962a; }
+  #tir button:active { transform: translateY(3px); border-bottom-width: 3px; margin-bottom: 3px; }
+  #tir button:disabled { opacity: .5; cursor: default; background: var(--creme); border-bottom-color: #c9bf9f; transform: none; }
+  #tir .sym { width: 40px; height: 40px; display: block; margin: 0 auto; }
+  #tir small { font-size: .8em; }
+
+  /* Fenêtres (rappel, erreur, bilan) */
+  #voile { position: absolute; inset: 0; background: rgba(15, 22, 44, .82); display: flex; padding: 14px; overflow: auto; }
+  .fen { margin: auto; width: 100%; max-width: 600px; background: var(--creme); color: var(--encre); border-radius: 14px; padding: 20px 26px 22px; }
+  .fen h2 { margin: 0 0 8px; font-size: 25px; line-height: 1.2; }
+  .fen p { margin: 8px 0; }
+  .fen .reponse { font-size: 28px; font-weight: 600; text-align: center; padding: 6px; margin: 10px 0; background: #e2f3e8; border-radius: 10px; }
+  .fen ul { margin: 8px 0; padding-left: 1.2em; }
+  .fen li { margin: 4px 0; }
+  .fen .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .fen button { background: var(--encre); color: var(--creme); border: 2px solid var(--encre); border-radius: 10px; padding: 9px 20px; font-weight: 600; }
+  .fen button.sec { background: transparent; color: var(--encre); }
+  .fen button:focus-visible { outline-color: #b77a00; }
+  .revoir { max-height: 34vh; overflow: auto; border-top: 1px solid #d8d0b8; margin-top: 12px; padding-top: 6px; }
+  .revoir > div { padding: 7px 0; border-bottom: 1px solid #e8e1cb; }
+  .revoir .c { font-size: .92em; }
+  @media (max-width: 600px) {
+    body { font-size: 17px; } h1 { font-size: 32px; }
+    .rel { font-size: 27px; } #plaque .ctx { font-size: 18px; } #plaque { padding: 8px 12px 10px; }
+    #tir { gap: 8px; padding: 8px; } .fen { padding: 16px 18px; }
+  }
+  @media (max-height: 620px) { #tir button { min-height: 58px; } #tir .sym { width: 30px; height: 30px; } #tir { padding: 8px; } }
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <a class="lien-retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
+  <h1>Alerte inégalités</h1>
+  <p class="chapo">Des envahisseurs descendent, chacun avec une inégalité à compléter. Clique sur le bon symbole pour tirer.</p>
+  <div class="reglages">
+    <div class="choix" id="vitesse" role="group" aria-label="Vitesse"></div>
+    <span class="aide-vitesse" id="aide-vitesse"></span>
+    <button class="petit son" type="button"></button>
+  </div>
+  <div class="niveaux" id="niveaux"></div>
+</div>
+
+<div id="jeu" hidden>
+  <div class="bandeau">
+    <span class="titre" id="titre"></span>
+    <span id="vies"></span>
+    <span id="score"></span>
+    <button type="button" class="son"></button>
+    <button type="button" id="pause">Pause</button>
+    <button type="button" id="quitter">Niveaux</button>
+  </div>
+  <div id="scene">
+    <canvas id="ciel" aria-hidden="true"></canvas>
+    <div id="plaque" aria-live="polite" hidden></div>
+    <div id="voile" hidden><div class="fen" role="dialog" aria-modal="true" id="fen"></div></div>
+  </div>
+  <div id="tir"></div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- Outils ---------- */
+const hasard = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pile = () => Math.random() < .5;
+const melange = t => { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = hasard(0, i); [t[i], t[j]] = [t[j], t[i]]; } return t; };
+const choix = t => t[hasard(0, t.length - 1)];
+const nb = x => '<span class="nb">' + String(x).replace('-', '−').replace('.', ',') + '</span>';
+const X = '<i class="v">x</i>', V = l => '<i class="v">' + l + '</i>';
+const frac = (a, b) => (a < 0 ? '−' : '') + '<span class="fr"><span>' + Math.abs(a) + '</span><span>' + b + '</span></span>';
+
+/* ---------- Les quatre symboles, dessinés (barre inclinée, comme dans le cours) ---------- */
+const NOMS = { lt: 'strictement inférieur à', gt: 'strictement supérieur à', le: 'inférieur ou égal à', ge: 'supérieur ou égal à' };
+const TRACES = { lt: ['M20 4L4 12L20 20'], gt: ['M4 4L20 12L4 20'],
+                 le: ['M20 1.5L4 9L20 16.5', 'M4 14.5L20 22'], ge: ['M4 1.5L20 9L4 16.5', 'M20 14.5L4 22'] };
+const S = o => '<svg class="sym" viewBox="0 0 24 24" role="img" aria-label="' + NOMS[o] + '" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">'
+  + TRACES[o].map(d => '<path d="' + d + '"/>').join('') + '</svg>';
+const RETOURNE = { lt: 'gt', gt: 'lt', le: 'ge', ge: 'le' };
+const petit = o => o === 'lt' || o === 'le', large = o => o === 'le' || o === 'ge';
+
+/* n symboles bien répartis, dans le désordre */
+function pioche(n, syms) { let t = []; while (t.length < n) t = t.concat(melange(syms)); return melange(t.slice(0, n)); }
+const QUATRE = ['lt', 'gt', 'le', 'ge'], DEUX = ['lt', 'gt'];
+
+/* ---------- Dessins de droites graduées ---------- */
+const COUL = '#c2410c', ENCRE = '#1b2340';
+function axe(corps) {
+  return '<svg class="droite" viewBox="0 0 400 70" aria-hidden="true"><path d="M8 30H390M382 24L391 30L382 36" fill="none" stroke="' + ENCRE + '" stroke-width="2"/>' + corps + '</svg>';
+}
+const texte = (x, t, c) => '<text x="' + x + '" y="62" text-anchor="middle" font-size="20" font-weight="600" fill="' + (c || ENCRE) + '">' + t + '</text>';
+function crochet(x, sens) { const d = sens === '[' ? 8 : -8; return '<path d="M' + (x + d) + ' 16H' + x + 'V44H' + (x + d) + '" fill="none" stroke="' + COUL + '" stroke-width="3.5"/>'; }
+/* zone : x o a, avec le nombre a au milieu */
+function droiteZone(a, o) {
+  const m = 200, g = petit(o), c = (g === large(o)) ? ']' : '[';
+  return axe('<path d="M' + (g ? 8 : m) + ' 30H' + (g ? m : 380) + '" stroke="' + COUL + '" stroke-width="7"/>' + crochet(m, c) + texte(m, nb0(a)));
+}
+const nb0 = x => String(x).replace('-', '−').replace('.', ',');
+/* deux nombres placés à l'échelle, avec 0 */
+function droitePoints(a, b) {
+  const lo = Math.min(a, b, 0), hi = Math.max(a, b, 0), k = v => 45 + (v - lo) / (hi - lo) * 300;
+  let s = '';
+  for (let v = lo; v <= hi; v++) s += '<path d="M' + k(v) + ' 25V35" stroke="' + ENCRE + '" stroke-width="1.5"/>';
+  if (a && b && Math.min(Math.abs(k(0) - k(a)), Math.abs(k(0) - k(b))) > 24) s += texte(k(0), '0', '#6b7391');
+  // étiquettes trop proches : l'une au-dessus, l'autre en dessous
+  const proche = Math.abs(k(a) - k(b)) < 40;
+  [a, b].forEach((v, i) => {
+    s += '<circle cx="' + k(v) + '" cy="30" r="6" fill="' + COUL + '"/>';
+    const t = texte(k(v), nb0(v), COUL);
+    s += proche && i ? t.replace('y="62"', 'y="18"') : t;
+  });
+  return axe(s);
+}
+
+/* ---------- LES NIVEAUX ----------
+   Une question : { ctx (texte au-dessus, facultatif), g (à gauche du trou), d (à droite), o (symbole attendu), e (explication) } */
+const ordre = (p, g, o) => o === 'lt' ? [p, g] : [g, p];
+
+function entiers(o, type) {
+  let p, g;
+  if (type === 'neg') { g = -hasard(1, 14); p = g - hasard(1, 6); }
+  else if (type === 'mixte') { g = hasard(1, 6); p = -hasard(g + 1, 12); }
+  else if (type === 'zero') { g = 0; p = -hasard(1, 12); }
+  else { g = hasard(2, 12); p = -g; }
+  const [a, b] = ordre(p, g, o);
+  return { g: nb(a), d: nb(b), o, e: 'Sur la droite graduée, ' + nb(p) + ' est à gauche de ' + nb(g) + ' : ' + nb(p) + ' est donc le plus petit.' + droitePoints(p, g) };
+}
+
+const FRAC_DEC = [[1, 3, .3, '0,333…'], [1, 3, .4, '0,333…'], [2, 3, .6, '0,666…'], [2, 3, .7, '0,666…'], [1, 4, .3, '0,25'], [1, 4, .2, '0,25'],
+                  [3, 4, .8, '0,75'], [3, 4, .7, '0,75'], [1, 2, .6, '0,5'], [1, 5, .3, '0,2'], [3, 5, .5, '0,6'], [2, 5, .3, '0,4']];
+function decimaux(o, type) {
+  let p, g, e;
+  if (type === 'dec' || type === 'decneg') {
+    const n = hasard(0, 9), d = hasard(3, 9);
+    let l; do l = hasard(5, 10 * d - 1); while (l % 10 === 0);
+    const ll = String(l).padStart(2, '0'), a = n + ',' + ll, b = n + ',' + d;
+    if (type === 'dec') { p = nb(a); g = nb(b); e = 'Avec deux décimales partout : ' + nb(b) + ' = ' + nb(b + '0') + '. Et ' + l + ' centièmes, c\'est moins que ' + d + '0 centièmes.'; }
+    else { p = nb('-' + b); g = nb('-' + a); e = 'On a ' + nb(a) + S('lt') + nb(b + '0') + '. Avec des nombres négatifs, l\'ordre s\'inverse : le plus loin de 0 est le plus petit.'; }
+  } else if (type === 'memeden') {
+    const b = choix([5, 7, 9, 11]), i = hasard(1, b - 2), j = hasard(i + 1, b - 1);
+    if (pile()) { p = frac(i, b); g = frac(j, b); e = 'Même dénominateur : on compare les numérateurs, ' + i + S('lt') + j + '.'; }
+    else { p = frac(-j, b); g = frac(-i, b); e = 'Même dénominateur : on compare les numérateurs, ' + nb(-j) + S('lt') + nb(-i) + '.'; }
+  } else if (type === 'memenum') {
+    const n = choix([1, 1, 2, 3]), b = hasard(n + 1, 8), c = b + hasard(1, 4);
+    p = frac(n, c); g = frac(n, b); e = 'Même numérateur : si on partage en ' + c + ', chaque part est plus petite que si on partage en ' + b + '.';
+  } else if (type === 'un') {
+    const b = hasard(3, 12);
+    if (pile()) { p = frac(b - 1, b); g = nb(1); e = 'Le numérateur est plus petit que le dénominateur : la fraction est inférieure à 1.'; }
+    else { p = nb(1); g = frac(b + 1, b); e = 'Le numérateur est plus grand que le dénominateur : la fraction est supérieure à 1.'; }
+  } else {
+    const [n, b, dec, ecr] = choix(FRAC_DEC), f = frac(n, b), inf = n / b < dec;
+    p = inf ? f : nb(dec); g = inf ? nb(dec) : f;
+    e = 'On passe en écriture décimale : ' + f + ' = ' + ecr;
+  }
+  const [a, b] = ordre(p, g, o);
+  return { g: a, d: b, o, e };
+}
+
+const PHRASES = {
+  lt: [['est strictement inférieur à #'], ['est strictement plus petit que #'], ['est strictement négatif', 0, '« Strictement négatif » : plus petit que 0, sans 0.']],
+  gt: [['est strictement supérieur à #'], ['est strictement plus grand que #'], ['est strictement positif', 0, '« Strictement positif » : plus grand que 0, sans 0.']],
+  le: [['est inférieur ou égal à #'], ['ne dépasse pas #', null, '« Ne dépasse pas » : égal, c\'est encore permis.'], ['est au plus égal à #', null, '« Au plus » : c\'est la plus grande valeur possible, et elle est permise.'],
+       ['est négatif', 0, 'En maths, « négatif » veut dire inférieur ou égal à 0 : 0 est compris.']],
+  ge: [['est supérieur ou égal à #'], ['est au moins égal à #', null, '« Au moins » : c\'est la plus petite valeur possible, et elle est permise.'],
+       ['est positif', 0, 'En maths, « positif » veut dire supérieur ou égal à 0 : 0 est compris.']]
+};
+/* prend les éléments d'une liste sans répétition tant que c'est possible */
+function sansRemise(dico) { const r = {}; return o => { if (!r[o] || !r[o].length) r[o] = melange(dico[o]); return r[o].pop(); }; }
+function phrase(o, tire) {
+  const [t, zero, e] = tire(o); let a; do a = hasard(-9, 12); while (a === 0);
+  if (zero === 0) a = 0;
+  return { ctx: X + ' ' + t.replace('#', nb(a)) + '.', g: X, d: nb(a), o,
+    e: e || (large(o) ? '« Ou égal » est écrit : le symbole a sa barre en dessous.' : '« Strictement » : l\'égalité est interdite, donc pas de barre sous le symbole.') };
+}
+
+/* [situation, lettre, ce qu'elle désigne, nombre, explication] */
+const SITUATIONS = {
+  ge: [['Pour voter, il faut avoir au moins 18 ans.', 'a', 'âge d\'une personne qui peut voter', 18, 'À 18 ans tout juste, on peut voter : 18 est compris.'],
+       ['Manège interdit aux moins de 120 cm.', 't', 'taille en cm d\'une personne admise', 120, 'Les moins de 120 cm sont refusés. Celui qui mesure 120 cm est donc admis.'],
+       ['Livraison offerte à partir de 35 € d\'achat.', 'p', 'prix d\'une commande livrée gratuitement', 35, '« À partir de » : une commande de 35 € convient déjà.'],
+       ['Il faut au minimum 10 inscrits pour que la sortie ait lieu.', 'n', 'nombre d\'inscrits si la sortie a lieu', 10, '« Au minimum 10 » : avec 10 inscrits, la sortie a lieu.']],
+  le: [['Vitesse limitée à 80 km/h.', 'v', 'vitesse autorisée, en km/h', 80, 'Rouler à 80 km/h pile est autorisé : 80 est compris.'],
+       ['L\'ascenseur supporte 630 kg au maximum.', 'm', 'masse autorisée, en kg', 630, '« Au maximum » : 630 kg, ça passe encore.'],
+       ['Un bagage cabine ne doit pas dépasser 10 kg.', 'm', 'masse d\'un bagage accepté, en kg', 10, '« Ne pas dépasser » : un bagage de 10 kg est accepté.'],
+       ['Tu as 50 € en poche.', 'd', 'somme que tu peux dépenser, en €', 50, 'Tu peux tout dépenser : 50 est compris.']],
+  lt: [['Tarif réduit pour les moins de 26 ans.', 'a', 'âge d\'une personne qui a droit au tarif réduit', 26, 'À 26 ans, on n\'a pas « moins de 26 ans » : 26 est exclu.'],
+       ['Alerte gel : la température est passée sous 0 °C.', 'T', 'température, en °C', 0, '« Sous 0 » : 0 est exclu.'],
+       ['Lina a couru le 100 m en moins de 14 secondes.', 't', 'temps de Lina, en secondes', 14, '« Moins de 14 » : 14 est exclu.'],
+       ['Il reste moins de 5 places.', 'n', 'nombre de places restantes', 5, '« Moins de 5 » : 5 est exclu.']],
+  gt: [['Un conducteur a dépassé la limite de 50 km/h.', 'v', 'sa vitesse, en km/h', 50, 'À 50 km/h pile, il ne dépasse pas : 50 est exclu.'],
+       ['Noé a battu son record, qui était de 12 points.', 'p', 'nombre de points de Noé cette fois', 12, 'Avec 12 points, il égale son record. Pour le battre, il faut plus : 12 est exclu.'],
+       ['Le trajet dure plus de 45 minutes.', 't', 'durée du trajet, en minutes', 45, '« Plus de 45 » : 45 est exclu.'],
+       ['Valise de plus de 23 kg : supplément à payer.', 'm', 'masse d\'une valise avec supplément, en kg', 23, 'À 23 kg pile, on ne paie rien : 23 est exclu.']]
+};
+function situation(o, tire) {
+  const [t, l, q, a, e] = tire(o);
+  return { ctx: t + '<br>' + V(l) + ' : ' + q + '.', g: V(l), d: nb(a), o, e };
+}
+
+function envers(o) {
+  const a = hasard(-9, 12), f = RETOURNE[o], xd = pile();   // xd : x à droite dans la réponse
+  const [g, d] = xd ? [nb(a), X] : [X, nb(a)];
+  return { ctx: '<b class="nb">' + d + S(f) + g + '</b> s\'écrit aussi :', g, d, o,
+    e: 'On échange les deux côtés, donc le symbole se retourne. Il s\'ouvre toujours du côté du plus grand' + (large(o) ? ', et la barre reste.' : '.') };
+}
+
+function droite(o) {
+  const a = hasard(-9, 12), xd = Math.random() < .3, z = xd ? RETOURNE[o] : o;
+  const [g, d] = xd ? [nb(a), X] : [X, nb(a)];
+  return { ctx: X + ' est dans la zone colorée.' + droiteZone(a, z), g, d, o,
+    e: 'La zone colorée est à ' + (petit(z) ? 'gauche' : 'droite') + ' de ' + nb(a) + ' : ' + X + ' est plus ' + (petit(z) ? 'petit' : 'grand') + '. Le crochet '
+      + (large(z) ? 'est tourné vers la zone : ' + nb(a) + ' est compris.' : 'tourne le dos à la zone : ' + nb(a) + ' est exclu.') };
+}
+
+function intervalle(o, borne) {
+  const pv = '&nbsp;;&nbsp;', a = hasard(-9, 8);
+  const mot = (c, n, i) => 'Le crochet ' + c + ' ' + (i ? 'est tourné vers l\'intérieur en ' + nb(n) + ' : ' + nb(n) + ' est compris' : 'est tourné vers l\'extérieur en ' + nb(n) + ' : ' + nb(n) + ' est exclu') + ', donc symbole ' + (i ? 'avec' : 'sans') + ' la barre.';
+  if (borne) {   // a ? x ? b : un seul symbole à trouver, forcément < ou ⩽
+    const b = a + hasard(2, 7), gauche = pile(), autre = choix(['lt', 'le']);
+    const og = gauche ? o : autre, od = gauche ? autre : o, cg = og === 'le' ? '[' : ']', cd = od === 'le' ? ']' : '[';
+    return { ctx: X + ' ∈ <b class="nb">' + cg + nb(a) + pv + nb(b) + cd + '</b>', g: gauche ? nb(a) : nb(a) + S(og) + X, d: gauche ? X + S(od) + nb(b) : nb(b), o,
+      e: X + ' est entre ' + nb(a) + ' et ' + nb(b) + ', donc les deux symboles sont dans le même sens. ' + (gauche ? mot(cg, a, large(o)) : mot(cd, b, large(o))) };
+  }
+  const c = petit(o) ? (large(o) ? ']' : '[') : (large(o) ? '[' : ']');
+  const I = petit(o) ? ']−∞' + pv + nb(a) + c : c + nb(a) + pv + '+∞[';
+  return { ctx: X + ' ∈ <b class="nb">' + I + '</b>', g: X, d: nb(a), o,
+    e: 'L\'intervalle va ' + (petit(o) ? 'de −∞ jusqu\'à ' + nb(a) + ' : ' + X + ' est plus petit. ' : 'de ' + nb(a) + ' jusqu\'à +∞ : ' + X + ' est plus grand. ') + mot(c, a, large(o)) };
+}
+
+const NIVEAUX = [
+  { nom: 'Nombres relatifs', desc: 'Comparer deux entiers', syms: DEUX, temps: 1, noms: true,
+    rappel: '<p>Sur la droite graduée, le plus petit nombre est toujours <b>à gauche</b>.</p>' + droitePoints(-8, -3) + '<p>Le symbole s\'ouvre du côté du plus grand : ' + nb(-8) + S('lt') + nb(-3) + '.</p>',
+    faire() { const t = melange(['neg', 'neg', 'neg', 'neg', 'neg', 'mixte', 'mixte', 'mixte', 'zero', 'oppose']); return pioche(10, DEUX).map((o, i) => () => entiers(o, t[i])); } },
+  { nom: 'Décimaux et fractions', desc: 'Attention aux pièges d\'écriture', syms: DEUX, temps: 1.3, noms: true,
+    rappel: '<p>Pour comparer des décimaux, on écrit autant de chiffres après la virgule : ' + nb('5,3') + ' = ' + nb('5,30') + ', donc ' + nb('5,18') + S('lt') + nb('5,3') + '.</p><p>Pour les fractions, on regarde si le numérateur ou le dénominateur est le même, ou si elles dépassent 1.</p>',
+    faire() { const t = melange(['dec', 'dec', 'dec', 'decneg', 'decneg', 'memeden', 'memenum', 'memenum', 'un', 'fracdec']); return pioche(10, DEUX).map((o, i) => () => decimaux(o, t[i])); } },
+  { nom: 'Des mots aux symboles', desc: 'Strictement, au moins, au plus…', syms: QUATRE, temps: 1.3,
+    rappel: '<p>Deux questions à se poser :</p><ul><li>plus petit ou plus grand ?</li><li>l\'égalité est-elle permise ? Si oui, on met la barre.</li></ul><p>' + X + ' est au moins égal à ' + nb(4) + ' : ' + X + ' peut valoir ' + nb(4) + ', donc ' + X + S('ge') + nb(4) + '.</p>',
+    faire() { const s = sansRemise(PHRASES); return pioche(10, QUATRE).map(o => () => phrase(o, s)); } },
+  { nom: 'Situations de tous les jours', desc: 'Traduire une phrase en inégalité', syms: QUATRE, temps: 2,
+    rappel: '<p>Teste le nombre de la phrase : est-ce qu\'il convient ?</p><p>« Interdit aux moins de 16 ans » : à 16 ans, on peut entrer. L\'âge ' + V('a') + ' d\'une personne admise vérifie donc ' + V('a') + S('ge') + nb(16) + '.</p>',
+    faire() { const s = sansRemise(SITUATIONS); return pioche(10, QUATRE).map(o => () => situation(o, s)); } },
+  { nom: 'À l\'envers', desc: 'Lire une inégalité dans l\'autre sens', syms: QUATRE, temps: 1.3,
+    rappel: '<p>Dire que ' + nb(5) + ' est plus grand que ' + X + ', c\'est dire que ' + X + ' est plus petit que ' + nb(5) + '.</p><p>' + nb(5) + S('gt') + X + ' s\'écrit aussi ' + X + S('lt') + nb(5) + '. On échange les côtés, le symbole se retourne.</p>',
+    faire() { return pioche(10, QUATRE).map(o => () => envers(o)); } },
+  { nom: 'Droite graduée', desc: 'Lire une zone et son crochet', syms: QUATRE, temps: 1.3,
+    rappel: '<p>Le sens du crochet indique si le nombre est compris.</p>' + droiteZone(2, 'ge') + '<p>La zone est à droite de ' + nb(2) + ' et le crochet est tourné vers elle : ' + nb(2) + ' est compris, donc ' + X + S('ge') + nb(2) + '.</p>',
+    faire() { return pioche(10, QUATRE).map(o => () => droite(o)); } },
+  { nom: 'Intervalles et encadrements', desc: 'Passer de l\'intervalle à l\'inégalité', syms: QUATRE, temps: 1.5,
+    rappel: '<p>Crochet tourné vers l\'intérieur : le nombre est compris, on met la barre. Crochet tourné vers l\'extérieur : pas de barre.</p><p>' + X + ' ∈ <b class="nb">]1&nbsp;;&nbsp;6]</b> s\'écrit ' + nb(1) + S('lt') + X + S('le') + nb(6) + '.</p>',
+    faire() { return melange([['lt', 1], ['lt', 1], ['le', 1], ['le', 1], [choix(['lt', 'le']), 1], ['lt', 0], ['le', 0], ['gt', 0], ['ge', 0], [choix(['gt', 'ge']), 0]]).map(([o, b]) => () => intervalle(o, b)); } },
+  { nom: 'Mission finale', desc: 'Les niveaux 3 à 7 mélangés, 15 envahisseurs', syms: QUATRE, temps: 1.5,
+    rappel: '<p>Tout est mélangé. À chaque fois, les deux mêmes questions :</p><ul><li>de quel côté est le plus grand ?</li><li>l\'égalité est-elle permise ?</li></ul>',
+    faire() {
+      const p = sansRemise(PHRASES), s = sansRemise(SITUATIONS), o = pioche(9, QUATRE);
+      return melange([...o.slice(0, 3).map(k => () => phrase(k, p)), ...o.slice(3, 6).map(k => () => situation(k, s)), ...o.slice(6, 9).map((k, i) => () => i ? droite(k) : envers(k)),
+        () => envers('le'), () => envers('gt'), () => droite('ge'), () => intervalle(choix(['lt', 'le']), 1), () => intervalle(choix(['lt', 'le']), 1), () => intervalle(choix(['gt', 'ge']), 0)]);
+    } }
+];
+const cle = q => (q.ctx || '') + q.g + '?' + q.d;
+function fabriquer(n) {
+  const vus = new Set();
+  return NIVEAUX[n].faire().map(f => { let q, k = 0; do q = f(); while (vus.has(cle(q)) && ++k < 40); vus.add(cle(q)); return q; });
+}
+
+/* ---------- VITESSES : durée de la descente en secondes (multipliée par « temps » du niveau) ---------- */
+const VITESSES = [
+  { nom: 'Sans chrono', duree: 0, aide: 'Les envahisseurs t\'attendent, boucliers illimités.' },
+  { nom: 'Normal', duree: 16, aide: 'Trois boucliers, descente lente.' },
+  { nom: 'Rapide', duree: 9, aide: 'Trois boucliers, descente rapide.' }
+];
+
+/* ---------- Sauvegarde locale ---------- */
+let memo = { med: {}, vit: 1, son: false };
+try { Object.assign(memo, JSON.parse(localStorage.getItem('jeu-inegalites') || '{}')); } catch (e) {}
+const garder = () => { try { localStorage.setItem('jeu-inegalites', JSON.stringify(memo)); } catch (e) {} };
+const MED = ['', 'Bronze', 'Argent', 'Or'];
+
+/* ---------- Son ---------- */
+let audio;
+function bip(freqs, forme) {
+  if (!memo.son) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    freqs.forEach((f, i) => { const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .08;
+      o.type = forme || 'square'; o.frequency.value = f; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .15); });
+  } catch (e) {}
+}
+function majSon() { document.querySelectorAll('.son').forEach(b => { b.textContent = memo.son ? 'Son activé' : 'Son coupé'; b.setAttribute('aria-pressed', memo.son); }); }
+document.querySelectorAll('.son').forEach(b => b.onclick = () => { memo.son = !memo.son; garder(); majSon(); bip([660]); });
+
+/* ---------- Envahisseurs en pixels (moitié gauche, le reste est symétrique ; deux poses) ---------- */
+const LUTINS = [
+  [['..#...', '...#..', '..####', '.##.##', '######', '#.####', '#.#...', '...##.'], ['..#...', '#..#..', '#.####', '###.##', '######', '.#####', '..#...', '.#....']],
+  [['....##', '..####', '.#####', '##..##', '######', '..#.##', '.#.#..', '#.#...'], ['....##', '..####', '.#####', '##..##', '######', '...#.#', '..#.#.', '...#.#']],
+  [['.....#', '...###', '######', '#.#.##', '######', '.##..#', '##....', '.#....'], ['.....#', '...###', '######', '##.#.#', '######', '..##.#', '..#...', '...#..']]
+];
+const TEINTES = ['#7fe0b0', '#ffd15c', '#ff8f78', '#a9b8ff'];
+function lutin(c, k, pose, x, y, p, coul) {
+  c.fillStyle = coul; x = Math.round(x); y = Math.round(y); if (p > 1) p = Math.floor(p);
+  LUTINS[k % 3][pose].forEach((l, j) => { for (let i = 0; i < 6; i++) if (l[i] === '#') { c.fillRect(x + i * p, y + j * p, p, p); c.fillRect(x + (10 - i) * p, y + j * p, p, p); } });
+}
+
+/* ---------- État de la partie ---------- */
+let N = 0, J = null, L = 0, H = 0, pose = 0, dernier = 0;
+const ctx = $('ciel').getContext('2d'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const etoiles = Array.from({ length: 70 }, () => [Math.random(), Math.random(), Math.random() < .2 ? 3 : 2]);
+let eclats = [];
+
+function menu() {
+  J = null; $('jeu').hidden = true; $('menu').hidden = false;
+  $('vitesse').innerHTML = '';
+  VITESSES.forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.nom; b.setAttribute('aria-pressed', memo.vit === i);
+    b.onclick = () => { memo.vit = i; garder(); menu(); $('vitesse').children[i].focus(); }; $('vitesse').appendChild(b); });
+  $('aide-vitesse').textContent = VITESSES[memo.vit].aide;
+  $('niveaux').innerHTML = '';
+  NIVEAUX.forEach((n, i) => {
+    const b = document.createElement('button'), m = memo.med[i] || 0; b.type = 'button'; b.className = 'niveau';
+    b.innerHTML = '<canvas width="13" height="10"></canvas><b>' + (i + 1) + '. ' + n.nom + '</b><small>' + n.desc + '</small><small class="med">' + (m ? 'Médaille : ' + MED[m].toLowerCase() : '') + '</small>';
+    lutin(b.firstChild.getContext('2d'), i, 0, 1, 1, 1, TEINTES[i % 4]);
+    b.onclick = () => lancer(i); $('niveaux').appendChild(b);
+  });
+}
+
+function fenetre(html, boutons) {
+  $('fen').innerHTML = html + '<div class="actions"></div>'; $('voile').hidden = false;
+  boutons.forEach(([t, f], i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (i) b.className = 'sec';
+    b.onclick = () => { $('voile').hidden = true; f(); }; $('fen').lastChild.appendChild(b); });
+  $('fen').lastChild.firstChild.focus({ preventScroll: true }); $('voile').scrollTop = 0;
+  armer(false);
+}
+const armer = oui => { $('tir').querySelectorAll('button').forEach(b => b.disabled = !oui); $('pause').disabled = !oui; };
+
+function lancer(n) {
+  N = n; const v = NIVEAUX[n];
+  J = { file: fabriquer(n), q: null, etat: 'fenetre', score: 0, serie: 0, vies: 3, rates: [], sens: 0, egal: 0, temps: 0, total: 0, p: 0, t: 0, tir: null, x: 0, canon: 0 };
+  J.total = J.file.length; eclats = [];
+  $('menu').hidden = true; $('jeu').hidden = false; $('plaque').hidden = true;
+  $('titre').textContent = 'Niveau ' + (n + 1) + ' : ' + v.nom;
+  $('tir').innerHTML = '';
+  v.syms.forEach((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.o = o; b.setAttribute('aria-label', NOMS[o]);
+    b.innerHTML = S(o) + (v.noms ? '<small>' + (o === 'lt' ? 'plus petit que' : 'plus grand que') + '</small>' : ''); b.title = 'Touche ' + (i + 1); b.onclick = () => tirer(o); $('tir').appendChild(b); });
+  taille(); J.canon = L / 2; tableau();
+  fenetre('<h2>Niveau ' + (n + 1) + ' : ' + v.nom + '</h2>' + v.rappel, [['Jouer', suivante], ['Retour aux niveaux', menu]]);
+}
+
+const BOUCLIER = plein => '<svg viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1.5L18.5 5V11C18.5 16 14.5 19 10 20.5C5.5 19 1.5 16 1.5 11V5Z" fill="' + (plein ? '#7fe0b0' : 'none') + '" stroke="' + (plein ? '#7fe0b0' : '#56648f') + '" stroke-width="2"/></svg>';
+function tableau() {
+  const libre = !VITESSES[memo.vit].duree;
+  $('vies').innerHTML = libre ? '' : [0, 1, 2].map(i => BOUCLIER(i < J.vies)).join('');
+  if (!libre) { $('vies').setAttribute('role', 'img'); $('vies').setAttribute('aria-label', J.vies + ' bouclier' + (J.vies > 1 ? 's' : '')); }
+  $('score').textContent = J.score + ' points' + (J.serie > 1 ? ', série de ' + J.serie : '');
+}
+
+function rendu(q, o) { return (q.ctx ? '<div class="ctx">' + q.ctx + '</div>' : '') + '<div class="rel">' + q.g + '<span class="trou">' + (o ? S(o) : '') + '</span>' + q.d + '</div>'; }
+
+function suivante() {
+  if (!J.file.length) return fin(true);
+  J.q = J.file.shift(); J.p = 0; J.t = 0; J.k = J.file.length; J.etat = 'jeu'; J.tir = null;
+  const P = $('plaque'); P.className = ''; P.innerHTML = rendu(J.q); P.hidden = false; P.style.opacity = 1;
+  J.u = Math.random(); placer(); armer(true);
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+}
+
+/* position de l'envahisseur : l'alien (48 px) au-dessus de sa plaque */
+const HAUT = 52, ALIEN = 48;
+function placer() {
+  const P = $('plaque'), w = P.offsetWidth, h = P.offsetHeight, marge = Math.max(0, L - w - 24);
+  J.w = w; J.h = h;
+  J.x = 12 + w / 2 + marge * (.25 + J.u * .5);
+  const bas = Math.max(HAUT, H - 50 - h - ALIEN);
+  J.y = HAUT + (bas - HAUT) * J.p;
+  P.style.transform = 'translate(' + (J.x - w / 2) + 'px,' + (J.y + ALIEN) + 'px)';
+}
+
+function tirer(o) {
+  if (!J || J.etat !== 'jeu') return;
+  J.etat = 'tir'; J.tir = { o, t: 0 }; armer(false); bip([880, 440]);
+}
+function impact(o) {
+  const q = J.q, P = $('plaque'); J.tir = null; P.innerHTML = rendu(q, o); J.t = 0;
+  if (o === q.o) {
+    J.serie++; J.score += 10 * Math.min(J.serie, 5); J.etat = 'juste'; P.className = 'juste'; bip([523, 659, 784]);
+  } else {
+    J.etat = 'faux'; P.className = 'faux'; J.choisi = o; bip([200, 140], 'sawtooth');
+    if (petit(o) === petit(q.o)) J.egal++; else J.sens++;
+    perdre();
+  }
+  placer(); tableau();
+}
+function perdre() {
+  J.serie = 0; J.rates.push(J.q);
+  if (VITESSES[memo.vit].duree) J.vies--;
+  if (J.vies > 0) J.file.push(J.q);      // la question ratée revient à la fin de la vague
+}
+const complete = q => q.g + S(q.o) + q.d;
+function expliquer() {
+  const q = J.q, o = J.choisi; J.etat = 'fenetre'; $('plaque').hidden = true;
+  const titre = !o ? 'Trop tard !' : petit(o) === petit(q.o) ? 'Le sens est bon, vérifie l\'égalité' : 'Le symbole est dans l\'autre sens';
+  fenetre('<h2>' + titre + '</h2>' + (q.ctx ? '<p>' + q.ctx + '</p>' : '') + '<div class="reponse">' + complete(q) + '</div><p>' + q.e + '</p>'
+    + (J.vies > 0 ? '<p>Cet envahisseur reviendra à la fin.</p>' : ''), [['Continuer', () => J.vies > 0 ? suivante() : fin(false)]]);
+  J.choisi = null;
+}
+function fin(gagne) {
+  J.etat = 'fenetre'; $('plaque').hidden = true;
+  const e = J.rates.length, m = gagne ? (e === 0 ? 3 : e <= 2 ? 2 : 1) : 0;
+  if (m > (memo.med[N] || 0)) { memo.med[N] = m; garder(); }
+  const uniques = [...new Map(J.rates.map(q => [cle(q), q])).values()];
+  let h = '<h2>' + (gagne ? 'Vague repoussée ! Médaille : ' + MED[m].toLowerCase() : 'Plus de bouclier') + '</h2><p>' + J.score + ' points, '
+    + (e ? e + (e > 1 ? ' erreurs' : ' erreur') + '.' : 'aucune erreur.') + (gagne ? '' : ' Relis tes erreurs, puis réessaie. Tu peux aussi jouer sans chrono.') + '</p>';
+  if (J.sens > J.egal) h += '<p><b>À travailler : le sens.</b> Le symbole s\'ouvre du côté du plus grand nombre.</p>';
+  else if (J.egal) h += '<p><b>À travailler : l\'égalité.</b> Demande-toi si le nombre au bord convient. Si oui, on met la barre.</p>';
+  if (uniques.length) h += '<div class="revoir">' + uniques.map(q => '<div>' + (q.ctx ? '<div class="c">' + q.ctx + '</div>' : '') + '<b class="nb">' + complete(q) + '</b></div>').join('') + '</div>';
+  const b = [['Rejouer ce niveau', () => lancer(N)], ['Choisir un niveau', menu]];
+  if (gagne && N + 1 < NIVEAUX.length) b.unshift(['Niveau suivant', () => lancer(N + 1)]);
+  fenetre(h, b);
+}
+function pause() {
+  if (!J || J.etat !== 'jeu') return;
+  J.etat = 'fenetre'; $('plaque').style.visibility = 'hidden';
+  fenetre('<h2>Pause</h2>', [['Reprendre', () => { $('plaque').style.visibility = ''; J.etat = 'jeu'; armer(true); }], ['Recommencer', () => { $('plaque').style.visibility = ''; lancer(N); }]]);
+}
+
+/* ---------- Animation ---------- */
+function taille() {
+  const s = $('scene'), r = window.devicePixelRatio || 1; L = s.clientWidth; H = s.clientHeight;
+  $('ciel').width = L * r; $('ciel').height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+}
+function exploser() {
+  const c = TEINTES[J.k % 4];
+  for (let i = 0; i < (calme ? 0 : 46); i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 260;
+    eclats.push({ x: J.x + (Math.random() - .5) * J.w * .6, y: J.y + ALIEN * .6 + Math.random() * 50, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: .7, s: hasard(4, 8), c: i % 3 ? c : '#fdf8ea' }); }
+}
+function avancer(dt) {
+  J.t += dt;
+  if (J.etat === 'jeu') {
+    const d = VITESSES[memo.vit].duree;
+    if (d) J.p += dt / (d * NIVEAUX[N].temps); else J.p = Math.min(.4, J.p + dt / 6);
+    if (J.p >= 1) { J.p = 1; J.etat = 'faux'; J.t = 0; J.choisi = null; J.temps++; $('plaque').className = 'faux'; armer(false); bip([200, 140], 'sawtooth'); perdre(); tableau(); }
+  } else if (J.etat === 'tir') { J.tir.t += dt / .28; if (J.tir.t >= 1) impact(J.tir.o); }
+  else if (J.etat === 'juste' && J.t > .85) { exploser(); $('plaque').hidden = true; J.etat = 'attente'; J.t = 0; }
+  else if (J.etat === 'attente' && J.t > .45) suivante();
+  else if (J.etat === 'faux' && J.t > .7) expliquer();
+  if (['jeu', 'tir', 'juste', 'faux'].includes(J.etat)) placer();
+  const cible = ['jeu', 'tir'].includes(J.etat) ? J.x : J.canon; J.canon += (cible - J.canon) * Math.min(1, dt * 10);
+}
+function dessiner() {
+  ctx.clearRect(0, 0, L, H);
+  ctx.fillStyle = '#5a6a9c'; etoiles.forEach(e => ctx.fillRect(e[0] * L, e[1] * H, e[2], e[2]));
+  // ceux qui attendent, en haut
+  const n = J.file.length, pas = Math.min(48, (L - 40) / Math.max(n, 1)), dx = calme ? 0 : Math.sin(performance.now() / 1400) * 14;
+  for (let i = 0; i < n; i++) lutin(ctx, n - 1 - i, pose, L / 2 + (i - (n - 1) / 2) * pas - 16 + dx, 12, Math.min(3, pas / 13), TEINTES[(n - 1 - i) % 4]);
+  // celui qui descend
+  if (['jeu', 'tir', 'juste', 'faux'].includes(J.etat)) {
+    const s = J.etat === 'faux' && !calme ? Math.sin(J.t * 50) * 4 : 0;
+    lutin(ctx, J.k, pose, J.x - 27.5 + s, J.y + 3, 5, J.etat === 'juste' && Math.floor(J.t * 12) % 2 && !calme ? '#fdf8ea' : TEINTES[J.k % 4]);
+  }
+  // le canon
+  ctx.fillStyle = '#fdf8ea'; const c = Math.round(J.canon);
+  ctx.fillRect(c - 30, H - 18, 60, 14); ctx.fillRect(c - 24, H - 24, 48, 6); ctx.fillRect(c - 5, H - 36, 10, 14);
+  // le tir : le symbole choisi monte vers la plaque
+  if (J.tir) {
+    const y0 = H - 46, y1 = J.y + ALIEN + J.h - 6, y = y0 + (y1 - y0) * J.tir.t;
+    ctx.save(); ctx.translate(c - 18, y - 18); ctx.scale(1.5, 1.5); ctx.strokeStyle = '#ffd15c'; ctx.lineWidth = 3.2; ctx.lineCap = ctx.lineJoin = 'round';
+    TRACES[J.tir.o].forEach(d => ctx.stroke(new Path2D(d))); ctx.restore();
+  }
+  eclats.forEach(e => { ctx.globalAlpha = Math.max(0, e.t / .7); ctx.fillStyle = e.c; ctx.fillRect(e.x, e.y, e.s, e.s); }); ctx.globalAlpha = 1;
+}
+function boucle(t) {
+  const dt = Math.min(.05, (t - dernier) / 1000 || 0); dernier = t; pose = Math.floor(t / 550) % 2;
+  if (J) {
+    eclats = eclats.filter(e => { e.x += e.vx * dt; e.y += e.vy * dt; e.vy += 260 * dt; return (e.t -= dt) > 0; });
+    avancer(dt); if (J) dessiner();
+  }
+  requestAnimationFrame(boucle);
+}
+
+addEventListener('resize', () => { if (J) { taille(); if (!$('plaque').hidden) placer(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('keydown', e => {
+  if (!J || !$('voile').hidden || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code), o = m && NIVEAUX[N].syms[m[1] - 1];
+  if (o) tirer(o); else if (e.code === 'KeyP' || e.code === 'Escape') pause();
+});
+$('pause').onclick = pause; $('quitter').onclick = () => { $('plaque').style.visibility = ''; $('voile').hidden = true; menu(); };
+majSon(); menu(); requestAnimationFrame(boucle);
+</script>
+</body>
+</html>
