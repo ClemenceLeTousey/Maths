@@ -114,6 +114,17 @@
   .noeud .detail .ex { color: var(--c); }
   .noeud.piege { background: var(--warn-fond); border-color: #f3c58b; cursor: default; }
   .noeud.piege .lab { color: var(--warn); }
+  /* encadré « Vocabulaire » (ampoule) : se plie et se déplie */
+  .noeud.vocab { background: #fffbe6; border-color: #e6cf73; cursor: default; }
+  .noeud.vocab summary { cursor: pointer; font-weight: 500; color: #7a5a00; }
+  .noeud.vocab summary:focus-visible { outline: 2px solid #7a5a00; outline-offset: 2px; border-radius: 4px; }
+  .noeud.vocab .visu { padding-top: 6px; }
+  .noeud.vocab .visu > svg { display: block; width: 340px; max-width: 100%; height: auto; margin: 2px 0 8px; }
+  .noeud.vocab table { border-collapse: collapse; margin: 6px 0 4px; font-size: 0.88em; line-height: 1.3; }
+  .noeud.vocab th, .noeud.vocab td { border-top: 1px solid #ecdfa6; padding: 5px 10px 5px 0; text-align: left; font-weight: 400; vertical-align: top; }
+  .noeud.vocab thead th { border-top: none; color: var(--muted); font-size: 0.92em; }
+  .noeud.vocab tbody th { font-weight: 500; }
+  .noeud.vocab td:last-child, .noeud.vocab th:last-child { padding-right: 0; white-space: nowrap; }
 
   /* mode Réviser */
   .cache { display: inline-block; min-width: 150px; text-align: center; border: 1px dashed var(--c); color: var(--c);
@@ -211,6 +222,21 @@ function h(tag, cls, html) {
   return e;
 }
 
+/* Droite graduée entre deux centièmes : p = position du nombre (0 à 1), haut = vrai si l'arrondi est la borne de droite */
+function ARRONDI(a, m, b, p, nom, haut) {
+  var x = function (u) { return 45 + 250 * u; }, s = '', k;
+  for (k = 0; k <= 10; k++) s += '<path d="M' + x(k / 10) + ' ' + (k % 5 ? 45 : 41) + 'V' + (k % 5 ? 55 : 59) + '" stroke="#1f2328" stroke-width="1.3"/>';
+  var t = function (u, y, txt, c, g) { return '<text x="' + u + '" y="' + y + '" text-anchor="middle" font-size="15" fill="' + c + '"' + (g ? ' font-weight="600"' : '') + '>' + txt + '</text>'; };
+  var B = '#1864ab', O = '#b3400a', N = '#1f2328';
+  return '<svg viewBox="0 0 340 112" role="img" aria-label="' + nom + ' est entre ' + a + ' et ' + b + ', plus proche de ' + (haut ? b : a) + '">' +
+    '<path d="M' + x(0) + ' 50H' + x(.5) + '" stroke="#a5d0f5" stroke-width="13"/><path d="M' + x(.5) + ' 50H' + x(1) + '" stroke="#ffc9a3" stroke-width="13"/>' +
+    '<path d="M20 50H322" stroke="#1f2328" stroke-width="1.5"/>' + s +
+    '<path d="M' + x(.5) + ' 30V66" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+    t(x(0), 76, a, B, true) + t(x(.5), 80, m, '#5b6270') + t(x(1), 76, b, O, true) +
+    t(x(0) + 2, 93, 'troncature', B) + t(haut ? x(1) - 2 : x(0) + 2, haut ? 93 : 108, 'arrondi', haut ? O : B, true) +
+    '<circle cx="' + x(p) + '" cy="50" r="5.5" fill="' + N + '"/>' + t(x(p) + (haut ? 4 : -6), 25, nom, N, true) + '</svg>';
+}
+
 /* ================= Contenu : une branche par objectif de l'interrogation ================= */
 var BRANCHES = [
 { id: 'iu', place: 'g1', cote: 'gauche', c: '#1c7ed6', cf: '#e7f5ff',
@@ -227,14 +253,25 @@ var BRANCHES = [
 { id: 'enc', place: 'g2', cote: 'gauche', c: '#7048e8', cf: '#f3f0ff',
   titre: 'Encadrer et arrondir', obj: 'Séquence 5 · Objectif 8',
   noeuds: [
+  { vocab: T`<table><thead><tr><th>Précision demandée</th><th>On garde</th><th>Arrondi de $\pi$</th></tr></thead><tbody>
+    <tr><th>à l'entier<br>(ou à l'unité)</th><td>aucun chiffre après la virgule</td><td>$\pi\approx3$</td></tr>
+    <tr><th>au dixième</th><td>$1$ chiffre après la virgule</td><td>$\pi\approx3{,}1$</td></tr>
+    <tr><th>au centième</th><td>$2$ chiffres après la virgule</td><td>$\pi\approx3{,}14$</td></tr>
+    <tr><th>au millième</th><td>$3$ chiffres après la virgule</td><td>$\pi\approx3{,}142$</td></tr>
+    </tbody></table>On part de $\pi=3{,}14159\ldots$` },
   { id: 'dix', lab: T`Encadrer au dixième (ou à $10^{-1}$ près)`, f: T`deux nombres écartés de $0{,}1$`, ex: T`$1{,}4<\sqrt2<1{,}5$.` },
   { id: 'cent', lab: T`Encadrer au centième (ou à $10^{-2}$ près)`, f: T`deux nombres écartés de $0{,}01$`, ex: T`$1{,}41<\sqrt2<1{,}42$.` },
-  { id: 'arr', lab: 'Arrondir, c\'est choisir', f: 'la borne la plus proche',
-    ex: T`$\sqrt2\approx1{,}41$ au centième : $\sqrt2$ est plus proche de $1{,}41$ que de $1{,}42$.` },
-  { id: 'bas', lab: T`Pour arrondir : le chiffre suivant est $0$, $1$, $2$, $3$ ou $4$`, f: 'on garde les chiffres tels quels',
-    ex: T`$\sqrt2=1{,}414\ldots$ : après $1{,}41$ vient un $4$, donc $\sqrt2\approx1{,}41$.` },
-  { id: 'haut', lab: T`Pour arrondir : le chiffre suivant est $5$, $6$, $7$, $8$ ou $9$`, f: T`on ajoute $1$ au dernier chiffre gardé`,
-    ex: T`$\dfrac{2}{3}=0{,}666\ldots$ : après $0{,}66$ vient un $6$, donc $\dfrac{2}{3}\approx0{,}67$.` },
+  { id: 'tronc', lab: 'Tronquer au centième, c\'est', f: 'couper après les centièmes',
+    ex: T`$\dfrac{2}{3}=0{,}666\ldots$ : sa troncature au centième est $0{,}66$.` },
+  { id: 'arr', lab: 'Arrondir au centième, c\'est prendre', f: 'la borne la plus proche',
+    ex: T`$0{,}66<\dfrac{2}{3}<0{,}67$ et $\dfrac{2}{3}$ est plus proche de $0{,}67$ : $\dfrac{2}{3}\approx0{,}67$.` },
+  { id: 'bas', lab: T`Le chiffre suivant est strictement inférieur à $5$`, f: 'le plus proche, c\'est la troncature',
+    ex: T`$\sqrt2=1{,}41\,\mathbf{4}\ldots$ et $4<5$ : l'arrondi est $1{,}41$, comme la troncature.` },
+  { id: 'haut', lab: T`Le chiffre suivant est supérieur ou égal à $5$`, f: 'le plus proche, c\'est l\'autre borne',
+    ex: T`$\dfrac{2}{3}=0{,}66\,\mathbf{6}\ldots$ et $6\geqslant5$ : la troncature est $0{,}66$, mais l'arrondi est $0{,}67$.` },
+  { vocab: '<div class="visu">' + M(T`$\sqrt2=1{,}41\,|\,\mathbf{4}2\ldots\quad 4<5$`) + ARRONDI('1,41', '1,415', '1,42', 0.42, '√2', false) +
+      M(T`$\dfrac{2}{3}=0{,}66\,|\,\mathbf{6}6\ldots\quad 6\geqslant5$`) + ARRONDI('0,66', '0,665', '0,67', 0.667, '2/3', true) + '</div>',
+    titre: '💡 En image : arrondir au centième' },
   { piege: T`Une valeur approchée s'écrit avec $\approx$, jamais avec $=$.` }
   ] },
 { id: 'ima', place: 'd1', cote: 'droite', c: '#0c8599', cf: '#e6f6f8',
@@ -344,6 +381,11 @@ function majResumes() {
 }
 
 function rendreNoeud(n) {
+  if (n.vocab) {   // ouvert en mode Explorer, replié ailleurs (il donnerait des réponses)
+    var v = h('details', 'noeud vocab', '<summary>' + (n.titre || '💡 Vocabulaire : à l\'entier, au dixième, au centième…') + '</summary>' + M(n.vocab));
+    v.open = etat.mode === 'explorer';
+    return v;
+  }
   if (n.piege) return h('div', 'noeud piege', '<span class="lab">' + (n.retenir ? 'À retenir' : '⚠ Attention') + '</span>' + M(n.piege));
   var d = h('div', 'noeud');
   d.tabIndex = 0;
