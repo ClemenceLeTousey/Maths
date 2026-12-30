@@ -359,7 +359,7 @@ function ctrlChamps(corps, s) {
   var champs = [];
   var html = s.gabarit
     .replace(/\{f:(\d+):(\d+)\}/g, '<span class="frac"><span data-c="$1"></span><span class="barre"></span><span data-c="$2"></span></span>')
-    .replace(/\{(\d+)\}/g, '<span data-c="$1"></span>');
+    .replace(/\$[^$]*\$|\{(\d+)\}/g, function (m, n) { return n === undefined ? m : '<span data-c="' + n + '"></span>'; });   // pas dans les maths : \dfrac{12}{100} n'est pas une case
   var zone = h('div', 'gabarit', M(html));
   zone.querySelectorAll('[data-c]').forEach(function (place) {
     var k = +place.getAttribute('data-c');
