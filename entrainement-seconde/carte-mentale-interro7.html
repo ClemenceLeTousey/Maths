@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/png" sizes="32x32" href="../img/favicon-32.png">
+<link rel="manifest" href="../manifest.json">
+<meta name="apple-mobile-web-app-title" content="Maths Lebrun">
+<title>Intervalles et fonctions : la carte mentale de l'interrogation 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="../barre.js"></script>
+<!--
+  Préparer l'interrogation 7 (Seconde) : une carte mentale interactive, une branche par objectif
+  (Séq. 5, objectifs 5 et 8 ; Séq. 6, objectifs 2 et 3), liée depuis l'onglet Réviser de l'espace élève.
+  Même moteur que carte-mentale-ds3.html (Explorer, Réviser, Reconstruire) ; exemples repris du cours.
+  Les nombres ne reprennent pas ceux des vrais sujets A et B. Auto-évaluation gardée dans le navigateur (carte-interro7).
+-->
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e4e2dc;
+    --accent: #2f6fdf; --accent-doux: #edf3ff;
+    --ok: #2b8a3e; --ok-fond: #ebfbee; --ko: #c92a2a; --ko-fond: #fff5f5; --warn: #b35c00; --warn-fond: #fff4e6;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  body { font-family: "Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+         font-weight: 400; font-size: 18px; line-height: 1.45; }
+  .katex { font-size: 1.08em; }
+  header, .barre, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 20px; }
+  .lien-retour { display: inline-block; margin: 0 0 10px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 10px;
+                 background: var(--panel); color: var(--accent); font-weight: 600; text-decoration: none; }
+  .lien-retour:hover, .lien-retour:focus-visible { background: var(--accent-doux); }
+  h1 { font-size: 30px; font-weight: 500; margin: 0 0 2px; }
+  .sous-titre { color: var(--muted); margin: 0 0 6px; }
+  .intro { color: var(--muted); font-size: 0.92em; margin: 6px 0 10px; max-width: 900px; }
+  .intro a { color: var(--accent); }
+
+  /* ---------- barre des modes ---------- */
+  .barre { position: sticky; top: 0; z-index: 10; background: var(--bg); padding-top: 8px; padding-bottom: 8px;
+           border-bottom: 1px solid var(--line); }
+  .modes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .modes button, .outils button { font: inherit; font-size: 0.95em; border: 1px solid var(--line); background: var(--panel);
+           color: var(--ink); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .outils { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 0.92em; }
+  .outils:empty { display: none; }
+  .outils button { font-size: 0.9em; padding: 4px 12px; }
+  .outils button:hover, .modes button:hover { border-color: var(--accent); }
+  .compteur { color: var(--muted); }
+  .compteur b { font-weight: 500; color: var(--ink); }
+
+  /* bac des cartes (mode Reconstruire) */
+  .bac { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-height: 40vh; overflow-y: auto; }
+  .bac:empty { display: none; }
+  .puce { border: 1px dashed #9aa4b2; background: var(--panel); border-radius: 8px; padding: 4px 10px; cursor: pointer;
+          font: inherit; color: var(--ink); }
+  .puce:hover { border-color: var(--accent); }
+  .puce.choisie { border: 2px solid var(--accent); background: var(--accent-doux); }
+  .puce.secoue { animation: secoue 0.35s; border-color: var(--ko); }
+  @keyframes secoue { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .message { min-height: 1.4em; margin-top: 6px; font-size: 0.95em; }
+  .message.ok { color: var(--ok); } .message.ko { color: var(--ko); } .message.warn { color: var(--warn); }
+
+  /* ---------- carte ---------- */
+  main { padding-top: 18px; padding-bottom: 50px; }
+  .carte { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 250px minmax(0, 1fr);
+           grid-template-rows: auto auto; column-gap: 70px; row-gap: 34px; align-items: start; }
+  svg.liens { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  .centre { grid-column: 2; grid-row: 1 / span 2; align-self: center; text-align: center; background: var(--panel);
+            border: 2px solid var(--ink); border-radius: 50% / 42%; padding: 26px 16px; position: relative; z-index: 1; }
+  .centre .titre { font-size: 28px; font-weight: 500; }
+  .centre .petit { color: var(--muted); font-size: 0.85em; }
+  .centre .fleche { margin: 8px 0 4px; font-size: 1.05em; }
+
+  .branche { position: relative; z-index: 1; }
+  .branche.g1 { grid-column: 1; grid-row: 1; } .branche.g2 { grid-column: 1; grid-row: 2; }
+  .branche.d1 { grid-column: 3; grid-row: 1; } .branche.d2 { grid-column: 3; grid-row: 2; }
+  .tete { display: inline-block; border: 2px solid var(--c); background: var(--cf); color: var(--c);
+          border-radius: 12px; padding: 6px 14px; font-size: 1.08em; font-weight: 500; }
+  .tete small { display: block; font-weight: 400; color: var(--muted); font-size: 0.75em; }
+  button.tete { font: inherit; font-size: 1.08em; font-weight: 500; cursor: pointer; text-align: inherit; }
+  button.tete:hover { box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  button.tete:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .tete .chevron { display: inline-block; margin: 0 6px; transition: transform .15s; }
+  .branche.pliee .tete .chevron { transform: rotate(-90deg); }
+  .tete .resume { display: none; font-weight: 400; color: var(--c); font-size: 0.75em; }
+  .branche.pliee .tete .resume { display: block; }
+  .branche.pliee .noeuds { display: none; }
+  .gauche { text-align: right; }
+  .noeuds { list-style: none; margin: 8px 0 0; padding: 4px 0; }
+  .droite .noeuds { border-left: 2px solid var(--c); margin-left: 22px; padding-left: 0; }
+  .gauche .noeuds { border-right: 2px solid var(--c); margin-right: 22px; padding-right: 0; }
+  .noeuds > li { position: relative; margin: 10px 0; }
+  .droite .noeuds > li { padding-left: 20px; }
+  .gauche .noeuds > li { padding-right: 20px; }
+  .noeuds > li::before { content: ""; position: absolute; top: 1.15em; width: 16px; border-top: 2px solid var(--c); }
+  .droite .noeuds > li::before { left: 0; }
+  .gauche .noeuds > li::before { right: 0; }
+
+  .noeud { display: inline-block; text-align: left; background: var(--panel); border: 1px solid var(--line);
+           border-radius: 10px; padding: 6px 12px; max-width: 100%; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+  .noeud:hover { border-color: var(--c); }
+  .noeud:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+  .noeud .lab { color: var(--muted); font-size: 0.85em; display: block; }
+  .noeud .form { display: block; margin-top: 2px; min-height: 1.6em; overflow-x: auto; overflow-y: hidden; }
+  .noeud .detail { display: none; border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; font-size: 0.9em; }
+  .noeud.ouvert { border-color: var(--c); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+  .noeud.ouvert .detail { display: block; }
+  .noeud .detail .ex { color: var(--c); }
+  .noeud.piege { background: var(--warn-fond); border-color: #f3c58b; cursor: default; }
+  .noeud.piege .lab { color: var(--warn); }
+
+  /* mode Réviser */
+  .cache { display: inline-block; min-width: 150px; text-align: center; border: 1px dashed var(--c); color: var(--c);
+           border-radius: 8px; padding: 2px 10px; font-size: 0.9em; background: var(--cf); }
+  .auto { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .auto button { font: inherit; font-size: 0.82em; border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
+                 padding: 2px 10px; cursor: pointer; color: var(--ink); }
+  .auto button.su[aria-pressed="true"] { background: var(--ok-fond); border-color: var(--ok); color: var(--ok); }
+  .auto button.revoir[aria-pressed="true"] { background: var(--warn-fond); border-color: var(--warn); color: var(--warn); }
+  .noeud.a-revoir { border: 2px solid var(--warn); }
+  .noeud.su { border-color: var(--ok); }
+
+  /* mode Reconstruire */
+  .trou { display: inline-block; min-width: 150px; min-height: 1.7em; border: 2px dashed var(--c); border-radius: 8px;
+          background: var(--cf); }
+  .carte.attente .noeud.vide { box-shadow: 0 0 0 3px var(--accent-doux); }
+  .noeud.place { border-color: var(--ok); }
+
+  .bilan { border: 1px solid var(--ok); background: var(--ok-fond); border-radius: 8px; padding: 10px 14px; margin-top: 8px; }
+  .bilan ul { margin: 6px 0 0; padding-left: 1.2em; }
+
+  /* code Python : en ligne (baseline) ou en bloc */
+  code { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.88em; background: #f2f3ee;
+         border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; vertical-align: baseline; white-space: nowrap; }
+  pre { font-family: Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.85em; background: #f2f3ee; color: var(--ink);
+        border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin: 4px 0 6px; white-space: pre; overflow-x: auto; text-align: left; }
+  .centre code { font-size: 0.8em; }
+  table.suivi { border-collapse: collapse; margin: 4px 0; font-size: 0.95em; }
+  table.suivi th, table.suivi td { border: 1px solid var(--line); padding: 2px 8px; text-align: center; font-weight: 400; }
+  .katex { white-space: nowrap; }
+
+  footer { padding-bottom: 30px; color: var(--muted); font-size: 0.8em; }
+
+  /* ---------- écrans étroits : la carte devient un arbre vertical ---------- */
+  @media (max-width: 980px) {
+    body { font-size: 17px; }
+    .carte { display: block; }
+    svg.liens { display: none; }
+    .centre { border-radius: 16px; margin: 0 auto 18px; max-width: 320px; padding: 14px; }
+    .branche { margin: 0 0 22px; border-left: 4px solid var(--c); padding-left: 10px; }
+    .gauche { text-align: left; }
+    .gauche .noeuds { border-right: none; margin-right: 0; border-left: 2px solid var(--c); margin-left: 22px; }
+    .gauche .noeuds > li { padding-right: 0; padding-left: 20px; }
+    .gauche .noeuds > li::before { right: auto; left: 0; }
+  }
+  @media print {
+    .barre { display: none; }
+    .branche.pliee .noeuds { display: block; }
+    .tete .chevron, .tete .resume { display: none !important; }
+    .noeud .detail { display: block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="lien-retour" href="../espace-eleve/#reviser">← Retour à Réviser</a>
+  <h1>Intervalles et fonctions : la carte mentale</h1>
+  <p class="sous-titre">Seconde · Séquences 5 et 6 · Préparer l'interrogation n°7</p>
+  <p class="intro">Toute l'interrogation sur une seule carte, une branche par objectif.
+  Clique sur le titre d'une branche pour la déplier ou la replier.
+  <i>Explorer</i> : clique sur une case pour voir un exemple.
+  <i>Réviser</i> : le contenu des cases est caché ; retrouve-le de tête, puis vérifie.
+  <i>Reconstruire</i> : replace chaque carte dans la bonne case (attention, il y a des cartes pièges).
+  Pour t'entraîner sur des exercices : <a href="intervalles-fonctions.html">l'entraînement interactif et l'interro blanche</a>.</p>
+</header>
+<div class="barre">
+  <div class="modes" role="group" aria-label="Mode">
+    <button type="button" data-mode="explorer">Explorer</button>
+    <button type="button" data-mode="reviser">Réviser</button>
+    <button type="button" data-mode="reconstruire">Reconstruire</button>
+  </div>
+  <div class="outils" id="outils"></div>
+  <div class="bac" id="bac"></div>
+  <div class="message" id="message" aria-live="polite"></div>
+</div>
+<main>
+  <div class="carte" id="carte"></div>
+</main>
+<footer>Lycée Lebrun 2026-27 · Clémence Le Tousey · CC BY-NC-SA 4.0</footer>
+
+<script>
+(function () {
+'use strict';
+var T = String.raw;
+var MACROS = { '\\CM': '\\textsf{CM}', '\\N': '\\mathbb{N}', '\\Z': '\\mathbb{Z}', '\\D': '\\mathbb{D}', '\\Q': '\\mathbb{Q}', '\\R': '\\mathbb{R}' };
+function M(s) {
+  return String(s).replace(/\$([^$]+?)\$/g, function (t, x) {
+    return window.katex ? katex.renderToString(x, { throwOnError: false, macros: MACROS }) : x;
+  });
+}
+function h(tag, cls, html) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+
+/* ================= Contenu : une branche par objectif de l'interrogation ================= */
+var BRANCHES = [
+{ id: 'iu', place: 'g1', cote: 'gauche', c: '#1c7ed6', cf: '#e7f5ff',
+  titre: 'Intersection et réunion', obj: 'Séquence 5 · Objectif 5',
+  noeuds: [
+  { id: 'cap', lab: T`$I\cap J$ (« inter ») : dans $I$ <i>et</i> dans $J$`, f: 'là où il y a les deux couleurs',
+    ex: T`$[-3~;~5]\cap[-2~;~7[\;=[-2~;~5]$.` },
+  { id: 'cup', lab: T`$I\cup J$ (« union ») : dans $I$ <i>ou</i> dans $J$`, f: 'là où il y a au moins une couleur',
+    ex: T`$[-3~;~5]\cup[-2~;~7[\;=[-3~;~7[$.` },
+  { id: 'vide', lab: 'Aucun nombre en commun', f: T`$I\cap J=\emptyset$`, ex: T`$[-4~;~-1[\,\cap\,[1~;~3]=\emptyset$.` },
+  { id: 'reels', lab: 'Toute la droite est coloriée', f: T`$I\cup J=\R$`, ex: T`$]{-\infty}~;~2]\,\cup\,]0~;~+\infty[\;=\R$.` },
+  { piege: T`Crochet tourné vers l'intervalle : la borne est comprise. Du côté de $+\infty$ ou $-\infty$, le crochet est toujours ouvert.` }
+  ] },
+{ id: 'enc', place: 'g2', cote: 'gauche', c: '#7048e8', cf: '#f3f0ff',
+  titre: 'Encadrer et arrondir', obj: 'Séquence 5 · Objectif 8',
+  noeuds: [
+  { id: 'dix', lab: T`Encadrer au dixième (ou à $10^{-1}$ près)`, f: T`deux nombres écartés de $0{,}1$`, ex: T`$1{,}4<\sqrt2<1{,}5$.` },
+  { id: 'cent', lab: T`Encadrer au centième (ou à $10^{-2}$ près)`, f: T`deux nombres écartés de $0{,}01$`, ex: T`$1{,}41<\sqrt2<1{,}42$.` },
+  { id: 'arr', lab: 'Arrondir, c\'est choisir', f: 'la borne la plus proche',
+    ex: T`$\sqrt2\approx1{,}41$ au centième : $\sqrt2$ est plus proche de $1{,}41$ que de $1{,}42$.` },
+  { id: 'bas', lab: T`Pour arrondir : le chiffre suivant est $0$, $1$, $2$, $3$ ou $4$`, f: 'on garde les chiffres tels quels',
+    ex: T`$\sqrt2=1{,}414\ldots$ : après $1{,}41$ vient un $4$, donc $\sqrt2\approx1{,}41$.` },
+  { id: 'haut', lab: T`Pour arrondir : le chiffre suivant est $5$, $6$, $7$, $8$ ou $9$`, f: T`on ajoute $1$ au dernier chiffre gardé`,
+    ex: T`$\dfrac{2}{3}=0{,}666\ldots$ : après $0{,}66$ vient un $6$, donc $\dfrac{2}{3}\approx0{,}67$.` },
+  { piege: T`Une valeur approchée s'écrit avec $\approx$, jamais avec $=$.` }
+  ] },
+{ id: 'ima', place: 'd1', cote: 'droite', c: '#0c8599', cf: '#e6f6f8',
+  titre: 'Image et antécédent', obj: 'Séquence 6 · Objectif 2',
+  noeuds: [
+  { id: 'im', lab: T`Si $f(a)=b$, le nombre $b$ est`, f: T`l'image de $a$ par $f$`, ex: T`$f(-2)=0$ : $0$ est l'image de $-2$ par $f$.` },
+  { id: 'an', lab: T`Si $f(a)=b$, le nombre $a$ est`, f: T`un antécédent de $b$ par $f$`, ex: T`$f(-2)=0$ : $-2$ est un antécédent de $0$ par $f$.` },
+  { id: 'calc', lab: T`Pour calculer l'image de $a$`, f: T`on remplace $x$ par $a$`,
+    ex: T`$g(x)=4x^2-5$ :<br>$g(-6)=4\times(-6)^2-5=4\times36-5=139$.` },
+  { id: 'res', lab: T`Pour trouver les antécédents de $b$`, f: T`on résout l'équation $f(x)=b$`,
+    ex: T`$g(x)=4x^2-5$, antécédents de $11$ :<br>$4x^2-5=11 \iff x^2=4 \iff x=2$ ou $x=-2$.` },
+  { retenir: true, piege: 'Un nombre a une seule image, mais il peut avoir plusieurs antécédents, un seul, ou aucun.' }
+  ] },
+{ id: 'cb', place: 'd2', cote: 'droite', c: '#d9480f', cf: '#fff4e6',
+  titre: T`La courbe d'équation $y=f(x)$`, obj: 'Séquence 6 · Objectif 3',
+  noeuds: [
+  { id: 'coord', lab: T`Les points de la courbe $\mathscr{C}_f$ ont pour coordonnées`, f: T`$\big(x~;~f(x)\big)$`,
+    ex: T`$f(x)=x^2$ : le point $(3~;~9)$ est sur la courbe, car $f(3)=9$.` },
+  { id: 'meth', lab: T`$M(a~;~b)$ est-il sur la courbe ? On calcule d'abord`, f: T`l'image de l'abscisse`,
+    ex: T`$f(x)=x^2-3x+1$ et $A(2~;~-1)$ : on calcule $f(2)=4-6+1=-1$.` },
+  { id: 'oui', lab: T`$M(a~;~b)$ est sur la courbe quand`, f: T`$f(a)=b$`,
+    ex: T`$A(2~;~-1)$ : $f(2)=-1$, donc $A\in\mathscr{C}_f$.` },
+  { id: 'non', lab: T`$M(a~;~b)$ n'est pas sur la courbe quand`, f: T`$f(a)\neq b$`,
+    ex: T`$f(x)=x^2-3x+1$ et $B(-1~;~4)$ : $f(-1)=1+3+1=5\neq4$, donc $B\notin\mathscr{C}_f$.` },
+  { piege: T`On compare l'image avec l'<i>ordonnée</i>, le deuxième nombre de $(a~;~b)$.` }
+  ] }
+];
+// cartes pièges du mode Reconstruire
+var LEURRES = [
+  { f: T`$I\cap J=0$`, msg: T`Piège : $0$ est un nombre. L'ensemble qui ne contient rien se note $\emptyset$.` },
+  { f: 'là où il y a une seule couleur', msg: 'Piège : pour la réunion, on garde aussi la partie qui a les deux couleurs.' },
+  { f: T`l'image de $b$ par $f$`, msg: T`Piège : si $f(a)=b$, on entre $a$ dans la machine et il en sort $b$. L'image, c'est ce qui sort.` },
+  { f: T`$\big(f(x)~;~x\big)$`, msg: T`Piège : l'abscisse $x$ s'écrit en premier, l'ordonnée $f(x)$ en second.` },
+  { f: T`l'image de l'ordonnée`, msg: T`Piège : dans la fonction, on entre l'<i>abscisse</i>.` }
+];
+var FORMULES = [];            // tous les nœuds à formule
+BRANCHES.forEach(function (b) { b.noeuds.forEach(function (n) { if (n.f) { n.b = b; FORMULES.push(n); } }); });
+var CLE = 'carte-interro7';
+var etat = { mode: 'explorer', plies: {}, ouverts: {}, vus: {}, auto: {}, places: {}, choix: null, erreurs: 0, bac: [] };
+try { etat.auto = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { etat.auto = {}; }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat.auto)); } catch (e) {} }
+
+BRANCHES.forEach(function (b) { etat.plies[b.id] = true; });   // au départ : branches repliées, vue d'ensemble
+
+var carte = document.getElementById('carte');
+var outils = document.getElementById('outils');
+var bac = document.getElementById('bac');
+var message = document.getElementById('message');
+function dire(html, cls) { message.className = 'message' + (cls ? ' ' + cls : ''); message.innerHTML = M(html || ''); }
+
+/* ================= Rendu de la carte ================= */
+function rendreCarte() {
+  carte.innerHTML = '';
+  carte.classList.toggle('attente', etat.mode === 'reconstruire' && !!etat.choix);
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'liens');
+  svg.setAttribute('aria-hidden', 'true');
+  carte.appendChild(svg);
+
+  var centre = h('div', 'centre', '<div class="titre">Intervalles et fonctions</div>' +
+    '<div class="fleche">' + M(T`$I\cap J \quad I\cup J \quad f(a)=b$`) + '</div><div class="petit">Interrogation n°7</div>');
+  carte.appendChild(centre);
+
+  BRANCHES.forEach(function (b) {
+    var br = h('section', 'branche ' + b.place + ' ' + b.cote + (etat.plies[b.id] ? ' pliee' : ''));
+    br.style.setProperty('--c', b.c);
+    br.style.setProperty('--cf', b.cf);
+    br.dataset.id = b.id;
+    var tete = h('button', 'tete', '<span class="chevron" aria-hidden="true">▾</span>' + M(b.titre) +
+      '<small>' + b.obj + '</small><span class="resume">' + resume(b) + '</span>');
+    tete.type = 'button';
+    tete.setAttribute('aria-expanded', !etat.plies[b.id]);
+    tete.onclick = function () {
+      etat.plies[b.id] = !etat.plies[b.id];
+      br.classList.toggle('pliee', etat.plies[b.id]);
+      tete.setAttribute('aria-expanded', !etat.plies[b.id]);
+      requestAnimationFrame(tracerLiens);
+    };
+    br.appendChild(tete);
+    var ul = h('ul', 'noeuds');
+    b.noeuds.forEach(function (n) { var li = h('li'); li.appendChild(rendreNoeud(n)); ul.appendChild(li); });
+    br.appendChild(ul);
+    carte.appendChild(br);
+  });
+  requestAnimationFrame(tracerLiens);
+}
+
+// ce qu'affiche une branche repliée, selon le mode
+function resume(b) {
+  var f = b.noeuds.filter(function (n) { return n.f; });
+  var nb = f.length + ' case' + (f.length > 1 ? 's' : '');
+  if (etat.mode === 'reviser') {
+    var su = f.filter(function (n) { return etat.auto[n.id] === 'su'; }).length;
+    return nb + ' · sues : ' + su + ' / ' + f.length;
+  }
+  if (etat.mode === 'reconstruire') {
+    var p = f.filter(function (n) { return etat.places[n.id]; }).length;
+    return 'placées : ' + p + ' / ' + f.length;
+  }
+  return nb + ' — clique pour déplier';
+}
+function majResumes() {
+  BRANCHES.forEach(function (b) {
+    var r = carte.querySelector('.branche[data-id="' + b.id + '"] .resume');
+    if (r) r.textContent = resume(b);
+  });
+}
+
+function rendreNoeud(n) {
+  if (n.piege) return h('div', 'noeud piege', '<span class="lab">' + (n.retenir ? 'À retenir' : '⚠ Attention') + '</span>' + M(n.piege));
+  var d = h('div', 'noeud');
+  d.tabIndex = 0;
+  d.setAttribute('role', 'button');
+  d.innerHTML = '<span class="lab">' + M(n.lab) + '</span>';
+  var form = h('span', 'form');
+  d.appendChild(form);
+  var detail = h('div', 'detail', '<span class="ex">Exemple.</span> ' + M(n.ex));
+
+  if (etat.mode === 'explorer') {
+    form.innerHTML = M(n.f);
+    if (etat.ouverts[n.id]) d.classList.add('ouvert');
+    d.appendChild(detail);
+    activer(d, function () { etat.ouverts[n.id] = !etat.ouverts[n.id]; d.classList.toggle('ouvert'); requestAnimationFrame(tracerLiens); });
+  }
+
+  else if (etat.mode === 'reviser') {
+    var a = etat.auto[n.id];
+    if (a === 'revoir') d.classList.add('a-revoir');
+    if (a === 'su') d.classList.add('su');
+    if (!etat.vus[n.id]) {
+      form.innerHTML = '<span class="cache">? Clique pour vérifier</span>';
+      d.setAttribute('aria-label', 'Réponse cachée : ' + n.lab.replace(/\$/g, '') + '. Cliquer pour la révéler.');
+      activer(d, function () { etat.vus[n.id] = true; d.replaceWith(rendreNoeud(n)); compter(); requestAnimationFrame(tracerLiens); });
+    } else {
+      form.innerHTML = M(n.f);
+      d.classList.add('ouvert');
+      d.style.cursor = 'default';
+      d.removeAttribute('role'); d.removeAttribute('tabindex');
+      d.appendChild(detail);
+      var auto = h('div', 'auto');
+      var bs = h('button', 'su', '✓ Je savais'); bs.type = 'button';
+      var br = h('button', 'revoir', '↻ À revoir'); br.type = 'button';
+      bs.setAttribute('aria-pressed', a === 'su'); br.setAttribute('aria-pressed', a === 'revoir');
+      bs.onclick = function () { etat.auto[n.id] = 'su'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); majResumes(); };
+      br.onclick = function () { etat.auto[n.id] = 'revoir'; sauver(); d.replaceWith(rendreNoeud(n)); compter(); majResumes(); };
+      auto.appendChild(bs); auto.appendChild(br);
+      d.appendChild(auto);
+    }
+  }
+
+  else { // reconstruire
+    if (etat.places[n.id]) {
+      form.innerHTML = M(n.f);
+      d.classList.add('place');
+      d.style.cursor = 'default';
+      d.removeAttribute('role'); d.removeAttribute('tabindex');
+    } else {
+      form.innerHTML = '<span class="trou"></span>';
+      d.classList.add('vide');
+      d.setAttribute('aria-label', 'Case vide : ' + n.lab.replace(/\$/g, ''));
+      activer(d, function () { deposer(n, d); });
+    }
+  }
+  d.style.setProperty('--c', n.b.c);
+  d.style.setProperty('--cf', n.b.cf);
+  return d;
+}
+
+function activer(el, fn) {
+  el.addEventListener('click', fn);
+  el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+}
+
+/* ---------- liens courbes centre → branches ---------- */
+function tracerLiens() {
+  var svg = carte.querySelector('svg.liens');
+  var centre = carte.querySelector('.centre');
+  if (!svg || !centre || getComputedStyle(svg).display === 'none') return;
+  var r0 = carte.getBoundingClientRect(), rc = centre.getBoundingClientRect();
+  var s = '';
+  carte.querySelectorAll('.branche').forEach(function (br) {
+    var t = br.querySelector('.tete').getBoundingClientRect();
+    var gauche = br.classList.contains('gauche');
+    var x1 = (gauche ? rc.left + 8 : rc.right - 8) - r0.left, y1 = rc.top + rc.height / 2 - r0.top;
+    var x2 = (gauche ? t.right : t.left) - r0.left, y2 = t.top + t.height / 2 - r0.top;
+    var dx = (x2 - x1) * 0.55;
+    s += '<path d="M' + x1 + ' ' + y1 + ' C' + (x1 + dx) + ' ' + y1 + ' ' + (x2 - dx) + ' ' + y2 + ' ' + x2 + ' ' + y2 +
+         '" fill="none" stroke="' + getComputedStyle(br).getPropertyValue('--c') + '" stroke-width="4" stroke-linecap="round"/>';
+  });
+  svg.innerHTML = s;
+}
+window.addEventListener('resize', tracerLiens);
+if (window.ResizeObserver) new ResizeObserver(function () { tracerLiens(); }).observe(carte);
+
+/* ================= Barre d'outils selon le mode ================= */
+function rendreOutils() {
+  outils.innerHTML = ''; bac.innerHTML = ''; dire('');
+  bouton('Déplier les 4 branches', function () { etat.plies = {}; rendreCarte(); });
+  bouton('Replier les 4 branches', function () { BRANCHES.forEach(function (b) { etat.plies[b.id] = true; }); rendreCarte(); });
+  if (etat.mode === 'explorer') {
+    bouton('Afficher tous les exemples', function () { etat.plies = {}; FORMULES.forEach(function (n) { etat.ouverts[n.id] = true; }); rendreCarte(); });
+    bouton('Masquer les exemples', function () { etat.ouverts = {}; rendreCarte(); });
+  } else if (etat.mode === 'reviser') {
+    outils.appendChild(h('span', 'compteur', '')).id = 'compteur';
+    bouton('Tout recacher', function () { etat.vus = {}; rendreCarte(); compter(); });
+    bouton('Recacher seulement les « à revoir »', function () {
+      etat.vus = {};
+      FORMULES.forEach(function (n) { if (etat.auto[n.id] !== 'revoir') etat.vus[n.id] = true; });
+      rendreCarte(); compter();
+    });
+    bouton('Effacer mon auto-évaluation', function () { etat.auto = {}; sauver(); rendreCarte(); compter(); });
+    compter();
+  } else {
+    outils.appendChild(h('span', 'compteur', '')).id = 'compteur';
+    bouton('Nouvelle partie', function () { nouvellePartie(); rendreCarte(); });
+    rendreBac();
+    compter();
+  }
+}
+function bouton(txt, fn) { var b = h('button', null, txt); b.type = 'button'; b.onclick = fn; outils.appendChild(b); }
+
+function compter() {
+  var c = document.getElementById('compteur');
+  if (!c) return;
+  if (etat.mode === 'reviser') {
+    var vus = FORMULES.filter(function (n) { return etat.vus[n.id]; }).length;
+    var su = FORMULES.filter(function (n) { return etat.auto[n.id] === 'su'; }).length;
+    var rv = FORMULES.filter(function (n) { return etat.auto[n.id] === 'revoir'; }).length;
+    c.innerHTML = 'Révélées : <b>' + vus + ' / ' + FORMULES.length + '</b> · sues : <b>' + su + '</b> · à revoir : <b>' + rv + '</b>';
+  } else {
+    var p = Object.keys(etat.places).length;
+    c.innerHTML = 'Placées : <b>' + p + ' / ' + FORMULES.length + '</b> · erreurs : <b>' + etat.erreurs + '</b>';
+  }
+}
+
+/* ================= Mode Reconstruire ================= */
+function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
+function nouvellePartie() {
+  etat.places = {}; etat.choix = null; etat.erreurs = 0;
+  var leurres = melanger(LEURRES.slice()).slice(0, 3);
+  etat.bac = melanger(FORMULES.map(function (n) { return { f: n.f, id: n.id }; })
+    .concat(leurres.map(function (l) { return { f: l.f, msg: l.msg }; })));
+  rendreBac(); compter();
+  dire('Choisis une carte, puis clique sur la case où elle va.');
+}
+function rendreBac() {
+  bac.innerHTML = '';
+  etat.bac.forEach(function (c, k) {
+    var b = h('button', 'puce' + (etat.choix === k ? ' choisie' : ''), M(c.f));
+    b.type = 'button';
+    b.setAttribute('aria-pressed', etat.choix === k);
+    b.onclick = function () {
+      etat.choix = etat.choix === k ? null : k;
+      rendreBac();
+      carte.classList.toggle('attente', etat.choix !== null);
+      var toutPlie = BRANCHES.every(function (b) { return etat.plies[b.id]; });
+      dire(etat.choix === null ? '' : 'Clique maintenant sur la case où va cette carte' +
+        (toutPlie ? ' (déplie d\'abord la branche qui convient).' : '.'));
+    };
+    bac.appendChild(b);
+  });
+}
+function deposer(n, el) {
+  if (etat.choix === null) { dire('Choisis d\'abord une carte dans le bac.', 'warn'); return; }
+  var c = etat.bac[etat.choix];
+  var puce = bac.children[etat.choix];
+  if (c.id === n.id || (c.f === n.f)) {
+    etat.places[n.id] = true;
+    etat.bac.splice(etat.choix, 1);
+    etat.choix = null;
+    el.replaceWith(rendreNoeud(n));
+    carte.classList.remove('attente');
+    rendreBac(); compter(); majResumes();
+    dire('Bien placé !', 'ok');
+    if (Object.keys(etat.places).length === FORMULES.length) fin();
+    requestAnimationFrame(tracerLiens);
+  } else {
+    etat.erreurs++;
+    compter();
+    if (puce) { puce.classList.remove('secoue'); void puce.offsetWidth; puce.classList.add('secoue'); }
+    dire(c.msg ? c.msg + ' Cette carte ne va nulle part.' : 'Pas dans cette case : relis bien l\'intitulé de la case.', 'ko');
+  }
+}
+function fin() {
+  var restes = etat.bac.filter(function (c) { return c.msg; });
+  var html = '<div class="bilan">Carte reconstruite avec ' + etat.erreurs + ' erreur' + (etat.erreurs > 1 ? 's' : '') + '. ' +
+    (etat.erreurs === 0 ? 'Parfait !' : 'Recommence une partie pour viser zéro erreur.') +
+    (restes.length ? '<br>Les cartes restantes étaient des pièges :<ul>' + restes.map(function (c) { return '<li>' + M(c.f) + ' — ' + M(c.msg) + '</li>'; }).join('') + '</ul>' : '') +
+    '</div>';
+  bac.innerHTML = '';
+  etat.bac = [];
+  message.className = 'message';
+  message.innerHTML = html;
+}
+
+/* ================= Changement de mode ================= */
+var boutonsMode = document.querySelectorAll('.modes button');
+function changerMode(m) {
+  etat.mode = m;
+  boutonsMode.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === m); });
+  if (m === 'reviser') etat.vus = {};
+  if (m === 'reconstruire') nouvellePartie();
+  rendreOutils();
+  rendreCarte();
+  if (m === 'reconstruire') dire('Choisis une carte, puis clique sur la case où elle va.');
+}
+boutonsMode.forEach(function (b) { b.onclick = function () { changerMode(b.dataset.mode); }; });
+
+function lancer() { changerMode('explorer'); }
+if (window.katex) lancer();
+else window.addEventListener('load', lancer);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(tracerLiens);
+})();
+</script>
+</body>
+</html>
