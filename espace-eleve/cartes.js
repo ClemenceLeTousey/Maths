@@ -563,9 +563,131 @@ window.CARTES = (function () {
                 'On représente $I$ et $J$ sur **la même droite**, avec **deux couleurs**.',
                 '• ${I\\cap J}$ (« inter ») : les nombres dans $I$ **et** dans $J$, là où il y a **les deux couleurs** : ${]2~;~6]}$ ;',
                 '• ${I\\cup J}$ (« union ») : les nombres dans $I$ **ou** dans $J$, là où il y a **au moins une couleur** : ${[-1~;~9[}$.',
-                'Pas de partie commune : ${I\\cap J=\\varnothing}$.'
+                'Pas de partie commune : ${I\\cap J=\\emptyset}$.'
             ],
             memo: 'Pour chaque borne de la réponse, je reprends le crochet de l\'intervalle d\'où elle vient.'
+        },
+
+        /* ---------- Interrogation 7 : intervalles, encadrement, fonctions (Séquences 5 et 6) ----------
+           Le paquet reprend aussi les cartes int-inter-union et calculer-image (data-themes du bouton, index.html). */
+        {
+            id: 'inter-union-symboles', niveau: 'seconde', theme: 'Intersection et réunion',
+            titre: 'Lire les symboles $\\cap$ et $\\cup$',
+            exemples: ['Un nombre appartient à ${I\\cap J}$ : que sait-on de lui ?', 'Et s\'il appartient à ${I\\cup J}$ ?'],
+            verso: [
+                '• ${I\\cap J}$ se lit « $I$ **inter** $J$ » : le nombre est dans $I$ **et** dans $J$, les deux à la fois ;',
+                '• ${I\\cup J}$ se lit « $I$ **union** $J$ » : le nombre est dans $I$ **ou** dans $J$, ou dans les deux.',
+                '@figure',
+                'Ici, ${6}$ est dans $J$ mais pas dans $I$ : ${6\\in I\\cup J}$, mais ${6\\notin I\\cap J}$.'
+            ],
+            figure: 'droitesInterUnion',
+            memo: '$\\cup$ a la forme d\'un **U**, comme **U**nion.'
+        },
+        {
+            id: 'inter-vide', niveau: 'seconde', theme: 'Intersection et réunion',
+            titre: 'Que répondre si $I$ et $J$ n\'ont aucun nombre en commun ?',
+            exemples: ['On considère ${I=[-4~;~-1[}$ et ${J=[1~;~3]}$. Déterminer ${I\\cap J}$ et ${I\\cup J}$.'],
+            verso: [
+                '@figure',
+                '• Aucune partie n\'a les deux couleurs : ${I\\cap J=\\emptyset}$ (l\'**ensemble vide**) ;',
+                '• il y a un trou entre les deux : la réunion ne s\'écrit pas en un seul intervalle, on garde le symbole : ${I\\cup J=[-4~;~-1[\\,\\cup\\,[1~;~3]}$.'
+            ],
+            figure: 'droitesVide',
+            memo: 'On n\'écrit pas ${I\\cap J=0}$ : $0$ est un nombre, $\\emptyset$ est l\'ensemble qui ne contient rien.'
+        },
+        {
+            id: 'union-reels', niveau: 'seconde', theme: 'Intersection et réunion',
+            titre: 'Que répondre si toute la droite est coloriée ?',
+            exemples: ['On considère ${I=\\,]{-\\infty}~;~2]}$ et ${J=\\,]0~;~+\\infty[}$. Déterminer ${I\\cup J}$ et ${I\\cap J}$.'],
+            verso: [
+                '@figure',
+                '• Chaque nombre a au moins une couleur : ${I\\cup J=\\mathbb{R}}$ ;',
+                '• entre $0$ et $2$, il y a les deux couleurs : ${I\\cap J=\\,]0~;~2]}$.'
+            ],
+            figure: 'droitesReels',
+            memo: '$\\mathbb{R}$, c\'est toute la droite : ${\\mathbb{R}=\\,]{-\\infty}~;~+\\infty[}$.'
+        },
+        {
+            id: 'precision-vocabulaire', niveau: 'seconde', theme: 'Encadrer et arrondir',
+            titre: 'À l\'unité, au dixième, au centième : combien de chiffres après la virgule ?',
+            exemples: ['Donner l\'arrondi de $\\pi$ à l\'unité, au dixième, au centième, au millième.', 'Que veut dire « à ${10^{-1}}$ près » ?'],
+            verso: [
+                '• **à l\'unité** (à l\'entier) : aucun chiffre après la virgule : ${\\pi\\approx3}$ ;',
+                '• **au dixième** (à ${10^{-1}}$ près) : un chiffre : ${\\pi\\approx3{,}1}$ ;',
+                '• **au centième** (à ${10^{-2}}$ près) : deux chiffres : ${\\pi\\approx3{,}14}$ ;',
+                '• **au millième** (à ${10^{-3}}$ près) : trois chiffres : ${\\pi\\approx3{,}142}$.'
+            ],
+            memo: '${10^{-1}=0{,}1}$, ${10^{-2}=0{,}01}$, ${10^{-3}=0{,}001}$ : l\'exposant donne le nombre de chiffres après la virgule.'
+        },
+        {
+            id: 'encadrer-reel', niveau: 'seconde', theme: 'Encadrer et arrondir',
+            titre: 'Encadrer un nombre au dixième, au centième',
+            exemples: ['Pour $\\sqrt7$, la calculatrice affiche `2.645751311`. Encadrer $\\sqrt7$ au dixième, puis au centième.'],
+            verso: [
+                'Encadrer, c\'est placer le nombre **entre deux décimaux** : un plus petit à gauche, un plus grand à droite.',
+                '• **Borne de gauche** : je coupe l\'écriture au bon endroit : ${2{,}6}$ ;',
+                '• **borne de droite** : j\'ajoute ${0{,}1}$ (au dixième) : ${2{,}7}$.',
+                'Au dixième : ${2{,}6<\\sqrt7<2{,}7}$. Au centième : ${2{,}64<\\sqrt7<2{,}65}$.'
+            ],
+            memo: 'L\'écart entre les deux bornes (l\'amplitude) est ${0{,}1}$ au dixième, ${0{,}01}$ au centième. Pour un nombre négatif, l\'écriture coupée est la borne de **droite**.'
+        },
+        {
+            id: 'arrondir-reel', niveau: 'seconde', theme: 'Encadrer et arrondir',
+            titre: 'Arrondir un nombre',
+            exemples: ['Donner l\'arrondi de $\\sqrt2$ au centième (écran : `1.414213562`).', 'Donner l\'arrondi de ${\\dfrac{2}{3}}$ au centième (écran : `0.666666667`).'],
+            verso: [
+                'L\'arrondi est la borne **la plus proche** du nombre. On regarde le chiffre suivant :',
+                '• **strictement inférieur à $5$** : la plus proche est la troncature (l\'écriture coupée) ;',
+                '• **supérieur ou égal à $5$** : la plus proche est l\'autre borne.',
+                '@figure'
+            ],
+            figure: 'arrondis',
+            memo: 'On écrit ${\\sqrt2\\approx1{,}41}$, pas ${\\sqrt2=1{,}41}$ : c\'est une valeur approchée.'
+        },
+        {
+            id: 'troncature-ou-arrondi', niveau: 'seconde', theme: 'Encadrer et arrondir',
+            titre: 'Troncature ou arrondi : quelle différence ?',
+            exemples: ['Pour $\\sqrt7$, la calculatrice affiche `2.645751311`. Donner la troncature et l\'arrondi de $\\sqrt7$ au dixième, puis au centième.'],
+            verso: [
+                '• **Troncature** : je coupe, sans regarder la suite ;',
+                '• **Arrondi** : je cherche la borne la plus proche, donc je regarde le chiffre suivant.',
+                'Au dixième : troncature ${2{,}6}$ ; le chiffre suivant est ${4<5}$ : arrondi ${2{,}6}$.',
+                'Au centième : troncature ${2{,}64}$ ; le chiffre suivant est ${5\\geqslant5}$ : arrondi ${2{,}65}$.'
+            ],
+            memo: 'La troncature et l\'arrondi sont parfois égaux, mais pas toujours.'
+        },
+        {
+            id: 'image-ou-antecedent', niveau: 'seconde', theme: 'Images et antécédents',
+            titre: 'Dans ${f(a)=b}$, qui est l\'image, qui est l\'antécédent ?',
+            exemples: ['Traduire ${g(-6)=139}$ par une phrase avec le mot « image », puis avec le mot « antécédent ».'],
+            verso: [
+                'Dans la parenthèse, c\'est l\'**antécédent** ; après le signe $=$, c\'est l\'**image**.',
+                '• ${139}$ est **l\'image** de ${-6}$ par $g$ ; ${-6}$ **a pour image** ${139}$ ;',
+                '• ${-6}$ est **un antécédent** de ${139}$ par $g$.'
+            ],
+            memo: '**L\'**image : il n\'y en a qu\'une. **Un** antécédent : il peut y en avoir plusieurs, ou aucun.'
+        },
+        {
+            id: 'chercher-antecedents', niveau: 'seconde', theme: 'Images et antécédents',
+            titre: 'Déterminer par le calcul les antécédents d\'un nombre',
+            exemples: ['On considère ${g(x)=5x-3}$. Déterminer l\'antécédent de ${12}$ par $g$.', 'On considère ${h(x)=4x^2-5}$. Déterminer les antécédents de ${11}$ par $h$.'],
+            verso: [
+                'On connaît l\'image, on cherche $x$ : on **résout l\'équation** ${g(x)=12}$.',
+                '• ${5x-3=12 \\iff 5x=15 \\iff x=3}$ : l\'antécédent de ${12}$ par $g$ est ${3}$ ;',
+                '• ${4x^2-5=11 \\iff x^2=4 \\iff x=2}$ ou ${x=-2}$ : les antécédents de ${11}$ par $h$ sont ${-2}$ et ${2}$.'
+            ],
+            memo: 'Image : je **remplace** $x$ et je calcule. Antécédent : je **résous** une équation.'
+        },
+        {
+            id: 'point-sur-courbe', niveau: 'seconde', theme: 'Images et antécédents',
+            titre: 'Un point est-il sur la courbe de $f$ ?',
+            exemples: ['On considère ${f(x)=x^2-3x+1}$. Le point ${A(2~;~-1)}$ est-il sur la courbe $\\mathscr{C}_f$ ? Et le point ${B(-1~;~4)}$ ?'],
+            verso: [
+                'On calcule l\'image de l\'**abscisse** du point, puis on compare avec son **ordonnée**.',
+                '• ${f(2)=2^2-3\\times2+1=-1}$ : c\'est l\'ordonnée de $A$, donc ${A\\in\\mathscr{C}_f}$ ;',
+                '• ${f(-1)=(-1)^2-3\\times(-1)+1=5}$ et ${5\\neq4}$, donc ${B\\notin\\mathscr{C}_f}$.'
+            ],
+            memo: '${M(x~;~y)\\in\\mathscr{C}_f}$ revient à dire ${y=f(x)}$.'
         },
 
         /* ---------- Python : la boucle for (TP 3) ---------- */
@@ -619,10 +741,12 @@ window.CARTES = (function () {
 
     /* ---------- Thèmes ouverts aux élèves : les autres cartes sont grisées « À venir »
        (pas encore relues). La professeure (RELECTURE) peut toutes les ouvrir. ---------- */
-    var THEMES_OUVERTS = ['Formules · Évolutions', 'Évolutions', 'Équations et inéquations', 'Proportions', 'Ensembles de nombres', 'Python · boucle for'];
+    var THEMES_OUVERTS = ['Formules · Évolutions', 'Évolutions', 'Équations et inéquations', 'Proportions', 'Ensembles de nombres', 'Python · boucle for',
+        'Intersection et réunion', 'Encadrer et arrondir', 'Images et antécédents'];
+    var CARTES_OUVERTES = ['calculer-image'];   // cartes ouvertes une par une, dans un thème encore fermé
     var RELECTURE = ['PROF-2NDE'];
     var toutOuvert = false;
-    function aVenir(c) { return THEMES_OUVERTS.indexOf(c.theme) < 0; }
+    function aVenir(c) { return THEMES_OUVERTS.indexOf(c.theme) < 0 && CARTES_OUVERTES.indexOf(c.id) < 0; }
     function ouverte(c) { return toutOuvert || !aVenir(c); }
 
     /* ---------- Figures (SVG) : placées au dos à l'endroit d'une ligne « @figure » ----------
@@ -943,6 +1067,60 @@ window.CARTES = (function () {
         return svg(300, 'Deux barres des pourcentages. CM égale 0,85 : on arrive à 85 pour cent, il manque 15 pour cent, c\'est une baisse de 15 pour cent. CM égale 1,4 : on arrive à 140 pour cent, on a ajouté 40 pour cent, c\'est une hausse de 40 pour cent.', s);
     };
 
+    /* ---------- Interrogation 7 : intervalles sur une droite graduée, arrondi au plus proche ---------- */
+    // I (bleu, au-dessus) et J (orange, en dessous) ; borne : [valeur, crochet] avec valeur null = infini ; zones : [de, à, texte] en bas
+    function IT(l) { return '<tspan ' + POLICE_MATH + ' font-size="1.15em">' + l + '</tspan>'; }
+    function deuxIntervalles(min, max, I, J, zones, label) {
+        var x = function (v) { return 30 + (v - min) * 380 / (max - min); }, s = '', k;
+        function bande(p, y, coul, nom) {
+            var a = p[0][0] === null ? 14 : x(p[0][0]), b = p[1][0] === null ? 436 : x(p[1][0]);
+            var r = '<path d="M' + a + ' ' + y + 'H' + b + '" stroke-width="7" style="stroke:' + coul + '"/>';
+            p.forEach(function (q) {
+                if (q[0] === null) return;
+                var X0 = x(q[0]), d = q[1] === '[' ? 7 : -7;
+                r += '<path d="M' + (X0 + d) + ' ' + (y - 13) + 'H' + X0 + 'V' + (y + 13) + 'H' + (X0 + d) + '" fill="none" stroke-width="3" style="stroke:' + coul + '"/>';
+            });
+            return r + '<text x="' + (a + b) / 2 + '" y="' + (y - 12) + '" text-anchor="middle" font-size="19" ' + POLICE_MATH + ' style="fill:' + coul + '">' + nom + '</text>';
+        }
+        s += bande(I, 34, X, 'I') + bande(J, 82, Y, 'J');
+        s += '<path d="M8 118H438M430 113L438 118L430 123" fill="none" stroke-width="1.6" style="stroke:currentColor"/>';
+        for (k = min; k <= max; k++) s += '<path d="M' + x(k) + ' 113V123" stroke-width="1.4" style="stroke:currentColor"/><text x="' + x(k) + '" y="142" text-anchor="middle" font-size="16" ' + POLICE_SERIF + ' style="fill:currentColor">' + String(k).replace('-', '−') + '</text>';
+        zones.forEach(function (z, i) {
+            var a = z[0] === null ? 14 : x(z[0]), b = z[1] === null ? 436 : x(z[1]), y = 162 + 34 * i;
+            s += '<path d="M' + a + ' ' + (y - 5) + 'V' + y + 'H' + b + 'V' + (y - 5) + '" fill="none" stroke-width="1.6" style="stroke:' + T + '"/><text x="' + (a + b) / 2 + '" y="' + (y + 17) + '" text-anchor="middle" font-size="15" style="fill:currentColor">' + z[2] + '</text>';
+        });
+        return svg(150 + 34 * zones.length, label, s, 446);
+    }
+    FIGURES.droitesInterUnion = function () {
+        return deuxIntervalles(-4, 8, [[-3, '['], [5, ']']], [[-2, '['], [7, '[']], [[-2, 5, IT('I') + ' ∩ ' + IT('J') + ' : les deux couleurs'], [-3, 7, IT('I') + ' ∪ ' + IT('J') + ' : au moins une couleur']],
+            'I va de moins 3 compris à 5 compris, J de moins 2 compris à 7 exclu. I inter J va de moins 2 à 5, I union J va de moins 3 à 7.');
+    };
+    FIGURES.droitesVide = function () {
+        return deuxIntervalles(-5, 4, [[-4, '['], [-1, '[']], [[1, '['], [3, ']']], [], 'I va de moins 4 compris à moins 1 exclu, J de 1 compris à 3 compris : aucune partie commune.');
+    };
+    FIGURES.droitesReels = function () {
+        return deuxIntervalles(-4, 6, [[null], [2, ']']], [[0, ']'], [null]], [[0, 2, 'les deux couleurs']], 'I va de moins l\'infini à 2 compris, J de 0 exclu à plus l\'infini : à eux deux, ils recouvrent toute la droite. Entre 0 et 2, il y a les deux couleurs.');
+    };
+    // √2 et 2/3 au centième : chaque moitié du segment est coloriée selon la borne la plus proche
+    FIGURES.arrondis = function () {
+        function dessin(label, a, m, b, p, nom, regle, haut) {
+            var x = function (u) { return 40 + 200 * u; }, s = '', k;
+            var t = function (u, y, txt, c, g) { return '<text x="' + u + '" y="' + y + '" text-anchor="middle" font-size="15"' + (g ? ' font-weight="700"' : '') + ' style="fill:' + c + '">' + txt + '</text>'; };
+            s += '<g stroke-width="12" opacity=".35"><path d="M' + x(0) + ' 72H' + x(.5) + '" style="stroke:' + X + '"/><path d="M' + x(.5) + ' 72H' + x(1) + '" style="stroke:' + Y + '"/></g>';
+            s += '<path d="M20 72H260" stroke-width="1.5" style="stroke:currentColor"/>';
+            for (k = 0; k <= 10; k++) s += '<path d="M' + x(k / 10) + ' ' + (k % 5 ? 67 : 63) + 'V' + (k % 5 ? 77 : 81) + '" stroke-width="1.3" style="stroke:currentColor"/>';
+            s += t(x(.5), 18, regle, 'currentColor') + t(x(p), 52, nom, 'currentColor', true) + '<circle cx="' + x(p) + '" cy="72" r="5.5" style="fill:currentColor"/>';
+            s += t(x(0), 100, a, X, true) + t(x(.5), 100, m, T) + t(x(1), 100, b, Y, true);
+            s += t(x(0) + 4, 118, 'troncature', X) + (haut ? t(x(1), 118, 'arrondi', Y, true) : t(x(0) + 4, 136, 'arrondi', X, true));
+            return '<div style="flex:0 1 250px">' + svg(144, label, s, 280) + '</div>';
+        }
+        // côte à côte sur ordinateur, l'un sous l'autre sur téléphone
+        return '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px">' +
+            dessin('Racine de 2 est entre 1,41 et 1,42, plus proche de 1,41 : l\'arrondi est la troncature.', '1,41', '1,415', '1,42', 0.42, '√2', '1,41|42… : 4 &lt; 5', false) +
+            dessin('Deux tiers est entre 0,66 et 0,67, plus proche de 0,67 : l\'arrondi est l\'autre borne.', '0,66', '0,665', '0,67', 0.667, '2/3', '0,66|66… : 6 ⩾ 5', true) + '</div>';
+    };
+
+
     /* Proportions : le triangle magique du cours (n en haut, p × N en bas) ; on cache ce qu'on cherche. */
     FIGURES.triangleProportion = function () {
         var s = '', M = 'font-size="26" ' + POLICE_MATH + ' style="fill:currentColor"';
@@ -1060,7 +1238,7 @@ window.CARTES = (function () {
     var retourInterro = null;   // fonction « ← Retour à Réviser » quand on vient du bouton d'une interro
 
     function melanger(t) { for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
-    function base() { return chapitre ? cartesNiveau.filter(function (c) { return chapitre.themes.indexOf(c.theme) >= 0; }) : cartesNiveau; }
+    function base() { return chapitre ? cartesNiveau.filter(function (c) { return chapitre.themes.indexOf(c.theme) >= 0 || chapitre.themes.indexOf(c.id) >= 0; }) : cartesNiveau; }
     function themesDe(l) { var t = []; l.forEach(function (c) { if (t.indexOf(c.theme) < 0) t.push(c.theme); }); return t; }
     function themes() { return themesDe(base()); }
     function couleur(theme) { return COULEURS[Math.max(0, themesDe(cartesNiveau).indexOf(theme)) % COULEURS.length]; }   // même couleur avec ou sans chapitre
@@ -1278,7 +1456,7 @@ window.CARTES = (function () {
         // bouton « Cartes mémoire » d'une interro (onglet Réviser) : seulement les cartes des thèmes du chapitre
         chapitre: function (titre, liste, retour) {
             if (!zone || !cartesNiveau.length) return;
-            var t = (liste || []).filter(function (x) { return cartesNiveau.some(function (c) { return c.theme === x; }); });
+            var t = (liste || []).filter(function (x) { return cartesNiveau.some(function (c) { return c.theme === x || c.id === x; }); });   // un thème entier, ou l'identifiant d'une seule carte
             chapitre = t.length ? { titre: titre || t[0], themes: t } : null;
             retourInterro = typeof retour === 'function' ? function () { retourInterro = null; chapitre = null; filtre = 'tout'; menu(); retour(); } : null;
             filtre = 'tout';
