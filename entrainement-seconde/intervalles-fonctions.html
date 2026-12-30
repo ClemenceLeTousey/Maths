@@ -210,6 +210,9 @@
   .dessin-zone button.gomme { font: inherit; font-size: 0.88em; margin-left: auto; background: none; border: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .dessin-zone svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 4px auto; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; }
   .ecran { width: max-content; max-width: 100%; margin: 10px 0; padding: 8px 14px; border: 2px solid #55606b; border-radius: 8px; background: #eef3ea; }
+  .visu { display: flex; flex-wrap: wrap; gap: 10px 32px; margin: 10px 0; }
+  .visu > div { flex: 0 1 340px; min-width: 0; }
+  .visu > div > svg { display: block; width: 100%; height: auto; margin-top: 4px; }
   .ecran .res { text-align: right; font-family: ui-monospace, Menlo, Consolas, monospace; padding-left: 3em; }
 
   footer { max-width: 900px; margin: 0 auto; padding: 0 16px 30px; color: var(--muted); font-size: 0.8em; }
@@ -721,13 +724,27 @@ function etapeArrondir(s, d, plus) {
   var r = arrondi(s.v, d), autre = r === plancher(s.v, d) ? plafond(s.v, d) : plancher(s.v, d);
   var chiffre = Math.floor(net(Math.abs(s.v) * Math.pow(10, d + 1))) % 10;
   return Object.assign({ kind: 'champs', titre: 'Arrondi de $' + s.n + '$ ' + RANG[d] + ' :', gabarit: '$' + s.n + '\\approx$ {0}',
-    specs: [{ a: r, w: 5.5, msg: 'Garde ' + d + ' chiffre' + (d > 1 ? 's' : '') + ' après la virgule.', pieges: [{ v: autre, msg: 'Regarde le chiffre suivant : est-il plus petit que $5$, ou au moins égal à $5$ ?' }] }],
+    specs: [{ a: r, w: 5.5, msg: 'Garde ' + d + ' chiffre' + (d > 1 ? 's' : '') + ' après la virgule.', pieges: [{ v: autre, msg: 'Regarde le chiffre suivant : est-il strictement inférieur à $5$, ou supérieur ou égal à $5$ ?' }] }],
     copie: '$' + s.n + '\\approx' + dc(r, d) + '$ (arrondi ' + RANG[d] + ')',
-    modele: 'Le chiffre suivant est $' + chiffre + '$ : ' + (chiffre >= 5 ? 'il est supérieur ou égal à $5$' : 'il est strictement inférieur à $5$') + ', donc $' + s.n + '\\approx' + dc(r, d) + '$.' }, plus || {});
+    modele: 'Le chiffre suivant est $' + chiffre + '$ : ' + (chiffre >= 5 ? 'il est supérieur ou égal à $5$, la borne la plus proche n\'est pas la troncature' : 'il est strictement inférieur à $5$, la borne la plus proche est la troncature') + ', donc $' + s.n + '\\approx' + dc(r, d) + '$.' }, plus || {});
+}
+// droite graduée du rappel : troncature a, milieu m, autre borne b (la même que dans la carte mentale)
+function ARRONDI(a, m, b, p, nom, haut) {
+  var x = function (u) { return 45 + 250 * u; }, s = '', k;
+  for (k = 0; k <= 10; k++) s += '<path d="M' + x(k / 10) + ' ' + (k % 5 ? 45 : 41) + 'V' + (k % 5 ? 55 : 59) + '" stroke="#1f2328" stroke-width="1.3"/>';
+  var t = function (u, y, txt, c, g) { return '<text x="' + u + '" y="' + y + '" text-anchor="middle" font-size="15" fill="' + c + '"' + (g ? ' font-weight="600"' : '') + '>' + txt + '</text>'; };
+  var B = '#1864ab', O = '#b3400a', N = '#1f2328';
+  return '<svg viewBox="0 0 340 112" role="img" aria-label="' + nom + ' est entre ' + a + ' et ' + b + ', plus proche de ' + (haut ? b : a) + '">' +
+    '<path d="M' + x(0) + ' 50H' + x(.5) + '" stroke="#a5d0f5" stroke-width="13"/><path d="M' + x(.5) + ' 50H' + x(1) + '" stroke="#ffc9a3" stroke-width="13"/>' +
+    '<path d="M20 50H322" stroke="#1f2328" stroke-width="1.5"/>' + s +
+    '<path d="M' + x(.5) + ' 30V66" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+    t(x(0), 76, a, B, true) + t(x(.5), 80, m, '#5b6270') + t(x(1), 76, b, O, true) +
+    t(x(0) + 2, 93, 'troncature', B) + t(haut ? x(1) - 2 : x(0) + 2, haut ? 93 : 108, 'arrondi', haut ? O : B, true) +
+    '<circle cx="' + x(p) + '" cy="50" r="5.5" fill="' + N + '"/>' + t(x(p) + (haut ? 4 : -6), 25, nom, N, true) + '</svg>';
 }
 function etapesEncadrement(s) {
   return [etapeEncadrer(s, s.enc, { num: 1, aide: 'Un encadrement ' + RANG[s.enc] + ' a pour amplitude $' + fr(Math.pow(10, -s.enc)) + '$. On coupe l\'écriture affichée après ' + s.enc + ' chiffre' + (s.enc > 1 ? 's' : '') + ' : ' + (s.v < 0 ? 'attention, le nombre est négatif, l\'ordre est inversé !' : 'c\'est la borne de gauche. Puis on avance d\'un cran.') }),
-          etapeArrondir(s, s.arr, { num: 2, aide: 'L\'arrondi est la borne la plus proche. On regarde le chiffre juste après : $0$ à $4$, on garde ; $5$ à $9$, on avance d\'un cran.' })];
+          etapeArrondir(s, s.arr, { num: 2, aide: 'L\'arrondi est la borne la plus proche du nombre. On regarde le chiffre suivant : strictement inférieur à $5$, c\'est la troncature (l\'écriture coupée) ; supérieur ou égal à $5$, c\'est l\'autre borne.' })];
 }
 
 /* ================= Fonctions ================= */
@@ -950,7 +967,9 @@ var THEMES = [
 { id: 'encadrement', onglet: '2. Encadrer, arrondir', titre: 'Encadrer et arrondir un nombre réel', obj: 'Séquence 5, objectif 8 : encadrer et arrondir un nombre réel (exercice 2 de l\'interro).',
   rappel: T`<div class="encadre">Un <i>encadrement décimal</i> d'un réel $x$ est une écriture $d_1\leqslant x\leqslant d_2$ (ou avec $<$), où $d_1$ et $d_2$ sont des nombres décimaux. Son <i>amplitude</i> est $d_2-d_1$.</div>
   <p>Encadrer <b>au dixième</b> : amplitude $0{,}1$. <b>Au centième</b> : amplitude $0{,}01$. <b>Au millième</b> : amplitude $0{,}001$.</p>
-  <p><b>Arrondir</b>, c'est prendre la borne la plus proche. On regarde le chiffre suivant : de $0$ à $4$, on garde ; de $5$ à $9$, on avance d'un cran.</p>
+  <p><b>Arrondir</b>, c'est prendre la borne <b>la plus proche</b> du nombre. La <b>troncature</b>, c'est l'écriture coupée, sans regarder la suite. Pour savoir quelle borne est la plus proche, on regarde le chiffre suivant :</p>
+  <ul><li><b>strictement inférieur à $5$</b> : la plus proche est la troncature ;</li><li><b>supérieur ou égal à $5$</b> : la plus proche est l'autre borne.</li></ul>
+  <div class="visu"><div>$\sqrt2=1{,}41\,|\,\mathbf{4}2\ldots\quad 4<5$` + ARRONDI('1,41', '1,415', '1,42', 0.42, '√2', false) + T`</div><div>$\dfrac{2}{3}=0{,}66\,|\,\mathbf{6}6\ldots\quad 6\geqslant5$` + ARRONDI('0,66', '0,665', '0,67', 0.667, '2/3', true) + T`</div></div>
   <div class="attention">Le jour de l'interro, la calculatrice est interdite : l'affichage de l'écran est donné dans l'énoncé.</div>`,
   blocs: [
   cours([
@@ -960,7 +979,7 @@ var THEMES = [
   ]),
   { titre: 'Exemple du cours' },
   { exemple: { source: 'Cours', enonce: T`Encadrer $\sqrt2$ au dixième, puis au millième, et donner son arrondi au centième.` + ecran('\\sqrt2', Math.SQRT2),
-    etapes: [T`Au dixième : $1{,}4<\sqrt2<1{,}5$.`, T`Au millième : $1{,}414<\sqrt2<1{,}415$.`, T`Arrondi au centième : le chiffre suivant est $4$, donc $\sqrt2\approx1{,}41$.`] } },
+    etapes: [T`Au dixième : $1{,}4<\sqrt2<1{,}5$.`, T`Au millième : $1{,}414<\sqrt2<1{,}415$.`, T`Arrondi au centième : le chiffre suivant est $4$, strictement inférieur à $5$, donc $\sqrt2\approx1{,}41$.`] } },
   { titre: 'Exercices' },
   exoEnc(1, 1, '\\sqrt{11}', Math.sqrt(11), 1, 2), exoEnc(2, 1, '\\sqrt{19}', Math.sqrt(19), 2, 1), exoEnc(3, 2, '\\dfrac{22}{7}', 22 / 7, 3, 3), exoEnc(4, 2, '-\\sqrt6', -Math.sqrt(6), 1, 2),
   { exo: { num: 5, niv: 2, comp: 'Modéliser', enonce: T`Le rayon d'un disque mesure $3{,}6$ cm (deux chiffres significatifs). Pour l'aire en cm², la calculatrice affiche :` + ecran('\\pi\\times3{,}6^2', Math.PI * 12.96),
