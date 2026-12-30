@@ -249,11 +249,47 @@ const DATA=[
 ];
 /* dernière séquence vue en classe : les suivantes sont prêtes mais cachées, augmenter ce nombre au fil de l’année */
 const DERNIERE_SEQ=5;
-DATA.splice(0,DATA.length,...DATA.filter(d=>+d[0].match(/\d+/)[0]<=DERNIERE_SEQ));
-const slug=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+/* thèmes préparés pour une évaluation, ouverts seulement par le lien de Réviser (?eval=interro7) ; indépendants de DERNIERE_SEQ */
+const EVALS={
+interro7:[
+["Intersection et réunion",[
+ ["Les nombres qui sont à la fois dans I et dans J",R`I\cap J`],
+ ["Les nombres qui sont dans I ou dans J (ou dans les deux)",R`I\cup J`],
+ ["I et J n’ont aucun nombre en commun",R`I\cap J=\emptyset`],
+ ["À eux deux, I et J recouvrent toute la droite",R`I\cup J=\mathbb{R}`],
+ ["L’ensemble des réels, écrit comme un intervalle",R`]{-\infty}\,;\,+\infty[`],
+ ["Les nombres entre a compris et b exclu",R`[a\,;\,b[`],
+ ["Les nombres entre a exclu et b compris",R`]a\,;\,b]`],
+ ["Les nombres strictement supérieurs à a",R`]a\,;\,+\infty[`],
+ ["Les nombres inférieurs ou égaux à a",R`]{-\infty}\,;\,a]`]]],
+["Encadrer et arrondir",[
+ ["Encadrement de √2 au dixième",R`1{,}4<\sqrt2<1{,}5`],
+ ["Encadrement de √2 au centième",R`1{,}41<\sqrt2<1{,}42`],
+ ["Arrondi de √2 à l’unité",R`\sqrt2\approx1`],
+ ["Arrondi de √2 au dixième",R`\sqrt2\approx1{,}4`],
+ ["Arrondi de √2 au centième",R`\sqrt2\approx1{,}41`],
+ ["Troncature de 2/3 au centième",R`0{,}66`,,["On coupe, sans regarder la suite :",R`\tfrac23=0{,}66\,|\,66\ldots`]],
+ ["Arrondi de 2/3 au centième",R`0{,}67`,,["Le chiffre suivant est supérieur ou égal à 5, la borne la plus proche n’est pas la troncature :",R`\tfrac23=0{,}66\,|\,\mathbf{6}6\ldots`]],
+ ["Un dixième, écrit avec une puissance de 10",R`10^{-1}`],
+ ["Un centième, écrit avec une puissance de 10",R`10^{-2}`],
+ ["Amplitude d’un encadrement entre d₁ et d₂ (avec d₁ < d₂)",R`d_2-d_1`]]],
+["Images et antécédents",[
+ ["La fonction f qui à x associe f(x)",R`f\colon x\longmapsto f(x)`],
+ ["L’image de a par f",R`f(a)`],
+ ["a a pour image b par f",R`f(a)=b`],
+ ["L’équation à résoudre pour trouver les antécédents de b par f",R`f(x)=b`],
+ ["La courbe représentative de f",R`\mathscr{C}_f`],
+ ["L’équation de la courbe de f",R`y=f(x)`],
+ ["Le point de la courbe de f qui a pour abscisse a",R`\big(a\,;\,f(a)\big)`],
+ ["Le point M(a ; b) est sur la courbe de f",R`M\in\mathscr{C}_f\Leftrightarrow f(a)=b`],
+ ["Le point M(a ; b) n’est pas sur la courbe de f",R`M\notin\mathscr{C}_f\Leftrightarrow f(a)\neq b`]]]
+]};
 const PARAMS=new URLSearchParams(location.search);
+const EVAL=Object.hasOwn(EVALS,PARAMS.get("eval"))&&EVALS[PARAMS.get("eval")];
+DATA.splice(0,DATA.length,...(EVAL||DATA.filter(d=>+d[0].match(/\d+/)[0]<=DERNIERE_SEQ)));
+const slug=n=>n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const WANT=(PARAMS.get("seq")||"").split(",").map(x=>x.trim()).filter(Boolean);
-if(WANT.length){const keep=DATA.filter(d=>WANT.some(w=>slug(d[0]).startsWith("seq-"+w)));if(keep.length)DATA.splice(0,DATA.length,...keep)}
+if(WANT.length&&!EVAL){const keep=DATA.filter(d=>WANT.some(w=>slug(d[0]).startsWith("seq-"+w)));if(keep.length)DATA.splice(0,DATA.length,...keep)}
 if(PARAMS.get("pour")){const e=document.getElementById("pour");e.textContent=PARAMS.get("pour");e.hidden=false}
 const ALL=DATA.length>1?"Tout mélangé":null;
 const $=s=>document.querySelector(s);
